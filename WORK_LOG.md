@@ -3,6 +3,10 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+### 2026-11-28
+
+- **PR #272**: chore: resync installed Loom surfaces
+
 ### 2026-11-26
 
 - **PR #269**: test: cover non-square Liberty table decoding and lookup
