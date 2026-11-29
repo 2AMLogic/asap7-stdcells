@@ -11,6 +11,7 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — only a h
 - **#145**: fix: correct drifted decision-record enumeration and item-9 klt pin in attested evidence
 - **#161**: fix(lef): emit a pin's own net M2 as port geometry, not obstruction
 - **#253**: docs: record NAND2x1 three-fin series-stack convention (decision 0014)
+- **#272**: chore: resync installed Loom surfaces
 
 ## Very Important
 
@@ -49,6 +50,7 @@ PRs that passed review and are queued for Champion auto-merge (`loom:pr`).
 - **#145**: fix: correct drifted decision-record enumeration and item-9 klt pin in attested evidence
 - **#161**: fix(lef): emit a pin's own net M2 as port geometry, not obstruction
 - **#253**: docs: record NAND2x1 three-fin series-stack convention (decision 0014)
+- **#272**: chore: resync installed Loom surfaces
 
 ## Proposed
 
@@ -70,13 +72,13 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 3 |
+| Operator merge-risk holds | 4 |
 | Very important | 1 |
 | Important | 1 |
 | Ready (`loom:issue`) | 0 |
 | In Progress (`loom:building`) | 0 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 3 |
+| Approved PRs awaiting merge | 4 |
 | Curated | 3 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
