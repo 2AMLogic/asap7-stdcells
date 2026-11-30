@@ -3,6 +3,30 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+### 2026-11-29
+
+- **Issue #277** (closed): Guide docs tick hand-rendered WORK_PLAN's plan-body region and wrote free prose into the #14204 receipt slot (PR #276)
+
+### 2026-11-28
+
+- **PR #272**: chore: resync installed Loom surfaces
+
+### 2026-11-26
+
+- **PR #269**: test: cover non-square Liberty table decoding and lookup
+- **Issue #268** (closed): Commit a regression test for the shared Liberty decode_table() and record the probe as a consumer
+- **PR #266**: refactor: share Liberty timing-table decoding across the TT probe and budgets
+- **Issue #264** (closed): Share Liberty timing-table decoding between the TT probe and corner budgets
+- **PR #265**: refactor: share Yosys mapping and 18-cell check between sim smoke and PAR driver
+- **Issue #262** (closed): Share the Yosys mapping and 18-cell check between simulation and place-and-route
+- **PR #260**: refactor: retain only envelope input paths when indexing a record for --verify
+- **Issue #259** (closed): Retain only input paths when indexing DRC/LVS envelopes for --verify
+
+### 2026-11-25
+
+- **PR #257**: test: replace exec(compile) harness and duplicate klayout.db stub with klt_helper.main
+- **Issue #256** (closed): Remove pre-#151 exec(compile) workarounds and duplicate klayout.db stub in verification/test_run_regression.py
+
 ### 2026-11-23
 
 - **PR #250**: docs: name item 6's added notes in decision 0013's signoff-diff account

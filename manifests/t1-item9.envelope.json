@@ -66,7 +66,7 @@
         "role": "testbench",
         "path": "verification/run_regression.py",
         "passed": true,
-        "content_hash": "sha256:067a6546e26e687cfe91424309bd706106db2696c66efda3351c17b451c336dc"
+        "content_hash": "sha256:298f339376962c661b80011150e25b793ab816e0b75534f48a3165e7ef812a4d"
       },
       {
         "check": "present",
@@ -80,7 +80,7 @@
         "role": "testbench",
         "path": "verification/test_run_regression.py",
         "passed": true,
-        "content_hash": "sha256:2520754fba3a5fea084531af95f6dd9f92f3476f47c27045d98d7202bbab2d7e"
+        "content_hash": "sha256:05ac21d175eb1a44a411556708dce931cdba856ece6d995e85e20e112c8a38ef"
       },
       {
         "check": "command",
@@ -108,7 +108,7 @@
         "role": "tools",
         "passed": true,
         "value": {
-          "klayout-tools": "0.8.0"
+          "klayout-tools": "0.9.0"
         }
       }
     ]
@@ -123,7 +123,7 @@
         "path": "manifests/t1-item9-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:de0121c36763a122fe5651738ba6740d184b10f1c600da258c3f56be0880a337"
+      "content_hash": "sha256:fb1993b74cd1936c1a59490b1405696397a36574e99fd0892a0c216d43ce524f"
     }
   }
 }
