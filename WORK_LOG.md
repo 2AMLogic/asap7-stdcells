@@ -3,6 +3,10 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+### 2026-11-29
+
+- **Issue #277** (closed): Guide docs tick hand-rendered WORK_PLAN's plan-body region and wrote free prose into the #14204 receipt slot (PR #276)
+
 ### 2026-11-28
 
 - **PR #272**: chore: resync installed Loom surfaces
