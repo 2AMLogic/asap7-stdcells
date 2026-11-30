@@ -89,7 +89,7 @@ local runs; nothing is submitted to a batch fleet.
 OpenROAD's own checker, DEF written (`counter8_routed.def`,
 `counter8_route_drc.rpt`). Spec item 2 is met. The `DRT-0073` refusal below is
 gone: the six pins the `access_point` check flags had their own net's M2 emitted
-as obstruction instead of port (decision 0013), and with the writer fixed the
+as obstruction instead of port (decision 0014), and with the writer fixed the
 router reaches every pin — including all eight `DFFHQNx1` instances of the
 counter. `clock_tree_synthesis` still refuses, exactly as before and still
 expected: the timing-free Liberty has no arcs (see 1 below, which remains the
@@ -196,7 +196,7 @@ outside this issue. **Tracked in #122**, with the pins a geometric check flags
 and the caveat that the check is a lower bound rather than an oracle.
 *(Resolved 2026-11-15: the obstruction was not honest after all for these six
 pins — the M2 over each blocked crossing was the pin's own net, which
-`design/write_lef.py:88` had emitted as `OBS`. Decision 0013 records the
+`design/write_lef.py:88` had emitted as `OBS`. Decision 0014 records the
 pin-port rule; the clean run above is the evidence.)*
 
 ## Why these refusals are evidence: the two controls
@@ -256,7 +256,7 @@ Two things the controls do **not** establish, stated rather than glossed:
 ## Flow decisions worth knowing
 
 - **The mapped netlist is not committed.** `run_par.sh` re-runs the same Yosys
-  mapping `sim/yosys_map_smoke.sh` does, into its own scratch directory, and
+  mapping `sim/yosys_map_smoke.sh` does (both source `sim/yosys_map_lib.sh`; `negctl_par.sh` copies it into its scratch trees), into its own scratch directory, and
   hashes the result into the log. One command reproduces the chain from
   `sim/counter8.v`, and no derived netlist can drift from the Liberty that
   produced it.

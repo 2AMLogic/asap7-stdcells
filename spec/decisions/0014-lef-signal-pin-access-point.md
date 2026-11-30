@@ -1,4 +1,4 @@
-# 0013 — LEF: every signal pin keeps an M2-row-track via crossing
+# 0014 — LEF: every signal pin keeps an M2-row-track via crossing
 
 Status: accepted (issue #122). Date: 2026-11-15.
 
@@ -24,14 +24,18 @@ already applied to M1.
 `spec/stdcells.md` line 57 ("Pin layer / access": signal pins on M1 on the
 36 nm vertical track grid; access from M2 through V1) already requires this in
 substance; this record only makes it testable text in the "Views" LEF row. It is
-a tightening, not a relaxation: no layer, grid or pin-layer change, and pins
-stay M1-only.
+a tightening, not a relaxation: no grid change, and the claimed pin shape stays
+M1. One LEF-level change is made and disclosed here: a pin's own V1-connected
+net M2 is now emitted in its `PORT` (an `M2` port layer on the six affected
+pins) rather than in `OBS`. The drawn GDS is unchanged.
 
 ## Decision
 
 1. The "Views" LEF acceptance in `spec/stdcells.md` additionally requires: every
    signal pin of every macro has at least one M1-track × M2-row-track point
-   where an 18 nm V1 cut fits clear of the cell's own M2 obstruction.
+   where an 18 nm V1 cut fits clear of the cell's M2 obstruction and of every
+   other pin's port M2 (a neighbour's port M2 over the crossing blocks it as
+   an obstruction would).
 2. `verification/check_lef.py` asserts it (check id `access_point`), with a
    negative control in `verification/test_check_lef.py`. The check models the
    bare crossing centre — no via enclosure or spacing — so it is a lower bound,

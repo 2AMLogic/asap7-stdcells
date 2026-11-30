@@ -14,7 +14,8 @@ use the writer's intermediate data. Per cell it asserts (check ids in brackets):
   [track_grid]   every signal-pin M1 stripe is 18 nm wide, vertical, centred on
                  the 36 nm M1 track grid (centre = 9 + 36 k nm); a signal pin has one
   [access_point] every signal pin has an M1-track x M2-row-track point where an
-                 18 nm V1 cut fits clear of the cell's own M2 obstruction. A
+                 18 nm V1 cut fits clear of the cell's M2 obstruction and of every
+                 other pin's port M2. A
                  lower bound -- it models the bare crossing, no via enclosure
                  or spacing -- so the router stays the authority.
   [rails]        VDD is POWER and VSS is GROUND, each with an M1 rail across the
@@ -150,8 +151,12 @@ def check_cell(name, mac, gds):
         for l, b, r, t in stripes:
             if r - l != M1_WIDTH or (l + r - 2 * TRACK_OFFSET) % (2 * TRACK_PITCH):
                 fail("track_grid", f"{pn}: stripe x {l}..{r} is not an 18 nm stripe on the 36 nm track grid")
-        if not via_crossings(pin["m1"], mac.get("obs_m2", ())):
-            fail("access_point", f"{pn}: every M1-track x M2-row-track V1 crossing is covered by the M2 obstruction")
+        # Blockers: the cell's OBS M2 plus every *other* pin's PORT M2. A
+        # neighbour's port M2 over the crossing is as unusable as obstruction.
+        blockers = list(mac.get("obs_m2", ())) + [
+            rc for on, op in pins.items() if on != pn for rc in op["m2"]]
+        if not via_crossings(pin["m1"], blockers):
+            fail("access_point", f"{pn}: every M1-track x M2-row-track V1 crossing is covered by M2 obstruction or another pin's M2")
 
     for pn, use in POWER.items():
         pin = pins.get(pn)

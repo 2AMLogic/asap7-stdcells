@@ -75,6 +75,16 @@ class Controls(unittest.TestCase):
         self.assertNotIn("track_grid", fails)
         self.assertNotIn("pin_geometry", fails)
 
+    def test_neighbour_port_m2_blocks_crossing(self):
+        # Another pin's PORT M2 over A's two crossings blocks them just as OBS
+        # would; access_point must fire on A (its own M2 would not count).
+        mac = cl.parse_lef(macro_text(CELL))[CELL]
+        mac["pins"]["Y"]["m2"].append((67, 108, 95, 162))
+        self.assertIn("access_point", set(cl.check_cell(CELL, mac, self.gds)))
+        mac = cl.parse_lef(macro_text(CELL))[CELL]
+        mac["pins"]["A"]["m2"].append((67, 108, 95, 162))
+        self.assertNotIn("access_point", set(cl.check_cell(CELL, mac, self.gds)))
+
     def test_missing_rail_rejected(self):
         t = re.sub(r"  PIN VDD\n.*?  END VDD\n", "", macro_text(CELL), flags=re.S)
         self.assertIn("rails", self.fails(t))

@@ -52,7 +52,7 @@ sha256 recorded in `verification/lef/openroad-read-lef.log`). The SITE
 against the GDS boundary, the 54 nm width and 270 nm height, the pin set against
 the GDS labels, pin M1 (and M2) against the drawn GDS, the 36 nm track grid, an
 M2-row-track V1 crossing per signal pin clear of the M2 obstruction (decision
-0013), and the power rails; `verification/test_check_lef.py` holds one negative
+0014), and the power rails; `verification/test_check_lef.py` holds one negative
 control per check. `run_regression.py` regenerates the LEF and runs the checker on every
 full run, so a boundary change fails until the LEF is regenerated. OpenROAD read
 check: `verification/lef/read_lef.sh <asap7_tech.lef>` (tech LEF from the pinned

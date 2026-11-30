@@ -206,7 +206,7 @@
         "role": "source",
         "path": "spec/stdcells.md",
         "passed": true,
-        "content_hash": "sha256:7f1373ed1ecd4dfd0161c04482de3ae05761c72a4a44abba25f082cab2df4947"
+        "content_hash": "sha256:b772c4bf2f7149eb8ddb4fbcfdb730368868887586f5971e39faa16e970eedf2"
       },
       {
         "check": "present",
@@ -922,10 +922,10 @@
             "path": "spec/stdcells.md",
             "scope": "repo"
           },
-          "content_hash": "sha256:7f1373ed1ecd4dfd0161c04482de3ae05761c72a4a44abba25f082cab2df4947"
+          "content_hash": "sha256:b772c4bf2f7149eb8ddb4fbcfdb730368868887586f5971e39faa16e970eedf2"
         }
       ],
-      "content_hash": "sha256:7bb99c88c4f4e56ae1b376f91d291489506f5a78bcc51329bc554152ea9a7cbc"
+      "content_hash": "sha256:e26b399204d799035cfbaa65da0aba695bd7fba19eecd3be2b2634c6cac4a9f6"
     }
   }
 }
