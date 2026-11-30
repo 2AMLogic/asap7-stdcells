@@ -3,6 +3,12 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+### 2026-11-30
+
+- **PR #145**: fix: correct drifted decision-record enumeration and item-9 klt pin in attested evidence
+- **PR #274**: chore(loom): resync installed Loom to v0.20.59
+- **Issue #120** (closed): Docs: stale decision-record enumeration in spec/stdcells.md, and the declared 0.8.0 pin in t1-item9-inventory.json
+
 ### 2026-11-29
 
 - **Issue #277** (closed): Guide docs tick hand-rendered WORK_PLAN's plan-body region and wrote free prose into the #14204 receipt slot (PR #276)
