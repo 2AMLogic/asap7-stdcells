@@ -30,6 +30,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import bsimcmg_env as env  # noqa: E402
 import make_requests as mr  # noqa: E402
 
 # --- constants fixed by decision 0012 ---------------------------------------
@@ -161,27 +163,20 @@ def build(base, out_pin, inverting, active, read_ps, ours, subckt_ports, negctl)
 
 
 def main(argv):
-    from klayout_tools import asap7_bsimcmg
-    from klayout_tools.extract import run_extract
-
     single = mr.pop_single_corner(argv)
     layout, cards, osdi, work = argv[:4]
     only = argv[4:]
     layout, cards, work = Path(layout), Path(cards), Path(work)
     work.mkdir(parents=True, exist_ok=True)
-    sections = {p: asap7_bsimcmg.adapt_model_cards((cards / f"7nm_{p.upper()}_160803.pm").read_text())
-                for p, _, _ in mr.CORNERS}
-    (work / "asap7_bsimcmg.lib").write_text(asap7_bsimcmg.corner_library(sections))
+    mr.write_model_lib(cards, work)
     for base in only or list(CELLS):
         out_pin, inverting, active, read_ps = CELLS[base]
         ours = f"{base}_A7S_75t_R"
-        raw = work / f"{base}.spice"
-        run_extract(str(layout / f"{ours}.gds"), "asap7", output=str(raw), top=ours)
-        adapted = mr.tie_pmos_well(asap7_bsimcmg.adapt_extracted_netlist(raw.read_text()))
+        adapted = env.extract_adapted(layout / f"{ours}.gds", ours, work / f"{base}.spice")
         for negctl, text in ((False, adapted), (True, tie_off_input_tg(adapted))):
             name = f"{base}_negctl" if negctl else base
             (work / f"{name}.osdi.spice").write_text(text)
-            ports = re.search(r"^\.SUBCKT\s+\S+\s+(.*)$", text, flags=re.M | re.I).group(1).split()
+            ports = env.subckt_pins(text, ours)[1]
             tb, stim, meas, tstop, trials = build(base, out_pin, inverting, active, read_ps,
                                                   ours, ports, negctl)
             (work / f"{name}.tb.spice").write_text(tb)

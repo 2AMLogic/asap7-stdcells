@@ -3,10 +3,11 @@
 For each combinational cell (and the two tie cells) this extracts the drawn GDS
 with `klt extract --deck asap7`, adapts the netlist and the TT/FF/SS model cards
 with klayout_tools.asap7_bsimcmg, ties each pmos body to VDD (stand-in for the
-separate TAP cell, as in verification/probes/characterize-tt), wraps the cell in
-a testbench and writes one request JSON. Decision 0011 fixes every constant
-below (corner set, load, input transition, step length, logic thresholds, delay
-budget); none is tuned per cell.
+separate TAP cell), wraps the cell in a testbench and writes one request JSON.
+The netlist and model-card preparation is the one every SPICE generator shares
+(verification/bsimcmg_env.py). Decision 0011 fixes every constant below (corner
+set, load, input transition, step length, logic thresholds, delay budget); none
+is tuned per cell.
 
 Testbench: the inputs walk an Eulerian circuit of the directed n-cube, so every
 single-input transition from every input vector happens exactly once. After each
@@ -29,10 +30,10 @@ Negative controls: the same generation for INVx1, twice.
 
 Run with the klt tool's Python (it carries klayout_tools).
 
-The request envelope itself is `sim_request()` below, shared with the
-sequential half (make_seq_requests.py, decision 0012) the way liberty_budget.py
-is shared by the two budget scripts; only `timeout_s` and the `exclude` key
-position differ between the halves.
+The request envelope itself is `sim_request()` below and the model library is
+`write_model_lib()`, both shared with the sequential half (make_seq_requests.py,
+decision 0012) the way liberty_budget.py is shared by the two budget scripts;
+only `timeout_s` and the `exclude` key position differ between the halves.
 
 usage: make_requests.py <layout-dir> <hspice-card-dir> <bsimcmg.osdi> <workdir>
            [--single-corner tt] [cell ...]
@@ -42,11 +43,13 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "design"))
 import a7s_logic  # noqa: E402
+import bsimcmg_env as env  # noqa: E402
 
-# klayout_tools is imported in main() so the pure parts (euler_walk, build) can
-# be self-tested without the klt tool's Python.
+# klayout_tools is imported inside bsimcmg_env's functions, so the pure parts
+# (euler_walk, build) can be self-tested without the klt tool's Python.
 
 # --- constants fixed by decision 0011 --------------------------------------
 CORNERS = [  # (process section, VDD volts, temperature C)
@@ -72,11 +75,6 @@ NEGCTL_CELL = "INVx1"
 # 90 ps budget at every corner, with the SS delay (~190 ps) still inside the
 # 240 ps the level check waits. The fleet record is the evidence.
 SLOW_STAGES = 43
-
-
-def tie_pmos_well(text):
-    """Tie each pmos body that is an internal (floating) net to VDD."""
-    return re.sub(r"^(N_\S+ \S+ \S+ \S+ )_\d+( pmos_rvt)", r"\1VDD\2", text, flags=re.M)
 
 
 def disconnect_nmos_gate(text):
@@ -141,7 +139,6 @@ def build(base, inputs, out, func, ours, subckt_ports, suffix=""):
     walk = euler_walk(n) if n else [0]
     nodes = {p: ("0" if p in ("VSS", "vsubs") else p.lower() if p != "VDD" else "vdd")
              for p in subckt_ports}
-    node_in = {p: p.lower() for p in inputs}
     nodes.update({p: f"in_{p.lower()}" for p in inputs})
     nodes[out] = "y"
     inst = " ".join(nodes[p] for p in subckt_ports)
@@ -274,38 +271,40 @@ def sim_request(tag, meas, stim, tstop, osdi, timeout_s, single=None, exclude_la
     return {k: v for k, v in req.items() if v is not None}
 
 
-def main(argv):
-    from klayout_tools import asap7_bsimcmg
-    from klayout_tools.extract import run_extract
+def write_model_lib(cards, work):
+    """Write the sweep's asap7_bsimcmg.lib into `work`: every CORNERS process, adapted.
 
+    `cards` is the pinned `asap7/base/spice/hspice` directory (`7nm_<PROC>_160803.pm`
+    per process). Shared with the sequential half like sim_request, so the
+    library the two committed record families ran against cannot drift apart.
+    """
+    procs = [p for p, _, _ in CORNERS]
+    env.write_corner_lib({p: Path(cards) / f"7nm_{p.upper()}_160803.pm" for p in procs},
+                         Path(work) / "asap7_bsimcmg.lib")
+
+
+def main(argv):
     single = pop_single_corner(argv)
     layout, cards, osdi, work = argv[:4]
     only = argv[4:]
     layout, cards, work = Path(layout), Path(cards), Path(work)
     work.mkdir(parents=True, exist_ok=True)
-    sections = {
-        p: asap7_bsimcmg.adapt_model_cards((cards / f"7nm_{p.upper()}_160803.pm").read_text())
-        for p, _, _ in CORNERS
-    }
-    (work / "asap7_bsimcmg.lib").write_text(asap7_bsimcmg.corner_library(sections))
+    write_model_lib(cards, work)
     for base in only or list(CELLS):
         inputs, out, func = CELLS[base]
         ours = f"{base}_A7S_75t_R"
-        raw = work / f"{base}.spice"
-        run_extract(str(layout / f"{ours}.gds"), "asap7", output=str(raw), top=ours)
-        adapted = tie_pmos_well(asap7_bsimcmg.adapt_extracted_netlist(raw.read_text()))
+        adapted = env.extract_adapted(layout / f"{ours}.gds", ours, work / f"{base}.spice")
         variants = [("", adapted, ours)]
         if base == NEGCTL_CELL:
             variants.append(("_negctl", disconnect_nmos_gate(adapted), ours))
-            subckt_ports = re.search(r"^\.SUBCKT\s+\S+\s+(.*)$", adapted,
-                                    flags=re.M | re.I).group(1).split()
+            subckt_ports = env.subckt_pins(adapted, ours)[1]
             slow = f"{base}_slow_A7S_75t_R"
             variants.append(("_slow", adapted + chain_subckt(
                 slow, ours, subckt_ports, inputs[0], out, SLOW_STAGES), slow))
         for suffix, text, top in variants:
             tag = f"{base}{suffix}"
             (work / f"{tag}.osdi.spice").write_text(text)
-            ports = re.search(r"^\.SUBCKT\s+\S+\s+(.*)$", text, flags=re.M | re.I).group(1).split()
+            ports = env.subckt_pins(text, top)[1]
             tb, stim, meas, tstop, arcs, exp = build(base, inputs, out, func, top, ports, suffix)
             (work / f"{tag}.tb.spice").write_text(tb)
             req = sim_request(tag, meas, stim, tstop, osdi, TIMEOUT_S, single)

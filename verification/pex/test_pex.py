@@ -5,8 +5,9 @@
 All self-tests at once: python3 verification/run_selftests.py
 (pnpm run check:ci).
 
-pex_measure imports klayout_tools only inside main(), so no klt interpreter is
-needed. A mutated record that the checker accepts fails this test.
+pex_measure reaches klayout_tools only through bsimcmg_env, which imports it
+inside the functions that call it, so no klt interpreter is needed. A mutated
+record that the checker accepts fails this test.
 """
 import copy
 import json
