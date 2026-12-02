@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 13/13 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 16/16 attestation checks passed (klt signoff --attest)",
   "source": "manifests/t1-item9-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 13,
-    "passed_count": 13,
+    "check_count": 16,
+    "passed_count": 16,
     "checks": [
       {
         "check": "present",
@@ -64,9 +64,30 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "verification/regression_cases.py",
+        "passed": true,
+        "content_hash": "sha256:75806ed53fcc401765ece9d77b7f543463745c1b303e3a3d938186c9b785c52a"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/regression_summary.py",
+        "passed": true,
+        "content_hash": "sha256:84537c3d3385f14635c40a1e8dde8c8fc59f2d203abe22cbd062ed5c9eb9a017"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/regression_verify.py",
+        "passed": true,
+        "content_hash": "sha256:6dd4bd62e398411b678a15350143b8bc4a82289db1bae897dc2b742dec78a04b"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "verification/run_regression.py",
         "passed": true,
-        "content_hash": "sha256:298f339376962c661b80011150e25b793ab816e0b75534f48a3165e7ef812a4d"
+        "content_hash": "sha256:38457384ec213450f717d0383f1a87c4071efce2b02f1d08a80574148592bed8"
       },
       {
         "check": "present",
@@ -123,7 +144,7 @@
         "path": "manifests/t1-item9-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:fb1993b74cd1936c1a59490b1405696397a36574e99fd0892a0c216d43ce524f"
+      "content_hash": "sha256:c1c936776ebd0925da04bd584b6b0ad2422041150e5533087052236d72b1cef3"
     }
   }
 }
