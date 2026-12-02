@@ -87,7 +87,7 @@
         "role": "testbench",
         "path": "verification/run_regression.py",
         "passed": true,
-        "content_hash": "sha256:38457384ec213450f717d0383f1a87c4071efce2b02f1d08a80574148592bed8"
+        "content_hash": "sha256:760b195a6657b5480692ce996639b93f8597b8cfdcccf1f30db80868f82b606e"
       },
       {
         "check": "present",
