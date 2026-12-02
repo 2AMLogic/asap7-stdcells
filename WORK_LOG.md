@@ -7,6 +7,8 @@ triage role. Newest first.
 
 ### 2026-12-02
 
+- **PR #294**: refactor: remove dead duplicate q() shadowing regression_summary
+- **Issue #288** (closed): run_regression.py keeps a dead duplicate of q() that shadows the regression_summary import
 - **PR #287**: refactor: split run_regression.py into case, summary and verify modules
 - **Issue #285** (closed): Split verification/run_regression.py into sibling modules and remove dead fired_by_controls
 
