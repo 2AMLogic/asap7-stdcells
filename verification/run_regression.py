@@ -395,13 +395,7 @@ def _host():
     return sys.modules[__name__]
 
 
-# Case builders and runners live in regression_cases.py; the names below keep the
-# interface this module always had.
-ORIENTS, FLIPPED = _rc.ORIENTS, _rc.FLIPPED
-LIBRARY_TOP, LIBRARY_OPTIONS = _rc.LIBRARY_TOP, _rc.LIBRARY_OPTIONS
-abutment_cases, pair_rows, end_rows, merged_rows = _rc.abutment_cases, _rc.pair_rows, _rc.end_rows, _rc.merged_rows
-violating_rows, drc_observed = _rc.violating_rows, _rc.drc_observed
-family_coverage, expand_controls = _rc.family_coverage, _rc.expand_controls
+# Case runners live in regression_cases.py; these wrappers bind _host().
 
 
 def run_drc_case(klt, info, cgds, outdir, res, labels=None, observed=None):
@@ -437,9 +431,6 @@ def run_library(klt, cfg, out):
 
 
 # `--verify` lives in regression_verify.py.
-env_input_paths, is_derived_input = _rv.env_input_paths, _rv.is_derived_input
-
-
 def derived_plan(klt, cfg, paths):
     return _rv.derived_plan(_host(), klt, cfg, paths)
 
@@ -575,7 +566,7 @@ def run(args, klt=None):
             ok &= res["result"] == "PASS"
 
     controls = []
-    for ctl in expand_controls(cfg):
+    for ctl in _rc.expand_controls(cfg):
         if args.only and ctl["base_cell"] not in args.only:
             continue
         base = by_name[ctl["base_cell"]]
@@ -654,7 +645,7 @@ def run(args, klt=None):
                     for r in (c.get("observed") or {}).get("rule_counts", {})})
     pinned = sorted({c["expect_rule"] for c in controls if c["result"] == "CAUGHT" and c.get("expect_rule")})
     incidental = sorted(set(fired) - set(pinned))
-    families = family_coverage(cfg, fired) if drawn and not args.only else None
+    families = _rc.family_coverage(cfg, fired) if drawn and not args.only else None
     if families is not None:
         ok &= not families["families_without_control"]
     manifest = {
