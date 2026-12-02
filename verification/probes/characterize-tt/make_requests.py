@@ -34,7 +34,7 @@ import shutil
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import bsimcmg_env as env  # noqa: E402
 
 SUBCKT = "NAND2x1_ASAP7_75t_R"  # cell name in the shipped library

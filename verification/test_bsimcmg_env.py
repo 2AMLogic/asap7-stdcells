@@ -12,8 +12,8 @@ five SPICE generators delegate to and their dispatch through it:
   adapted CDL, with the narrow pre-consolidation pattern (``N_\\S+``, which
   silently skipped the CDL card) as the negative control, and the committed
   shipped-CDL netlist (bodies already on VDD) left byte-identical;
-- subckt_pins: the named and the first-card forms, the case-insensitive
-  keyword and arbitrary whitespace, and a missing card raising the named
+- subckt_pins: the named and the first-card forms, case-insensitive keywords
+  and names, arbitrary whitespace, and a missing card raising the named
   error (the pre-consolidation parsers raised a bare AttributeError);
 - extract_adapted's order (extract, pre_adapt on the raw text, adapt, tie)
   and write_corner_lib's one section per corner, with a missing card file as
@@ -223,7 +223,7 @@ class SubcktPins(unittest.TestCase):
     def test_named_card_among_several(self):
         # make_requests' timing control appends a chain subcircuit after the cell.
         text = EXTRACTED + f".SUBCKT {self.CHAIN} A B VDD VSS Y vsubs\nXs0 A B VDD VSS Y vsubs {self.CELL}\n.ENDS\n"
-        self.assertEqual(env.subckt_pins(text, self.CHAIN), (self.CHAIN, self.PINS))
+        self.assertEqual(env.subckt_pins(text, self.CHAIN.swapcase()), (self.CHAIN, self.PINS))
         self.assertEqual(env.subckt_pins(text, self.CELL), (self.CELL, self.PINS))
         self.assertEqual(env.subckt_pins(text)[0], self.CELL)  # unnamed: the first card
 
@@ -342,11 +342,16 @@ class CornerSweeps(TmpDir):
 
 class CharTt(unittest.TestCase):
     def test_module_imports_with_no_klt_and_does_not_dispatch(self):
-        # The pre-consolidation module imported klayout_tools at module scope
-        # and unpacked sys.argv at import: it could not be imported without
-        # klt, and a bare import ran the generator.
-        self.assertTrue(callable(char_tt().main))
-        self.assertNotIn("klayout_tools", sys.modules)
+        # Start without the helper imported above, PYTHONPATH or site packages.
+        result = subprocess.run(
+            [sys.executable, "-I", "-S", "-c",
+             "import runpy, sys\n"
+             "module = runpy.run_path(sys.argv[1])\n"
+             "assert callable(module['main'])\n"
+             "assert 'klayout_tools' not in sys.modules\n",
+             str(CHAR_TT / "make_requests.py")],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_merge_vdd_terminals_keeps_every_distinct_pin(self):
         merged = char_tt().merge_vdd_terminals(
@@ -492,12 +497,14 @@ class Smoke(unittest.TestCase):
         pkg = tmp / "stub" / "klayout_tools"
         pkg.mkdir(parents=True)
         (pkg / "__init__.py").write_text("from . import asap7_bsimcmg, extract\n")
+        top = "INVx1_ASAP7_75t_R"
+        raw = RAW.format(top=top)
+        adapted = ADAPTED.format(top=top)
         (pkg / "asap7_bsimcmg.py").write_text(
             "def adapt_model_cards(text):\n    return text.strip().upper()\n"
             "def corner_library(sections):\n"
             "    return ''.join(f'.lib {p}\\n{t}\\n.endl {p}\\n' for p, t in sections.items())\n"
-            "def adapt_extracted_netlist(text):\n    return text\n")
-        raw = RAW.format(top="INVx1_ASAP7_75t_R")
+            f"def adapt_extracted_netlist(text):\n    return {adapted!r}\n")
         (pkg / "extract.py").write_text(
             "from pathlib import Path\n"
             f"RAW = {raw!r}\n"
@@ -511,8 +518,7 @@ class Smoke(unittest.TestCase):
                            capture_output=True, text=True, env=e)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual((work / "inv.spice").read_text(), raw)
-        self.assertEqual((work / "inv.osdi.spice").read_text(), raw)  # adapted, well still floating
-        self.assertIn("\\$6 pmos_rvt", (work / "inv.osdi.spice").read_text())
+        self.assertEqual((work / "inv.osdi.spice").read_text(), adapted)
         self.assertEqual((work / "asap7_bsimcmg.lib").read_text(), TT_LIB)
         req = json.loads((work / "req.json").read_text())
         self.assertEqual((req["netlist"], req["models"]["lib"], req["corners"]["process"]),

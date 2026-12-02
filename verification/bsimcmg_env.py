@@ -61,16 +61,16 @@ def tie_pmos_well(text):
 def subckt_pins(text, name=None):
     """(name, pins) of a ``.SUBCKT`` card in `text`, as written.
 
-    The card keyword is matched case-insensitively and its tokens may be
-    separated by any whitespace. With `name`, the card must be that
-    subcircuit's, matched as written (the name `klt extract` gives the cell);
-    without, the first card wins. The pins are the tokens after the name,
+    The keyword and subcircuit name are matched case-insensitively and the
+    tokens may be separated by any whitespace. Without `name`, the first
+    card wins. The pins are the tokens after the name,
     verbatim, so a pinless subcircuit gives ``[]``. Raises SubcktNotFound,
     naming what was looked for, when there is no such card.
     """
     for line in text.splitlines():
         t = line.split()
-        if len(t) >= 2 and t[0].upper() == ".SUBCKT" and (name is None or t[1] == name):
+        if (len(t) >= 2 and t[0].upper() == ".SUBCKT"
+                and (name is None or t[1].casefold() == name.casefold())):
             return t[1], t[2:]
     raise SubcktNotFound("no .SUBCKT in the netlist" if name is None
                          else f"no .SUBCKT {name} in the netlist")
