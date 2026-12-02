@@ -11,6 +11,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import regression_cases as _rc
+
 
 def env_input_paths(env):
     """The repo-relative input paths an envelope names: its layout stream and, for LVS, its reference netlist.
@@ -67,7 +69,7 @@ def derived_plan(h, klt, cfg, paths):
             nb = verdict["neighbour"]
             gds = h.REPO / cell["gds"] if cell["source"] == "drawn" else f"{work}/{name}.gds"
             libs = {name: gds, nb: h.cell_files(by_name[nb], paths)[0]}
-            cases = h.abutment_cases(name, nb)
+            cases = _rc.abutment_cases(name, nb)
             cases = cases[:1] + [("case1-self-row", [[(name, "R0")] * 3])] + cases[1:]
             for cid, rows in cases:
                 out = f"{work}/{name}.{cid}.gds"
@@ -79,20 +81,20 @@ def derived_plan(h, klt, cfg, paths):
         elif cell["source"] == "drawn":
             nb = cell.get("neighbour", name)
             libs = {name: h.REPO / cell["gds"], nb: h.cell_files(by_name[nb], paths)[0]}
-            for cid, rows in h.abutment_cases(name, nb):
+            for cid, rows in _rc.abutment_cases(name, nb):
                 out = f"{work}/{name}.{cid}.gds"
                 plan[out] = place_into(out, libs, rows)
     if inv in drawn_libs and tap in drawn_libs:
         for name in drawn_names:
-            for cid, (rows, _ids) in (("case2-pairs", h.pair_rows(name, drawn_names, inv)),
-                                      ("case4-ends", h.end_rows(name, tap))):
+            for cid, (rows, _ids) in (("case2-pairs", _rc.pair_rows(name, drawn_names, inv)),
+                                      ("case4-ends", _rc.end_rows(name, tap))):
                 out = f"{work}/{name}.{cid}.gds"
                 plan[out] = place_into(out, drawn_libs, rows)
-        rows, _labels = h.merged_rows(drawn_names, inv, tap)
+        rows, _labels = _rc.merged_rows(drawn_names, inv, tap)
         plan[f"{work}/LIBRARY_CASES.gds"] = place_into(f"{work}/LIBRARY_CASES.gds", drawn_libs, rows, top="LIBRARY_CASES")
-        for member in (f"verification/library/{h.LIBRARY_TOP}.gds", f"verification/library/{h.LIBRARY_TOP}.cdl"):
+        for member in (f"verification/library/{_rc.LIBRARY_TOP}.gds", f"verification/library/{_rc.LIBRARY_TOP}.cdl"):
             plan[member] = (lambda: h.write_library_streams(klt, cfg))
-    for ctl in h.expand_controls(cfg):
+    for ctl in _rc.expand_controls(cfg):
         base = by_name[ctl["base_cell"]]
         base_gds, base_cdl = h.cell_files(base, paths)
         kind, cid, cell = ctl["kind"], ctl["id"], ctl["base_cell"]

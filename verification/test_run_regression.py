@@ -21,6 +21,8 @@ import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import regression_cases as rc  # noqa: E402
+import regression_summary as rs  # noqa: E402
 import run_regression as rr  # noqa: E402
 import klt_helper  # noqa: E402  # AC: imports with no klayout installed and no stub
 
@@ -281,7 +283,7 @@ class RunRegressionTest(RegressionCheckout):
         cfg = {"cells": [{"name": "INVx1_D", "source": "drawn", "cdl": "c"}, {"name": "TAP_D", "source": "drawn", "cdl": None},
                          {"name": "INVx1_X", "source": "shipped", "cdl": "cdl"}],
                "controls": [{"id": "lvs", "kind": "lvs_each_drawn", "variants": ["nfin+1", "netswap"]}]}
-        ids = [c["id"] for c in rr.expand_controls(cfg)]
+        ids = [c["id"] for c in rc.expand_controls(cfg)]
         self.assertEqual(ids, ["lvs-nfin+1-INVx1", "lvs-netswap-INVx1"])
 
     def test_library_cdl_instantiates_each_cell_with_private_signal_nets(self):
@@ -341,16 +343,16 @@ class RunRegressionTest(RegressionCheckout):
         return next(c for c in self.manifest(record_id)["cells"] if c["cell"] == "INVx1_D")
 
     def test_abutment_cases_cover_spec_case_1_and_3(self):
-        cases = dict(rr.abutment_cases("C", "N"))
+        cases = dict(rc.abutment_cases("C", "N"))
         self.assertEqual(len(cases), 1 + 4 * 2 * 2)
         self.assertEqual(cases["case1-row"], [[("N", "R0"), ("C", "R0"), ("N", "R0")]])
-        for o in rr.ORIENTS:
+        for o in rc.ORIENTS:
             for var in ("inv", "self"):
                 self.assertIn(f"case3-{o}-{var}-above", cases)
                 self.assertIn(f"case3-{o}-{var}-below", cases)
 
     def test_abutment_rows_stack_in_opposite_families(self):
-        cases = dict(rr.abutment_cases("C", "N"))
+        cases = dict(rc.abutment_cases("C", "N"))
         flipped = {"MX", "R180"}
         for cid, rows in cases.items():
             if not cid.startswith("case3"):
@@ -365,17 +367,17 @@ class RunRegressionTest(RegressionCheckout):
         self.assertEqual(cases["case3-MY-self-below"][1], [("N", "R0"), ("C", "MY"), ("N", "R0")])
 
     def test_pair_and_end_rows_cover_spec_case_2_and_4(self):
-        rows, ids = rr.pair_rows("A", ["A", "B", "T"], "N")
+        rows, ids = rc.pair_rows("A", ["A", "B", "T"], "N")
         self.assertEqual([r for r in rows if r], [[("N", "R0"), ("A", "R0"), (b, "R0"), ("N", "R0")] for b in ("A", "B", "T")])
         self.assertEqual([i for i in ids if i], ["A", "B", "T"])
         self.assertTrue(all(not r for r, i in zip(rows, ids) if i is None))  # rows are set off by an empty row
-        rows, ids = rr.end_rows("C", "T")
+        rows, ids = rc.end_rows("C", "T")
         self.assertEqual([r for r in rows if r], [[("T", "R0"), ("C", "R0"), ("T", "R0")], [("T", "R0"), ("C", "R0")], [("C", "R0"), ("T", "R0")]])
         self.assertEqual([i for i in ids if i], ["tap-both", "tap-left", "tap-right"])
 
     def test_merged_rows_hold_every_ordered_pair_once(self):
         names = ["A", "B", "T"]
-        rows, labels = rr.merged_rows(names, "N", "T")
+        rows, labels = rc.merged_rows(names, "N", "T")
         pairs = {l for l in labels if l and "/case2-pair/" in l}
         self.assertEqual(pairs, {f"{a}/case2-pair/{b}" for a in names for b in names})
         self.assertEqual(len(rows), len(labels))
@@ -385,11 +387,11 @@ class RunRegressionTest(RegressionCheckout):
     def test_violating_rows_maps_marker_boxes_to_cases(self):
         labels = ["A/case1-row", None, "A/case4-tap-left"]
         env = {"violations": [{"bbox": {"left": 0, "bottom": 2200, "right": 10, "top": 2300}}]}
-        self.assertEqual(rr.violating_rows(env, labels), ["A/case4-tap-left"])
-        self.assertEqual(rr.violating_rows({"violations": []}, labels), [])
+        self.assertEqual(rc.violating_rows(env, labels), ["A/case4-tap-left"])
+        self.assertEqual(rc.violating_rows({"violations": []}, labels), [])
 
     def test_family_coverage_lists_a_family_no_control_fires(self):
-        cov = rr.family_coverage({"spec_rule_families": ["FIN", "M1", "V1"]}, ["FIN.W.1", "M1.S.1", "M1.W.1"])
+        cov = rc.family_coverage({"spec_rule_families": ["FIN", "M1", "V1"]}, ["FIN.W.1", "M1.S.1", "M1.W.1"])
         self.assertEqual(cov["families"]["M1"], ["M1.S.1", "M1.W.1"])
         self.assertEqual(cov["families_without_control"], ["V1"])
 
@@ -1190,6 +1192,31 @@ class HelperPlaceTest(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm:
             self.run_place(stub, [[["A", "R0"]], [["B", "R0"]]])
         self.assertIn("cells in a stack must share one height: B", str(cm.exception))
+
+
+class ModuleBoundaryTest(unittest.TestCase):
+    """Module boundary after the #285/#288/#298 split."""
+
+    PURE_HELPERS = (
+        "ORIENTS", "FLIPPED", "LIBRARY_TOP", "LIBRARY_OPTIONS",
+        "abutment_cases", "pair_rows", "end_rows", "merged_rows",
+        "violating_rows", "drc_observed", "family_coverage", "expand_controls",
+        "env_input_paths", "is_derived_input",
+    )
+    HOST_WRAPPERS = (
+        "run_drc_case", "run_library_cases", "cell_files", "run_abutment_cases",
+        "run_merged", "library_cdl", "write_library_streams", "run_library",
+        "derived_plan", "verify",
+    )
+
+    def test_pure_helpers_are_not_re_exported_on_run_regression(self):
+        leaked = [name for name in self.PURE_HELPERS if hasattr(rr, name)]
+        self.assertEqual(leaked, [])
+
+    def test_host_wrappers_and_q_re_export_remain_on_run_regression(self):
+        self.assertIs(rr.q, rs.q)
+        for name in self.HOST_WRAPPERS:
+            self.assertTrue(callable(getattr(rr, name, None)), name)
 
 
 if __name__ == "__main__":
