@@ -41,6 +41,9 @@ REPO = HERE.parent
 
 sys.path.insert(0, str(HERE))  # -I does not add the script dir
 from klt_interp import klt_python  # noqa: E402  (shared with design/)
+import regression_cases as _rc  # noqa: E402
+import regression_verify as _rv  # noqa: E402
+from regression_summary import q, summary  # noqa: E402,F401
 
 
 class SetupError(Exception):
@@ -390,274 +393,63 @@ def q(v):
     return json.dumps(v, separators=(",", ":"))
 
 
-ORIENTS = ("R0", "MX", "MY", "R180")
-FLIPPED = {"R0": "MX", "MX": "R0", "MY": "R180", "R180": "MY"}  # the same orientation mirrored in y
+def _host():
+    """This module, as the sibling modules' `h`: HERE, REPO, SetupError and the
+    helpers are looked up on it at call time, so rebinding them here is honoured."""
+    return sys.modules[__name__]
 
 
-def abutment_cases(cell, neighbour):
-    """DRC acceptance cases 1 and 3 of spec/stdcells.md for one cell.
-
-    Each case is (id, rows); a row is a list of (cell, orientation) placed left
-    to right, row r at y = r * height. Rows 0 and 1 share the rail at y = height,
-    so the upper row is always the vertical mirror family of the lower one.
-    """
-    cases = [("case1-row", [[(neighbour, "R0"), (cell, "R0"), (neighbour, "R0")]])]
-    for o in ORIENTS:
-        mine = "MX" if o in ("MX", "R180") else "R0"  # orientation of the INVx1 flanking the cell
-        other = FLIPPED[mine]
-        for var, other_row in (("inv", [(neighbour, other)] * 3),
-                               ("self", [(neighbour, other), (cell, FLIPPED[o]), (neighbour, other)])):
-            row = [(neighbour, mine), (cell, o), (neighbour, mine)]
-            cases.append((f"case3-{o}-{var}-above", [row, other_row]))
-            cases.append((f"case3-{o}-{var}-below", [other_row, row]))
-    return cases
-
-
-def pair_rows(cell, others, neighbour):
-    """DRC acceptance case 2: `cell` as the left cell A of every ordered pair (A, B).
-
-    One row per B in `others`, INVx1 at both ends: neighbour | A | B | neighbour.
-    Rows are separated by an empty row so they do not interact. Returns
-    (rows, row_ids) where row_ids[i] is the B that rows[i] holds, or None for a gap.
-    """
-    rows, ids = [], []
-    for b in others:
-        rows += [[(neighbour, "R0"), (cell, "R0"), (b, "R0"), (neighbour, "R0")], []]
-        ids += [b, None]
-    return rows, ids
-
-
-def end_rows(cell, tap):
-    """DRC acceptance case 4: TAP | cell | TAP, and a row with TAP at one end only (each end)."""
-    rows = [[(tap, "R0"), (cell, "R0"), (tap, "R0")], [], [(tap, "R0"), (cell, "R0")], [], [(cell, "R0"), (tap, "R0")]]
-    return rows, ["tap-both", None, "tap-left", None, "tap-right"]
-
-
-def merged_rows(names, neighbour, tap):
-    """Every acceptance case 1-4 of every cell as rows of one top cell, each case set off by an empty row.
-
-    Returns (rows, labels) with labels[i] naming the case row i belongs to (None for a gap row).
-    """
-    rows, labels = [], []
-
-    def add(case_rows, label):
-        rows.extend(case_rows)
-        labels.extend([label if r else None for r in case_rows])
-        rows.append([])
-        labels.append(None)
-
-    for a in names:
-        for cid, case_rows in abutment_cases(a, neighbour):
-            add(case_rows, f"{a}/{cid}")
-        pr, ids = pair_rows(a, names, neighbour)
-        for r, i in zip(pr, ids):
-            if r:
-                add([r], f"{a}/case2-pair/{i}")
-        er, ids = end_rows(a, tap)
-        for r, i in zip(er, ids):
-            if r:
-                add([r], f"{a}/case4-{i}")
-    return rows, labels
-
-
-def violating_rows(env, labels, row_h=1080):
-    """Labels of the rows a violating envelope points at (marker bbox in dbu; a row is 270 nm = 1080 dbu)."""
-    hit = set()
-    for v in (env or {}).get("violations", []) or []:
-        bb = v.get("bbox")
-        if not isinstance(bb, dict):
-            continue
-        for r in range(bb["bottom"] // row_h, (bb["top"] - 1) // row_h + 1):
-            if 0 <= r < len(labels) and labels[r]:
-                hit.add(labels[r])
-    return sorted(hit)
-
-
-def drc_observed(env, **extra):
-    """The `observed` slice of a DRC case: the envelope's status and rule counts, then `extra`.
-
-    Key order is load-bearing: `summary.md` renders this dict with `q()`, which
-    does not sort keys, so reordering it rewrites recorded evidence.
-    """
-    return {"status": (env or {}).get("status"), "rule_counts": (env or {}).get("rule_counts"), **extra}
+# Case builders and runners live in regression_cases.py; the names below keep the
+# interface this module always had.
+ORIENTS, FLIPPED = _rc.ORIENTS, _rc.FLIPPED
+LIBRARY_TOP, LIBRARY_OPTIONS = _rc.LIBRARY_TOP, _rc.LIBRARY_OPTIONS
+abutment_cases, pair_rows, end_rows, merged_rows = _rc.abutment_cases, _rc.pair_rows, _rc.end_rows, _rc.merged_rows
+violating_rows, drc_observed = _rc.violating_rows, _rc.drc_observed
+family_coverage, expand_controls = _rc.family_coverage, _rc.expand_controls
 
 
 def run_drc_case(klt, info, cgds, outdir, res, labels=None, observed=None):
-    """Run `klt drc` on an already-placed case stream and record the verdict in `res`.
-
-    The shared tail of every place-and-DRC case: `res["result"]` from the
-    envelope, `res["observed"]` from `observed(env)` (`drc_observed` by default),
-    and the tool error when there is no envelope. `labels` (one per stream row,
-    `None` for a gap row) attributes a FAIL's violations to rows; pass it only
-    for a stream carrying more than one case. Returns the envelope (`None` on a
-    tool error) so a caller can record it whole.
-    """
-    env, err = run_one(klt, "drc", drc_request(cgds, info), outdir, "drc")
-    res["result"] = verdict_drc(env)
-    res["observed"] = (observed or drc_observed)(env)
-    if env is None:
-        res["error"] = f"klt drc: {err}"
-    elif res["result"] == "FAIL" and labels is not None:
-        res["observed"]["violating_rows"] = violating_rows(env, labels)
-    return env
+    return _rc.run_drc_case(_host(), klt, info, cgds, outdir, res, labels=labels, observed=observed)
 
 
 def run_library_cases(klt, info, work, out, name, libs, names, neighbour, tap):
-    """DRC acceptance cases 2 (ordered pairs) and 4 (row ends with TAP) for one drawn cell."""
-    results = []
-    for cid, (rows, ids) in (("case2-pairs", pair_rows(name, names, neighbour)), ("case4-ends", end_rows(name, tap))):
-        res = {"id": cid, "kind": "drc_abutment", "result": "ERROR"}
-        results.append(res)
-        cgds = work / f"{name}.{cid}.gds"
-        try:
-            klt.place(libs, rows, cgds)
-            # `ids`: one stream here holds many rows (one per pair, one per row end).
-            run_drc_case(klt, info, cgds, out / "cases" / cid, res, labels=ids,
-                         observed=lambda env: drc_observed(env, rows=[i for i in ids if i]))
-        except SetupError as e:
-            res["error"] = str(e)
-    return results
+    return _rc.run_library_cases(_host(), klt, info, work, out, name, libs, names, neighbour, tap)
 
 
 def cell_files(cell, paths):
-    """(gds, cdl) of a cell: pinned PDK files if shipped, repo files if drawn."""
-    if cell["source"] == "drawn":
-        return REPO / cell["gds"], (REPO / cell["cdl"] if cell["cdl"] else None)
-    return paths[cell["gds"]], (paths[cell["cdl"]] if cell["cdl"] else None)
+    return _rc.cell_files(_host(), cell, paths)
 
 
 def run_abutment_cases(klt, info, work, out, name, libs, neighbour, with_self_row=False):
-    """Run the abutment DRC cases of one cell; returns their result dicts.
-
-    `libs` maps every cell name used in a case to its stream. With
-    `with_self_row` a row of the cell with itself (3x, the 0005 probe) is added.
-    """
-    cases = abutment_cases(name, neighbour)
-    if with_self_row:
-        cases.insert(1, ("case1-self-row", [[(name, "R0")] * 3]))
-    results = []
-    for cid, grid_rows in cases:
-        res = {"id": cid, "kind": "drc_abutment", "result": "ERROR"}
-        results.append(res)
-        cgds = work / f"{name}.{cid}.gds"
-        try:
-            klt.place(libs, grid_rows, cgds)
-            # No `labels`, deliberately: one stream here is one case, already named by
-            # `cid`, and its one or two rows are the same cell between the same
-            # neighbours -- row attribution would repeat the case id and nothing more.
-            run_drc_case(klt, info, cgds, out / "cases" / cid, res)
-        except SetupError as e:
-            res["error"] = str(e)
-    return results
+    return _rc.run_abutment_cases(_host(), klt, info, work, out, name, libs, neighbour, with_self_row)
 
 
 def run_merged(klt, info, work, record, libs, names, neighbour, tap):
-    """One `klt drc` request on one stream holding every acceptance case 1-4 of every drawn cell.
-
-    This is the library's citable T1 item 3 envelope; `rows` maps each stream
-    row to its case so a violation is attributable.
-    """
-    def observed(env):
-        """The merged stream's `observed`, in its recorded key order (see `drc_observed`)."""
-        return {"status": (env or {}).get("status"), "violation_count": (env or {}).get("violation_count"),
-                "rule_counts": (env or {}).get("rule_counts"),
-                "coverage": {k: ((env or {}).get("coverage") or {}).get(k)
-                             for k in ("layers_in_stream_without_rules", "rules_skipped", "deck_scope")}}
-
-    rows, labels = merged_rows(names, neighbour, tap)
-    out = record / "merged"
-    res = {"id": "merged-stream", "kind": "drc_merged", "result": "ERROR", "cases": len({l for l in labels if l}),
-           "rows": len(rows), "cells": len(names)}
-    mgds = work / "LIBRARY_CASES.gds"
-    try:
-        klt.place(libs, rows, mgds, top="LIBRARY_CASES")
-        res["gds_sha256"] = sha256_file(mgds)
-        res["envelope"] = run_drc_case(klt, info, mgds, out, res, labels=labels, observed=observed)
-    except SetupError as e:
-        res["error"] = str(e)
-    return res
-
-
-def family_coverage(cfg, fired):
-    """Per rule-id family named in the spec's negative-control list: rules fired by a CAUGHT control."""
-    fams = cfg.get("spec_rule_families", [])
-    per = {f: sorted(r for r in fired if r.split(".")[0] == f) for f in fams}
-    return {"families": per, "families_without_control": [f for f, rules in per.items() if not rules]}
-
-
-LIBRARY_TOP = "A7S_75t_R_LIBRARY"
-LIBRARY_OPTIONS = {"flatten_layout": True, "flatten_reference": True}
+    return _rc.run_merged(_host(), klt, info, work, record, libs, names, neighbour, tap)
 
 
 def library_cdl(cells):
-    """The library CDL: every device-bearing cell's own .SUBCKT plus a top that instantiates each once.
-
-    Signal pins of each instance go to nets private to it; VDD and VSS are shared, as the
-    abutted rails are in the stream.
-    """
-    blocks, insts = [], []
-    for c in cells:
-        block = cdl_subckt((REPO / c["cdl"]).read_text(), c["name"])
-        blocks.append(block)
-        short = c["name"].split("_")[0]
-        ports = block.splitlines()[0].split()[2:]
-        nets = [p if p in ("VDD", "VSS") else f"{short}_{p}" for p in ports]
-        insts.append(f"X{short} {' '.join(nets)} {c['name']}")
-    return "\n".join(blocks) + f"\n.SUBCKT {LIBRARY_TOP} VDD VSS\n" + "\n".join(insts) + "\n.ENDS\n"
+    return _rc.library_cdl(_host(), cells)
 
 
 def write_library_streams(klt, cfg):
-    """Write the derived library stream and CDL from the committed cells.
-
-    The stream and CDL are written to verification/library/ (derived, regenerated
-    each run; a diff there means a cell changed). Both are deterministic:
-    klt_helper.py writes the GDS with timestamps suppressed, so the bytes are
-    stable across runs and the files can be committed and re-hashed (issue #156).
-    """
-    cells = [c for c in cfg["cells"] if c["source"] == "drawn"]
-    libdir = HERE / "library"
-    libdir.mkdir(exist_ok=True)
-    gds, cdl = libdir / f"{LIBRARY_TOP}.gds", libdir / f"{LIBRARY_TOP}.cdl"
-    klt.place({c["name"]: REPO / c["gds"] for c in cells}, [[(c["name"], "R0") for c in cells]], gds,
-              top=LIBRARY_TOP, rail_labels=True)
-    cdl.write_text(library_cdl([c for c in cells if c.get("cdl")]))
-    return gds, cdl
+    return _rc.write_library_streams(_host(), klt, cfg)
 
 
 def run_library(klt, cfg, out):
-    """Item-4 envelope form: one stream with every drawn cell in a row against the library CDL.
-
-    Both sides are flattened (`flatten_layout`,
-    `flatten_reference`, disclosed by klt as `topology.flattened`), because klt names sub-cell
-    nets only inside the sub-cell and finfet_bulk needs VDD/VSS on the top circuit.
-    """
-    cells = [c for c in cfg["cells"] if c["source"] == "drawn"]
-    gds, cdl = write_library_streams(klt, cfg)
-    request = lvs_request(gds, cdl, LIBRARY_TOP, {**cfg["lvs_options"], **LIBRARY_OPTIONS})
-    env, err = run_one(klt, "lvs", request, out, "lvs")
-    res = {"id": "library-lvs", "kind": "library_lvs", "result": verdict_lvs(env), "cells": [c["name"] for c in cells],
-           "files_sha256": {"gds": sha256_file(gds), "cdl": sha256_file(cdl)}}
-    if env is None:
-        res["error"] = f"klt lvs: {err}"
-    else:
-        res["observed"] = {"status": env.get("status"), "counts": env.get("counts"), "category_counts": env.get("category_counts"),
-                           "power_connectivity": (env.get("power_connectivity") or {}).get("status")}
-    return res
+    return _rc.run_library(_host(), klt, cfg, out)
 
 
-def expand_controls(cfg):
-    """`lvs_each_drawn` stands for one `lvs_fault` control per variant per drawn cell with a CDL."""
-    out = []
-    for ctl in cfg["controls"]:
-        if ctl["kind"] != "lvs_each_drawn":
-            out.append(ctl)
-            continue
-        for c in cfg["cells"]:
-            if c["source"] == "drawn" and c.get("cdl"):
-                for v in ctl["variants"]:
-                    out.append({"id": f"{ctl['id']}-{v}-{c['name'].split('_')[0]}", "kind": "lvs_fault",
-                                "base_cell": c["name"], "variant": v})
-    return out
+# `--verify` lives in regression_verify.py.
+env_input_paths, is_derived_input = _rv.env_input_paths, _rv.is_derived_input
+
+
+def derived_plan(klt, cfg, paths):
+    return _rv.derived_plan(_host(), klt, cfg, paths)
+
+
+def verify(args, klt=None):
+    return _rv.verify(_host(), args, klt)
 
 
 def run(args, klt=None):
@@ -787,7 +579,6 @@ def run(args, klt=None):
             ok &= res["result"] == "PASS"
 
     controls = []
-    fired_by_controls = set()
     for ctl in expand_controls(cfg):
         if args.only and ctl["base_cell"] not in args.only:
             continue
@@ -803,7 +594,6 @@ def run(args, klt=None):
                 env, err = run_one(klt, "drc", drc_request(gds, info), out, "drc")
                 rules = (env or {}).get("rule_counts", {})
                 res["observed"] = {"status": (env or {}).get("status"), "rule_counts": rules}
-                fired_by_controls |= set(rules)
                 clean = next((r for r in rows if r["cell"] == ctl["base_cell"]), {}).get("drc_envelope") or {}
                 res["expect_rule"] = ctl["expect_rule"]
                 res["fires_on_clean_cell"] = ctl["expect_rule"] in clean.get("rule_counts", {})
@@ -898,295 +688,6 @@ def run(args, klt=None):
     print((record / "summary.md").read_text())
     return 0 if ok else 1
 
-
-def summary(m, rows):
-    def drc_cols(r):
-        env = r.get("drc_envelope")
-        if not env:
-            return "", "", ""
-        c = env.get("coverage", {})
-        return (q(c.get("layers_in_stream_without_rules")), q(c.get("rules_skipped")), q(c.get("deck_scope")))
-
-    def prov(r):
-        env = r.get("drc_envelope") or r.get("lvs_envelope") or {}
-        p = env.get("provenance", {})
-        return p.get("deck", {}).get("content_hash", "")
-
-    lines = [
-        f"# Regression record {m['record_id']}", "",
-        f"- overall: **{m['overall']}**",
-        f"- klt: `{m['klt_version']}`, klayout: `{m['klayout_version']}`",
-        f"- PDK: {m['pdk']['name']} v{m['pdk']['version']} ({m['pdk']['asap7_release']})",
-        f"- PDK file sha256: `{q(m['pdk_files_sha256'])}`",
-        f"- DRC deck: `{m['deck']['path']}`, {m['deck']['rule_categories']} rule categories",
-        f"- DRC deck content hash (from the envelope): `{prov(rows[0]) if rows else ''}`",
-        f"- {m['statement']}", "",
-        "Coverage columns are quoted verbatim from each klt DRC envelope (`coverage.*`).", "",
-        "| cell | DRC | LVS | power_connectivity.status | LVS category_counts | layers_in_stream_without_rules | rules_skipped | deck_scope |",
-        "|---|---|---|---|---|---|---|---|",
-    ]
-    for r in rows:
-        lvs = r.get("lvs_envelope") or {}
-        pc = q((lvs.get("power_connectivity") or {}).get("status")) if lvs else "n/a"
-        cc = q(lvs.get("category_counts")) if lvs else "n/a"
-        lines.append(f"| {r['cell']} | {r['drc']} | {r['lvs']} | {pc} | {cc} | " + " | ".join(drc_cols(r)) + " |")
-    drawn = [r for r in rows if r.get("files_sha256")]
-    abutted = [r for r in rows if r.get("cases")]
-    if drawn:
-        lines += ["", "## Drawn cells", "", "| cell | reproducible (script re-run, sha256 of GDS) | gds sha256 | cdl sha256 | script sha256 |", "|---|---|---|---|---|"]
-        for r in drawn:
-            h = r["files_sha256"]
-            lines.append(f"| {r['cell']} | {r.get('reproducible')} | `{h['gds']}` | `{h.get('cdl', 'n/a')}` | `{h['script']}` |")
-    if abutted:
-        lines += ["", "### Abutment and grid cases (spec/stdcells.md, DRC acceptance 1, 3, 5)", "",
-                  "| cell | case | kind | result | observed |", "|---|---|---|---|---|"]
-        for r in abutted:
-            for c in r["cases"]:
-                lines.append(f"| {r['cell']} | {c['id']} | {c['kind']} | {c['result']} | {q(c.get('observed') or c.get('error'))} |")
-    mg = m.get("merged_stream")
-    if mg:
-        lines += ["", "## Merged test-layout stream (one `klt drc` request, cases 1-4 of every drawn cell)", "",
-                  f"- result: **{mg['result']}**; {mg['cases']} cases on {mg['rows']} rows, {mg['cells']} cells; stream sha256 `{mg.get('gds_sha256')}`",
-                  f"- observed: `{q(mg.get('observed') or mg.get('error'))}`"]
-    fc = m.get("family_coverage")
-    if fc:
-        lines += ["", "## Negative-control coverage per rule family (spec/stdcells.md)", "", "| family | rules fired by a caught control |", "|---|---|"]
-        for f, rl in fc["families"].items():
-            lines.append(f"| {f} | {', '.join(f'`{r}`' for r in rl) if rl else '**NO CONTROL FIRES (unexercised)**'} |")
-    for r in rows:
-        if r.get("abutment_verdict"):
-            sa = (r.get("drc_envelope") or {}).get("rule_counts")
-            lines.append(f"\nABUTMENT VERDICT {r['cell']} (decision {r['abutment_verdict']}): the DRC verdict is its abutment "
-                         f"cases; the standalone result is `{r['drc_standalone']}` with rule counts `{q(sa)}`, recorded in its drc.json.")
-    recon = [r for r in rows if r.get("nfin_reconcile")]
-    if recon:
-        lines += ["", "## NFIN of the kept `klt extract` netlist against the CDL (exact, per device class)", "",
-                  "| cell | result | extract nfin | cdl nfin |", "|---|---|---|---|"]
-        for r in recon:
-            n = r["nfin_reconcile"]
-            o = n.get("observed") or {}
-            lines.append(f"| {r['cell']} | {n['result']} | {q(o.get('extract', n.get('error')))} | {q(o.get('cdl', ''))} |")
-    structural = [r for r in rows if r.get("structure")]
-    if structural:
-        lines += ["", "## Fill and tap structural check (zero extracted devices, expected layer set)", "",
-                  "| cell | result | observed |", "|---|---|---|"]
-        for r in structural:
-            st = r["structure"]
-            lines.append(f"| {r['cell']} | {st['result']} | {q(st.get('observed') or st.get('error'))} |")
-    if m.get("library"):
-        lib = m["library"]
-        lines += ["", "## Library LVS (item 4 form: merged stream vs library CDL)", "",
-                  f"- result: **{lib['result']}** over {len(lib['cells'])} drawn cells, flattened on both sides",
-                  f"- observed: `{q(lib.get('observed') or lib.get('error'))}`",
-                  f"- stream and CDL sha256: `{q(lib['files_sha256'])}`"]
-    if m.get("lef"):
-        lf = m["lef"]
-        cells = (lf.get("check") or {}).get("cells", {})
-        lines += ["", "## LEF view (regenerated from the GDS, then checked against it)", "",
-                  f"- result: **{lf['result']}**; regenerated byte-identically: `{lf['reproducible']}`; "
-                  f"`{lf['lef']}` sha256 `{lf.get('lef_sha256', '')}`",
-                  f"- cells checked: {len(cells)}, failing: {', '.join(n for n, c in cells.items() if c['result'] != 'PASS') or 'none'}"]
-        if lf.get("error"):
-            lines.append(f"- error: {lf['error']}")
-    lines += ["", "## Negative controls (must be CAUGHT)", "", "| control | base cell | result | observed |", "|---|---|---|---|"]
-    for c in m["controls"]:
-        lines.append(f"| {c['id']} | {c['base_cell']} | {c['result']} | {q(c.get('observed') or c.get('error'))} |")
-    if drawn:
-        lines += ["", f"Rules fired by a control on a drawn cell ({len(m['drawn_rules_fired_by_controls'])}): "
-                  + ", ".join(f"`{r}`" for r in m["drawn_rules_fired_by_controls"]) + ".", "",
-                  f"Rules counted as exercised only as an incidental fire inside another control's rule_counts, "
-                  f"pinned by no control's expect_rule (**incidentally exercised**, "
-                  f"{len(m['drawn_rules_exercised_incidentally'])}): "
-                  + (", ".join(f"`{r}`" for r in m["drawn_rules_exercised_incidentally"]) or "none") + ".", "",
-                  f"Rules with no control that fires them on a drawn cell, **unexercised** ({len(m['drawn_rules_unexercised'])} of "
-                  f"{m['deck']['rule_categories']}); a clean result says nothing about these until a control makes them fire:", ""]
-        fam = {}
-        for r in m["drawn_rules_unexercised"]:
-            fam.setdefault(r.split(".")[0], []).append(r)
-        for f in sorted(fam):
-            lines.append(f"- {f} ({len(fam[f])}): " + ", ".join(f"`{r}`" for r in fam[f]))
-    for r in rows:
-        if r.get("known_drc_gap"):
-            lines.append(f"\nKNOWN-GAP {r['cell']}: {r['known_drc_gap']}. The klt error is kept in the cell's drc.error.txt.")
-        if r.get("error"):
-            lines.append(f"\nERROR {r['cell']}: {r['error']}")
-    return "\n".join(lines) + "\n"
-
-
-def env_input_paths(env):
-    """The repo-relative input paths an envelope names: its layout stream and, for LVS, its reference netlist.
-
-    klt echoes these as `{path, scope}` objects (schema 4+); older envelopes
-    carry a plain string. This is the same set `klt --check` re-hashes, read
-    from the envelope so the re-check never depends on the request files.
-    """
-    out = []
-    for field in ("file", "layout", "reference"):
-        f = env.get(field)
-        if isinstance(f, dict) and f.get("path"):
-            out.append(f["path"])
-        elif isinstance(f, str) and f:
-            out.append(f)
-    return out
-
-
-def is_derived_input(path):
-    """True for a harness-written stream: never committed, always regenerable."""
-    return path.startswith(("verification/.work/", "verification/library/"))
-
-
-def derived_plan(klt, cfg, paths):
-    """Every derived stream the harness can write, keyed by repo-relative path.
-
-    Each value is a zero-arg callable that (re)writes that path from the
-    committed sources `cells.json` names, with the same row/case/control
-    constructors `run()` uses, so a regenerated stream is byte-for-byte the
-    stream that produced the record. `verify()` builds only the paths a
-    record's envelopes actually name; a path with no builder means the record
-    names something this harness cannot re-derive, which is a setup error,
-    never a silent skip.
-    """
-    plan = {}
-    by_name = {c["name"]: c for c in cfg["cells"]}
-    drawn_names = [c["name"] for c in cfg["cells"] if c["source"] == "drawn"]
-    drawn_libs = {n: REPO / by_name[n]["gds"] for n in drawn_names}
-    inv, tap = cfg.get("library_neighbour"), cfg.get("library_tap")
-    work = "verification/.work"
-
-    def place_into(out, libs, rows, top="CASE_TOP"):
-        return lambda: klt.place(libs, rows, REPO / out, top=top)
-
-    for cell in cfg["cells"]:
-        name = cell["name"]
-        extract = None
-        if cell["source"] != "drawn":
-            src, out = paths[cell["gds"]], f"{work}/{name}.gds"
-            extract = (lambda src=src, name=name, out=out: klt.extract(src, name, REPO / out))
-            plan[out] = extract
-        verdict = cell.get("abutment_verdict")
-        if verdict:  # decision 0007: the verdict path runs the cases once, with the 3x self row
-            nb = verdict["neighbour"]
-            gds = REPO / cell["gds"] if cell["source"] == "drawn" else f"{work}/{name}.gds"
-            libs = {name: gds, nb: cell_files(by_name[nb], paths)[0]}
-            cases = abutment_cases(name, nb)
-            cases = cases[:1] + [("case1-self-row", [[(name, "R0")] * 3])] + cases[1:]
-            for cid, rows in cases:
-                out = f"{work}/{name}.{cid}.gds"
-                if extract is None:
-                    plan[out] = place_into(out, libs, rows)
-                else:  # the placed stream abuts the cell's extracted stream: build that first
-                    plan[out] = (lambda out=out, rows=rows, libs=libs, extract=extract:
-                                 (extract(), klt.place(libs, rows, REPO / out)))
-        elif cell["source"] == "drawn":
-            nb = cell.get("neighbour", name)
-            libs = {name: REPO / cell["gds"], nb: cell_files(by_name[nb], paths)[0]}
-            for cid, rows in abutment_cases(name, nb):
-                out = f"{work}/{name}.{cid}.gds"
-                plan[out] = place_into(out, libs, rows)
-    if inv in drawn_libs and tap in drawn_libs:
-        for name in drawn_names:
-            for cid, (rows, _ids) in (("case2-pairs", pair_rows(name, drawn_names, inv)),
-                                      ("case4-ends", end_rows(name, tap))):
-                out = f"{work}/{name}.{cid}.gds"
-                plan[out] = place_into(out, drawn_libs, rows)
-        rows, _labels = merged_rows(drawn_names, inv, tap)
-        plan[f"{work}/LIBRARY_CASES.gds"] = place_into(f"{work}/LIBRARY_CASES.gds", drawn_libs, rows, top="LIBRARY_CASES")
-        for member in (f"verification/library/{LIBRARY_TOP}.gds", f"verification/library/{LIBRARY_TOP}.cdl"):
-            plan[member] = (lambda: write_library_streams(klt, cfg))
-    for ctl in expand_controls(cfg):
-        base = by_name[ctl["base_cell"]]
-        base_gds, base_cdl = cell_files(base, paths)
-        kind, cid, cell = ctl["kind"], ctl["id"], ctl["base_cell"]
-        if kind == "drc_inject_box":
-            out = f"{work}/{cell}.{cid}.gds"
-            plan[out] = (lambda out=out, base_gds=base_gds, cell=cell, ctl=ctl:
-                         klt.extract(base_gds, cell, REPO / out, inject_spec(ctl)))
-        elif kind == "drc_abutted":
-            out, placed = f"{work}/{cell}.{cid}.gds", f"{work}/{cell}.{cid}.placed.gds"
-
-            def build_abutted(out=out, placed=placed, base_gds=base_gds, cell=cell, ctl=ctl):
-                klt.extract(base_gds, cell, REPO / out, inject_spec(ctl))
-                klt.place({cell: REPO / out}, [[(cell, "R0")] * 3], REPO / placed)
-
-            plan[placed] = plan[out] = build_abutted
-        elif kind == "grid_offset":
-            pass  # writes checks.json only: no drc/lvs envelope names a stream of it
-        elif kind == "lvs_fault":
-            out = f"{work}/{cid}.cdl"
-            plan[out] = (lambda out=out, base_cdl=base_cdl, cell=cell, ctl=ctl:
-                         (REPO / out).write_text(fault_cdl(base_cdl, cell, ctl["variant"])))
-        else:  # lvs_nfin and any other extract + wrong-nfin CDL control (run()'s else branch)
-            out, cdl = f"{work}/{cell}.{cid}.gds", f"{work}/{cid}.cdl"
-
-            def build_nfin(out=out, cdl=cdl, base_gds=base_gds, base_cdl=base_cdl, cell=cell, ctl=ctl):
-                klt.extract(base_gds, cell, REPO / out)
-                (REPO / cdl).write_text(wrong_nfin_cdl(base_cdl, cell, ctl["nfin_delta"]))
-
-            plan[out] = plan[cdl] = build_nfin
-    return plan
-
-
-def verify(args, klt=None):
-    """Re-check a committed record with `klt drc|lvs --check` (hash drift only).
-
-    Every derived input an envelope names -- a stream under verification/.work/
-    or the library GDS/CDL -- is first regenerated from the committed sources
-    the record cites, with the same constructors that produced it (they write
-    deterministic bytes; see klt_helper.py's `save_opts`), and the pinned
-    .pdk/ members are re-fetched when missing or off their sha256 pin. A
-    committed input is never rewritten: its drift is the signal this re-check
-    exists to catch (issue #156). Regeneration roughly doubles the runtime of
-    the check loop itself; each envelope names what was regenerated for it.
-    """
-    klt = klt or Klt(args.klt)
-    record = Path(args.verify)
-    envs = []  # (cmd, envelope, input paths): the decoded JSON is dropped here
-    needed = {}  # input path -> first referring envelope, in read order
-    for env in sorted(record.rglob("*.json")):
-        cmd = env.name.split(".")[0]
-        if cmd not in ("drc", "lvs") or env.name.endswith(".request.json"):
-            continue
-        try:
-            obj = json.loads(env.read_text())
-        except (OSError, ValueError) as e:
-            raise SetupError(f"cannot read envelope {rel(env)}: {e}")
-        paths = env_input_paths(obj)
-        del obj  # release the decoded envelope before the next decode
-        envs.append((cmd, env, paths))
-        for p in paths:
-            needed.setdefault(p, env)
-    if not envs:
-        print(f"no drc/lvs envelopes under {rel(record)}; nothing re-checked")
-        return 0
-    regen = {}
-    if any(p.startswith("verification/.pdk/") for p in needed):
-        cfg = load_cells(Path(args.cells))
-        pdk = HERE / ".pdk"
-        pin = pdk_paths(cfg, pdk)
-        if any(not pin[k].is_file() or sha256_file(pin[k]) != spec["sha256"]
-               for k, spec in cfg["pdk"]["files"].items()):
-            fetch_pdk(cfg, pdk)
-    derived = sorted(p for p in needed if is_derived_input(p))
-    if derived:
-        cfg = load_cells(Path(args.cells))
-        plan = derived_plan(klt, cfg, pdk_paths(cfg, HERE / ".pdk"))
-        (HERE / ".work").mkdir(exist_ok=True)
-        for p in derived:
-            build = plan.get(p)
-            if build is None:
-                raise SetupError(f"{p} is derived but this harness cannot regenerate it "
-                                 f"(named by {rel(needed[p])}); refusing to check against a stale copy")
-            build()
-            regen[p] = True
-            print(f"regen {p}")
-    bad = 0
-    for cmd, env, paths in envs:
-        rc = klt.check(cmd, env)
-        hit = sorted(p for p in paths if p in regen)
-        note = f" [regen {', '.join(hit)}]" if hit else ""
-        print(f"{'ok   ' if rc == 0 else 'DRIFT'} {rel(env)}{note}")
-        bad += rc != 0
-    return 1 if bad else 0
 
 
 def main(argv=None, klt=None):

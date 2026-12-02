@@ -1,0 +1,278 @@
+"""Abutment, merged-row and library-stream case builders and runners for run_regression.py.
+
+The builders are pure. The runners take `h`, the run_regression module, first
+and read HERE, REPO, SetupError, run_one and the klt request/verdict helpers off
+it at call time, so a caller (or a test) that rebinds `run_regression.HERE` or
+`.REPO` is honoured. Nothing here imports run_regression: it would be a second
+copy when run_regression is the script.
+"""
+from __future__ import annotations
+
+ORIENTS = ("R0", "MX", "MY", "R180")
+FLIPPED = {"R0": "MX", "MX": "R0", "MY": "R180", "R180": "MY"}  # the same orientation mirrored in y
+
+
+def abutment_cases(cell, neighbour):
+    """DRC acceptance cases 1 and 3 of spec/stdcells.md for one cell.
+
+    Each case is (id, rows); a row is a list of (cell, orientation) placed left
+    to right, row r at y = r * height. Rows 0 and 1 share the rail at y = height,
+    so the upper row is always the vertical mirror family of the lower one.
+    """
+    cases = [("case1-row", [[(neighbour, "R0"), (cell, "R0"), (neighbour, "R0")]])]
+    for o in ORIENTS:
+        mine = "MX" if o in ("MX", "R180") else "R0"  # orientation of the INVx1 flanking the cell
+        other = FLIPPED[mine]
+        for var, other_row in (("inv", [(neighbour, other)] * 3),
+                               ("self", [(neighbour, other), (cell, FLIPPED[o]), (neighbour, other)])):
+            row = [(neighbour, mine), (cell, o), (neighbour, mine)]
+            cases.append((f"case3-{o}-{var}-above", [row, other_row]))
+            cases.append((f"case3-{o}-{var}-below", [other_row, row]))
+    return cases
+
+
+def pair_rows(cell, others, neighbour):
+    """DRC acceptance case 2: `cell` as the left cell A of every ordered pair (A, B).
+
+    One row per B in `others`, INVx1 at both ends: neighbour | A | B | neighbour.
+    Rows are separated by an empty row so they do not interact. Returns
+    (rows, row_ids) where row_ids[i] is the B that rows[i] holds, or None for a gap.
+    """
+    rows, ids = [], []
+    for b in others:
+        rows += [[(neighbour, "R0"), (cell, "R0"), (b, "R0"), (neighbour, "R0")], []]
+        ids += [b, None]
+    return rows, ids
+
+
+def end_rows(cell, tap):
+    """DRC acceptance case 4: TAP | cell | TAP, and a row with TAP at one end only (each end)."""
+    rows = [[(tap, "R0"), (cell, "R0"), (tap, "R0")], [], [(tap, "R0"), (cell, "R0")], [], [(cell, "R0"), (tap, "R0")]]
+    return rows, ["tap-both", None, "tap-left", None, "tap-right"]
+
+
+def merged_rows(names, neighbour, tap):
+    """Every acceptance case 1-4 of every cell as rows of one top cell, each case set off by an empty row.
+
+    Returns (rows, labels) with labels[i] naming the case row i belongs to (None for a gap row).
+    """
+    rows, labels = [], []
+
+    def add(case_rows, label):
+        rows.extend(case_rows)
+        labels.extend([label if r else None for r in case_rows])
+        rows.append([])
+        labels.append(None)
+
+    for a in names:
+        for cid, case_rows in abutment_cases(a, neighbour):
+            add(case_rows, f"{a}/{cid}")
+        pr, ids = pair_rows(a, names, neighbour)
+        for r, i in zip(pr, ids):
+            if r:
+                add([r], f"{a}/case2-pair/{i}")
+        er, ids = end_rows(a, tap)
+        for r, i in zip(er, ids):
+            if r:
+                add([r], f"{a}/case4-{i}")
+    return rows, labels
+
+
+def violating_rows(env, labels, row_h=1080):
+    """Labels of the rows a violating envelope points at (marker bbox in dbu; a row is 270 nm = 1080 dbu)."""
+    hit = set()
+    for v in (env or {}).get("violations", []) or []:
+        bb = v.get("bbox")
+        if not isinstance(bb, dict):
+            continue
+        for r in range(bb["bottom"] // row_h, (bb["top"] - 1) // row_h + 1):
+            if 0 <= r < len(labels) and labels[r]:
+                hit.add(labels[r])
+    return sorted(hit)
+
+
+def drc_observed(env, **extra):
+    """The `observed` slice of a DRC case: the envelope's status and rule counts, then `extra`.
+
+    Key order is load-bearing: `summary.md` renders this dict with `q()`, which
+    does not sort keys, so reordering it rewrites recorded evidence.
+    """
+    return {"status": (env or {}).get("status"), "rule_counts": (env or {}).get("rule_counts"), **extra}
+
+
+def run_drc_case(h, klt, info, cgds, outdir, res, labels=None, observed=None):
+    """Run `klt drc` on an already-placed case stream and record the verdict in `res`.
+
+    The shared tail of every place-and-DRC case: `res["result"]` from the
+    envelope, `res["observed"]` from `observed(env)` (`drc_observed` by default),
+    and the tool error when there is no envelope. `labels` (one per stream row,
+    `None` for a gap row) attributes a FAIL's violations to rows; pass it only
+    for a stream carrying more than one case. Returns the envelope (`None` on a
+    tool error) so a caller can record it whole.
+    """
+    env, err = h.run_one(klt, "drc", h.drc_request(cgds, info), outdir, "drc")
+    res["result"] = h.verdict_drc(env)
+    res["observed"] = (observed or drc_observed)(env)
+    if env is None:
+        res["error"] = f"klt drc: {err}"
+    elif res["result"] == "FAIL" and labels is not None:
+        res["observed"]["violating_rows"] = violating_rows(env, labels)
+    return env
+
+
+def run_library_cases(h, klt, info, work, out, name, libs, names, neighbour, tap):
+    """DRC acceptance cases 2 (ordered pairs) and 4 (row ends with TAP) for one drawn cell."""
+    results = []
+    for cid, (rows, ids) in (("case2-pairs", pair_rows(name, names, neighbour)), ("case4-ends", end_rows(name, tap))):
+        res = {"id": cid, "kind": "drc_abutment", "result": "ERROR"}
+        results.append(res)
+        cgds = work / f"{name}.{cid}.gds"
+        try:
+            klt.place(libs, rows, cgds)
+            # `ids`: one stream here holds many rows (one per pair, one per row end).
+            run_drc_case(h, klt, info, cgds, out / "cases" / cid, res, labels=ids,
+                         observed=lambda env: drc_observed(env, rows=[i for i in ids if i]))
+        except h.SetupError as e:
+            res["error"] = str(e)
+    return results
+
+
+def cell_files(h, cell, paths):
+    """(gds, cdl) of a cell: pinned PDK files if shipped, repo files if drawn."""
+    if cell["source"] == "drawn":
+        return h.REPO / cell["gds"], (h.REPO / cell["cdl"] if cell["cdl"] else None)
+    return paths[cell["gds"]], (paths[cell["cdl"]] if cell["cdl"] else None)
+
+
+def run_abutment_cases(h, klt, info, work, out, name, libs, neighbour, with_self_row=False):
+    """Run the abutment DRC cases of one cell; returns their result dicts.
+
+    `libs` maps every cell name used in a case to its stream. With
+    `with_self_row` a row of the cell with itself (3x, the 0005 probe) is added.
+    """
+    cases = abutment_cases(name, neighbour)
+    if with_self_row:
+        cases.insert(1, ("case1-self-row", [[(name, "R0")] * 3]))
+    results = []
+    for cid, grid_rows in cases:
+        res = {"id": cid, "kind": "drc_abutment", "result": "ERROR"}
+        results.append(res)
+        cgds = work / f"{name}.{cid}.gds"
+        try:
+            klt.place(libs, grid_rows, cgds)
+            # No `labels`, deliberately: one stream here is one case, already named by
+            # `cid`, and its one or two rows are the same cell between the same
+            # neighbours -- row attribution would repeat the case id and nothing more.
+            run_drc_case(h, klt, info, cgds, out / "cases" / cid, res)
+        except h.SetupError as e:
+            res["error"] = str(e)
+    return results
+
+
+def run_merged(h, klt, info, work, record, libs, names, neighbour, tap):
+    """One `klt drc` request on one stream holding every acceptance case 1-4 of every drawn cell.
+
+    This is the library's citable T1 item 3 envelope; `rows` maps each stream
+    row to its case so a violation is attributable.
+    """
+    def observed(env):
+        """The merged stream's `observed`, in its recorded key order (see `drc_observed`)."""
+        return {"status": (env or {}).get("status"), "violation_count": (env or {}).get("violation_count"),
+                "rule_counts": (env or {}).get("rule_counts"),
+                "coverage": {k: ((env or {}).get("coverage") or {}).get(k)
+                             for k in ("layers_in_stream_without_rules", "rules_skipped", "deck_scope")}}
+
+    rows, labels = merged_rows(names, neighbour, tap)
+    out = record / "merged"
+    res = {"id": "merged-stream", "kind": "drc_merged", "result": "ERROR", "cases": len({l for l in labels if l}),
+           "rows": len(rows), "cells": len(names)}
+    mgds = work / "LIBRARY_CASES.gds"
+    try:
+        klt.place(libs, rows, mgds, top="LIBRARY_CASES")
+        res["gds_sha256"] = h.sha256_file(mgds)
+        res["envelope"] = run_drc_case(h, klt, info, mgds, out, res, labels=labels, observed=observed)
+    except h.SetupError as e:
+        res["error"] = str(e)
+    return res
+
+
+def family_coverage(cfg, fired):
+    """Per rule-id family named in the spec's negative-control list: rules fired by a CAUGHT control."""
+    fams = cfg.get("spec_rule_families", [])
+    per = {f: sorted(r for r in fired if r.split(".")[0] == f) for f in fams}
+    return {"families": per, "families_without_control": [f for f, rules in per.items() if not rules]}
+
+
+LIBRARY_TOP = "A7S_75t_R_LIBRARY"
+LIBRARY_OPTIONS = {"flatten_layout": True, "flatten_reference": True}
+
+
+def library_cdl(h, cells):
+    """The library CDL: every device-bearing cell's own .SUBCKT plus a top that instantiates each once.
+
+    Signal pins of each instance go to nets private to it; VDD and VSS are shared, as the
+    abutted rails are in the stream.
+    """
+    blocks, insts = [], []
+    for c in cells:
+        block = h.cdl_subckt((h.REPO / c["cdl"]).read_text(), c["name"])
+        blocks.append(block)
+        short = c["name"].split("_")[0]
+        ports = block.splitlines()[0].split()[2:]
+        nets = [p if p in ("VDD", "VSS") else f"{short}_{p}" for p in ports]
+        insts.append(f"X{short} {' '.join(nets)} {c['name']}")
+    return "\n".join(blocks) + f"\n.SUBCKT {LIBRARY_TOP} VDD VSS\n" + "\n".join(insts) + "\n.ENDS\n"
+
+
+def write_library_streams(h, klt, cfg):
+    """Write the derived library stream and CDL from the committed cells.
+
+    The stream and CDL are written to verification/library/ (derived, regenerated
+    each run; a diff there means a cell changed). Both are deterministic:
+    klt_helper.py writes the GDS with timestamps suppressed, so the bytes are
+    stable across runs and the files can be committed and re-hashed (issue #156).
+    """
+    cells = [c for c in cfg["cells"] if c["source"] == "drawn"]
+    libdir = h.HERE / "library"
+    libdir.mkdir(exist_ok=True)
+    gds, cdl = libdir / f"{LIBRARY_TOP}.gds", libdir / f"{LIBRARY_TOP}.cdl"
+    klt.place({c["name"]: h.REPO / c["gds"] for c in cells}, [[(c["name"], "R0") for c in cells]], gds,
+              top=LIBRARY_TOP, rail_labels=True)
+    cdl.write_text(library_cdl(h, [c for c in cells if c.get("cdl")]))
+    return gds, cdl
+
+
+def run_library(h, klt, cfg, out):
+    """Item-4 envelope form: one stream with every drawn cell in a row against the library CDL.
+
+    Both sides are flattened (`flatten_layout`,
+    `flatten_reference`, disclosed by klt as `topology.flattened`), because klt names sub-cell
+    nets only inside the sub-cell and finfet_bulk needs VDD/VSS on the top circuit.
+    """
+    cells = [c for c in cfg["cells"] if c["source"] == "drawn"]
+    gds, cdl = write_library_streams(h, klt, cfg)
+    request = h.lvs_request(gds, cdl, LIBRARY_TOP, {**cfg["lvs_options"], **LIBRARY_OPTIONS})
+    env, err = h.run_one(klt, "lvs", request, out, "lvs")
+    res = {"id": "library-lvs", "kind": "library_lvs", "result": h.verdict_lvs(env), "cells": [c["name"] for c in cells],
+           "files_sha256": {"gds": h.sha256_file(gds), "cdl": h.sha256_file(cdl)}}
+    if env is None:
+        res["error"] = f"klt lvs: {err}"
+    else:
+        res["observed"] = {"status": env.get("status"), "counts": env.get("counts"), "category_counts": env.get("category_counts"),
+                           "power_connectivity": (env.get("power_connectivity") or {}).get("status")}
+    return res
+
+
+def expand_controls(cfg):
+    """`lvs_each_drawn` stands for one `lvs_fault` control per variant per drawn cell with a CDL."""
+    out = []
+    for ctl in cfg["controls"]:
+        if ctl["kind"] != "lvs_each_drawn":
+            out.append(ctl)
+            continue
+        for c in cfg["cells"]:
+            if c["source"] == "drawn" and c.get("cdl"):
+                for v in ctl["variants"]:
+                    out.append({"id": f"{ctl['id']}-{v}-{c['name'].split('_')[0]}", "kind": "lvs_fault",
+                                "base_cell": c["name"], "variant": v})
+    return out
