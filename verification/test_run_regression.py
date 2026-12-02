@@ -102,23 +102,39 @@ DRAWN_CONTROLS = [
 ]
 
 
-class RunRegressionTest(unittest.TestCase):
+def scratch_dir(test):
+    directory = tempfile.TemporaryDirectory()
+    test.addCleanup(directory.cleanup)
+    return Path(directory.name)
+
+
+class RegressionCheckout(unittest.TestCase):
+    """A private checkout containing the pinned GDS and CDL used by the harness."""
+
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
-        self._saved = (rr.HERE, rr.REPO)
-        rr.HERE, rr.REPO = self.tmp / "verification", self.tmp
-        (rr.HERE / ".pdk" / "lambdapdk-1").mkdir(parents=True)
+        self.tmp = scratch_dir(self)
+        paths = unittest.mock.patch.multiple(rr, HERE=self.tmp / "verification", REPO=self.tmp)
+        paths.start()
+        self.addCleanup(paths.stop)
+        self.pdk_dir = rr.HERE / ".pdk" / "lambdapdk-1"
+        self.pdk_dir.mkdir(parents=True)
         files = {}
         for key, name, data in (("gds", "l.gds.gz", b"gds"), ("cdl", "l.cdl", CDL.encode())):
-            (rr.HERE / ".pdk" / "lambdapdk-1" / name).write_bytes(data)
+            (self.pdk_dir / name).write_bytes(data)
             files[key] = {"member": f"top/{name}", "sha256": hashlib.sha256(data).hexdigest()}
+        self.pdk = {"name": "t", "version": "1", "asap7_release": "r",
+                    "tarball_sha256": "x", "files": files}
+
+
+class RunRegressionTest(RegressionCheckout):
+    def setUp(self):
+        super().setUp()
         for sub, name, data in (("layout", "D.gds", b"drawn-gds"), ("design", "D.cdl", CDL.replace("INVx1_X", "INVx1_D").encode()),
                                 ("design", "draw_D.py", b"# script")):
             (self.tmp / sub).mkdir(exist_ok=True)
             (self.tmp / sub / name).write_bytes(data)
         self.cfg = {
-            "pdk": {"name": "t", "version": "1", "asap7_release": "r",
-                    "tarball_sha256": "x", "files": files},
+            "pdk": self.pdk,
             "lvs_options": {},
             "cells": [
                 {"name": "INVx1_X", "source": "shipped", "gds": "gds", "cdl": "cdl"},
@@ -130,9 +146,6 @@ class RunRegressionTest(unittest.TestCase):
                 {"id": "ctl-lvs", "kind": "lvs_nfin", "base_cell": "INVx1_X", "nfin_delta": 1},
             ],
         }
-
-    def tearDown(self):
-        rr.HERE, rr.REPO = self._saved
 
     def go(self, klt, cfg=None, record_id="r1", extra=()):
         cells = self.tmp / "cells.json"
@@ -656,27 +669,18 @@ class HashCheckingKlt(FakeKlt):
         return 3 if bad else 0
 
 
-class VerifyTest(unittest.TestCase):
+class VerifyTest(RegressionCheckout):
     """`verify()`: regenerate the derived inputs a record names, then re-check every envelope."""
 
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
-        self._saved = (rr.HERE, rr.REPO)
-        rr.HERE, rr.REPO = self.tmp / "verification", self.tmp
-        self.pdk_dir = rr.HERE / ".pdk" / "lambdapdk-1"
-        self.pdk_dir.mkdir(parents=True)
-        files = {}
-        for key, name, data in (("gds", "l.gds.gz", b"gds"), ("cdl", "l.cdl", CDL.encode())):
-            (self.pdk_dir / name).write_bytes(data)
-            files[key] = {"member": f"top/{name}", "sha256": hashlib.sha256(data).hexdigest()}
+        super().setUp()
         (self.tmp / "layout").mkdir()
         (self.tmp / "design").mkdir()
         (self.tmp / "layout" / "INV.gds").write_bytes(b"inv-gds")
         (self.tmp / "layout" / "TAPD.gds").write_bytes(b"tap-gds")
         (self.tmp / "design" / "INV.cdl").write_text(CDL.replace("INVx1_X", "INV"))
         self.cfg = {
-            "pdk": {"name": "t", "version": "1", "asap7_release": "r",
-                    "tarball_sha256": "x", "files": files},
+            "pdk": self.pdk,
             "lvs_options": {},
             "library_neighbour": "INV", "library_tap": "TAPD",
             "cells": [
@@ -694,9 +698,6 @@ class VerifyTest(unittest.TestCase):
         }
         self.record = rr.HERE / "records" / "r1"
         self.record.mkdir(parents=True)
-
-    def tearDown(self):
-        rr.HERE, rr.REPO = self._saved
 
     def write_cells(self):
         cells = self.tmp / "cells.json"
@@ -862,7 +863,7 @@ class KltHelperDeterminismTest(unittest.TestCase):
         except ImportError:
             self.skipTest("klayout.db not importable; run under klt's interpreter or CI")
         import klayout.db as db
-        tmp = Path(tempfile.mkdtemp())
+        tmp = scratch_dir(self)
         src = tmp / "cell.gds"
         lay = db.Layout()
         lay.dbu = 0.00025
@@ -934,7 +935,7 @@ class InjectBoxTest(unittest.TestCase):
         return run_klt_helper(place_db({"CELL": (100, 200)}), argv).boxes
 
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self.tmp = scratch_dir(self)
         self.out = self.tmp / "out.gds"
 
     def test_helper_inserts_the_single_box(self):
@@ -1122,7 +1123,7 @@ class HelperPlaceTest(unittest.TestCase):
         return out, run_klt_helper(stub, ["place", json.dumps(spec), str(out)])
 
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self.tmp = scratch_dir(self)
 
     def test_row_advances_x_by_cell_width(self):
         _, res = self.run_place(place_db({"A": (100, 200), "B": (40, 200)}),
