@@ -389,10 +389,6 @@ def run_one(klt, cmd, request, outdir: Path, stem):
     return env, err
 
 
-def q(v):
-    return json.dumps(v, separators=(",", ":"))
-
-
 def _host():
     """This module, as the sibling modules' `h`: HERE, REPO, SetupError and the
     helpers are looked up on it at call time, so rebinding them here is honoured."""
