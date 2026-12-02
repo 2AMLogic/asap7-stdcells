@@ -4,13 +4,14 @@ Roadmap generated from GitHub label state by the Guide triage role. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-02T08:09:32Z (snapshot; compare against live labels)_
+_Generated: 2026-12-02T19:15:40Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
 - **#253**: docs: record NAND2x1 three-fin series-stack convention (decision 0014) *(held: champion ratification hold)*
 - **#283**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
+- **#289**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -41,13 +42,13 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-_None._
+- **#290**: Consolidate duplicated BSIM-CMG netlist/model adaptation and .SUBCKT pin parsing across verification scripts
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#291**: refactor: share one BSIM-CMG prep module across the SPICE generators
 
 ## Approved (Awaiting Merge)
 
@@ -56,6 +57,7 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 - **#161**: fix(lef): emit a pin's own net M2 as port geometry, not obstruction — closes #122
 - **#253**: docs: record NAND2x1 three-fin series-stack convention (decision 0014) — closes #234 *(held: champion ratification hold)*
 - **#283**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
+- **#289**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -76,14 +78,14 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 2 |
+| Operator merge-risk holds | 3 |
 | Very important | 1 |
 | Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 0 |
+| In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 8 |
-| PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 3 |
+| PRs awaiting review | 1 |
+| Approved PRs awaiting merge | 4 |
 | Curated | 2 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |

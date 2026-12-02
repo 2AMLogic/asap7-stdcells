@@ -3,6 +3,13 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+## Entries
+
+### 2026-12-02
+
+- **PR #287**: refactor: split run_regression.py into case, summary and verify modules
+- **Issue #285** (closed): Split verification/run_regression.py into sibling modules and remove dead fired_by_controls
+
 ### 2026-11-30
 
 - **PR #145**: fix: correct drifted decision-record enumeration and item-9 klt pin in attested evidence
