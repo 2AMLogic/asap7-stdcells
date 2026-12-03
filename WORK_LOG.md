@@ -7,6 +7,10 @@ triage role. Newest first.
 
 ### 2026-12-03
 
+- **PR #320**: fix: pin every GDS layout used for characterization area
+- **Issue #319** (closed): Use one GDS input list for characterization area and hash pinning
+- **PR #316**: refactor: build the abutment self row from one definition
+- **Issue #315** (closed): Define the three-filler abutment row once for regression and replay
 - **PR #312**: refactor: share the DRC request and verdict for negative controls
 - **PR #313**: refactor: share the klayout_tools test double across generator suites
 - **PR #306**: refactor: share corner-report reduction across both summarisers
