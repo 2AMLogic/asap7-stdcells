@@ -520,7 +520,7 @@ class RequestEnvelopeTest(unittest.TestCase):
     OSDI = "scratch/sim/osdi/bsimcmg.osdi"
 
     def generate(self, half, klt, *extra):
-        """Run `half.main()` under the klt stand-ins; return {tag: request text}."""
+        """Run `half.main()` under the klt stand-ins and return the request bytes by tag."""
         klt.install(self)
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp, True)
@@ -529,7 +529,7 @@ class RequestEnvelopeTest(unittest.TestCase):
                 *extra]
         with contextlib.redirect_stdout(io.StringIO()):
             half.main(argv)
-        return {p.name.removesuffix(".request.json"): p.read_text()
+        return {p.name.removesuffix(".request.json"): p.read_bytes()
                 for p in work.glob("*.request.json")}
 
     def test_regenerates_every_committed_request_byte_for_byte(self):
@@ -541,7 +541,7 @@ class RequestEnvelopeTest(unittest.TestCase):
                     tag = path.name.removesuffix(".request.json")
                     with self.subTest(request=str(path)):
                         self.assertIn(tag, got[half], "generator no longer writes it")
-                        self.assertEqual(got[half][tag], path.read_text())
+                        self.assertEqual(got[half][tag], path.read_bytes())
                     n += 1
         self.assertGreater(n, 0, "no committed *.request.json to compare against")
 
@@ -641,14 +641,19 @@ class SummarizeRecordsTest(unittest.TestCase):
 
     def check_regenerated(self, rec, fresh):
         """Everything the committed record `rec` says, the regenerated `fresh` says identically."""
-        self.assertEqual((fresh / "summary.md").read_text(), (rec / "summary.md").read_text())
-        committed = json.loads((rec / "summary.json").read_text())
-        regenerated = json.loads((fresh / "summary.json").read_text())
-        self.assertEqual({k: regenerated[k] for k in committed}, committed)
-        if regenerated.keys() == committed.keys():  # written by this summariser: byte for byte
-            self.assertEqual((fresh / "summary.json").read_text(), (rec / "summary.json").read_text())
+        self.assertEqual((fresh / "summary.md").read_bytes(), (rec / "summary.md").read_bytes())
+        committed = (rec / "summary.json").read_bytes()
+        regenerated = (fresh / "summary.json").read_bytes()
+        if rec == HERE / "records" / "2026-11-07" / "run":
+            legacy_fields = json.loads(regenerated)
+            for key in ("timing_control", "timing_finding"):
+                self.assertIn(key, legacy_fields)
+                del legacy_fields[key]
+            self.assertEqual(legacy_fields, json.loads(committed))
+        else:
+            self.assertEqual(regenerated, committed)
         for p in sorted(rec.glob("*.report.json")):
-            self.assertEqual((fresh / p.name).read_text(), p.read_text(), p.name)
+            self.assertEqual((fresh / p.name).read_bytes(), p.read_bytes(), p.name)
 
     def test_regenerates_every_comb_summary_byte_for_byte(self):
         n = 0
