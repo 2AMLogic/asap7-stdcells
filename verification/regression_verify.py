@@ -69,9 +69,7 @@ def derived_plan(h, klt, cfg, paths):
             nb = verdict["neighbour"]
             gds = h.REPO / cell["gds"] if cell["source"] == "drawn" else f"{work}/{name}.gds"
             libs = {name: gds, nb: h.cell_files(by_name[nb], paths)[0]}
-            cases = _rc.abutment_cases(name, nb)
-            cases = cases[:1] + [("case1-self-row", [[(name, "R0")] * 3])] + cases[1:]
-            for cid, rows in cases:
+            for cid, rows in _rc.abutment_cases(name, nb, with_self_row=True):
                 out = f"{work}/{name}.{cid}.gds"
                 if extract is None:
                     plan[out] = place_into(out, libs, rows)
@@ -107,7 +105,7 @@ def derived_plan(h, klt, cfg, paths):
 
             def build_abutted(out=out, placed=placed, base_gds=base_gds, cell=cell, ctl=ctl):
                 klt.extract(base_gds, cell, h.REPO / out, h.inject_spec(ctl))
-                klt.place({cell: h.REPO / out}, [[(cell, "R0")] * 3], h.REPO / placed)
+                klt.place({cell: h.REPO / out}, _rc.self_row(cell), h.REPO / placed)
 
             plan[placed] = plan[out] = build_abutted
         elif kind == "grid_offset":
