@@ -5,8 +5,21 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-03
+
+- **PR #291**: refactor: share one BSIM-CMG prep module across the SPICE generators
+- **Issue #290** (closed): Consolidate duplicated BSIM-CMG netlist/model adaptation and .SUBCKT pin parsing across verification scripts
+
 ### 2026-12-02
 
+- **PR #303**: refactor: drop pure-helper re-exports from run_regression
+- **PR #297**: test: reuse mapping_children for jobs in merge-queue self-test
+- **PR #299**: test: clean up regression scratch directories after each test
+- **PR #301**: test: import characterization helpers once and clean up scratch dirs
+- **Issue #298** (closed): Remove pure-helper compatibility re-exports left in run_regression.py by the #285 split
+- **Issue #295** (closed): Reuse the workflow mapping reader so YAML comments cannot hide jobs from the merge-queue self-test
+- **Issue #293** (closed): Consolidate regression test scratch setup and clean up the temporary trees
+- **Issue #296** (closed): Remove importlib re-loaders and clean up leaked scratch trees in verification/characterization/test_characterization.py
 - **PR #294**: refactor: remove dead duplicate q() shadowing regression_summary
 - **Issue #288** (closed): run_regression.py keeps a dead duplicate of q() that shadows the regression_summary import
 - **PR #287**: refactor: split run_regression.py into case, summary and verify modules
