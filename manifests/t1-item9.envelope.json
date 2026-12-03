@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 13/13 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 16/16 attestation checks passed (klt signoff --attest)",
   "source": "manifests/t1-item9-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 13,
-    "passed_count": 13,
+    "check_count": 16,
+    "passed_count": 16,
     "checks": [
       {
         "check": "present",
@@ -64,9 +64,30 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "verification/regression_cases.py",
+        "passed": true,
+        "content_hash": "sha256:9ba14e4a7d14c6ddb1cc90571d4a5ac7d4216d2faebb49121653caacbd4e6005"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/regression_summary.py",
+        "passed": true,
+        "content_hash": "sha256:84537c3d3385f14635c40a1e8dde8c8fc59f2d203abe22cbd062ed5c9eb9a017"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/regression_verify.py",
+        "passed": true,
+        "content_hash": "sha256:80eb5ec045eff3d5b2120bb3a4f374e770e19e0b0ca77260e408b600befef6b9"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "verification/run_regression.py",
         "passed": true,
-        "content_hash": "sha256:298f339376962c661b80011150e25b793ab816e0b75534f48a3165e7ef812a4d"
+        "content_hash": "sha256:3aea367940a30bb557bedd9f0901de52edd3b194f7cda2924d9f1e0d9196b8d1"
       },
       {
         "check": "present",
@@ -80,7 +101,7 @@
         "role": "testbench",
         "path": "verification/test_run_regression.py",
         "passed": true,
-        "content_hash": "sha256:05ac21d175eb1a44a411556708dce931cdba856ece6d995e85e20e112c8a38ef"
+        "content_hash": "sha256:b53cd13a97e46b51299a4e43b847db7ae65bf685dd2fb53f2d1ae5021e1c5576"
       },
       {
         "check": "command",
@@ -123,7 +144,7 @@
         "path": "manifests/t1-item9-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:fb1993b74cd1936c1a59490b1405696397a36574e99fd0892a0c216d43ce524f"
+      "content_hash": "sha256:c1c936776ebd0925da04bd584b6b0ad2422041150e5533087052236d72b1cef3"
     }
   }
 }

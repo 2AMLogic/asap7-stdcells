@@ -14,18 +14,24 @@ import shutil
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-import generate as g  # noqa: E402
-
 REPO = HERE.parent.parent
+sys.path.insert(0, str(REPO / "design"))
+sys.path.insert(0, str(HERE))
+import gds_bbox  # noqa: E402
+import generate as g  # noqa: E402
+import liberty_common as lc  # noqa: E402
+
 INPUTS = json.loads((HERE / "inputs.json").read_text())
 
 
-def scratch():
-    d = Path(tempfile.mkdtemp())
+def scratch(test):
+    tmp = tempfile.TemporaryDirectory()
+    test.addCleanup(tmp.cleanup)
+    d = Path(tmp.name)
     for p in g.input_paths():
         (d / p).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(REPO / p, d / p)
@@ -43,14 +49,14 @@ class EnvelopeLogic(unittest.TestCase):
         self.assertEqual((st, problems), ("pass", []))
 
     def test_removed_record_fails(self):
-        d = scratch()
+        d = scratch(self)
         (d / g.SEQ_SUM).unlink()
         st, problems = status(d)
         self.assertEqual(st, "fail")
         self.assertTrue(any("record missing" in p for p in problems))
 
     def test_edited_record_fails_on_hash_drift(self):
-        d = scratch()
+        d = scratch(self)
         p = d / "verification/pex/records/2026-11-07/INVx1/tied.json"
         p.write_text(p.read_text() + "\n")
         st, problems = status(d)
@@ -58,7 +64,7 @@ class EnvelopeLogic(unittest.TestCase):
         self.assertTrue(any("hash drift" in x for x in problems))
 
     def test_failing_rows_fail_even_when_repinned(self):
-        d = scratch()
+        d = scratch(self)
         p = d / g.COMB_SUM
         j = json.loads(p.read_text())
         j["cells"]["NAND2x1"]["status"] = "fail"
@@ -72,7 +78,7 @@ class EnvelopeLogic(unittest.TestCase):
         self.assertEqual(g.envelope(r, g.report(r), g.sha(HERE / 'inputs.json'))["status"], "fail")
 
     def test_unflagged_negative_control_fails(self):
-        d = scratch()
+        d = scratch(self)
         p = d / g.SEQ_SUM
         j = json.loads(p.read_text())
         j["negative_controls"]["DHLx1_negctl"]["flagged_at_all_corners"] = False
@@ -108,29 +114,18 @@ def _gds(boundaries):
     return out
 
 
-def _load_gds_bbox():
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("gds_bbox_t", HERE / "gds_bbox.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
 class BoundaryGuardTest(unittest.TestCase):
     """design/liberty_common.boundary_area_um2 shares this reader; its guards must hold."""
 
     def area(self, boundaries):
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("lc", REPO / "design" / "liberty_common.py")
-        lc = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(lc)
-        gb = _load_gds_bbox()
-        d = Path(tempfile.mkdtemp())
-        lc._gds_reader = lambda: gb  # the real reader; only the layout dir is redirected
-        lc.ROOT = d
-        (d / "layout").mkdir()
-        (d / "layout" / ("C" + lc.SUFFIX + ".gds")).write_bytes(_gds(boundaries))
-        return lc.boundary_area_um2("C")
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / "layout").mkdir()
+            (d / "layout" / ("C" + lc.SUFFIX + ".gds")).write_bytes(_gds(boundaries))
+            with unittest.mock.patch.multiple(
+                lc, ROOT=d, _gds_reader=lambda: gds_bbox
+            ):
+                return lc.boundary_area_um2("C")
 
     RECT = (0, 0, 10, 0, 10, 5, 0, 5, 0, 0)
 
@@ -149,7 +144,7 @@ class BoundaryGuardTest(unittest.TestCase):
         import struct
         data = _gds([self.RECT]) + struct.pack(">HBB", 0, 0, 0)
         with self.assertRaisesRegex(ValueError, "corrupt"):
-            _load_gds_bbox().boundary_elements(data, 100, 0)
+            gds_bbox.boundary_elements(data, 100, 0)
 
 
 if __name__ == "__main__":

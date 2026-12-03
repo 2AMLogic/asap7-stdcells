@@ -45,7 +45,8 @@ def mapping_children(text, key):
 
     A child is a `name:` line at indent 2 inside the mapping; its value is
     every following line indented past 2 until the next child or the next
-    indent-0 key. Blank and comment lines are kept verbatim so callers can
+    indent-0 key. Blank and comment lines (including column-zero comments)
+    are skipped; the remaining lines are kept verbatim so callers can
     distinguish bare keys (`merge_group:`) from filtered ones.
     """
     lines = text.splitlines()
@@ -73,35 +74,6 @@ def mapping_children(text, key):
         if current is not None:
             children[current].append(ln)
     return children
-
-
-def job_blocks(text):
-    """Every job under the top-level `jobs:` mapping: name -> raw lines."""
-    lines = text.splitlines()
-    blocks = {}
-    start = None
-    for i, ln in enumerate(lines):
-        if re.match(r"^jobs:\s*(#.*)?$", ln):
-            start = i + 1
-            break
-    if start is None:
-        return blocks
-    current = None
-    for ln in lines[start:]:
-        if not ln.strip():
-            continue
-        indent = len(ln) - len(ln.lstrip())
-        if indent == 0:
-            break
-        if indent == 2:
-            m = re.match(r"^  ([A-Za-z_-]+):", ln)
-            if m:
-                current = m.group(1)
-                blocks[current] = []
-                continue
-        if current is not None:
-            blocks[current].append(ln)
-    return blocks
 
 
 def script_after(block, anchor_re):
@@ -199,7 +171,7 @@ def check_workflow(text):
                         f"merge_group trigger adds a {m.group(1)} filter"
                         " (rule 3: path filters do not apply there)")
 
-    jobs = job_blocks(text)
+    jobs = mapping_children(text, "jobs") or {}
     if "signoff" not in jobs:
         problems.append("workflow defines no signoff job")
     elif any(re.match(r"^\s*if:", ln) for ln in jobs["signoff"]):
@@ -247,6 +219,19 @@ class WorkflowStructure(unittest.TestCase):
     def test_committed_workflow_is_clean(self):
         self.assertEqual(check_workflow(workflow_text()), [])
 
+    def test_a_column_zero_comment_between_jobs_is_not_a_finding(self):
+        text = workflow_text().replace(
+            "\n  full-regression-inputs:\n",
+            "\n# a comment at column zero\n  full-regression-inputs:\n", 1)
+        self.assertIn("# a comment at column zero", text)
+        self.assertEqual(check_workflow(text), [])
+
+    def test_removing_the_jobs_section_is_flagged(self):
+        text = workflow_text().replace("\njobs:\n", "\nnojobs:\n", 1)
+        problems = "\n".join(check_workflow(text))
+        self.assertIn("full-regression-inputs", problems)
+        self.assertIn("signoff", problems)
+
     def test_removing_the_trigger_is_flagged(self):
         text = workflow_text().replace("  merge_group:\n", "", 1)
         self.assertIn("merge_group", "\n".join(check_workflow(text)))
@@ -287,8 +272,8 @@ class WorkflowStructure(unittest.TestCase):
 
 class FullRegressionCondition(unittest.TestCase):
     def expr(self):
-        return job_if_expression(job_blocks(workflow_text())
-                                 ["full-regression"])
+        return job_if_expression(
+            mapping_children(workflow_text(), "jobs")["full-regression"])
 
     def test_runs_on_merge_group_even_when_the_gate_skips(self):
         self.assertTrue(evaluate_if(self.expr(), "merge_group", "success",

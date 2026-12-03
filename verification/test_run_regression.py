@@ -21,6 +21,8 @@ import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import regression_cases as rc  # noqa: E402
+import regression_summary as rs  # noqa: E402
 import run_regression as rr  # noqa: E402
 import klt_helper  # noqa: E402  # AC: imports with no klayout installed and no stub
 
@@ -102,23 +104,39 @@ DRAWN_CONTROLS = [
 ]
 
 
-class RunRegressionTest(unittest.TestCase):
+def scratch_dir(test):
+    directory = tempfile.TemporaryDirectory()
+    test.addCleanup(directory.cleanup)
+    return Path(directory.name)
+
+
+class RegressionCheckout(unittest.TestCase):
+    """A private checkout containing the pinned GDS and CDL used by the harness."""
+
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
-        self._saved = (rr.HERE, rr.REPO)
-        rr.HERE, rr.REPO = self.tmp / "verification", self.tmp
-        (rr.HERE / ".pdk" / "lambdapdk-1").mkdir(parents=True)
+        self.tmp = scratch_dir(self)
+        paths = unittest.mock.patch.multiple(rr, HERE=self.tmp / "verification", REPO=self.tmp)
+        paths.start()
+        self.addCleanup(paths.stop)
+        self.pdk_dir = rr.HERE / ".pdk" / "lambdapdk-1"
+        self.pdk_dir.mkdir(parents=True)
         files = {}
         for key, name, data in (("gds", "l.gds.gz", b"gds"), ("cdl", "l.cdl", CDL.encode())):
-            (rr.HERE / ".pdk" / "lambdapdk-1" / name).write_bytes(data)
+            (self.pdk_dir / name).write_bytes(data)
             files[key] = {"member": f"top/{name}", "sha256": hashlib.sha256(data).hexdigest()}
+        self.pdk = {"name": "t", "version": "1", "asap7_release": "r",
+                    "tarball_sha256": "x", "files": files}
+
+
+class RunRegressionTest(RegressionCheckout):
+    def setUp(self):
+        super().setUp()
         for sub, name, data in (("layout", "D.gds", b"drawn-gds"), ("design", "D.cdl", CDL.replace("INVx1_X", "INVx1_D").encode()),
                                 ("design", "draw_D.py", b"# script")):
             (self.tmp / sub).mkdir(exist_ok=True)
             (self.tmp / sub / name).write_bytes(data)
         self.cfg = {
-            "pdk": {"name": "t", "version": "1", "asap7_release": "r",
-                    "tarball_sha256": "x", "files": files},
+            "pdk": self.pdk,
             "lvs_options": {},
             "cells": [
                 {"name": "INVx1_X", "source": "shipped", "gds": "gds", "cdl": "cdl"},
@@ -130,9 +148,6 @@ class RunRegressionTest(unittest.TestCase):
                 {"id": "ctl-lvs", "kind": "lvs_nfin", "base_cell": "INVx1_X", "nfin_delta": 1},
             ],
         }
-
-    def tearDown(self):
-        rr.HERE, rr.REPO = self._saved
 
     def go(self, klt, cfg=None, record_id="r1", extra=()):
         cells = self.tmp / "cells.json"
@@ -268,7 +283,7 @@ class RunRegressionTest(unittest.TestCase):
         cfg = {"cells": [{"name": "INVx1_D", "source": "drawn", "cdl": "c"}, {"name": "TAP_D", "source": "drawn", "cdl": None},
                          {"name": "INVx1_X", "source": "shipped", "cdl": "cdl"}],
                "controls": [{"id": "lvs", "kind": "lvs_each_drawn", "variants": ["nfin+1", "netswap"]}]}
-        ids = [c["id"] for c in rr.expand_controls(cfg)]
+        ids = [c["id"] for c in rc.expand_controls(cfg)]
         self.assertEqual(ids, ["lvs-nfin+1-INVx1", "lvs-netswap-INVx1"])
 
     def test_library_cdl_instantiates_each_cell_with_private_signal_nets(self):
@@ -328,16 +343,28 @@ class RunRegressionTest(unittest.TestCase):
         return next(c for c in self.manifest(record_id)["cells"] if c["cell"] == "INVx1_D")
 
     def test_abutment_cases_cover_spec_case_1_and_3(self):
-        cases = dict(rr.abutment_cases("C", "N"))
+        cases = dict(rc.abutment_cases("C", "N"))
         self.assertEqual(len(cases), 1 + 4 * 2 * 2)
         self.assertEqual(cases["case1-row"], [[("N", "R0"), ("C", "R0"), ("N", "R0")]])
-        for o in rr.ORIENTS:
+        for o in rc.ORIENTS:
             for var in ("inv", "self"):
                 self.assertIn(f"case3-{o}-{var}-above", cases)
                 self.assertIn(f"case3-{o}-{var}-below", cases)
 
+    def test_self_row_is_three_r0_copies(self):
+        self.assertEqual(rc.self_row("C"), [[("C", "R0"), ("C", "R0"), ("C", "R0")]])
+
+    def test_abutment_cases_self_row_follows_case1_row_only_on_request(self):
+        default = rc.abutment_cases("C", "N")
+        self.assertEqual(len(default), 1 + 4 * 2 * 2)  # the list the merged stream holds: no self row
+        self.assertNotIn("case1-self-row", dict(default))
+        with_self = rc.abutment_cases("C", "N", with_self_row=True)
+        self.assertEqual(with_self[0][0], "case1-row")
+        self.assertEqual(with_self[1], ("case1-self-row", [[("C", "R0"), ("C", "R0"), ("C", "R0")]]))
+        self.assertEqual(with_self[2:], default[1:])
+
     def test_abutment_rows_stack_in_opposite_families(self):
-        cases = dict(rr.abutment_cases("C", "N"))
+        cases = dict(rc.abutment_cases("C", "N"))
         flipped = {"MX", "R180"}
         for cid, rows in cases.items():
             if not cid.startswith("case3"):
@@ -352,17 +379,17 @@ class RunRegressionTest(unittest.TestCase):
         self.assertEqual(cases["case3-MY-self-below"][1], [("N", "R0"), ("C", "MY"), ("N", "R0")])
 
     def test_pair_and_end_rows_cover_spec_case_2_and_4(self):
-        rows, ids = rr.pair_rows("A", ["A", "B", "T"], "N")
+        rows, ids = rc.pair_rows("A", ["A", "B", "T"], "N")
         self.assertEqual([r for r in rows if r], [[("N", "R0"), ("A", "R0"), (b, "R0"), ("N", "R0")] for b in ("A", "B", "T")])
         self.assertEqual([i for i in ids if i], ["A", "B", "T"])
         self.assertTrue(all(not r for r, i in zip(rows, ids) if i is None))  # rows are set off by an empty row
-        rows, ids = rr.end_rows("C", "T")
+        rows, ids = rc.end_rows("C", "T")
         self.assertEqual([r for r in rows if r], [[("T", "R0"), ("C", "R0"), ("T", "R0")], [("T", "R0"), ("C", "R0")], [("C", "R0"), ("T", "R0")]])
         self.assertEqual([i for i in ids if i], ["tap-both", "tap-left", "tap-right"])
 
     def test_merged_rows_hold_every_ordered_pair_once(self):
         names = ["A", "B", "T"]
-        rows, labels = rr.merged_rows(names, "N", "T")
+        rows, labels = rc.merged_rows(names, "N", "T")
         pairs = {l for l in labels if l and "/case2-pair/" in l}
         self.assertEqual(pairs, {f"{a}/case2-pair/{b}" for a in names for b in names})
         self.assertEqual(len(rows), len(labels))
@@ -372,11 +399,11 @@ class RunRegressionTest(unittest.TestCase):
     def test_violating_rows_maps_marker_boxes_to_cases(self):
         labels = ["A/case1-row", None, "A/case4-tap-left"]
         env = {"violations": [{"bbox": {"left": 0, "bottom": 2200, "right": 10, "top": 2300}}]}
-        self.assertEqual(rr.violating_rows(env, labels), ["A/case4-tap-left"])
-        self.assertEqual(rr.violating_rows({"violations": []}, labels), [])
+        self.assertEqual(rc.violating_rows(env, labels), ["A/case4-tap-left"])
+        self.assertEqual(rc.violating_rows({"violations": []}, labels), [])
 
     def test_family_coverage_lists_a_family_no_control_fires(self):
-        cov = rr.family_coverage({"spec_rule_families": ["FIN", "M1", "V1"]}, ["FIN.W.1", "M1.S.1", "M1.W.1"])
+        cov = rc.family_coverage({"spec_rule_families": ["FIN", "M1", "V1"]}, ["FIN.W.1", "M1.S.1", "M1.W.1"])
         self.assertEqual(cov["families"]["M1"], ["M1.S.1", "M1.W.1"])
         self.assertEqual(cov["families_without_control"], ["V1"])
 
@@ -520,6 +547,10 @@ class RunRegressionTest(unittest.TestCase):
         klt = self.StandaloneFail(bad_case="case1-self-row")
         self.assertEqual(self.go(klt, self.filler_cfg()), 1)
         self.assertEqual(self.filler_row()["drc"], "FAIL standalone / FAIL abutted")
+        control = next(c for c in self.manifest()["controls"] if c["id"] == "ctl-fill")
+        self.assertEqual(control["observed"], {"status": "violations", "rule_counts": {"M1.S.2": 1}})
+        self.assertTrue(control["fires_on_clean_cell"])
+        self.assertEqual(control["result"], "MISSED")
 
     def test_other_shipped_cells_keep_their_verdicts(self):
         self.assertEqual(self.go(self.StandaloneFail(), self.filler_cfg()), 0)
@@ -533,8 +564,13 @@ class RunRegressionTest(unittest.TestCase):
         self.assertEqual(self.go(self.StandaloneFail(), cfg), 1)
 
     def test_abutted_control_caught_and_missed(self):
-        self.assertEqual(self.go(self.StandaloneFail(), self.filler_cfg()), 0)
+        klt = self.StandaloneFail()
+        self.assertEqual(self.go(klt, self.filler_cfg()), 0)
         self.assertEqual({c["id"]: c["result"] for c in self.manifest()["controls"]}["ctl-fill"], "CAUGHT")
+        three_r0 = [[("FILL_X", "R0"), ("FILL_X", "R0"), ("FILL_X", "R0")]]
+        placed = {n: r for _l, r, n in klt.placed}
+        self.assertEqual(placed["FILL_X.case1-self-row.gds"], three_r0)  # the clean case
+        self.assertEqual(placed["FILL_X.ctl-fill.placed.gds"], three_r0)  # the injected copy, same row
         self.assertEqual(self.go(self.StandaloneFail(control_drc="clean"), self.filler_cfg(), "r2"), 1)
         self.assertEqual({c["id"]: c["result"] for c in self.manifest("r2")["controls"]}["ctl-fill"], "MISSED")
 
@@ -598,13 +634,17 @@ class RunRegressionTest(unittest.TestCase):
         self.assertIn("`n/a`", (rr.HERE / "records" / "r1" / "summary.md").read_text())
 
     def test_drawn_cell_with_abutment_verdict_runs_its_cases_once(self):
-        self.assertEqual(self.go(FakeKlt(), self.fill_cfg(verdict=True)), 0)
+        klt = FakeKlt()
+        self.assertEqual(self.go(klt, self.fill_cfg(verdict=True)), 0)
         row = next(c for c in self.manifest()["cells"] if c["cell"] == "FILL_D")
         ids = [c["id"] for c in row["cases"]]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual(ids.count("case5-grid"), 1)
         self.assertEqual(row["drc"], "PASS standalone / PASS abutted")
         self.assertEqual(len(row["cases"]), 1 + 1 + 16 + 1)
+        self.assertEqual(ids[:2], ["case1-row", "case1-self-row"])  # the self row follows case1-row
+        self.assertEqual({n: r for _l, r, n in klt.placed}["FILL_D.case1-self-row.gds"],
+                         [[("FILL_D", "R0"), ("FILL_D", "R0"), ("FILL_D", "R0")]])
 
     def test_drawn_cell_without_cdl_and_without_reason_is_setup_error(self):
         cfg = self.fill_cfg()
@@ -631,9 +671,11 @@ class HashCheckingKlt(FakeKlt):
         self.checked = []
 
     def place(self, libs, rows, out, top="CASE_TOP", rail_labels=False):
-        # Derived from the sources it abuts, so a changed committed GDS propagates
-        # into every regenerated stream that contains it. Relative lib paths
-        # resolve against the checkout, like the harness's own cwd convention.
+        # Derived from the sources it abuts and the rows it places them in, as
+        # the real stream is, so a changed committed GDS -- or a changed
+        # placement -- propagates into every regenerated stream that carries it.
+        # Relative lib paths resolve against the checkout, like the harness's
+        # own cwd convention.
         self.placed.append((libs, rows, Path(out).name))
 
         def blob(path):
@@ -641,7 +683,7 @@ class HashCheckingKlt(FakeKlt):
             return (p if p.is_absolute() else rr.REPO / p).read_bytes()
 
         data = b"".join(blob(p) for p in sorted(set(map(str, libs.values()))))
-        Path(out).write_bytes(b"placed:%s:%s" % (top.encode(), data))
+        Path(out).write_bytes(b"placed:%s:%s:%s" % (top.encode(), json.dumps(rows).encode(), data))
 
     def check(self, cmd, envelope):
         env = json.loads(Path(envelope).read_text())
@@ -656,32 +698,26 @@ class HashCheckingKlt(FakeKlt):
         return 3 if bad else 0
 
 
-class VerifyTest(unittest.TestCase):
+class VerifyTest(RegressionCheckout):
     """`verify()`: regenerate the derived inputs a record names, then re-check every envelope."""
 
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
-        self._saved = (rr.HERE, rr.REPO)
-        rr.HERE, rr.REPO = self.tmp / "verification", self.tmp
-        self.pdk_dir = rr.HERE / ".pdk" / "lambdapdk-1"
-        self.pdk_dir.mkdir(parents=True)
-        files = {}
-        for key, name, data in (("gds", "l.gds.gz", b"gds"), ("cdl", "l.cdl", CDL.encode())):
-            (self.pdk_dir / name).write_bytes(data)
-            files[key] = {"member": f"top/{name}", "sha256": hashlib.sha256(data).hexdigest()}
+        super().setUp()
         (self.tmp / "layout").mkdir()
         (self.tmp / "design").mkdir()
         (self.tmp / "layout" / "INV.gds").write_bytes(b"inv-gds")
         (self.tmp / "layout" / "TAPD.gds").write_bytes(b"tap-gds")
         (self.tmp / "design" / "INV.cdl").write_text(CDL.replace("INVx1_X", "INV"))
+        for script in ("draw_INV.py", "draw_TAPD.py"):  # run() checks every drawn cell's files, --only or not
+            (self.tmp / "design" / script).write_text("# drawn\n")
         self.cfg = {
-            "pdk": {"name": "t", "version": "1", "asap7_release": "r",
-                    "tarball_sha256": "x", "files": files},
+            "pdk": self.pdk,
             "lvs_options": {},
             "library_neighbour": "INV", "library_tap": "TAPD",
             "cells": [
                 {"name": "INV", "source": "drawn", "gds": "layout/INV.gds", "cdl": "design/INV.cdl", "script": "design/draw_INV.py"},
-                {"name": "TAPD", "source": "drawn", "gds": "layout/TAPD.gds", "cdl": None, "lvs_na": "no devices"},
+                {"name": "TAPD", "source": "drawn", "gds": "layout/TAPD.gds", "cdl": None, "lvs_na": "no devices",
+                 "script": "design/draw_TAPD.py"},
                 {"name": "SHIPPED", "source": "shipped", "gds": "gds", "cdl": "cdl"},
                 {"name": "SHIPPEDV", "source": "shipped", "gds": "gds", "cdl": "cdl",
                  "abutment_verdict": {"decision": "0007", "neighbour": "INV"}},
@@ -690,13 +726,12 @@ class VerifyTest(unittest.TestCase):
                 {"id": "lvs-each", "kind": "lvs_each_drawn", "variants": ["netswap"]},
                 {"id": "ctl-drc", "kind": "drc_inject_box", "base_cell": "INV", "layer": [1, 0],
                  "box_dbu": [0, 0, 1, 1], "expect_rule": "M1.S.2"},
+                {"id": "ctl-abut", "kind": "drc_abutted", "base_cell": "SHIPPEDV", "layer": [1, 0],
+                 "box_dbu": [0, 0, 1, 1], "expect_rule": "M1.S.2"},
             ],
         }
         self.record = rr.HERE / "records" / "r1"
         self.record.mkdir(parents=True)
-
-    def tearDown(self):
-        rr.HERE, rr.REPO = self._saved
 
     def write_cells(self):
         cells = self.tmp / "cells.json"
@@ -743,6 +778,14 @@ class VerifyTest(unittest.TestCase):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             rc = rr.main(["--cells", str(cells), "--verify", str(self.record)], klt=klt)
         return rc, out.getvalue(), err.getvalue()
+
+    def live(self, klt, record_id="live"):
+        """`run()` on SHIPPEDV and its control only: the live placement a record's envelopes hash."""
+        cells = self.write_cells()
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = rr.main(["--cells", str(cells), "--record-id", record_id, "--only", "SHIPPEDV"], klt=klt)
+        return rc
 
     def test_passes_when_every_hash_matches_and_regen_is_annotated(self):
         klt = HashCheckingKlt()
@@ -814,7 +857,58 @@ class VerifyTest(unittest.TestCase):
         rc, out, _err = self.go(klt)
         self.assertEqual(rc, 0)
         self.assertIn("[regen verification/.work/SHIPPEDV.case1-self-row.gds]", out)
-        self.assertTrue(any("SHIPPEDV.case1-self-row" in n for _l, _r, n in klt.placed))
+        self.assertEqual({n: r for _l, r, n in klt.placed}["SHIPPEDV.case1-self-row.gds"],
+                         [[("SHIPPEDV", "R0"), ("SHIPPEDV", "R0"), ("SHIPPEDV", "R0")]])
+
+    def test_abutted_control_replay_extracts_before_placing_the_same_row(self):
+        """The injected copy is extracted first, then placed in the row the clean self row uses."""
+        klt = HashCheckingKlt()
+        cells = self.write_cells()
+        plan = rr.derived_plan(klt, rr.load_cells(cells), rr.pdk_paths(self.cfg, rr.HERE / ".pdk"))
+        (rr.HERE / ".work").mkdir(exist_ok=True)
+        order = []
+        orig = {"extract": klt.extract, "place": klt.place}
+
+        def spy(name):
+            def call(*a, **kw):
+                order.append(name)
+                return orig[name](*a, **kw)
+            return call
+
+        klt.extract, klt.place = spy("extract"), spy("place")
+        plan["verification/.work/SHIPPEDV.ctl-abut.placed.gds"]()
+        self.assertEqual(order, ["extract", "place"])
+        self.assertEqual(klt.injects, [{"layer": [1, 0], "box": [0, 0, 1, 1]}])
+        self.assertEqual({n: r for _l, r, n in klt.placed}["SHIPPEDV.ctl-abut.placed.gds"],
+                         [[("SHIPPEDV", "R0"), ("SHIPPEDV", "R0"), ("SHIPPEDV", "R0")]])
+
+    def test_self_row_streams_replay_to_the_hash_the_run_recorded(self):
+        """`--verify` rebuilds the self-row streams a `run()` hashed: the clean case and the control's placed copy."""
+        streams = ("SHIPPEDV.case1-self-row.gds", "SHIPPEDV.ctl-abut.placed.gds")
+        three_r0 = [[("SHIPPEDV", "R0"), ("SHIPPEDV", "R0"), ("SHIPPEDV", "R0")]]
+        klt = HashCheckingKlt()
+        self.assertEqual(self.live(klt), 0)
+        placed = {n: r for _l, r, n in klt.placed}
+        for s in streams:
+            self.assertEqual(placed[s], three_r0)
+        self.envelope("SHIPPEDV/cases/case1-self-row/drc.json", [f"verification/.work/{streams[0]}"])
+        self.envelope("controls/ctl-abut/drc.json", [f"verification/.work/{streams[1]}"])
+        shutil.rmtree(rr.HERE / ".work")  # a fresh clone: only the record's hashes remain
+        klt.placed.clear()
+        code, out, _err = self.go(klt)
+        self.assertEqual(code, 0)
+        replayed = {n: r for _l, r, n in klt.placed}
+        for s in streams:
+            self.assertEqual(replayed[s], three_r0)
+            self.assertIn(f"[regen verification/.work/{s}]", out)
+        # negative control: a replay that rebuilds a different row must drift, or the match above is vacuous
+        shutil.rmtree(rr.HERE / ".work")
+        with unittest.mock.patch.object(rc, "self_row", lambda cell: [[(cell, "R0"), (cell, "R0")]]):
+            code, out, _err = self.go(klt)
+        self.assertEqual(code, 1)
+        self.assertEqual(out.count("DRIFT"), 2)
+        self.assertIn("records/r1/SHIPPEDV/cases/case1-self-row/drc.json", out)
+        self.assertIn("records/r1/controls/ctl-abut/drc.json", out)
 
     def test_empty_record_reports_and_exits_zero(self):
         rc, out, _err = self.go(HashCheckingKlt())
@@ -862,7 +956,7 @@ class KltHelperDeterminismTest(unittest.TestCase):
         except ImportError:
             self.skipTest("klayout.db not importable; run under klt's interpreter or CI")
         import klayout.db as db
-        tmp = Path(tempfile.mkdtemp())
+        tmp = scratch_dir(self)
         src = tmp / "cell.gds"
         lay = db.Layout()
         lay.dbu = 0.00025
@@ -934,7 +1028,7 @@ class InjectBoxTest(unittest.TestCase):
         return run_klt_helper(place_db({"CELL": (100, 200)}), argv).boxes
 
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self.tmp = scratch_dir(self)
         self.out = self.tmp / "out.gds"
 
     def test_helper_inserts_the_single_box(self):
@@ -1122,7 +1216,7 @@ class HelperPlaceTest(unittest.TestCase):
         return out, run_klt_helper(stub, ["place", json.dumps(spec), str(out)])
 
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self.tmp = scratch_dir(self)
 
     def test_row_advances_x_by_cell_width(self):
         _, res = self.run_place(place_db({"A": (100, 200), "B": (40, 200)}),
@@ -1189,6 +1283,31 @@ class HelperPlaceTest(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm:
             self.run_place(stub, [[["A", "R0"]], [["B", "R0"]]])
         self.assertIn("cells in a stack must share one height: B", str(cm.exception))
+
+
+class ModuleBoundaryTest(unittest.TestCase):
+    """Module boundary after the #285/#288/#298 split."""
+
+    PURE_HELPERS = (
+        "ORIENTS", "FLIPPED", "LIBRARY_TOP", "LIBRARY_OPTIONS",
+        "abutment_cases", "self_row", "pair_rows", "end_rows", "merged_rows",
+        "violating_rows", "drc_observed", "family_coverage", "expand_controls",
+        "env_input_paths", "is_derived_input",
+    )
+    HOST_WRAPPERS = (
+        "run_drc_case", "run_library_cases", "cell_files", "run_abutment_cases",
+        "run_merged", "library_cdl", "write_library_streams", "run_library",
+        "derived_plan", "verify",
+    )
+
+    def test_pure_helpers_are_not_re_exported_on_run_regression(self):
+        leaked = [name for name in self.PURE_HELPERS if hasattr(rr, name)]
+        self.assertEqual(leaked, [])
+
+    def test_host_wrappers_and_q_re_export_remain_on_run_regression(self):
+        self.assertIs(rr.q, rs.q)
+        for name in self.HOST_WRAPPERS:
+            self.assertTrue(callable(getattr(rr, name, None)), name)
 
 
 if __name__ == "__main__":

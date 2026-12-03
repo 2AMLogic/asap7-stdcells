@@ -8,8 +8,8 @@ Reads `<out>/<cell>.request/report.json` for every request of the sweep (the
                  arc delay, the timing margin (budget - worst delay) and the
                  batch job id; plus the negative-control verdict
   summary.md     the same as a table
-  <cell>.report.json   klt's report, host paths normalised
-                       (see verification/normalize_paths.py)
+  <cell>.report.json   klt's raw report, copied unchanged; common.sh normalises
+                       its host paths afterwards (verification/normalize_paths.py)
 
 The verdicts are klt's own (measurement limits in each request); this script
 only reduces them. Margin is `budget - worst tpd`, the budget being the
@@ -19,6 +19,10 @@ control passes proves nothing. The timing control (`INVx1_slow`, a chain of the
 drawn INVx1) is the same check for the `tpd_*` limit: it is flagged when at
 least one corner fails a `tpd_*` and no corner fails a `lvl_*`; otherwise
 `timing_finding` says why (no delay over budget, a level failed, or no control).
+
+The report-level helpers (report_header, reduce_delays, load_reports, fmt_ps,
+write_outputs) are shared with summarize_seq.py, the sequential half of the
+sweep, as make_requests.sim_request is shared by both generators.
 
 usage: summarize.py <klt-sim-out-dir> <records-dir>
 """
@@ -55,43 +59,78 @@ def cell_name(report_dir):
     return report_dir.name[: -len(".request")]
 
 
-def reduce_report(report):
-    """Per-corner rows of one klt report."""
+def report_header(report):
+    """(job_id, delay budget) of one klt report: the batch job it ran as, and the
+    `limits.max` its request put on every `tpd_*` measurement (decision 0011)."""
+    remote = (report.get("environment") or {}).get("remote") or {}
     budget = None
     for m in report.get("measurements", []):
         if m["name"].startswith("tpd_") and "max" in (m.get("limits") or {}):
             budget = m["limits"]["max"]
-    remote = (report.get("environment") or {}).get("remote") or {}
+    return remote.get("job_id"), budget
+
+
+def reduce_delays(ms, budget):
+    """The `tpd_*` measurements of one corner, reduced to (how many carry a value,
+    which fail their limit, the worst, budget - worst); the margin is None when
+    there is no budget or no delay."""
+    tpd = [m for m in ms if m["name"].startswith("tpd_") and m.get("value") is not None]
+    worst = max((m["value"] for m in tpd), default=None)
+    return (len(tpd), sorted(m["name"] for m in tpd if m["status"] != "pass"), worst,
+            (budget - worst) if (budget is not None and worst is not None) else None)
+
+
+def load_reports(out_dir, rec_dir):
+    """Yield (cell, klt report) for every `<cell>.request/report.json` under out_dir,
+    copying each report to `<rec_dir>/<cell>.report.json` first."""
+    for d in sorted(out_dir.glob("*.request")):
+        rp = d / "report.json"
+        if rp.is_file():
+            report = json.loads(rp.read_text())
+            name = cell_name(d)
+            (rec_dir / f"{name}.report.json").write_text(json.dumps(report, indent=1) + "\n")
+            yield name, report
+
+
+def fmt_ps(seconds):
+    """A delay in seconds as a picosecond table cell; empty for None."""
+    return "" if seconds is None else f"{seconds * 1e12:.2f}"
+
+
+def write_outputs(rec_dir, summary, md_lines):
+    """Write summary.json and summary.md under rec_dir, and print the table."""
+    (rec_dir / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (rec_dir / "summary.md").write_text("\n".join(md_lines) + "\n")
+    print("\n".join(md_lines))
+
+
+def reduce_report(report):
+    """Per-corner rows of one klt report."""
+    job_id, budget = report_header(report)
     rows = []
     for c in report["corners"]:
         ms = c["measurements"]
         lvl = [m for m in ms if m["name"].startswith("lvl_")]
-        tpd = [m for m in ms if m["name"].startswith("tpd_") and m.get("value") is not None]
-        worst = max((m["value"] for m in tpd), default=None)
+        measured, over, worst, margin = reduce_delays(ms, budget)
         rows.append({
             "corner": c["corner_id"],
             "status": c["status"],
             "levels_checked": len(lvl),
             "levels_failed": sorted(m["name"] for m in lvl if m["status"] != "pass"),
-            "arcs_measured": len(tpd),
-            "arcs_over_budget": sorted(m["name"] for m in tpd if m["status"] != "pass"),
+            "arcs_measured": measured,
+            "arcs_over_budget": over,
             "worst_arc_delay_s": worst,
-            "margin_s": (budget - worst) if (budget is not None and worst is not None) else None,
+            "margin_s": margin,
         })
-    return {"status": report["status"], "job_id": remote.get("job_id"),
-            "budget_s": budget, "corners": rows}
+    return {"status": report["status"], "job_id": job_id, "budget_s": budget, "corners": rows}
 
 
 def main(argv):
     out, rec = Path(argv[0]), Path(argv[1])
     rec.mkdir(parents=True, exist_ok=True)
     cells = {}
-    for d in sorted(out.glob("*.request")):
-        rp = d / "report.json"
-        if rp.is_file():
-            report = json.loads(rp.read_text())
-            cells[cell_name(d)] = reduce_report(report)
-            (rec / f"{cell_name(d)}.report.json").write_text(json.dumps(report, indent=1) + "\n")
+    for name, report in load_reports(out, rec):
+        cells[name] = reduce_report(report)
     nc = cells.get(NEGCTL)
     flagged = bool(nc) and all(
         NEGCTL_EXPECTED_FAIL in row["levels_failed"] for row in nc["corners"]
@@ -114,20 +153,16 @@ def main(argv):
             "negative control not flagged at every corner: the sweep proves nothing"
         ),
     }
-    (rec / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     lines = ["| cell | corner | verdict | levels failed | arcs | worst delay (ps) | margin (ps) | job |",
              "|---|---|---|---|---|---|---|---|"]
     for name, v in cells.items():
         for row in v["corners"]:
-            w, m = row["worst_arc_delay_s"], row["margin_s"]
             lines.append(
                 f"| {name} | {row['corner']} | {row['status']} | {len(row['levels_failed'])}"
                 f"/{row['levels_checked']} | {row['arcs_measured']} | "
-                f"{'' if w is None else f'{w * 1e12:.2f}'} | "
-                f"{'' if m is None else f'{m * 1e12:.2f}'} | {v['job_id']} |"
+                f"{fmt_ps(row['worst_arc_delay_s'])} | {fmt_ps(row['margin_s'])} | {v['job_id']} |"
             )
-    (rec / "summary.md").write_text("\n".join(lines) + "\n")
-    print("\n".join(lines))
+    write_outputs(rec, summary, lines)
     print("negative control flagged at every corner:", flagged)
     print("timing control flagged (tpd_* over budget, levels intact):", tc["flagged"],
           f"-- over budget at {tc['corners_over_budget'] or 'no corner'}")
