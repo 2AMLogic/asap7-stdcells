@@ -25,6 +25,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import make_item5_envelope as env5  # noqa: E402
 import make_requests as mr  # noqa: E402
@@ -32,6 +33,7 @@ import make_seq_requests as msq  # noqa: E402
 import summarize as sm  # noqa: E402
 import summarize_seq as ss  # noqa: E402
 from liberty_budget import decode_table, table_value  # noqa: E402
+from stub_klt import StubKlt  # noqa: E402
 
 RECORDS = sorted((HERE / "records").glob("*/run"))
 SEQ_RECORDS = sorted((HERE / "records").glob("seq-*"))
@@ -426,49 +428,13 @@ class SeqRecordsTest(unittest.TestCase):
                         == e["provenance"]["input"]["content_hash"])
 
 
-class FakeKlt:
-    """Stand-ins for the two klayout_tools entry points the generators import.
-
-    Both `main()`s are the code under test here, so they must actually run —
-    but neither klt, the PDK nor a drawn GDS is available to this self-check.
-    The adapters are replaced with identity functions and `run_extract` writes
-    a fixed netlist, which is sound for this comparison: the extracted netlist
-    reaches only the testbench text (`Xdut`'s node list), never the request
-    envelope. It still has to carry a `.SUBCKT` port list and one nmos and one
-    pmos instance, because the negative-control rewrites are applied to it
-    (`comb_netlist` / `seq_netlist` below).
-    """
-
-    def __init__(self, netlist_for):
-        self.netlist_for = netlist_for
-
-    def install(self, test):
-        import types
-        pkg = types.ModuleType("klayout_tools")
-        pkg.asap7_bsimcmg = types.ModuleType("klayout_tools.asap7_bsimcmg")
-        pkg.asap7_bsimcmg.adapt_model_cards = lambda text: text
-        pkg.asap7_bsimcmg.corner_library = lambda sections: "* corner library\n"
-        pkg.asap7_bsimcmg.adapt_extracted_netlist = lambda text: text
-        pkg.extract = types.ModuleType("klayout_tools.extract")
-        pkg.extract.run_extract = self.run_extract
-        for name, mod in (("klayout_tools", pkg),
-                          ("klayout_tools.extract", pkg.extract),
-                          ("klayout_tools.asap7_bsimcmg", pkg.asap7_bsimcmg)):
-            saved = sys.modules.get(name)
-            sys.modules[name] = mod
-            test.addCleanup(lambda n=name, s=saved: sys.modules.__setitem__(n, s)
-                            if s is not None else sys.modules.pop(n, None))
-
-    def run_extract(self, gds, deck, output=None, top=None):
-        Path(output).write_text(self.netlist_for(Path(gds).stem.replace("_A7S_75t_R", ""), top))
-
-    def cards(self, tmp):
-        """The three hspice model-card files main() reads, one per corner."""
-        d = Path(tmp) / "cards"
-        d.mkdir()
-        for proc, _, _ in mr.CORNERS:
-            (d / f"7nm_{proc.upper()}_160803.pm").write_text(f"* {proc} cards\n")
-        return d
+def write_model_cards(tmp):
+    """The three hspice model-card files main() reads, one per corner."""
+    cards = Path(tmp) / "cards"
+    cards.mkdir()
+    for proc, _, _ in mr.CORNERS:
+        (cards / f"7nm_{proc.upper()}_160803.pm").write_text(f"* {proc} cards\n")
+    return cards
 
 
 def comb_netlist(base, top):
@@ -496,9 +462,6 @@ def seq_netlist(base, top):
             ".ENDS\n")
 
 
-COMB_KLT, SEQ_KLT = FakeKlt(comb_netlist), FakeKlt(seq_netlist)
-
-
 class RequestEnvelopeTest(unittest.TestCase):
     """The one `klt sim` request envelope both halves of item 5 build.
 
@@ -519,13 +482,18 @@ class RequestEnvelopeTest(unittest.TestCase):
     """
     OSDI = "scratch/sim/osdi/bsimcmg.osdi"
 
-    def generate(self, half, klt, *extra):
+    def generate(self, half, netlist_for, *extra):
         """Run `half.main()` under the klt stand-ins and return the request bytes by tag."""
-        klt.install(self)
+
+        def extract_netlist(gds, top):
+            base = Path(gds).stem.removesuffix("_A7S_75t_R")
+            return netlist_for(base, top)
+
+        StubKlt(extract_netlist).install(self)
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp, True)
         work = Path(tmp) / "run"
-        argv = [str(Path(tmp) / "layout"), str(klt.cards(tmp)), self.OSDI, str(work),
+        argv = [str(Path(tmp) / "layout"), str(write_model_cards(tmp)), self.OSDI, str(work),
                 *extra]
         with contextlib.redirect_stdout(io.StringIO()):
             half.main(argv)
@@ -533,7 +501,7 @@ class RequestEnvelopeTest(unittest.TestCase):
                 for p in work.glob("*.request.json")}
 
     def test_regenerates_every_committed_request_byte_for_byte(self):
-        got = {"comb": self.generate(mr, COMB_KLT), "seq": self.generate(msq, SEQ_KLT)}
+        got = {"comb": self.generate(mr, comb_netlist), "seq": self.generate(msq, seq_netlist)}
         n = 0
         for half, recs in (("comb", RECORDS), ("seq", SEQ_RECORDS)):
             for rec in recs:
@@ -546,8 +514,8 @@ class RequestEnvelopeTest(unittest.TestCase):
         self.assertGreater(n, 0, "no committed *.request.json to compare against")
 
     def test_each_half_keeps_its_own_timeout_and_key_order(self):
-        comb = {k: json.loads(v) for k, v in self.generate(mr, COMB_KLT, "INVx1").items()}
-        seq = {k: json.loads(v) for k, v in self.generate(msq, SEQ_KLT, "DHLx1").items()}
+        comb = {k: json.loads(v) for k, v in self.generate(mr, comb_netlist, "INVx1").items()}
+        seq = {k: json.loads(v) for k, v in self.generate(msq, seq_netlist, "DHLx1").items()}
         for req in comb.values():  # decision 0011's key order
             self.assertEqual(req["options"]["timeout_s"], 600)
             self.assertEqual(list(req), ["netlist", "engine", "models", "corners", "exclude",
@@ -577,14 +545,14 @@ class RequestEnvelopeTest(unittest.TestCase):
         self.assertEqual(comb["options"], seq["options"])  # only the timeout differs
 
     def test_tie_cell_request_has_no_stimulus(self):
-        comb = self.generate(mr, COMB_KLT, "TIEHIx1", "INVx1")
+        comb = self.generate(mr, comb_netlist, "TIEHIx1", "INVx1")
         self.assertNotIn("stimulus", json.loads(comb["TIEHIx1"]))  # no inputs to drive
         self.assertIn("stimulus", json.loads(comb["INVx1"]))
 
     def test_single_corner_narrows_both_halves_and_drops_exclude(self):
         one = {"process": ["ss"], "supply_v": {mr.SUPPLY_KEY: [0.63]}, "temperature_c": [100]}
-        for half, klt, cell in ((mr, COMB_KLT, "INVx1"), (msq, SEQ_KLT, "DHLx1")):
-            for text in self.generate(half, klt, "--single-corner", "ss", cell).values():
+        for half, netlist_for, cell in ((mr, comb_netlist, "INVx1"), (msq, seq_netlist, "DHLx1")):
+            for text in self.generate(half, netlist_for, "--single-corner", "ss", cell).values():
                 req = json.loads(text)
                 self.assertEqual(req["corners"], one)
                 # a one-point matrix has no crossed axes, so nothing to exclude
