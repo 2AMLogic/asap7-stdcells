@@ -70,8 +70,8 @@ be clean with the chosen treatment.
 
 Library tag `A7S`; names are `<FUNC>x1_A7S_75t_R`. The `x1` drive is the unit
 drive: output-stage devices at the fin count of the shipped unit inverter
-(`INVx1` extracts to `NFIN=3` per device, `spec/bringup.md`), stacks widened
-only as far as the cell fits; per-cell fin counts are fixed in the cell's CDL
+(`INVx1` extracts to `NFIN=3` per device, `spec/bringup.md`), stacks not
+widened (decisions 0008 and 0014); per-cell fin counts are fixed in the cell's CDL
 under `design/` and are what LVS compares. Gates are listed with their
 function so the CDL and Liberty are unambiguous.
 
@@ -80,12 +80,18 @@ On the tested TT grid at matched 10/90 slew thresholds, the drawn `NAND2x1`
 falling delay was 1.02 to 1.80 times the published Liberty value. With both
 netlists probed at 20/80, its falling delay was 1.36 to 1.87 times that of
 the variant with six-fin series nMOS. Decision 0002's BSIM-CMG
-model-adaptation caveat applies to both comparisons.
+model-adaptation caveat applies to both comparisons. The Liberty ratio is
+across drive bins: the shipped `NAND2xp5` carries three fins on each series
+nMOS, the same as the drawn cell, and the shipped `x1` carries six. No ratio
+against the `xp5` bin has been measured.
 
 The same sizing rule covers `NAND3x1`, the series pMOS in `NOR2x1` and
 `NOR3x1`, and the stacks in AOI, OAI, `XOR2x1` and `XNOR2x1`. Their
-drawn-to-shipped delay ratios are unmeasured. The item-5 corner sweep checks
-their absolute delays. [Decision 0014](decisions/0014-nand2x1-series-stack-drive-convention.md)
+drawn-to-shipped delay ratios are unmeasured. The drawn `NAND3x1` nMOS and
+`NOR3x1` pMOS stacks match the shipped `NAND3xp33` and `NOR3xp33` series
+devices (three fins). The item-5 corner sweep checks absolute delays only; its
+90 ps budget is twice the worst shipped low-drive analogue and cannot bound a
+drive ratio below about 2×. [Decision 0014](decisions/0014-nand2x1-series-stack-drive-convention.md)
 records the shipped device sizes and the NAND2x1 tradeoff.
 
 | # | Cell | Function | Fallback set |

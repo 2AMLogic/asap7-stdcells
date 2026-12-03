@@ -91,6 +91,43 @@ six fins is not adopted.
    `NAND3x1` passes with worst delays of 18.33 ps (TT), 13.12 ps (FF) and
    27.86 ps (SS).
 
+   **What the item-5 budget does and does not bound.** The 90 ps budget is
+   twice the worst shipped low-drive analogue (`NOR3xp33`, 44.14 ps;
+   decision 0011 item 5). It is an absolute-delay check: it shows a drawn
+   cell is not grossly slow, and it cannot bound a drawn-to-shipped drive
+   ratio below roughly 2×. The deficit for the six cells above therefore
+   stays unmeasured, not bounded.
+
+### Nearer shipped bins
+
+The "published Liberty" ratios above divide by the shipped `NAND2x1`, a
+six-fin series-nMOS cell. The drive bin nearest the drawn sizing is lower.
+Item-5's analogue map (`verification/corners/reference_budget.py`) already
+pairs `NAND2x1` with `NAND2xp5`, `NAND3x1` with `NAND3xp33` and `NOR3x1` and
+`NOR2x1` with `NOR3xp33` and `NOR2xp33`. In the same pinned
+`asap7sc7p5t_28_R.cdl` (lambdapdk 0.2.17), the `nfin` counts are:
+
+| Shipped cell | Series stack | Other network | Drawn cell (all devices) |
+|---|---|---|---|
+| `NAND2xp5` | nMOS 3 | pMOS 2 | `NAND2x1`: 3 |
+| `NAND3xp33` | nMOS 3 | pMOS 2 | `NAND3x1`: 3 |
+| `NOR3xp33` | pMOS 3 | nMOS 2 | `NOR3x1`: 3 |
+
+So the drawn `NAND2x1` series nMOS equals the shipped `NAND2xp5` (three
+fins), and the drawn `NAND3x1` nMOS stack and `NOR3x1` pMOS stack equal the
+shipped `xp33` series devices. The drawn cells have equal or more fins on every
+device than these bins (the non-stack network has three fins against two). The
+1.02–1.80 and 1.36–1.87 figures are therefore across drive bins: they compare
+a three-fin cell with the shipped `x1` six-fin cell, and the drawn cell sits
+at the `xp5` bin. This repo has **not** run a probe against the `xp5` or `xp33`
+Liberty values, so no drawn-to-`xp5` delay ratio is claimed.
+
+This follows the pattern of `sg13g2-stdcells` `spec/0003-cell-delay-mismatch-spread.md`
+(at `8d3db53`), which ratified its drawn-versus-stock delay gap by first naming
+the nearer stock bin. The one difference here is scope: this record names the
+nearer bin from the pinned CDL but does not measure against it, so the
+ratio to the `xp5` bin stays open rather than ratified.
+
 ## Consequences
 
 - No layout, CDL or `design/` change; the existing DRC, LVS and abutment
