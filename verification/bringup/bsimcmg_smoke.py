@@ -12,20 +12,19 @@ import json
 import sys
 from pathlib import Path
 
-from klayout_tools import asap7_bsimcmg
-from klayout_tools.extract import run_extract
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import bsimcmg_env as env  # noqa: E402
 
 gds, pm, osdi, work = sys.argv[1:5]
 work = Path(work)
 work.mkdir(parents=True, exist_ok=True)
 cell = "INVx1_ASAP7_75t_R"
-spice = work / "inv.spice"
-run_extract(gds, "asap7", output=str(spice), top=cell)
+# No well tie (tie_well=False): the recorded bring-up run (spec/bringup.md)
+# simulated the shipped INVx1 as extracted, so its deck must not change.
 (work / "inv.osdi.spice").write_text(
-    asap7_bsimcmg.adapt_extracted_netlist(spice.read_text())
+    env.extract_adapted(gds, cell, work / "inv.spice", tie_well=False)
 )
-sections = {"tt": asap7_bsimcmg.adapt_model_cards(Path(pm).read_text())}
-(work / "asap7_bsimcmg.lib").write_text(asap7_bsimcmg.corner_library(sections))
+env.write_corner_lib({"tt": pm}, work / "asap7_bsimcmg.lib")
 ramp = "PWL(0 0 100p 0 120p 0.7 300p 0.7 320p 0 500p 0)"
 (work / "body.spice").write_text(
     f".include {work / 'inv.osdi.spice'}\nVdd vdd 0 0.7\nVin a 0 {ramp}\n"

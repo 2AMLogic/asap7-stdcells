@@ -35,14 +35,15 @@ import argparse
 import itertools
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "design"))
 import a7s_logic as logic  # noqa: E402
+import bsimcmg_env as env  # noqa: E402
 
 VDD = 0.7
 HALF = VDD / 2
@@ -204,11 +205,11 @@ def pwl(plan, pin):
 
 
 def subckt_pins(netlist_text, cell):
-    for line in netlist_text.splitlines():
-        t = line.split()
-        if len(t) >= 2 and t[0].upper() == ".SUBCKT" and t[1] == cell + SUFFIX:
-            return t[2:]
-    raise SystemExit(f"pex_measure: no .SUBCKT {cell}{SUFFIX} in the netlist")
+    name = cell + SUFFIX
+    try:
+        return env.subckt_pins(netlist_text, name)[1]
+    except env.SubcktNotFound:
+        raise SystemExit(f"pex_measure: no .SUBCKT {name} in the netlist") from None
 
 
 def build_deck(cell, plan, dut_file, pins):
@@ -281,7 +282,7 @@ def measure(cell, netlist, lib, osdi, backend):
     pins = subckt_pins(text, cell)
     work = Path(tempfile.mkdtemp(prefix="pex-measure-"))
     dut = work / "dut.osdi.spice"
-    dut.write_text(asap7_bsimcmg.adapt_extracted_netlist(text))
+    dut.write_text(env.adapt_netlist(text))
     vals, why = run_sim(work, cell, plan, dut, pins, lib, osdi, backend)
     rows = []
     ok = 0
@@ -314,14 +315,8 @@ def main(argv):
     if args.list:
         print("\n".join(CELLS))
         return 0
-    from klayout_tools import asap7_bsimcmg as mod  # noqa: PLC0415
-
-    globals()["asap7_bsimcmg"] = mod
     if args.make_lib:
-        pm, out = args.make_lib
-        Path(out).write_text(
-            mod.corner_library({"tt": mod.adapt_model_cards(Path(pm).read_text())})
-        )
+        env.write_corner_lib({"tt": args.make_lib[0]}, args.make_lib[1])
         return 0
     if not (args.cell in CELLS and args.lib and args.osdi and args.netlist):
         ap.error("--cell (one of --list), --lib, --osdi and the netlist are required")
