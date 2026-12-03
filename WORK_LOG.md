@@ -7,6 +7,12 @@ triage role. Newest first.
 
 ### 2026-12-03
 
+- **PR #312**: refactor: share the DRC request and verdict for negative controls
+- **PR #313**: refactor: share the klayout_tools test double across generator suites
+- **PR #306**: refactor: share corner-report reduction across both summarisers
+- **Issue #309** (closed): Share the DRC negative-control verdict for injected and abutted layouts
+- **Issue #310** (closed): Reuse the BSIM-CMG test double in the corner request tests
+- **Issue #305** (closed): Share corner-report reduction and record-check helpers across summarize.py, summarize_seq.py, and test_corners.py
 - **PR #291**: refactor: share one BSIM-CMG prep module across the SPICE generators
 - **Issue #290** (closed): Consolidate duplicated BSIM-CMG netlist/model adaptation and .SUBCKT pin parsing across verification scripts
 

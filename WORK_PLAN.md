@@ -4,13 +4,13 @@ Roadmap generated from GitHub label state by the Guide triage role. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-03T03:17:44Z (snapshot; compare against live labels)_
+_Generated: 2026-12-03T06:10:10Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
 - **#253**: docs: record NAND2x1 three-fin series-stack convention (decision 0014) *(held: champion ratification hold)*
-- **#283**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
+- **#311**: chore(loom): resync installed Loom to v0.20.77 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -41,13 +41,13 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#305**: Share corner-report reduction and record-check helpers across summarize.py, summarize_seq.py, and test_corners.py
+_None._
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#306**: refactor: share corner-report reduction across both summarisers
+_None._
 
 ## Approved (Awaiting Merge)
 
@@ -55,7 +55,7 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 
 - **#161**: fix(lef): emit a pin's own net M2 as port geometry, not obstruction — closes #122
 - **#253**: docs: record NAND2x1 three-fin series-stack convention (decision 0014) — closes #234 *(held: champion ratification hold)*
-- **#283**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
+- **#311**: chore(loom): resync installed Loom to v0.20.77 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -80,9 +80,9 @@ _None._
 | Very important | 1 |
 | Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 8 |
-| PRs awaiting review | 1 |
+| PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 3 |
 | Curated | 2 |
 | Architect / Hermit proposals | 0 |
