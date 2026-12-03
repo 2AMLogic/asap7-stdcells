@@ -76,23 +76,23 @@ under `design/` and are what LVS compares. Gates are listed with their
 function so the CDL and Liberty are unambiguous.
 
 The current layouts use three fins per device in both nMOS and pMOS stacks.
-On the tested TT grid at matched 10/90 slew thresholds, the drawn `NAND2x1`
-falling delay was 1.02 to 1.80 times the published Liberty value. With both
-netlists probed at 20/80, its falling delay was 1.36 to 1.87 times that of
-the variant with six-fin series nMOS. Decision 0002's BSIM-CMG
-model-adaptation caveat applies to both comparisons. The Liberty ratio is
-across drive bins: the shipped `NAND2xp5` carries three fins on each series
-nMOS, the same as the drawn cell, and the shipped `x1` carries six. No ratio
-against the `xp5` bin has been measured.
+At TT (0.70 V, 25 °C), the five-site drawn `NAND2x1` takes 1.02–1.74×
+(A→Y) and 1.09–1.80× (B→Y) the published six-site `NAND2x1` falling delay
+on the probe grid. Against the four-site `NAND2xp5` the same arcs take
+0.87–1.02× and 0.84–1.01×. Both comparisons match physical slew and load
+at 10/90 slew thresholds. The drawn cell matches the xp5 pull-down sizing
+(three fins per series nMOS) and uses three fins per pMOS to the xp5's two.
+With both device-only netlists probed at 20/80, the drawn falling delay is
+1.36–1.87× that of the variant with six-fin series nMOS. Decision 0002's
+BSIM-CMG model-adaptation caveat applies. Relative timing at SS is unmeasured.
 
 The same sizing rule covers `NAND3x1`, the series pMOS in `NOR2x1` and
 `NOR3x1`, and the stacks in AOI, OAI, `XOR2x1` and `XNOR2x1`. Their
 drawn-to-shipped delay ratios are unmeasured. The drawn `NAND3x1` nMOS and
 `NOR3x1` pMOS stacks match the shipped `NAND3xp33` and `NOR3xp33` series
-devices (three fins). The item-5 corner sweep checks absolute delays only; its
-90 ps budget is twice the worst shipped low-drive analogue and cannot bound a
-drive ratio below about 2×. [Decision 0014](decisions/0014-nand2x1-series-stack-drive-convention.md)
-records the shipped device sizes and the NAND2x1 tradeoff.
+devices (three fins). The item-5 corner sweep checks absolute delays against
+90 ps, over twice the worst shipped low-drive analogue (44.14 ps). It leaves
+the per-cell drive ratios open. [Decision 0014](decisions/0014-nand2x1-series-stack-drive-convention.md)
 
 | # | Cell | Function | Fallback set |
 |---|---|---|---|

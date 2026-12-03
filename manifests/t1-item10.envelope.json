@@ -94,7 +94,7 @@
         "role": "hygiene",
         "path": "spec/stdcells.md",
         "passed": true,
-        "content_hash": "sha256:f9a2bfe36b58f947855ebe9bd4c50db3bac24c6870fc625824f1b7718058513f"
+        "content_hash": "sha256:0da9010f50099624970ba3db6e6b40f80e1eab02192a11cd30f4b4acec953174"
       },
       {
         "check": "present",
