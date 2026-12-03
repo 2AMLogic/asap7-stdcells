@@ -9,7 +9,7 @@
 #   Same arguments as run_par.sh.
 #
 # Controls:
-#   (a) unmodified copy            -> the recorded verdict, exit 3
+#   (a) unmodified copy            -> routed-clean, exit 0
 #                                     (proves the harness is not always-fail)
 #   (b) Liberty cell renamed off   -> exit 1, "non-library cell", i.e. the
 #       the library's naming           spec item 1 / AC item 4 name assertion
@@ -111,11 +111,12 @@ check() {
 
 echo "== negative control for integration/run_par.sh =="
 echo "openroad: $(openroad -version 2>&1 | head -1)"
+echo "library LEF sha256: $(sha256sum "$ROOT/layout/A7S_75t_R.lef" | cut -d' ' -f1)"
 
 # (a) positive control: the unmodified copy reproduces the recorded verdict.
 build a >/dev/null
-check a 3 '^PAR_VERDICT refused:detailed_route$' "$TECH" \
-  "unmodified copy reproduces the recorded refusal"
+check a 0 '^PAR_VERDICT routed-clean$' "$TECH" \
+  "unmodified copy reproduces the clean counter route"
 
 # (b) the cell-name assertion must fire when the Liberty names a cell this
 #     library does not provide. Yosys then maps onto that name.

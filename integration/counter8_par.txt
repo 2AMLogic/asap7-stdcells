@@ -21,16 +21,16 @@ mapped netlist (scratch)                                       f4f29cfdce96a4d03
       5 OAI21x1_A7S_75t_R
 PASS: 41 instances, all *_A7S_75t_R cells of the 18-cell set
 == openroad place and route (utilisation 40%) ==
-A7S_INPUT tech     /tmp/lambdapdk-r14b/x/lambdapdk-0.2.17/lambdapdk/asap7/base/apr/asap7_tech.lef
-A7S_INPUT tracks   /tmp/lambdapdk-r14b/x/lambdapdk-0.2.17/lambdapdk/asap7/base/apr/../../libs/asap7sc7p5t_rvt/apr/openroad/tracks.tcl
-A7S_INPUT lib_lef  /home/ubuntu/GitHub/asap7-stdcells/.loom/worktrees/issue-122/layout/A7S_75t_R.lef
-A7S_INPUT liberty  /home/ubuntu/GitHub/asap7-stdcells/.loom/worktrees/issue-122/layout/A7S_75t_R_structural.lib
-A7S_INPUT netlist  /tmp/loom-nt/11332d3c-4e96-45a5-8ad5-9d479ec557b6/tmp.kn1JTB5lxo/mapped.v
+A7S_INPUT tech     lambdapdk/asap7/base/apr/asap7_tech.lef
+A7S_INPUT tracks   lambdapdk/asap7/base/apr/../../libs/asap7sc7p5t_rvt/apr/openroad/tracks.tcl
+A7S_INPUT lib_lef  ./layout/A7S_75t_R.lef
+A7S_INPUT liberty  ./layout/A7S_75t_R_structural.lib
+A7S_INPUT netlist  scratch/mapped.v
 A7S_INPUT top      counter8_mapped
 A7S_INPUT util     40
 A7S_STAGE_BEGIN read_inputs
-[INFO ODB-0227] LEF file: /tmp/lambdapdk-r14b/x/lambdapdk-0.2.17/lambdapdk/asap7/base/apr/asap7_tech.lef, created 24 layers, 9 vias
-[INFO ODB-0227] LEF file: /home/ubuntu/GitHub/asap7-stdcells/.loom/worktrees/issue-122/layout/A7S_75t_R.lef, created 22 library cells
+[INFO ODB-0227] LEF file: lambdapdk/asap7/base/apr/asap7_tech.lef, created 24 layers, 9 vias
+[INFO ODB-0227] LEF file: ./layout/A7S_75t_R.lef, created 22 library cells
 A7S_STAGE_OK read_inputs
 A7S_INFO instances_linked 41
 A7S_INFO nets_linked 44
@@ -457,7 +457,7 @@ Up-via summary (total 335):
 A7S_STAGE_OK detailed_route
 A7S_RESULT unrouted_nets 0
 A7S_RESULT routing_drc_violations 0
-A7S_RESULT def_written /tmp/loom-nt/11332d3c-4e96-45a5-8ad5-9d479ec557b6/tmp.kn1JTB5lxo/counter8_routed.def
+A7S_RESULT def_written scratch/counter8_routed.def
 A7S_FLOW_VERDICT routed-clean
 A7S_FLOW_DONE
 == verdict ==
@@ -469,7 +469,7 @@ clock routed as an ordinary signal net: yes
 info:   filler_instances 166
 result: unrouted_nets 0
 result: routing_drc_violations 0
-result: def_written /tmp/loom-nt/11332d3c-4e96-45a5-8ad5-9d479ec557b6/tmp.kn1JTB5lxo/counter8_routed.def
+result: def_written scratch/counter8_routed.def
 refused: clock_tree_synthesis
   [ERROR CTS-0111] No max capacitance found for cell BUFx1_A7S_75t_R.
 PAR_VERDICT routed-clean

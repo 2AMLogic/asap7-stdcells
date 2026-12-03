@@ -1,0 +1,59 @@
+== tools ==
+openroad: 26Q3-1510-g6cb3f2b704
+yosys:    Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)
+== inputs (sha256) ==
+asap7_tech.lef [pinned lambdapdk v0.2.17]                      830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2
+tracks.tcl [pinned lambdapdk v0.2.17]                          efa53ebb9b009d917c2b6dd1c8422fc982c39f1473b0a1adc8868f7c9c3115c5
+layout/A7S_75t_R.lef                                           e8fb72df9c88d8b32d89837d23da162b93aa01c8dfc11447977bef6ea5dcb834
+layout/A7S_75t_R_structural.lib                                e50e150e548dfc391bc5314e756d14c9a503e658a39f149c206b9fc20596f6e7
+integration/pin_access.v                                       e3c57ad98341ae572400d4c94fe7e4e14563502aa34ab701c074033a6eda63b5
+integration/par_counter8.tcl                                   ff72a2ce9f9fc36e7cd144d3ce82132fb748e1fcd5b8fb7a02f1c273cc2e0399
+== yosys mapping (scratch; re-run of the sim/ mapping, not a committed artifact) ==
+design:   integration/pin_access.v (top pin_access)
+dont_use: (none)
+mapped netlist (scratch)                                       85cdc4ad474e08a842e83a40353d245c824222763c2545898f0cfad2dcdac078
+== cell-name assertion (spec item 1) ==
+      1 AND2x1_A7S_75t_R
+      1 AOI21x1_A7S_75t_R
+      1 AOI22x1_A7S_75t_R
+      1 BUFx1_A7S_75t_R
+      1 DFFHQNx1_A7S_75t_R
+      1 DHLx1_A7S_75t_R
+      1 INVx1_A7S_75t_R
+      1 NAND2x1_A7S_75t_R
+      1 NAND3x1_A7S_75t_R
+      1 NOR2x1_A7S_75t_R
+      1 NOR3x1_A7S_75t_R
+      1 OAI21x1_A7S_75t_R
+      1 OAI22x1_A7S_75t_R
+      1 OR2x1_A7S_75t_R
+      1 TIEHIx1_A7S_75t_R
+      1 TIELOx1_A7S_75t_R
+      1 XNOR2x1_A7S_75t_R
+      1 XOR2x1_A7S_75t_R
+PASS: 18 instances, all *_A7S_75t_R cells of the 18-cell set
+== openroad place and route (utilisation 25%) ==
+A7S_STAGE_OK detailed_route
+A7S_RESULT unrouted_nets 0
+A7S_RESULT routing_drc_violations 0
+PAR_VERDICT routed-clean
+PAR_EXIT 0
+PIN_ACCESS AND2x1_A7S_75t_R A B Y
+PIN_ACCESS AOI21x1_A7S_75t_R A1 A2 B Y
+PIN_ACCESS AOI22x1_A7S_75t_R A1 A2 B1 B2 Y
+PIN_ACCESS BUFx1_A7S_75t_R A Y
+PIN_ACCESS DFFHQNx1_A7S_75t_R CLK D QN
+PIN_ACCESS DHLx1_A7S_75t_R CLK D Q
+PIN_ACCESS INVx1_A7S_75t_R A Y
+PIN_ACCESS NAND2x1_A7S_75t_R A B Y
+PIN_ACCESS NAND3x1_A7S_75t_R A B C Y
+PIN_ACCESS NOR2x1_A7S_75t_R A B Y
+PIN_ACCESS NOR3x1_A7S_75t_R A B C Y
+PIN_ACCESS OAI21x1_A7S_75t_R A1 A2 B Y
+PIN_ACCESS OAI22x1_A7S_75t_R A1 A2 B1 B2 Y
+PIN_ACCESS OR2x1_A7S_75t_R A B Y
+PIN_ACCESS TIEHIx1_A7S_75t_R H
+PIN_ACCESS TIELOx1_A7S_75t_R L
+PIN_ACCESS XNOR2x1_A7S_75t_R A B Y
+PIN_ACCESS XOR2x1_A7S_75t_R A B Y
+PIN_ACCESS PASS 56 pins across 18 masters

@@ -24,10 +24,10 @@ already applied to M1.
 `spec/stdcells.md` line 57 ("Pin layer / access": signal pins on M1 on the
 36 nm vertical track grid; access from M2 through V1) already requires this in
 substance; this record only makes it testable text in the "Views" LEF row. It is
-a tightening, not a relaxation: no grid change, and the claimed pin shape stays
-M1. One LEF-level change is made and disclosed here: a pin's own V1-connected
-net M2 is now emitted in its `PORT` (an `M2` port layer on the six affected
-pins) rather than in `OBS`. The drawn GDS is unchanged.
+a tightening. The M1 pin stripes and drawn GDS stay the same. The writer now
+emits each pin's V1-connected M2 as port geometry. In the regenerated LEF this
+moves 26 M2 rectangles into 20 signal ports across 12 macros. Six of those
+pins had lost every candidate crossing under the old obstruction rule.
 
 ## Decision
 
@@ -38,9 +38,13 @@ pins) rather than in `OBS`. The drawn GDS is unchanged.
    an obstruction would).
 2. `verification/check_lef.py` asserts it (check id `access_point`), with a
    negative control in `verification/test_check_lef.py`. The check models the
-   bare crossing centre — no via enclosure or spacing — so it is a lower bound,
-   not an oracle: `integration/run_par.sh` exiting 0 with
-   `PAR_VERDICT routed-clean` is the authority on access.
+   full 18 nm cut footprint against the M1 stripe and foreign M2 at the track
+   crossing. OpenROAD checks enclosure, spacing and access in a placed design.
+   The counter run exercises `DFFHQNx1/D` on eight instances. For library-wide
+   evidence, `integration/pin_access.sh` routes a fixture with all 56 signal pins
+   on the 18 signal-bearing masters through the same detailed router. It reopens
+   the routed DEF and checks coverage against the LEF. The per-pin record is
+   `integration/pin_access.txt`. Coverage is for that placement and track grid.
 3. A pin's net M2 (the M2 reached from the pin's claimed M1 through V1 cuts,
    grown to closure) is part of that pin's PORT in `layout/A7S_75t_R.lef`, and
    never part of OBS. `design/write_lef.py` derives both from the committed GDS.

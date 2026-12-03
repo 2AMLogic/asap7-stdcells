@@ -15,9 +15,7 @@ use the writer's intermediate data. Per cell it asserts (check ids in brackets):
                  the 36 nm M1 track grid (centre = 9 + 36 k nm); a signal pin has one
   [access_point] every signal pin has an M1-track x M2-row-track point where an
                  18 nm V1 cut fits clear of the cell's M2 obstruction and of every
-                 other pin's port M2. A
-                 lower bound -- it models the bare crossing, no via enclosure
-                 or spacing -- so the router stays the authority.
+                 other pin's port M2. The router checks enclosure and spacing.
   [rails]        VDD is POWER and VSS is GROUND, each with an M1 rail across the
                  full width, 18 nm tall, centred on the top / bottom cell edge
 
@@ -97,19 +95,19 @@ def covered(rect, rects):
     return True
 
 
-def via_crossings(pin_m1_rects, obs_m2):
-    """(x, y) points where an 18 nm V1 cut fits in a pin M1 rect, on an M1 vertical
-    track (centre = 9 + 36 k nm) and an M2 horizontal row track, with the bare cut
-    centre clear of the M2 obstruction rects. The bare-centre model is a lower
-    bound on routability (no via enclosure or spacing is modelled)."""
+def via_crossings(pin_m1_rects, blockers):
+    """Track crossings where the full V1 cut fits in M1 and clears foreign M2."""
+    half_cut = 9  # 18 nm V1 WIDTH in the pinned tech LEF
     out = []
     for l, b, r, t in pin_m1_rects:
         for x in range(TRACK_OFFSET, r, TRACK_PITCH):
-            if not (l + M1_WIDTH // 2 <= x <= r - M1_WIDTH // 2):
+            if not (l + half_cut <= x <= r - half_cut):
                 continue
             for y in ROW_TRACKS_NM:
-                if b + M1_WIDTH // 2 <= y <= t - M1_WIDTH // 2 and not any(
-                        q[0] <= x <= q[2] and q[1] <= y <= q[3] for q in obs_m2):
+                if b + half_cut <= y <= t - half_cut and not any(
+                        left <= x + half_cut and right >= x - half_cut and
+                        bottom <= y + half_cut and top >= y - half_cut
+                        for left, bottom, right, top in blockers):
                     out.append((x, y))
     return out
 

@@ -75,6 +75,13 @@ class Controls(unittest.TestCase):
         self.assertNotIn("track_grid", fails)
         self.assertNotIn("pin_geometry", fails)
 
+    def test_cut_clearance_at_its_edge(self):
+        # The cut at (81, 117) spans x=72..90, y=108..126.
+        pin = [(72, 108, 90, 126)]
+        for left in (89, 90):
+            self.assertEqual(cl.via_crossings(pin, [(left, 121, 100, 130)]), [])
+        self.assertEqual(cl.via_crossings(pin, [(91, 121, 100, 130)]), [(81, 117)])
+
     def test_neighbour_port_m2_blocks_crossing(self):
         # Another pin's PORT M2 over A's two crossings blocks them just as OBS
         # would; access_point must fire on A (its own M2 would not count).

@@ -19,6 +19,7 @@ same way `verification/lef/` is scoped to one tool question.
 | `counter8_par.txt` | The recorded run on `sim/counter8.v`. |
 | `counter8_routed.def`, `counter8_route_drc.rpt` | The clean run's routed DEF and routing-DRC report (written by the `routed-clean` branch of `run_par.sh`; the DRC report is empty because zero violations is the passing state). |
 | `negctl_par.sh`, `negctl_par.txt` | Negative control for the driver, and its recorded run. |
+| `pin_access.sh`, `pin_access.v`, `pin_access.txt` | Library-wide pin-access fixture and per-pin results from its routed DEF (decision 0014). |
 | `flowctl_par.sh`, `comb8.v`, `flowctl_par.txt` | Positive control for the flow — a design that routes clean — and its recorded run. |
 
 ## Environment facts a reproducer needs
@@ -69,6 +70,7 @@ Re-run, from a clean checkout, with the pinned tech LEF (`spec/bringup.md`;
 ```
 integration/run_par.sh <extract>/lambdapdk/asap7/base/apr/asap7_tech.lef \
   | tee integration/counter8_par.txt
+integration/pin_access.sh  <same tech LEF>  | tee integration/pin_access.txt
 integration/negctl_par.sh  <same tech LEF>  | tee integration/negctl_par.txt
 integration/flowctl_par.sh <same tech LEF>  | tee integration/flowctl_par.txt
 ```
@@ -80,20 +82,28 @@ re-recorded 2026-11-15 after the setup-failure / refusal split (#149), and
 capped at 200 chars (#188);
 `counter8_par.txt` and its DEF re-recorded 2026-11-17 onto #149's split
 verdict driver (issue #122; the routed DEF is byte-identical). Single
-local runs; nothing is submitted to a batch fleet.
+local runs. On 2026-12-03 the counter reproduced the committed DEF byte for
+byte. The counter and LEF-read transcripts use relative labels for the checkout,
+PDK and scratch paths. `negctl_par.txt` and `pin_access.txt` record the
+2026-12-03 control and coverage runs.
 
 ## Result: routing completed clean (2026-11-15, issue #122)
 
 `run_par.sh` exits **0** with `PAR_VERDICT routed-clean` (recorded in
 `counter8_par.txt`): zero unrouted nets, zero routing-DRC violations of
 OpenROAD's own checker, DEF written (`counter8_routed.def`,
-`counter8_route_drc.rpt`). Spec item 2 is met. The `DRT-0073` refusal below is
-gone: the six pins the `access_point` check flags had their own net's M2 emitted
-as obstruction instead of port (decision 0014), and with the writer fixed the
-router reaches every pin — including all eight `DFFHQNx1` instances of the
-counter. `clock_tree_synthesis` still refuses, exactly as before and still
-expected: the timing-free Liberty has no arcs (see 1 below, which remains the
-current behaviour).
+`counter8_route_drc.rpt`). Spec item 2 is met. The counter exercises one of the six
+repaired pins, `DFFHQNx1/D`, on eight instances. CTS records the expected
+refusal described below.
+
+The separate `pin_access.v` fixture instantiates each signal-bearing master
+once and connects every signal pin. `pin_access.sh` maps it with the structural
+Liberty and routes it with the same tech LEF, tracks and flow. The driver
+reopens the routed DEF, checks connectivity with OpenROAD's
+`design_is_routed` and verifies that each non-supply terminal in the library
+LEF appears on a routed net. `pin_access.txt` lists all 56 signal pins on
+18 masters, including the six from #122. The route has zero unrouted nets and
+zero routing-DRC violations. The tap and three fillers have only supply pins.
 
 The exit contract: a stage that ran and refused — any stage after
 `read_inputs`, this run's `detailed_route` included — is terminal
@@ -204,10 +214,9 @@ pin-port rule; the clean run above is the evidence.)*
 A refusal only says something about the library if the thing that produced it
 is known to work. Both halves are checked, and both records are committed.
 
-**`negctl_par.sh` — the driver can fail.** Eight controls, each requiring the
-driver to refuse rather than report a result, and each requiring exactly one
-`PAR_VERDICT` line in its captured output: an unmodified copy reproduces the
-recorded verdict (so the harness is not always-fail); a Liberty cell renamed
+**`negctl_par.sh` checks the driver’s verdicts.** Each of the eight controls
+requires exactly one `PAR_VERDICT` line. The unmodified counter must produce
+`routed-clean` and exit 0. A Liberty cell renamed
 off this library's naming is caught by the cell-name assertion (so spec item
 1's check is live, not decorative); a library LEF with `DFFHQNx1` deleted
 stops the flow in `read_inputs` — a setup failure, exit 1, one verdict line
