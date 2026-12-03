@@ -35,10 +35,10 @@ Two things in the Liberty-denominator ratios are not drive differences:
   zero parasitic R and C, and the same probe run on the shipped six-fin cell
   reads 0.76–1.05 times the Liberty. A ratio against the Liberty therefore
   mixes the drive difference with the probe's offset from ASU's published
-  characterization. The like-for-like drive figure is the drawn-to-six-fin
-  ratio from the same probe at the same thresholds: `cell_fall` is 1.36–1.87
-  times slower with three fins, rising with load and below 2 because the
-  wider stack carries more of its own drain and internal-node capacitance.
+  characterization. With both netlists probed at 20/80, the three-fin
+  `cell_fall` delay is 1.36–1.87 times the six-fin delay. The ratio generally
+  rises with load and stays below 2 because the wider stack carries more
+  of its own drain and internal-node capacitance.
   `cell_rise` is 0.87–0.99 times (1–13% faster) with three fins, from the
   smaller nMOS drain capacitance on Y, so the trade is two-sided: three fins
   gives up fall speed and gains a little rise speed.
@@ -67,24 +67,29 @@ six fins is not adopted.
 1. `NAND2x1_A7S_75t_R` keeps `NFIN=3` on all four devices. Decision 0008's
    unit-drive rule is confirmed for this cell, not relaxed; this record
    amends 0008 only by naming the divergence from the shipped library.
-   The reason widening is not a sizing tweak is this library's own frame:
-   `design/a7s_common.py` draws six fin tracks (`k = 1..3` nMOS, `6..8` pMOS)
-   and confines each device to `ACTIVE_Y` of 81 nm, which is three 27 nm fins,
-   with the select and well seam at y = 135 nm. A six-fin nMOS cannot be one
-   device in that frame; the shipped cell reaches `nfin=6` as a folded pair of
-   three-fin fingers, which costs gate columns and cell width. The frame is
-   shared by every drawn cell and every recorded abutment case, so changing it
-   is an architecture change, not a per-cell choice.
-2. `NAND3x1`, AOI and OAI stacks follow the same three-fin unit-drive rule
-   by default; they are drawn that way today. The drive penalty against the
-   shipped library's cells is **not measured** for these cells, and series
-   resistance grows with stack depth, so it is expected to be larger than the
-   NAND2x1 figure. What has been measured for them is absolute delay against
-   the item-5 budget at the three ratified corners
-   ([`verification/corners/records/2026-11-07/run/summary.md`](../../verification/corners/records/2026-11-07/run/summary.md)),
-   for example `NAND3x1` at 18.33 ps (TT), 13.12 ps (FF) and 27.86 ps (SS),
-   all passing with margin. That is a budget check, not a comparison with the
-   shipped cells.
+   The drawn and shipped NAND2x1 layouts both have three fin tracks in an
+   81 nm nMOS active band (y = 27–108 nm). In the drawn layout two gate
+   columns cross that band, one per series device. In the shipped layout
+   four columns cross it, giving each series device two parallel three-fin
+   fingers (`nfin=6` in the CDL). Folding thus fits the existing row height.
+   The shipped cell is 324 nm wide (six sites) and the drawn cell is 270 nm
+   wide (five sites). The ruling keeps the verified five-site layout and
+   accepts the NAND2x1 delay tradeoff above. [Drawn layout](../../layout/NAND2x1_A7S_75t_R.gds)
+   and [shipped GDS and CDL pins](../../verification/cells.json).
+2. The three-fin rule applies to both pull-down and pull-up stacks. The
+   [drawn CDLs](../../design/) use three fins per device for `NAND3x1`,
+   `NOR2x1`, `NOR3x1`, the AOI and OAI cells, `XOR2x1` and `XNOR2x1`.
+   In the pinned shipped CDL, each series nMOS in `NAND3x1` has nine fins.
+   The shipped NOR cells widen the series **pMOS** on the rising path to six
+   fins per device in `NOR2x1` and nine in `NOR3x1`. Each shipped `XOR2x1`
+   and `XNOR2x1` uses six-fin nMOS and pMOS devices in its output network
+   and three-fin devices internally.
+
+   Drawn-to-shipped delay ratios are **unmeasured** for all these cells.
+   The [item-5 corner sweep](../../verification/corners/records/2026-11-07/run/summary.md)
+   checks their absolute delays against the budget. For example, the drawn
+   `NAND3x1` passes with worst delays of 18.33 ps (TT), 13.12 ps (FF) and
+   27.86 ps (SS).
 
 ## Consequences
 
@@ -93,10 +98,10 @@ six fins is not adopted.
 - Against the published Liberty on the tested TT grid, with matched 10/90
   thresholds, the drawn NAND2x1 falling delay was 1.02 to 1.80 times the
   Liberty value; at the probe's default 20/80 thresholds it was 1.11 to 1.82.
-  The like-for-like drive difference from the same probe is 1.36 to 1.87 times
-  slower falling and 0.87 to 0.99 times (faster) rising than the six-fin
-  netlist. The six-fin netlist gave 0.76 to 1.05 times the Liberty value.
-- A later issue that widens the series stacks must change the shared fin and
-  active frame in `design/a7s_common.py` (or fold devices), update the CDL,
-  write a new decision record, and redo DRC, LVS and abutment for every cell
-  the frame touches.
+  With both netlists at 20/80, the three-fin delay was 1.36 to 1.87 times
+  the six-fin delay on a fall and 0.87 to 0.99 times on a rise. The six-fin
+  netlist gave 0.76 to 1.05 times the Liberty falling delay.
+- A future folded NAND2x1 would require a cell redraw, an updated CDL and
+  decision record, and fresh DRC, LVS and abutment checks for the affected
+  cell. Changing the shared frame in `design/a7s_common.py` would extend
+  that verification to every cell using the changed frame.

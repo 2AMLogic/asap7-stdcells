@@ -74,16 +74,19 @@ drive: output-stage devices at the fin count of the shipped unit inverter
 only as far as the cell fits; per-cell fin counts are fixed in the cell's CDL
 under `design/` and are what LVS compares. Gates are listed with their
 function so the CDL and Liberty are unambiguous.
-In the current frame no stack is widened beyond three fins per device:
-[decision 0014](decisions/0014-nand2x1-series-stack-drive-convention.md)
-records why, and applies the rule to `NAND2x1` (kept at three fins), and by
-default to `NAND3x1`, AOI and OAI. Against the published Liberty on the tested
-TT grid (matched 10/90 slew thresholds, BSIM-CMG model-adaptation caveat of
-decision 0002 applying), the drawn `NAND2x1` falling delay was 1.02 to 1.80
-times the Liberty value; 1.36 to 1.87 times slower than the same netlist with
-six-fin series nMOS. The drive penalty of the `NAND3x1`, AOI and OAI stacks
-against the shipped cells is not measured; their absolute delay is covered by
-the item-5 corner sweep.
+
+The current layouts use three fins per device in both nMOS and pMOS stacks.
+On the tested TT grid at matched 10/90 slew thresholds, the drawn `NAND2x1`
+falling delay was 1.02 to 1.80 times the published Liberty value. With both
+netlists probed at 20/80, its falling delay was 1.36 to 1.87 times that of
+the variant with six-fin series nMOS. Decision 0002's BSIM-CMG
+model-adaptation caveat applies to both comparisons.
+
+The same sizing rule covers `NAND3x1`, the series pMOS in `NOR2x1` and
+`NOR3x1`, and the stacks in AOI, OAI, `XOR2x1` and `XNOR2x1`. Their
+drawn-to-shipped delay ratios are unmeasured. The item-5 corner sweep checks
+their absolute delays. [Decision 0014](decisions/0014-nand2x1-series-stack-drive-convention.md)
+records the shipped device sizes and the NAND2x1 tradeoff.
 
 | # | Cell | Function | Fallback set |
 |---|---|---|---|
