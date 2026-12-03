@@ -12,14 +12,28 @@ ORIENTS = ("R0", "MX", "MY", "R180")
 FLIPPED = {"R0": "MX", "MX": "R0", "MY": "R180", "R180": "MY"}  # the same orientation mirrored in y
 
 
-def abutment_cases(cell, neighbour):
+def self_row(cell):
+    """The decision-0007 self-abutment row: three R0 copies of `cell` abutted (the 0005 probe).
+
+    The one definition of that placement: the clean `case1-self-row` an abutment
+    verdict runs, live and replayed, and the row an abutted negative control
+    places its injected copy in, live and replayed.
+    """
+    return [[(cell, "R0")] * 3]
+
+
+def abutment_cases(cell, neighbour, with_self_row=False):
     """DRC acceptance cases 1 and 3 of spec/stdcells.md for one cell.
 
     Each case is (id, rows); a row is a list of (cell, orientation) placed left
     to right, row r at y = r * height. Rows 0 and 1 share the rail at y = height,
     so the upper row is always the vertical mirror family of the lower one.
+    With `with_self_row`, `case1-self-row` (`self_row`) follows `case1-row`
+    immediately; the default list is what the merged stream holds.
     """
     cases = [("case1-row", [[(neighbour, "R0"), (cell, "R0"), (neighbour, "R0")]])]
+    if with_self_row:
+        cases.append(("case1-self-row", self_row(cell)))
     for o in ORIENTS:
         mine = "MX" if o in ("MX", "R180") else "R0"  # orientation of the INVx1 flanking the cell
         other = FLIPPED[mine]
@@ -148,11 +162,10 @@ def run_abutment_cases(h, klt, info, work, out, name, libs, neighbour, with_self
     """Run the abutment DRC cases of one cell; returns their result dicts.
 
     `libs` maps every cell name used in a case to its stream. With
-    `with_self_row` a row of the cell with itself (3x, the 0005 probe) is added.
+    `with_self_row` the decision-0007 self row (three R0 copies, the 0005
+    probe) follows `case1-row`.
     """
-    cases = abutment_cases(name, neighbour)
-    if with_self_row:
-        cases.insert(1, ("case1-self-row", [[(name, "R0")] * 3]))
+    cases = abutment_cases(name, neighbour, with_self_row)
     results = []
     for cid, grid_rows in cases:
         res = {"id": cid, "kind": "drc_abutment", "result": "ERROR"}

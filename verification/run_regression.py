@@ -583,7 +583,7 @@ def run(args, klt=None):
                 clean_row = next((r for r in rows if r["cell"] == name), {})
                 if ctl["kind"] == "drc_abutted":
                     drc_gds = gds.with_suffix(".placed.gds")
-                    klt.place({name: gds}, [[(name, "R0")] * 3], drc_gds)
+                    klt.place({name: gds}, _rc.self_row(name), drc_gds)
                     clean_case = next((c for c in clean_row.get("cases", []) if c["id"] == "case1-self-row"), {})
                     fires_on_clean_cell = clean_case.get("result") != "PASS"
                 else:
