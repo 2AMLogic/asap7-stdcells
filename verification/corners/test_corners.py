@@ -8,18 +8,24 @@ All self-tests at once: python3 verification/run_selftests.py
 
 Checks the generator's pure parts (the Eulerian walk, the testbench and the
 measurement cards), the shared `klt sim` request envelope (regenerated
-byte-for-byte against every committed request record), the summariser's verdict
-logic including the negative-control finding, and every committed record
+byte-for-byte against every committed request record), the summarisers' verdict
+logic including the negative-control finding, every committed record
 directory (schema, three corners per cell, the negative control flagged,
-margin = budget - worst delay, no host paths).
+margin = budget - worst delay, no host paths), and that the summarisers
+regenerate those records byte-for-byte from the committed reports.
 """
+import contextlib
+import io
 import json
 import re
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import make_item5_envelope as env5  # noqa: E402
 import make_requests as mr  # noqa: E402
@@ -27,6 +33,7 @@ import make_seq_requests as msq  # noqa: E402
 import summarize as sm  # noqa: E402
 import summarize_seq as ss  # noqa: E402
 from liberty_budget import decode_table, table_value  # noqa: E402
+from stub_klt import StubKlt  # noqa: E402
 
 RECORDS = sorted((HERE / "records").glob("*/run"))
 SEQ_RECORDS = sorted((HERE / "records").glob("seq-*"))
@@ -181,18 +188,12 @@ class SummariseTest(unittest.TestCase):
         return json.loads((Path(tmp) / "rec" / "summary.json").read_text())
 
     def test_negative_control_flagged(self):
-        import contextlib
-        import io
-        import tempfile
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             s = self.run_summary("fail", tmp)
         self.assertTrue(s["negative_control"]["flagged_at_all_corners"])
         self.assertIsNone(s["finding"])
 
     def test_unflagged_negative_control_is_a_finding(self):
-        import contextlib
-        import io
-        import tempfile
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             s = self.run_summary("pass", tmp)
         self.assertFalse(s["negative_control"]["flagged_at_all_corners"])
@@ -200,9 +201,6 @@ class SummariseTest(unittest.TestCase):
 
 
     def timing(self, slow):
-        import contextlib
-        import io
-        import tempfile
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             return self.run_summary("fail", tmp, slow)
 
@@ -235,6 +233,26 @@ class SummariseTest(unittest.TestCase):
         self.assertEqual(a, b)
 
 
+CORNER_IDS = ["tt/0.700V/25C", "ff/0.770V/0C", "ss/0.630V/100C"]
+
+
+def check_record(test, rec, s, cells, budget_key, worst_key, margin_key, measured_key):
+    """The invariants every committed record shares, comb and seq alike: no finding,
+    a batch job id and the three decision-0011 corners in order for each of `cells`,
+    margin = budget - worst delay wherever a delay was measured, and no host path in
+    any json file. The keys are the summary's own (`budget_s` / `worst_arc_delay_s` /
+    `margin_s` / `arcs_measured`, or the seq `delay_*` ones)."""
+    test.assertIsNone(s["finding"])
+    for name, v in cells.items():
+        test.assertTrue(re.fullmatch(r"klt-sim-[0-9a-f]{12}", v["job_id"] or ""), name)
+        test.assertEqual([r["corner"] for r in v["corners"]], CORNER_IDS)
+        for r in v["corners"]:
+            if r[measured_key]:
+                test.assertAlmostEqual(r[margin_key], v[budget_key] - r[worst_key], delta=1e-18)
+    for p in rec.glob("*.json"):
+        test.assertNotRegex(p.read_text(), r'"/(home|tmp)/', p.name)
+
+
 class RecordsTest(unittest.TestCase):
     def test_there_is_a_record(self):
         self.assertTrue(RECORDS, "no verification/corners/records/*/run directory")
@@ -248,18 +266,14 @@ class RecordsTest(unittest.TestCase):
                 # control's record (#90) re-ran the INVx1 family only.
                 full = set(mr.CELLS) | {sm.NEGCTL}
                 self.assertIn(set(s["cells"]), (full, full | {sm.SLOW}, {"INVx1", sm.NEGCTL, sm.SLOW}))
+                check_record(self, run, s, s["cells"], budget_key="budget_s",
+                             worst_key="worst_arc_delay_s", margin_key="margin_s",
+                             measured_key="arcs_measured")
                 for name, v in s["cells"].items():
-                    self.assertTrue(re.fullmatch(r"klt-sim-[0-9a-f]{12}", v["job_id"] or ""), name)
-                    self.assertEqual([r["corner"] for r in v["corners"]],
-                                     ["tt/0.700V/25C", "ff/0.770V/0C", "ss/0.630V/100C"])
                     for r in v["corners"]:
-                        if r["arcs_measured"]:
-                            self.assertAlmostEqual(
-                                r["margin_s"], v["budget_s"] - r["worst_arc_delay_s"], delta=1e-18)
                         if name not in (sm.NEGCTL, sm.SLOW):
                             self.assertEqual(r["status"], "pass", f"{name} {r['corner']}")
                 self.assertTrue(s["negative_control"]["flagged_at_all_corners"])
-                self.assertIsNone(s["finding"])
                 nc = s["cells"][sm.NEGCTL]["corners"]
                 self.assertTrue(all(sm.NEGCTL_EXPECTED_FAIL in r["levels_failed"] for r in nc))
                 if sm.SLOW in s["cells"]:  # the timing screen must have been shown to fire
@@ -268,8 +282,6 @@ class RecordsTest(unittest.TestCase):
                     sc = s["cells"][sm.SLOW]["corners"]
                     self.assertTrue(all(not r["levels_failed"] for r in sc))
                     self.assertTrue(any(r["arcs_over_budget"] for r in sc))
-                for p in run.glob("*.json"):
-                    self.assertNotRegex(p.read_text(), r'"/(home|tmp)/', p.name)
 
 
 class SeqGeneratorTest(unittest.TestCase):
@@ -354,9 +366,6 @@ class SeqReduceTest(unittest.TestCase):
         self.assertTrue(any("hold outside range" in n for n in notes))
 
     def test_item5_envelope_fails_when_a_control_is_not_flagged(self):
-        import contextlib
-        import io
-        import tempfile
         comb = json.loads(next(iter(RECORDS)).joinpath("summary.json").read_text())
         seq = json.loads(SEQ_RECORDS[0].joinpath("summary.json").read_text())
         statuses = []
@@ -387,23 +396,20 @@ class SeqRecordsTest(unittest.TestCase):
                     self.assertTrue(s["negative_controls"][n]["flagged_at_all_corners"], n)
                     for r in s["cells"][n]["corners"]:
                         self.assertTrue(r["captures_failed"], (n, r["corner"]))
+                check_record(self, rec, s, s["cells"], budget_key="delay_budget_s",
+                             worst_key="worst_delay_s", margin_key="delay_margin_s",
+                             measured_key="delays_measured")
                 for n in ss.CELLS:
                     v = s["cells"][n]
-                    self.assertTrue(re.fullmatch(r"klt-sim-[0-9a-f]{12}", v["job_id"] or ""), n)
                     self.assertEqual(v["setup_budget_ps"], msq.SETUP_BUDGET_PS)
                     self.assertEqual(v["hold_budget_ps"], msq.HOLD_BUDGET_PS)
-                    self.assertEqual([r["corner"] for r in v["corners"]],
-                                     ["tt/0.700V/25C", "ff/0.770V/0C", "ss/0.630V/100C"])
                     for r in v["corners"]:
                         self.assertEqual(r["status"], "pass", f"{n} {r['corner']}")
-                        self.assertAlmostEqual(
-                            r["delay_margin_s"], v["delay_budget_s"] - r["worst_delay_s"], delta=1e-18)
+                        self.assertTrue(r["delays_measured"], f"{n} {r['corner']} measured no delay")
                         for pol in "rf":
                             sw = r["sweep"][pol]
                             self.assertAlmostEqual(sw["setup_margin_ps"], msq.SETUP_BUDGET_PS - sw["setup_ps"])
                             self.assertAlmostEqual(sw["hold_margin_ps"], msq.HOLD_BUDGET_PS - sw["hold_ps"])
-                for p in rec.glob("*.json"):
-                    self.assertNotRegex(p.read_text(), r'"/(home|tmp)/', p.name)
 
     def test_item5_envelope_matches_records(self):
         root = HERE.parent.parent
@@ -422,49 +428,13 @@ class SeqRecordsTest(unittest.TestCase):
                         == e["provenance"]["input"]["content_hash"])
 
 
-class FakeKlt:
-    """Stand-ins for the two klayout_tools entry points the generators import.
-
-    Both `main()`s are the code under test here, so they must actually run —
-    but neither klt, the PDK nor a drawn GDS is available to this self-check.
-    The adapters are replaced with identity functions and `run_extract` writes
-    a fixed netlist, which is sound for this comparison: the extracted netlist
-    reaches only the testbench text (`Xdut`'s node list), never the request
-    envelope. It still has to carry a `.SUBCKT` port list and one nmos and one
-    pmos instance, because the negative-control rewrites are applied to it
-    (`comb_netlist` / `seq_netlist` below).
-    """
-
-    def __init__(self, netlist_for):
-        self.netlist_for = netlist_for
-
-    def install(self, test):
-        import types
-        pkg = types.ModuleType("klayout_tools")
-        pkg.asap7_bsimcmg = types.ModuleType("klayout_tools.asap7_bsimcmg")
-        pkg.asap7_bsimcmg.adapt_model_cards = lambda text: text
-        pkg.asap7_bsimcmg.corner_library = lambda sections: "* corner library\n"
-        pkg.asap7_bsimcmg.adapt_extracted_netlist = lambda text: text
-        pkg.extract = types.ModuleType("klayout_tools.extract")
-        pkg.extract.run_extract = self.run_extract
-        for name, mod in (("klayout_tools", pkg),
-                          ("klayout_tools.extract", pkg.extract),
-                          ("klayout_tools.asap7_bsimcmg", pkg.asap7_bsimcmg)):
-            saved = sys.modules.get(name)
-            sys.modules[name] = mod
-            test.addCleanup(lambda n=name, s=saved: sys.modules.__setitem__(n, s)
-                            if s is not None else sys.modules.pop(n, None))
-
-    def run_extract(self, gds, deck, output=None, top=None):
-        Path(output).write_text(self.netlist_for(Path(gds).stem.replace("_A7S_75t_R", ""), top))
-
-    def cards(self, tmp):
-        """The three hspice model-card files main() reads, one per corner."""
-        d = Path(tmp) / "cards"
-        d.mkdir()
-        for proc, _, _ in mr.CORNERS:
-            (d / f"7nm_{proc.upper()}_160803.pm").write_text(f"* {proc} cards\n")
-        return d
+def write_model_cards(tmp):
+    """The three hspice model-card files main() reads, one per corner."""
+    cards = Path(tmp) / "cards"
+    cards.mkdir()
+    for proc, _, _ in mr.CORNERS:
+        (cards / f"7nm_{proc.upper()}_160803.pm").write_text(f"* {proc} cards\n")
+    return cards
 
 
 def comb_netlist(base, top):
@@ -492,9 +462,6 @@ def seq_netlist(base, top):
             ".ENDS\n")
 
 
-COMB_KLT, SEQ_KLT = FakeKlt(comb_netlist), FakeKlt(seq_netlist)
-
-
 class RequestEnvelopeTest(unittest.TestCase):
     """The one `klt sim` request envelope both halves of item 5 build.
 
@@ -515,25 +482,26 @@ class RequestEnvelopeTest(unittest.TestCase):
     """
     OSDI = "scratch/sim/osdi/bsimcmg.osdi"
 
-    def generate(self, half, klt, *extra):
-        """Run `half.main()` under the klt stand-ins; return {tag: request text}."""
-        import contextlib
-        import io
-        import shutil
-        import tempfile
-        klt.install(self)
+    def generate(self, half, netlist_for, *extra):
+        """Run `half.main()` under the klt stand-ins and return the request bytes by tag."""
+
+        def extract_netlist(gds, top):
+            base = Path(gds).stem.removesuffix("_A7S_75t_R")
+            return netlist_for(base, top)
+
+        StubKlt(extract_netlist).install(self)
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp, True)
         work = Path(tmp) / "run"
-        argv = [str(Path(tmp) / "layout"), str(klt.cards(tmp)), self.OSDI, str(work),
+        argv = [str(Path(tmp) / "layout"), str(write_model_cards(tmp)), self.OSDI, str(work),
                 *extra]
         with contextlib.redirect_stdout(io.StringIO()):
             half.main(argv)
-        return {p.name.removesuffix(".request.json"): p.read_text()
+        return {p.name.removesuffix(".request.json"): p.read_bytes()
                 for p in work.glob("*.request.json")}
 
     def test_regenerates_every_committed_request_byte_for_byte(self):
-        got = {"comb": self.generate(mr, COMB_KLT), "seq": self.generate(msq, SEQ_KLT)}
+        got = {"comb": self.generate(mr, comb_netlist), "seq": self.generate(msq, seq_netlist)}
         n = 0
         for half, recs in (("comb", RECORDS), ("seq", SEQ_RECORDS)):
             for rec in recs:
@@ -541,13 +509,13 @@ class RequestEnvelopeTest(unittest.TestCase):
                     tag = path.name.removesuffix(".request.json")
                     with self.subTest(request=str(path)):
                         self.assertIn(tag, got[half], "generator no longer writes it")
-                        self.assertEqual(got[half][tag], path.read_text())
+                        self.assertEqual(got[half][tag], path.read_bytes())
                     n += 1
         self.assertGreater(n, 0, "no committed *.request.json to compare against")
 
     def test_each_half_keeps_its_own_timeout_and_key_order(self):
-        comb = {k: json.loads(v) for k, v in self.generate(mr, COMB_KLT, "INVx1").items()}
-        seq = {k: json.loads(v) for k, v in self.generate(msq, SEQ_KLT, "DHLx1").items()}
+        comb = {k: json.loads(v) for k, v in self.generate(mr, comb_netlist, "INVx1").items()}
+        seq = {k: json.loads(v) for k, v in self.generate(msq, seq_netlist, "DHLx1").items()}
         for req in comb.values():  # decision 0011's key order
             self.assertEqual(req["options"]["timeout_s"], 600)
             self.assertEqual(list(req), ["netlist", "engine", "models", "corners", "exclude",
@@ -577,14 +545,14 @@ class RequestEnvelopeTest(unittest.TestCase):
         self.assertEqual(comb["options"], seq["options"])  # only the timeout differs
 
     def test_tie_cell_request_has_no_stimulus(self):
-        comb = self.generate(mr, COMB_KLT, "TIEHIx1", "INVx1")
+        comb = self.generate(mr, comb_netlist, "TIEHIx1", "INVx1")
         self.assertNotIn("stimulus", json.loads(comb["TIEHIx1"]))  # no inputs to drive
         self.assertIn("stimulus", json.loads(comb["INVx1"]))
 
     def test_single_corner_narrows_both_halves_and_drops_exclude(self):
         one = {"process": ["ss"], "supply_v": {mr.SUPPLY_KEY: [0.63]}, "temperature_c": [100]}
-        for half, klt, cell in ((mr, COMB_KLT, "INVx1"), (msq, SEQ_KLT, "DHLx1")):
-            for text in self.generate(half, klt, "--single-corner", "ss", cell).values():
+        for half, netlist_for, cell in ((mr, comb_netlist, "INVx1"), (msq, seq_netlist, "DHLx1")):
+            for text in self.generate(half, netlist_for, "--single-corner", "ss", cell).values():
                 req = json.loads(text)
                 self.assertEqual(req["corners"], one)
                 # a one-point matrix has no crossed axes, so nothing to exclude
@@ -601,6 +569,75 @@ class RequestEnvelopeTest(unittest.TestCase):
             mr.pop_single_corner(["lay", "cards", "osdi", "work", "--single-corner"])
         self.assertIn("--single-corner", mr.__doc__)
         self.assertIn("--single-corner", msq.__doc__)
+
+
+class SummarizeRecordsTest(unittest.TestCase):
+    """Both summarisers regenerate the committed records byte for byte.
+
+    `<cell>.report.json` is the raw `klt` report a summariser read (common.sh
+    normalises its host paths afterwards, by plain text substitution) and
+    `*.trials.json` is what make_seq_requests.py handed the sequential one. So
+    laying the committed reports out again as the `<cell>.request/report.json`
+    the sweep reduced, and running each summariser's own `main()` on that, has to
+    write the committed `summary.json`, `summary.md` and `<cell>.report.json`
+    again, byte for byte — the check RequestEnvelopeTest makes of the generators.
+    A diff here means a summariser change has altered a recorded verdict, or the
+    format the record is kept in; the records are append-only evidence, so that
+    is a finding, not a test to relax.
+
+    The 2026-11-07 comb record predates the timing control (#90) and carries
+    neither `timing_control` nor `timing_finding`: every key it does carry must
+    come back unchanged.
+    """
+
+    def replay(self, rec, half, seq=False):
+        """Rebuild `rec`'s reports (and trials) in a scratch dir, run `half.main()` on
+        them, and return the records dir it wrote."""
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        for p in sorted(rec.glob("*.report.json")):
+            cell = p.name[: -len(".report.json")]
+            (tmp / "out" / f"{cell}.request").mkdir(parents=True)
+            shutil.copy(p, tmp / "out" / f"{cell}.request" / "report.json")
+            if seq:
+                (tmp / "work").mkdir(exist_ok=True)
+                shutil.copy(rec / f"{cell}.trials.json", tmp / "work" / f"{cell}.trials.json")
+        dirs = [tmp / "out"] + ([tmp / "work"] if seq else []) + [tmp / "rec"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            half.main([str(d) for d in dirs])
+        return tmp / "rec"
+
+    def check_regenerated(self, rec, fresh):
+        """Everything the committed record `rec` says, the regenerated `fresh` says identically."""
+        self.assertEqual((fresh / "summary.md").read_bytes(), (rec / "summary.md").read_bytes())
+        committed = (rec / "summary.json").read_bytes()
+        regenerated = (fresh / "summary.json").read_bytes()
+        if rec == HERE / "records" / "2026-11-07" / "run":
+            legacy_fields = json.loads(regenerated)
+            for key in ("timing_control", "timing_finding"):
+                self.assertIn(key, legacy_fields)
+                del legacy_fields[key]
+            self.assertEqual(legacy_fields, json.loads(committed))
+        else:
+            self.assertEqual(regenerated, committed)
+        for p in sorted(rec.glob("*.report.json")):
+            self.assertEqual((fresh / p.name).read_bytes(), p.read_bytes(), p.name)
+
+    def test_regenerates_every_comb_summary_byte_for_byte(self):
+        n = 0
+        for run in RECORDS:
+            with self.subTest(run=str(run)):
+                self.check_regenerated(run, self.replay(run, sm))
+                n += 1
+        self.assertGreater(n, 0, "no committed comb record to regenerate")
+
+    def test_regenerates_every_seq_summary_byte_for_byte(self):
+        n = 0
+        for rec in SEQ_RECORDS:
+            with self.subTest(rec=str(rec)):
+                self.check_regenerated(rec, self.replay(rec, ss, seq=True))
+                n += 1
+        self.assertGreater(n, 0, "no committed seq record to regenerate")
 
 
 if __name__ == "__main__":

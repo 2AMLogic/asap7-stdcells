@@ -4,14 +4,13 @@ Roadmap generated from GitHub label state by the Guide triage role. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-11-29T22:36:31Z (snapshot; compare against live labels)_
+_Generated: 2026-12-03T07:54:17Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#145**: fix: correct drifted decision-record enumeration and item-9 klt pin in attested evidence *(held: champion ratification hold)*
-- **#161**: fix(lef): emit a pin's own net M2 as port geometry, not obstruction *(held: champion ratification hold)*
 - **#253**: docs: record NAND2x1 three-fin series-stack convention (decision 0014) *(held: champion ratification hold)*
+- **#311**: chore(loom): resync installed Loom to v0.20.77 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -35,35 +34,33 @@ _None._
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-- **#120**: Docs: stale decision-record enumeration in spec/stdcells.md, and the declared 0.8.0 pin in t1-item9-inventory.json — open PR #145 (held)
-- **#122**: Library: several signal pins have no routable access point, so OpenROAD detailed routing cannot complete (DRT-0073) — open PR #161 (held)
+- **#122**: Library: several signal pins have no routable access point, so OpenROAD detailed routing cannot complete (DRT-0073) — open PR #161 (approved)
 - **#234**: Widen the NAND2x1 series nMOS stack to the shipped x1 fall drive, or record the divergence — open PR #253 (held)
 
 ## In Progress
 
 Issues currently being built (`loom:building`).
 
-_None._
+- **#315**: Define the three-filler abutment row once for regression and replay
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#274**: chore(loom): resync installed Loom to v0.20.59
+- **#316**: refactor: build the abutment self row from one definition
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#145**: fix: correct drifted decision-record enumeration and item-9 klt pin in attested evidence — closes #120 *(held: champion ratification hold)*
-- **#161**: fix(lef): emit a pin's own net M2 as port geometry, not obstruction — closes #122 *(held: champion ratification hold)*
+- **#161**: fix(lef): emit a pin's own net M2 as port geometry, not obstruction — closes #122
 - **#253**: docs: record NAND2x1 three-fin series-stack convention (decision 0014) — closes #234 *(held: champion ratification hold)*
+- **#311**: chore(loom): resync installed Loom to v0.20.77 *(held: champion merge-risk hold)*
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
-- **#120**: Docs: stale decision-record enumeration in spec/stdcells.md, and the declared 0.8.0 pin in t1-item9-inventory.json *(curated)*
 - **#122**: Library: several signal pins have no routable access point, so OpenROAD detailed routing cannot complete (DRT-0073) *(curated)*
 - **#234**: Widen the NAND2x1 series nMOS stack to the shipped x1 fall drive, or record the divergence *(curated)*
 
@@ -79,15 +76,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 3 |
+| Operator merge-risk holds | 2 |
 | Very important | 1 |
 | Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 0 |
-| Held, no other bucket | 7 |
+| In Progress (`loom:building`) | 1 |
+| Held, no other bucket | 8 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 3 |
-| Curated | 3 |
+| Curated | 2 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
