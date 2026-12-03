@@ -576,31 +576,28 @@ def run(args, klt=None):
         controls.append(res)
         gds = work / f"{ctl['base_cell']}.{ctl['id']}.gds"
         try:
-            if ctl["kind"] == "drc_inject_box":
-                klt.extract(base_gds, ctl["base_cell"], gds, inject_spec(ctl))
-                env, err = run_one(klt, "drc", drc_request(gds, info), out, "drc")
+            if ctl["kind"] in ("drc_inject_box", "drc_abutted"):
+                name = ctl["base_cell"]
+                expect_rule = ctl["expect_rule"]
+                klt.extract(base_gds, name, gds, inject_spec(ctl))
+                clean_row = next((r for r in rows if r["cell"] == name), {})
+                if ctl["kind"] == "drc_abutted":
+                    drc_gds = gds.with_suffix(".placed.gds")
+                    klt.place({name: gds}, [[(name, "R0")] * 3], drc_gds)
+                    clean_case = next((c for c in clean_row.get("cases", []) if c["id"] == "case1-self-row"), {})
+                    fires_on_clean_cell = clean_case.get("result") != "PASS"
+                else:
+                    drc_gds = gds
+                    clean = clean_row.get("drc_envelope") or {}
+                    fires_on_clean_cell = expect_rule in clean.get("rule_counts", {})
+
+                env, err = run_one(klt, "drc", drc_request(drc_gds, info), out, "drc")
                 rules = (env or {}).get("rule_counts", {})
                 res["observed"] = {"status": (env or {}).get("status"), "rule_counts": rules}
-                clean = next((r for r in rows if r["cell"] == ctl["base_cell"]), {}).get("drc_envelope") or {}
-                res["expect_rule"] = ctl["expect_rule"]
-                res["fires_on_clean_cell"] = ctl["expect_rule"] in clean.get("rule_counts", {})
-                res["result"] = ("CAUGHT" if verdict_drc(env) == "FAIL" and ctl["expect_rule"] in rules
-                                 and not res["fires_on_clean_cell"] else "MISSED")
-            elif ctl["kind"] == "drc_abutted":
-                # A broken copy of an abutment-verdict cell, placed in the 3x self row: the cell's
-                # own verdict path must be able to fail.
-                klt.extract(base_gds, ctl["base_cell"], gds, inject_spec(ctl))
-                placed = work / f"{ctl['base_cell']}.{ctl['id']}.placed.gds"
-                klt.place({ctl["base_cell"]: gds}, [[(ctl["base_cell"], "R0")] * 3], placed)
-                env, err = run_one(klt, "drc", drc_request(placed, info), out, "drc")
-                rules = (env or {}).get("rule_counts", {})
-                res["observed"] = {"status": (env or {}).get("status"), "rule_counts": rules}
-                clean_row = next((r for r in rows if r["cell"] == ctl["base_cell"]), {})
-                clean_case = next((c for c in clean_row.get("cases", []) if c["id"] == "case1-self-row"), {})
-                res["expect_rule"] = ctl["expect_rule"]
-                res["fires_on_clean_cell"] = clean_case.get("result") != "PASS"
-                res["result"] = ("CAUGHT" if verdict_drc(env) == "FAIL" and ctl["expect_rule"] in rules
-                                 and not res["fires_on_clean_cell"] else "MISSED")
+                res["expect_rule"] = expect_rule
+                res["fires_on_clean_cell"] = fires_on_clean_cell
+                res["result"] = ("CAUGHT" if verdict_drc(env) == "FAIL" and expect_rule in rules
+                                 and not fires_on_clean_cell else "MISSED")
             elif ctl["kind"] == "grid_offset":
                 chk = klt.grid(base_gds, ctl["base_cell"], {"layer": ctl["layer"], "dx_nm": ctl["dx_nm"], "dy_nm": ctl["dy_nm"]})
                 save(out / "checks.json", chk)
