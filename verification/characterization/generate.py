@@ -30,7 +30,10 @@ CORNERS = ["tt/0.700V/25C", "ff/0.770V/0C", "ss/0.630V/100C"]
 CELLS = ["INVx1", "BUFx1", "NAND2x1", "NAND3x1", "NOR2x1", "NOR3x1", "AND2x1", "OR2x1",
          "AOI21x1", "OAI21x1", "AOI22x1", "OAI22x1", "XOR2x1", "XNOR2x1", "DHLx1",
          "DFFHQNx1", "TIEHIx1", "TIELOx1"]
-FILL = ["FILLER1", "FILLER2", "FILLER4", "TAP"]
+AREA_LAYOUTS = {
+    cell: f"layout/{cell}_A7S_75t_R.gds"
+    for cell in CELLS + ["FILLER1", "FILLER2", "FILLER4", "TAP"]
+}
 
 
 def sha(p):
@@ -39,7 +42,7 @@ def sha(p):
 
 def input_paths():
     return ([COMB_SUM, SEQ_SUM, HIST]
-            + ["layout/%s_A7S_75t_R.gds" % c for c in CELLS]
+            + list(AREA_LAYOUTS.values())
             + ["verification/pex/records/2026-11-07/%s/tied.json" % c for c in CELLS])
 
 
@@ -70,10 +73,9 @@ def build(root, inputs):
     seq = load(root, SEQ_SUM, problems)
     # --- area
     area = {}
-    for c in CELLS + FILL:
-        f = root / ("layout/%s_A7S_75t_R.gds" % c)
+    for c, rel in AREA_LAYOUTS.items():
         try:
-            boxes, _ = gds_bbox.boundary_boxes(f.read_bytes(), 100, 0)
+            boxes, _ = gds_bbox.boundary_boxes((root / rel).read_bytes(), 100, 0)
             x0, y0, x1, y1 = boxes["%s_A7S_75t_R" % c]
             w, h = x1 - x0, y1 - y0
             assert abs(h - HEIGHT_M) < 1e-12
@@ -82,8 +84,7 @@ def build(root, inputs):
             area[c] = (sites, w * 1e9, w * h * 1e12)
         except Exception as e:  # missing file, no boundary, off-grid
             area[c] = None
-            problems.append("layout/%s_A7S_75t_R.gds: no valid 100/0 boundary (%s)"
-                            % (c, e.__class__.__name__))
+            problems.append(f"{rel}: no valid 100/0 boundary ({e.__class__.__name__})")
     # --- corner records
     rows = {}  # cell -> corner -> dict
     for c in CELLS:
