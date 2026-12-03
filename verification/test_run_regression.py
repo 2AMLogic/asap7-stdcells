@@ -535,6 +535,10 @@ class RunRegressionTest(RegressionCheckout):
         klt = self.StandaloneFail(bad_case="case1-self-row")
         self.assertEqual(self.go(klt, self.filler_cfg()), 1)
         self.assertEqual(self.filler_row()["drc"], "FAIL standalone / FAIL abutted")
+        control = next(c for c in self.manifest()["controls"] if c["id"] == "ctl-fill")
+        self.assertEqual(control["observed"], {"status": "violations", "rule_counts": {"M1.S.2": 1}})
+        self.assertTrue(control["fires_on_clean_cell"])
+        self.assertEqual(control["result"], "MISSED")
 
     def test_other_shipped_cells_keep_their_verdicts(self):
         self.assertEqual(self.go(self.StandaloneFail(), self.filler_cfg()), 0)
