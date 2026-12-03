@@ -12,8 +12,8 @@ make_seq_requests.py) and writes, under <records-dir>:
                  metastable offsets, and the batch job id; plus the negative-
                  control verdicts
   summary.md     the same as a table
-  <cell>.report.json   klt's report (host paths normalised by
-                       verification/normalize_paths.py)
+  <cell>.report.json   klt's raw report, copied unchanged; common.sh normalises
+                       its host paths afterwards (verification/normalize_paths.py)
 
 Verdicts are klt's own (measurement limits in each request). Setup and hold
 are reduced here from the unlimited sweep levels (decision 0012 item 7):
@@ -21,11 +21,17 @@ setup = minus the largest offset below which every swept offset captures the new
 value; hold = the smallest offset above which every swept offset keeps the old
 value; None with a reason when the boundary is outside the swept range.
 
+The report-level reduction (job id, delay budget, per-corner delays, the
+report copy and the output files) is shared with summarize.py.
+
 usage: summarize_seq.py <klt-sim-out-dir> <work-dir> <records-dir>
 """
 import json
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import summarize as sm  # noqa: E402
 
 SCHEMA = "asap7-stdcells.corners-seq/1"
 CELLS = ("DFFHQNx1", "DHLx1")
@@ -78,16 +84,11 @@ def reduce_report(report, trials_doc):
     inv = trials_doc["inverting"]
     sb, hb = trials_doc["setup_budget_ps"], trials_doc["hold_budget_ps"]
     trials = {t["name"]: t for t in trials_doc["trials"]}
-    remote = (report.get("environment") or {}).get("remote") or {}
-    budget = None
-    for m in report.get("measurements", []):
-        if m["name"].startswith("tpd_") and "max" in (m.get("limits") or {}):
-            budget = m["limits"]["max"]
+    job_id, budget = sm.report_header(report)
     rows_out = []
     for c in report["corners"]:
         ms = {m["name"]: m for m in c["measurements"]}
-        tpd = [m for n, m in ms.items() if n.startswith("tpd_") and m.get("value") is not None]
-        worst = max((m["value"] for m in tpd), default=None)
+        delays, over_budget, worst, margin = sm.reduce_delays(ms.values(), budget)
         caps = [m for n, m in ms.items() if n.startswith("cap_")]
         sweep = {}
         for pol in ("r", "f"):
@@ -107,13 +108,13 @@ def reduce_report(report, trials_doc):
             "captures_failed": sorted(m["name"] for m in caps if m["status"] != "pass"),
             "budget_trials_failed": sorted(
                 n for n, m in ms.items() if n.startswith("sw") and m["status"] != "pass"),
-            "delays_measured": len(tpd),
-            "delays_over_budget": sorted(m["name"] for m in tpd if m["status"] != "pass"),
+            "delays_measured": delays,
+            "delays_over_budget": over_budget,
             "worst_delay_s": worst,
-            "delay_margin_s": (budget - worst) if (budget is not None and worst is not None) else None,
+            "delay_margin_s": margin,
             "sweep": sweep,
         })
-    return {"status": report["status"], "job_id": remote.get("job_id"),
+    return {"status": report["status"], "job_id": job_id,
             "delay_budget_s": budget, "setup_budget_ps": sb, "hold_budget_ps": hb,
             "corners": rows_out}
 
@@ -122,13 +123,8 @@ def main(argv):
     out, work, rec = Path(argv[0]), Path(argv[1]), Path(argv[2])
     rec.mkdir(parents=True, exist_ok=True)
     cells = {}
-    for d in sorted(out.glob("*.request")):
-        rp = d / "report.json"
-        name = d.name[: -len(".request")]
-        if rp.is_file():
-            report = json.loads(rp.read_text())
-            cells[name] = reduce_report(report, json.loads((work / f"{name}.trials.json").read_text()))
-            (rec / f"{name}.report.json").write_text(json.dumps(report, indent=1) + "\n")
+    for name, report in sm.load_reports(out, rec):
+        cells[name] = reduce_report(report, json.loads((work / f"{name}.trials.json").read_text()))
     for n in NEGCTLS:  # a stuck output has no setup/hold: do not report one
         for r in cells.get(n, {"corners": []})["corners"]:
             r["sweep"] = None
@@ -145,7 +141,6 @@ def main(argv):
         "finding": None if flagged else
         "a negative control is not flagged at every corner: the sweep proves nothing for that cell",
     }
-    (rec / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     f = lambda x: "" if x is None else f"{x:.1f}"  # noqa: E731
     lines = ["| cell | corner | verdict | caps failed | worst delay (ps) | delay margin (ps) "
              "| setup r/f (ps) | hold r/f (ps) | setup margin r/f | hold margin r/f | job |",
@@ -154,16 +149,14 @@ def main(argv):
         for r in v["corners"]:
             s = r["sweep"] or {k: dict.fromkeys(("setup_ps", "hold_ps", "setup_margin_ps", "hold_margin_ps"))
                                for k in ("r", "f")}
-            w, m = r["worst_delay_s"], r["delay_margin_s"]
             lines.append(
                 f"| {name} | {r['corner']} | {r['status']} | {len(r['captures_failed'])}/{r['captures_checked']}"
-                f" | {'' if w is None else f'{w * 1e12:.2f}'} | {'' if m is None else f'{m * 1e12:.2f}'}"
+                f" | {sm.fmt_ps(r['worst_delay_s'])} | {sm.fmt_ps(r['delay_margin_s'])}"
                 f" | {f(s['r']['setup_ps'])}/{f(s['f']['setup_ps'])}"
                 f" | {f(s['r']['hold_ps'])}/{f(s['f']['hold_ps'])}"
                 f" | {f(s['r']['setup_margin_ps'])}/{f(s['f']['setup_margin_ps'])}"
                 f" | {f(s['r']['hold_margin_ps'])}/{f(s['f']['hold_margin_ps'])} | {v['job_id']} |")
-    (rec / "summary.md").write_text("\n".join(lines) + "\n")
-    print("\n".join(lines))
+    sm.write_outputs(rec, summary, lines)
     print("negative controls flagged at every corner:", flagged)
     return 0
 

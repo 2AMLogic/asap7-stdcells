@@ -100,9 +100,16 @@ copy) stay in `common.sh`. Both budget scripts (`reference_budget.py` and
 decode Liberty tables. Both generators build the request envelope with
 `make_requests.sim_request`, which differs between
 the halves only in `options.timeout_s` (600 s combinational, 1800 s sequential) and
-in where `exclude` falls in key order.
+in where `exclude` falls in key order. Both summarisers (`summarize.py` and
+`summarize_seq.py`) reduce the `klt sim` reports with the report-level helpers
+kept in `summarize.py` (`report_header`, `reduce_delays`, `load_reports`,
+`fmt_ps`, `write_outputs`), filing their results under each half's own
+`summary.json` field names.
 Regenerated requests and testbenches are byte-identical to the committed ones
-apart from the scratch path in `options.osdi_preload`.
+apart from the scratch path in `options.osdi_preload`, and so are the summaries
+the summarisers regenerate from the committed reports, except that the
+2026-11-07 comb record predates `timing_control` / `timing_finding` and is
+compared on the keys it carries.
 
 Both generators take `--single-corner <tt|ff|ss>`, which narrows the matrix to that
 one PVT point and drops `exclude`, for a local debug probe. Neither driver passes
@@ -111,8 +118,9 @@ it, so no recorded sweep is narrowed.
 Self-test, no klt or PDK needed: `python3 verification/corners/test_corners.py`
 (generator, summariser, the negative-control finding, and every committed record).
 It re-runs both request generators against stand-ins for klt and byte-compares
-every request they write with the committed one, so the reproduction claim above
-is checked rather than asserted.
+every request they write with the committed one, and re-runs both summarisers on
+the committed reports to byte-compare the summaries they write, so the
+reproduction claims above are checked rather than asserted.
 
 Tool versions (`records/2026-11-07/run/versions.txt`): klt
 0.9.2.dev244+g92e2b15a66f2, ngspice-46, lambdapdk 0.2.17, OSDI module sha256
