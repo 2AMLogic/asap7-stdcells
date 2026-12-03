@@ -43,7 +43,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import types
 import unittest
 from pathlib import Path
 
@@ -54,6 +53,7 @@ sys.path.insert(0, str(HERE))
 import bsimcmg_env as env  # noqa: E402
 import make_requests as mr  # noqa: E402
 import pex_measure as pm  # noqa: E402
+from stub_klt import StubKlt  # noqa: E402
 
 CHAR_TT = HERE / "probes" / "characterize-tt"
 REC = CHAR_TT / "records" / "2026-11-21"
@@ -119,55 +119,6 @@ def char_tt():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
-
-
-class StubKlt:
-    """Stand-ins for the klayout_tools entry points bsimcmg_env imports.
-
-    `install(test)` swaps the three modules into sys.modules for one test and
-    puts the saved ones back in the cleanup; every call lands in `calls`.
-    run_extract writes `netlist_for(top)` to its output path;
-    adapt_extracted_netlist is `adapt` (identity unless a test wants the step
-    visible in the text); adapt_model_cards and corner_library are fixed
-    transparent stand-ins, so a written library shows exactly which card
-    files were read and adapted, in what order.
-    """
-
-    def __init__(self, netlist_for, adapt=lambda text: text):
-        self.netlist_for, self.adapt, self.calls = netlist_for, adapt, []
-
-    def install(self, test):
-        pkg = types.ModuleType("klayout_tools")
-        pkg.asap7_bsimcmg = types.ModuleType("klayout_tools.asap7_bsimcmg")
-        pkg.asap7_bsimcmg.adapt_model_cards = self.adapt_model_cards
-        pkg.asap7_bsimcmg.corner_library = self.corner_library
-        pkg.asap7_bsimcmg.adapt_extracted_netlist = self.adapt_extracted_netlist
-        pkg.extract = types.ModuleType("klayout_tools.extract")
-        pkg.extract.run_extract = self.run_extract
-        for name, mod in (("klayout_tools", pkg),
-                          ("klayout_tools.extract", pkg.extract),
-                          ("klayout_tools.asap7_bsimcmg", pkg.asap7_bsimcmg)):
-            saved = sys.modules.get(name)
-            sys.modules[name] = mod
-            test.addCleanup(lambda n=name, s=saved: sys.modules.__setitem__(n, s)
-                            if s is not None else sys.modules.pop(n, None))
-        return self
-
-    def run_extract(self, gds, deck, output=None, top=None):
-        self.calls.append(("run_extract", gds, deck, top, output))
-        Path(output).write_text(self.netlist_for(top))
-
-    def adapt_extracted_netlist(self, text):
-        self.calls.append(("adapt_extracted_netlist", text))
-        return self.adapt(text)
-
-    def adapt_model_cards(self, text):
-        self.calls.append(("adapt_model_cards", text))
-        return text.strip().upper()
-
-    def corner_library(self, sections):
-        self.calls.append(("corner_library", dict(sections)))
-        return "".join(f".lib {p}\n{t}\n.endl {p}\n" for p, t in sections.items())
 
 
 class TmpDir(unittest.TestCase):
@@ -260,7 +211,7 @@ class ExtractAdapted(TmpDir):
 
     def test_extract_pre_adapt_adapt_tie_in_that_order(self):
         raw = RAW.format(top=self.TOP)
-        klt = StubKlt(lambda top: raw, adapt=lambda text: "[adapted]\n" + text).install(self)
+        klt = StubKlt(lambda _gds, top: raw, adapt=lambda text: "[adapted]\n" + text).install(self)
         seen = []
 
         def merge(text):  # stands in for the probe's merge_vdd_terminals
@@ -276,13 +227,13 @@ class ExtractAdapted(TmpDir):
         self.assertEqual(got, env.tie_pmos_well("[adapted]\n" + merge(raw)))
 
     def test_no_pre_adapt_and_the_well_tied_by_default(self):
-        klt = StubKlt(lambda top: ADAPTED.format(top=top)).install(self)
+        klt = StubKlt(lambda _gds, top: ADAPTED.format(top=top)).install(self)
         got = env.extract_adapted("x.gds", "X", self.tmp / "x.spice")
         self.assertEqual(got, ADAPTED.format(top="X").replace("VDD _6 pmos_rvt", "VDD VDD pmos_rvt"))
         self.assertEqual([c[0] for c in klt.calls], ["run_extract", "adapt_extracted_netlist"])
 
     def test_tie_well_false_leaves_the_body_floating(self):
-        StubKlt(lambda top: ADAPTED.format(top=top)).install(self)
+        StubKlt(lambda _gds, top: ADAPTED.format(top=top)).install(self)
         got = env.extract_adapted("x.gds", "X", self.tmp / "x.spice", tie_well=False)
         self.assertEqual(got, ADAPTED.format(top="X"))
 
@@ -392,7 +343,7 @@ class CharTtMain(TmpDir):
 
     def run_main(self, cdl_text):
         """Run the generator under the stub; return the work dir."""
-        StubKlt(self.netlist_for).install(self)
+        StubKlt(lambda _gds, top: self.netlist_for(top)).install(self)
         cdl = self.tmp / "pdk/asap7/libs/asap7sc7p5t_rvt/netlist/asap7sc7p5t_28_R.cdl"
         cdl.parent.mkdir(parents=True)
         cdl.write_text(cdl_text)
