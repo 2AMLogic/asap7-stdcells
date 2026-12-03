@@ -48,6 +48,20 @@ class EnvelopeLogic(unittest.TestCase):
         st, problems = status(REPO)
         self.assertEqual((st, problems), ("pass", []))
 
+    def test_substituted_filler_boundary_fails_on_hash_drift(self):
+        d = scratch(self)
+        self.assertEqual(status(d), ("pass", []))
+
+        filler1 = "layout/FILLER1_A7S_75t_R.gds"
+        filler2 = (d / "layout/FILLER2_A7S_75t_R.gds").read_bytes()
+        (d / filler1).write_bytes(
+            filler2.replace(b"FILLER2_A7S_75t_R", b"FILLER1_A7S_75t_R")
+        )
+        st, problems = status(d)
+        self.assertEqual(st, "fail")
+        self.assertEqual(len(problems), 1)
+        self.assertTrue(problems[0].startswith(f"{filler1}: hash drift"), problems)
+
     def test_removed_record_fails(self):
         d = scratch(self)
         (d / g.SEQ_SUM).unlink()

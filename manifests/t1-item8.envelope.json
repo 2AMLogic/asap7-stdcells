@@ -7,16 +7,16 @@
  "records_taken_at_commit": "541c141",
  "report": {
   "path": "verification/characterization/REPORT.md",
-  "content_hash": "sha256:8718f83711d745d546df4c51ce8d2ea829662378b0aa00cb3352a152eb2ee593"
+  "content_hash": "sha256:b4c0aeaecd2d2fe666eda21b19f95f763746c2c3863cf51f0bf9d0f04ae23079"
  },
  "inputs": {
   "path": "verification/characterization/inputs.json",
-  "pinned_records": 39
+  "pinned_records": 43
  },
  "provenance": {
   "input": {
    "path": "verification/characterization/inputs.json",
-   "content_hash": "sha256:32526471cfce2b5cc6da6d8328531b3740d641b55c924884ea7ee9d3c6928285"
+   "content_hash": "sha256:9b9557b2d388090d9dcb9174a5d01ccabfe8d9a8086d7c5dc43c678b38363baa"
   }
  },
  "problems": []
