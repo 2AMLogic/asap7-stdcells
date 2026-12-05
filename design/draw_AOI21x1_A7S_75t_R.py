@@ -8,7 +8,9 @@ Run under klt's interpreter (it is the one that has `klayout.db`):
 Gates at sites 1 (B), 3 (A1), 5 (A2): three one-gate diffusion spans separated by
 cut dummy gates at sites 2 and 4. NMOS: Y-B-VSS, VSS-A1-n1, n1-A2-Y. PMOS: Y-B-p1,
 p1-A1-VDD, VDD-A2-p1. Nets either side of a break are equal (ACTIVE.S.2A), tied by
-M1 bars or the rails. Y and p1 each have one M2 link.
+M1 bars or the rails. Y and p1 each have one M2 link. The p1 stripe carries its
+link's V1 at the top end and runs 2 nm past it to y 236 (V1.M1.EN.1), 25 nm from
+the VDD rail (M1.S.2).
 Shared helpers: design/a7s_common.py. Topology as drawn: design/AOI21x1_A7S_75t_R.cdl.
 """
 import sys
@@ -44,7 +46,7 @@ def build(name=CELL):
     contact54(d, "N", 324, 324)         # Y
     m1(d, 324, 36, 342, 95)
     contact54(d, "P", 324, 324)         # p1
-    m1(d, 324, 198, 342, 234)
+    m1(d, 324, 198, 342, 236)
     gate_contact(d, 1)
     gate_contact(d, 3)
     gate_contact(d, 5)

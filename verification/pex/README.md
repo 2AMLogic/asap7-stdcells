@@ -15,6 +15,11 @@ limits the harness declared. It is not an SDF-annotated gate-level result, and
 **it is not a claim that the layout is post-layout verified beyond what the
 rows below show.**
 
+Records date from 2026-11-07. `AOI21x1`, `OAI21x1`, `NOR2x1`, `DHLx1` and
+`DFFHQNx1` changed on 2026-12-05 (#333, decision 0014: a 2 nm M1 end-cap on 17
+stripe ends; no device, via or net moved). Their reports and the manifest's pins
+name the earlier bytes and were not re-run.
+
 | cell | `body_bias` drawn layout | unbiased devices | `body_bias` of the run of record | worst tpd delta | untied run |
 |---|---|---|---|---|---|
 | INVx1 | unbiased | 1 | tied | 0.344% | pass |

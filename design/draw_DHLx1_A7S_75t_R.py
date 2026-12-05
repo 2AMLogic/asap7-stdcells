@@ -13,7 +13,9 @@ halves around the shared n1 node. A column's N and P devices share its gate net,
 (N on CLK, P on CLKb) and the feedback gate (N on CLKb, P on CLK) each straddle both columns, and D
 and Q land on opposite diffusion ends in the two rows. Each of D and Q is joined by M2: Q from its
 inverter node to the N end on row 36 and to the P end on row 216; D by one M2 polygon with a jog
-at the right of the cell (rows 72 and 180).
+at the right of the cell (rows 72 and 180). A stripe that carries a V1 at its end runs at
+least 2 nm past it (V1.M1.EN.1); the stripes beside the rails stop at y 34 and y 236, 25 nm
+from the rail (M1.S.2).
 Shared helpers: design/a7s_common.py. Topology as drawn: design/DHLx1_A7S_75t_R.cdl.
 """
 import sys
@@ -51,7 +53,7 @@ def build(name=CELL):
     stub(d, "P", 432)
     # transmission-gate span: N Q|n1|D, P D|n1|Q
     contact54(d, "N", 54 + DX, 36 + DX)             # Q
-    m1(d, 36 + DX, 36, 54 + DX, 95)
+    m1(d, 36 + DX, 34, 54 + DX, 95)
     contact54(d, "P", 54 + DX, 36 + DX)             # D
     m1(d, 36 + DX, 175, 54 + DX, 234)
     contact(d, "N", 144 + DX, (144 + DX, 168 + DX))  # n1
@@ -60,21 +62,20 @@ def build(name=CELL):
     contact54(d, "N", 216 + DX, 216 + DX)           # D
     m1(d, 216 + DX, 36, 234 + DX, 95)
     contact54(d, "P", 216 + DX, 216 + DX)           # Q
-    m1(d, 216 + DX, 175, 234 + DX, 234)
-    # gate pins
-    for j in (1, 3, 7, 11, 13):
-        gate_contact(d, j)
+    m1(d, 216 + DX, 175, 234 + DX, 236)
+    # gate pins; gates 1, 3, 7 and 13 take a link V1 at the end of their stripe, on row 108 or 144
+    gate_link(d, 1, 108)                             # n1
+    gate_link(d, 3, 144)                             # n2
+    gate_link(d, 7, 144)                             # CLK
+    gate_contact(d, 11)
+    gate_link(d, 13, 144)                            # CLK
     m1(d, gx(11) - 9, 67, gx(11) + 9, 108)          # CLKb gate down to row 72
     # M2 links
-    v1(d, gx(1) - 9, 108)                           # n1: gate 1 to the n1 node, row 108
-    v1(d, 144 + DX, 108)
+    v1(d, 144 + DX, 108)                            # n1: gate 1 to the n1 node, row 108
     d.box("M2", gx(1) - 14, 108, 144 + DX + 23, 126)
     v1(d, 36, 144)                                  # n2: n2 node to gate 3, row 144
-    v1(d, gx(3) - 9, 144)
     d.box("M2", 31, 144, gx(3) + 14, 162)
-    v1(d, gx(7) - 9, 144)                           # CLK: gate 7 to gate 13, row 144
-    v1(d, gx(13) - 9, 144)
-    d.box("M2", gx(7) - 14, 144, gx(13) + 14, 162)
+    d.box("M2", gx(7) - 14, 144, gx(13) + 14, 162)  # CLK: gate 7 to gate 13, row 144
     v1(d, 360, 72)                                  # CLKb: inverter node to gate 11, row 72
     v1(d, gx(11) - 9, 72)
     d.box("M2", 355, 72, gx(11) + 14, 90)

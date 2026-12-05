@@ -27,6 +27,17 @@ All five acceptance cases of `spec/stdcells.md` run for every drawn cell:
   are unchanged and no waiver was issued. The record that showed the finding,
   `verification/records/20261028T181104Z-klt0.8.1.dev604_g4f345a577997/`, is kept
   and listed in `verification/records/SUPERSEDED.txt`.
+- **Record currency (2026-12-05, #333, decision 0014).** `AOI21x1`, `OAI21x1`,
+  `NOR2x1`, `DHLx1` and `DFFHQNx1` changed: 17 M1 stripe ends gained a 2 nm
+  end-cap for `V1.M1.EN.1`, a rule the deck first checks in klt `0.10.0`. No
+  record under `verification/records/` covers their committed bytes: a record
+  taken under klt `0.10.0` does not pass CI's evidence lint from this fleet's
+  install paths, the question issue #110 holds open. Items 3 and 4 therefore
+  still cite records taken on the earlier bytes of these five cells. Measured
+  under klt `0.10.0` (deck `sha256:82a03bff...`, 272 rule categories), run in the
+  #333 worktree and not committed: the five cells and every case of theirs are
+  clean, `case2-pairs` is clean for all 22 cells, the merged stream is
+  `status: clean`, and library LVS is `match`.
 - The library-wide envelope `merged/drc.json` (one `klt drc` request on one stream
   with cases 1-4 of every cell, 924 cases) has `status: clean`, `violation_count`
   0, `coverage_assertion` 267 expected and 267 observed. It is the item 3
