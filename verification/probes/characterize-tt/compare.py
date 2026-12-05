@@ -7,7 +7,12 @@ ps/fF). For the shipped cell only the unconditioned `combinational` timing group
 per related pin is used (the `when`-qualified groups are state-dependent splits).
 This is a comparison table, not a pass/fail check.
 
-usage: compare.py <cell> <input-label> <probe.lib> <shipped.lib> <out.md>
+usage: compare.py <cell> <input-label> <probe.lib> <shipped.lib> <out.md> [ref-cell]
+
+`ref-cell` (optional) names the shipped cell to compare against when it differs
+from the probed cell, e.g. `NAND2xp5` for a drawn `NAND2x1`. It defaults to
+`<cell>`. The shipped load grid of a different bin can start at another load
+(NAND2xp5: 0.36 fF), but every probe point is still a point of its grid.
 """
 
 import re
@@ -18,11 +23,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "corners"))
 from liberty_budget import block, cell_body, decode_table
 
 cell, label, ours_path, ref_path, out_path = sys.argv[1:6]
+ref_cell = sys.argv[6] if len(sys.argv) > 6 else cell
 FULL = f"{cell}_ASAP7_75t_R"
+REF_FULL = f"{ref_cell}_ASAP7_75t_R"
 TABLES = ["cell_rise", "cell_fall", "rise_transition", "fall_transition"]
 
 
-def parse(path, scale_t, scale_c):
+def parse(path, scale_t, scale_c, cell):
     """{(related_pin, table): {(slew_ps, load_fF): value_ps}}"""
     out = {}
     body = cell_body(Path(path).read_text().replace("\\\n", " "), cell)
@@ -47,11 +54,11 @@ def parse(path, scale_t, scale_c):
     return out
 
 
-ours = parse(ours_path, 1000.0, 1000.0)  # ns->ps, pF->fF
-ref = parse(ref_path, 1.0, 1.0)  # shipped lib is already ps / fF
+ours = parse(ours_path, 1000.0, 1000.0, cell)  # ns->ps, pF->fF
+ref = parse(ref_path, 1.0, 1.0, ref_cell)  # shipped lib is already ps / fF
 
 lines = [
-    f"# {FULL}: probe vs shipped asap7sc7p5t RVT TT (ps; slew in ps, load in fF)",
+    f"# {FULL}: probe vs shipped {REF_FULL} asap7sc7p5t RVT TT (ps; slew in ps, load in fF)",
     "",
     f"Input: {label}.",
     "",

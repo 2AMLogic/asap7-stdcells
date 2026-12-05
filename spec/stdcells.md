@@ -83,8 +83,15 @@ on the probe grid. Against the four-site `NAND2xp5` the same arcs take
 at 10/90 slew thresholds. The drawn cell matches the xp5 pull-down sizing
 (three fins per series nMOS) and uses three fins per pMOS to the xp5's two.
 With both device-only netlists probed at 20/80, the drawn falling delay is
-1.36–1.87× that of the variant with six-fin series nMOS. Decision 0002's
-BSIM-CMG model-adaptation caveat applies. Relative timing at SS is unmeasured.
+1.36–1.87× that of the variant with six-fin series nMOS. On a rise, the
+same device-only probe takes 0.87–0.99× the six-fin variant's delay. At
+matched 10/90 the drawn rising delay is 0.62–0.73× (A→Y) and 0.60–0.73× (B→Y)
+that of the `NAND2xp5`; at default 20/80 the same rising ratios are
+0.67–0.84× and 0.66–0.84×.
+All ratios come from device-only `klt extract` netlists with no interconnect
+R or C, so they exclude layout-dependent loading. A six-fin probe at matched
+10/90 thresholds has not been run. Decision 0002's BSIM-CMG model-adaptation
+caveat applies. Relative timing at SS is unmeasured.
 
 The same sizing rule covers `NAND3x1`, the series pMOS in `NOR2x1` and
 `NOR3x1`, and the stacks in AOI, OAI, `XOR2x1` and `XNOR2x1`. Their

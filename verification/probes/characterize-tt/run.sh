@@ -72,6 +72,17 @@ for V in $VARIANTS; do
     "$SCRATCH/run/$V/compare-NAND2x1.md"
 done
 
+# 5b. Cross-bin tables (decision 0014, "Nearer shipped bins"): the drawn
+#     three-fin NAND2x1 against the shipped NAND2xp5 (the nearer-sized bin) at
+#     the same slew/load points, at the default 20/80 and the shipped 10/90
+#     slew thresholds. compare.py takes the reference cell as its 6th argument.
+for V in drawn slew1090; do
+  python3 -I -B "$HERE/compare.py" NAND2x1 \
+    "$(label "$V"); reference cell: shipped NAND2xp5 (nfin 3/3 nMOS, 2/2 pMOS)" \
+    "$SCRATCH/run/$V/out/NAND2x1.lib" "$SCRATCH/ref/SIMPLE_TT.lib" \
+    "$SCRATCH/run/$V/compare-NAND2x1-vs-NAND2xp5.md" NAND2xp5
+done
+
 # 6. Substrate-bias evidence: the generated testbench ties each cell
 #    instance's extracted nMOS bulk terminal (`vsubs`, last node of the
 #    instance) to ngspice node 0 (ground). Quote the lines.
@@ -116,6 +127,9 @@ for V in $VARIANTS; do
   cp "$SCRATCH/run/$V/out/NAND2x1.lib" "$SCRATCH/records/NAND2x1-$V.lib"
   cp "$SCRATCH/run/$V/compare-NAND2x1.md" "$SCRATCH/records/compare-NAND2x1-$V.md"
   cp "$SCRATCH/run/$V/out/sim-report.json" "$SCRATCH/records/NAND2x1-$V.sim-report.json"
+done
+for V in drawn slew1090; do
+  cp "$SCRATCH/run/$V/compare-NAND2x1-vs-NAND2xp5.md" "$SCRATCH/records/compare-NAND2x1-$V-vs-NAND2xp5.md"
 done
 cp "$SCRATCH/run/NAND2x1-drawn.extract.spice" "$SCRATCH/records/"
 cp "$SCRATCH/run/NAND2x1-shipped-gds.extract.spice" "$SCRATCH/records/"
