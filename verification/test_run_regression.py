@@ -257,6 +257,150 @@ class RunRegressionTest(RegressionCheckout):
         self.assertEqual(json.loads((rr.HERE / "records" / "r1" / "manifest.json").read_text())["cells"][1]["drc"],
                          "UNEXPECTED-PASS")
 
+    def gap_cfg(self, **gap):
+        """The base config with its DRC control expecting a rule the fake deck does not declare."""
+        cfg = copy.deepcopy(self.cfg)
+        cfg["controls"] = [c for c in cfg["controls"] if c["kind"] != "drc_inject_box"] + [
+            {"id": "ctl-gap", "kind": "drc_inject_box", "base_cell": "INVx1_X", "layer": [21, 0],
+             "box_dbu": [432, 864, 504, 936], "expect_rule": "V1.M1.EN.1",
+             "known_drc_gap": {"rule": "V1.M1.EN.1", "since_klt": "1.2.0",
+                               "issue": "example/klayout-tools#1", **gap}}]
+        return cfg
+
+    def gap_control(self, record_id="r1"):
+        return next(c for c in self.manifest(record_id)["controls"] if c["id"] == "ctl-gap")
+
+    def old_klt(self, cls=FakeKlt, version="0.9.3.dev27+gabc", **kw):
+        """A fake klt older than the gap's `since_klt` (1.2.0)."""
+        klt = cls(**kw)
+        klt.version = lambda: version
+        return klt
+
+    def test_control_for_a_rule_this_deck_does_not_declare_is_a_known_gap(self):
+        cfg = self.gap_cfg()
+        self.assertEqual(self.go(self.old_klt(), cfg), 0)
+        ctl = self.gap_control()
+        self.assertEqual(ctl["result"], "KNOWN-GAP")
+        self.assertEqual(ctl["known_drc_gap"], cfg["controls"][-1]["known_drc_gap"])
+        self.assertEqual(ctl["observed"]["rule_counts"], {"M1.S.2": 1})  # the control ran; its rule is absent
+        self.assertTrue((rr.HERE / "records" / "r1" / "controls" / "ctl-gap" / "drc.json").is_file())
+        self.assertIn("KNOWN-GAP control ctl-gap: this deck does not declare its rule `V1.M1.EN.1`",
+                      (rr.HERE / "records" / "r1" / "summary.md").read_text())
+
+    def test_known_gap_note_follows_the_controls_table(self):
+        cfg = self.gap_cfg()
+        cfg["controls"] = cfg["controls"][-1:] + cfg["controls"][:-1]  # the gap control first
+        self.assertEqual(self.go(self.old_klt(), cfg), 0)
+        lines = (rr.HERE / "records" / "r1" / "summary.md").read_text().splitlines()
+        gap_row = next(i for i, x in enumerate(lines) if x.startswith("| ctl-gap | INVx1_X | KNOWN-GAP |"))
+        row = next(i for i, x in enumerate(lines) if x.startswith("| ctl-lvs |"))
+        note = next(i for i, x in enumerate(lines) if x.startswith("KNOWN-GAP control ctl-gap"))
+        self.assertEqual(row, gap_row + 1)  # a note between rows would end the table
+        self.assertLess(row, note)
+
+    def test_control_without_the_gap_entry_stays_missed(self):
+        cfg = self.gap_cfg()
+        del cfg["controls"][-1]["known_drc_gap"]
+        self.assertEqual(self.go(self.old_klt(), cfg), 1)
+        self.assertEqual(self.gap_control()["result"], "MISSED")
+
+    def test_gap_entry_naming_another_rule_does_not_apply(self):
+        self.assertEqual(self.go(self.old_klt(), self.gap_cfg(rule="M1.S.9")), 1)
+        self.assertEqual(self.gap_control()["result"], "MISSED")
+
+    def test_gap_entry_without_its_issue_does_not_apply(self):
+        for i, gap in enumerate(({"issue": ""}, {"issue": None}, {"issue": " "})):
+            with self.subTest(gap=gap):
+                self.assertEqual(self.go(self.old_klt(), self.gap_cfg(**gap), f"r{i}"), 1)
+                self.assertEqual(self.gap_control(f"r{i}")["result"], "MISSED")
+        cfg = self.gap_cfg()
+        del cfg["controls"][-1]["known_drc_gap"]["issue"]
+        self.assertEqual(self.go(self.old_klt(), cfg, "r9"), 1)
+        self.assertEqual(self.gap_control("r9")["result"], "MISSED")
+
+    def test_known_gap_needs_a_klt_older_than_the_release_that_declares_the_rule(self):
+        older, not_older = ("1.2.0.dev3+gabc", "1.1.9", "0.10.1.dev344+g6ad57488f318"), ("1.2.0", "1.2.0+gabc", "1.9.0", "unknown", "")
+        for i, version in enumerate(older):
+            with self.subTest(version=version):
+                self.assertEqual(self.go(self.old_klt(version=version), self.gap_cfg(), f"o{i}"), 0)
+                self.assertEqual(self.gap_control(f"o{i}")["result"], "KNOWN-GAP")
+        for i, version in enumerate(not_older):
+            with self.subTest(version=version):
+                self.assertEqual(self.go(self.old_klt(version=version), self.gap_cfg(), f"n{i}"), 1)
+                self.assertEqual(self.gap_control(f"n{i}")["result"], "MISSED")
+
+    def test_known_gap_needs_the_deck_to_lack_the_rule(self):
+        class Declares(FakeKlt):
+            def info(self):
+                return {**super().info(), "rules": ["M1.S.1", "M1.S.2", "FIN.W.1", "V1.M1.EN.1"]}
+
+        self.assertEqual(self.go(self.old_klt(Declares), self.gap_cfg()), 1)  # declared, and the control still did not fire it
+        self.assertEqual(self.gap_control()["result"], "MISSED")
+
+    def test_deck_without_a_rule_list_gets_no_known_gap(self):
+        class NoRules(FakeKlt):
+            def info(self):
+                return {"deck_path": "/deck/asap7.drc", "rule_count": 263, "klayout": "0.0"}
+
+        self.assertEqual(self.go(self.old_klt(NoRules), self.gap_cfg()), 1)
+        self.assertEqual(self.gap_control()["result"], "MISSED")
+
+    def test_known_gap_control_is_caught_when_the_deck_flags_it(self):
+        class Flags(FakeKlt):
+            def run(self, cmd, request):
+                env, err = super().run(cmd, request)
+                if cmd == "drc" and env and env["status"] == "violations":
+                    env["rule_counts"] = {"V1.M1.EN.1": 2}
+                return env, err
+
+        self.assertEqual(self.go(self.old_klt(Flags), self.gap_cfg()), 0)
+        self.assertEqual((self.gap_control()["result"], "known_drc_gap" in self.gap_control()), ("CAUGHT", False))
+
+    def test_known_gap_control_that_errors_is_not_a_known_gap(self):
+        class ControlError(FakeKlt):
+            def run(self, cmd, request):
+                if "ctl" in json.dumps(request):
+                    return None, "boom"
+                return super().run(cmd, request)
+
+        self.assertEqual(self.go(self.old_klt(ControlError), self.gap_cfg()), 1)
+        self.assertEqual((self.gap_control()["result"], "known_drc_gap" in self.gap_control()), ("MISSED", False))
+        self.assertEqual((self.gap_control()["observed"]["status"], self.gap_control()["fires_on_clean_cell"]), (None, False))
+
+    def test_rule_firing_on_the_clean_cell_is_not_a_known_gap(self):
+        class OnClean(FakeKlt):
+            def run(self, cmd, request):
+                env, err = super().run(cmd, request)
+                if cmd == "drc" and env and "ctl" not in json.dumps(request):
+                    env["rule_counts"] = {"V1.M1.EN.1": 1}
+                return env, err
+
+        self.assertEqual(self.go(self.old_klt(OnClean), self.gap_cfg()), 1)
+        ctl = self.gap_control()
+        self.assertEqual((ctl["result"], ctl["fires_on_clean_cell"], "known_drc_gap" in ctl), ("MISSED", True, False))
+
+    def test_known_gap_control_exercises_nothing(self):
+        cfg = self.drawn_cfg()
+        cfg["controls"].append({"id": "ctl-d-gap", "kind": "drc_inject_box", "base_cell": "INVx1_D", "layer": [21, 0],
+                                "box_dbu": [432, 864, 504, 936], "expect_rule": "V1.M1.EN.1",
+                                "known_drc_gap": {"rule": "V1.M1.EN.1", "since_klt": "1.2.0",
+                                                  "issue": "example/klayout-tools#1"}})
+        self.assertEqual(self.go(self.old_klt(), cfg), 0)
+        m = self.manifest()
+        self.assertEqual(next(c["result"] for c in m["controls"] if c["id"] == "ctl-d-gap"), "KNOWN-GAP")
+        self.assertEqual(m["drawn_rules_fired_by_controls"], ["M1.S.2"])
+        self.assertEqual(m["drawn_rules_exercised_incidentally"], [])
+
+    def test_version_tuple_reads_the_release_triple(self):
+        self.assertEqual(rc.version_tuple("0.10.0"), (0, 10, 0, 1))
+        self.assertEqual(rc.version_tuple("0.10.1.dev344+g6ad57488f318"), (0, 10, 1, 0))
+        self.assertEqual(rc.version_tuple("0.9.3.dev27+g37fcbce0e52c"), (0, 9, 3, 0))
+        self.assertLess(rc.version_tuple("0.10.0.dev27"), rc.version_tuple("0.10.0"))  # a pre-release sorts below its release
+        self.assertLess(rc.version_tuple("0.9.3.dev27"), rc.version_tuple("0.10.0.dev27"))
+        self.assertGreater(rc.version_tuple("0.10.1.dev344"), rc.version_tuple("0.10.0"))
+        for text in ("", None, "dev", "unknown", "v0.10.0", "0.10"):
+            self.assertIsNone(rc.version_tuple(text), text)
+
     def test_wrong_nfin_cdl_changes_only_nmos(self):
         p = self.tmp / "x.cdl"
         p.write_text(CDL)
@@ -1292,7 +1436,7 @@ class ModuleBoundaryTest(unittest.TestCase):
         "ORIENTS", "FLIPPED", "LIBRARY_TOP", "LIBRARY_OPTIONS",
         "abutment_cases", "self_row", "pair_rows", "end_rows", "merged_rows",
         "violating_rows", "drc_observed", "family_coverage", "expand_controls",
-        "env_input_paths", "is_derived_input",
+        "env_input_paths", "is_derived_input", "version_tuple", "control_known_gap",
     )
     HOST_WRAPPERS = (
         "run_drc_case", "run_library_cases", "cell_files", "run_abutment_cases",
