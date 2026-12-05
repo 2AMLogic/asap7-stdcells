@@ -70,10 +70,36 @@ be clean with the chosen treatment.
 
 Library tag `A7S`; names are `<FUNC>x1_A7S_75t_R`. The `x1` drive is the unit
 drive: output-stage devices at the fin count of the shipped unit inverter
-(`INVx1` extracts to `NFIN=3` per device, `spec/bringup.md`), stacks widened
-only as far as the cell fits; per-cell fin counts are fixed in the cell's CDL
+(`INVx1` extracts to `NFIN=3` per device, `spec/bringup.md`), stacks not
+widened (decisions 0008 and 0014); per-cell fin counts are fixed in the cell's CDL
 under `design/` and are what LVS compares. Gates are listed with their
 function so the CDL and Liberty are unambiguous.
+
+The current layouts use three fins per device in both nMOS and pMOS stacks.
+At TT (0.70 V, 25 °C), the five-site drawn `NAND2x1` takes 1.02–1.74×
+(A→Y) and 1.09–1.80× (B→Y) the published six-site `NAND2x1` falling delay
+on the probe grid. Against the four-site `NAND2xp5` the same arcs take
+0.87–1.02× and 0.84–1.01×. Both comparisons match physical slew and load
+at 10/90 slew thresholds. The drawn cell matches the xp5 pull-down sizing
+(three fins per series nMOS) and uses three fins per pMOS to the xp5's two.
+With both device-only netlists probed at 20/80, the drawn falling delay is
+1.36–1.87× that of the variant with six-fin series nMOS. On a rise, the
+same device-only probe takes 0.87–0.99× the six-fin variant's delay. At
+matched 10/90 the drawn rising delay is 0.62–0.73× (A→Y) and 0.60–0.73× (B→Y)
+that of the `NAND2xp5`; at default 20/80 the same rising ratios are
+0.67–0.84× and 0.66–0.84×.
+All ratios come from device-only `klt extract` netlists with no interconnect
+R or C, so they exclude layout-dependent loading. A six-fin probe at matched
+10/90 thresholds has not been run. Decision 0002's BSIM-CMG model-adaptation
+caveat applies. Relative timing at SS is unmeasured.
+
+The same sizing rule covers `NAND3x1`, the series pMOS in `NOR2x1` and
+`NOR3x1`, and the stacks in AOI, OAI, `XOR2x1` and `XNOR2x1`. Their
+drawn-to-shipped delay ratios are unmeasured. The drawn `NAND3x1` nMOS and
+`NOR3x1` pMOS stacks match the shipped `NAND3xp33` and `NOR3xp33` series
+devices (three fins). The item-5 corner sweep checks absolute delays against
+90 ps, over twice the worst shipped low-drive analogue (44.14 ps). It leaves
+the per-cell drive ratios open. [Decision 0014](decisions/0014-nand2x1-series-stack-drive-convention.md)
 
 | # | Cell | Function | Fallback set |
 |---|---|---|---|
