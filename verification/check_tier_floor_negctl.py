@@ -35,6 +35,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CHECKER = ROOT / "verification" / "check_tier_floor.py"
 RECORD = ROOT / "manifests" / "asap7-stdcells.signoff.json"
 
+sys.path.insert(0, str(ROOT / "verification"))
+import negctl_report  # noqa: E402
+
 
 def rewrite(mutate):
     return lambda tree: _rewrite(tree, mutate)
@@ -75,7 +78,7 @@ def cases():
 
 
 def main():
-    failed = 0
+    rep = negctl_report.Reporter()
     for label, mutate, want_ok, token in cases():
         with tempfile.TemporaryDirectory() as tmp:
             tree = pathlib.Path(tmp)
@@ -83,14 +86,8 @@ def main():
             mutate(tree)
             r = subprocess.run([sys.executable, "-I", str(CHECKER), str(tree / RECORD.name)],
                                capture_output=True, text=True)
-        ok = (r.returncode == 0) == want_ok and token in r.stdout
-        print("%s: %s (exit %d, expected token %r)" % ("ok  " if ok else "FAIL", label, r.returncode, token))
-        if not ok:
-            failed += 1
-            print("      stdout: %s" % r.stdout.strip()[-200:])
-            print("      stderr: %s" % r.stderr.strip()[-200:])
-    print("negative control: %s" % ("every broken copy was flagged" if not failed else "%d case(s) FAILED" % failed))
-    return 1 if failed else 0
+        rep.case(label, r, token, (r.returncode == 0) == want_ok and token in r.stdout)
+    return rep.summary()
 
 
 if __name__ == "__main__":
