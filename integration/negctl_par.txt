@@ -1,6 +1,6 @@
 == negative control for integration/run_par.sh ==
 openroad: 26Q3-1510-g6cb3f2b704 
-library LEF sha256: e8fb72df9c88d8b32d89837d23da162b93aa01c8dfc11447977bef6ea5dcb834
+library LEF sha256: ffafce2ead1d04b713a21f6a9ed46e676b2e355b45000564808b1734b07ca1b4
 PASS (a): unmodified copy reproduces the clean counter route -- exit 0, matched /^PAR_VERDICT routed-clean$/: PAR_VERDICT routed-clean
 PASS (b): Liberty cell renamed off the library naming is caught by the name assertion -- exit 1, matched /non-library cell INVx1_NOT_IN_LIBRARY/: run_par.sh: instance of non-library cell INVx1_NOT_IN_LIBRARY in the mapped netlist
 PASS (c): library LEF with DFFHQNx1 deleted stops the flow in read_inputs -- exit 1, matched /^PAR_VERDICT setup-failed:read_inputs$/: PAR_VERDICT setup-failed:read_inputs

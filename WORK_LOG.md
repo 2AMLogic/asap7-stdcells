@@ -5,8 +5,22 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-05
+
+- **PR #335**: chore(loom): resync installed Loom to v0.20.92
+
+### 2026-12-04
+
+- **PR #331**: chore(loom): resync installed Loom to v0.20.87
+- **PR #327**: chore(loom): resync installed Loom to v0.20.86
+- **PR #325**: chore(loom): resync installed Loom to v0.20.84
+
 ### 2026-12-03
 
+- **PR #320**: fix: pin every GDS layout used for characterization area
+- **Issue #319** (closed): Use one GDS input list for characterization area and hash pinning
+- **PR #316**: refactor: build the abutment self row from one definition
+- **Issue #315** (closed): Define the three-filler abutment row once for regression and replay
 - **PR #312**: refactor: share the DRC request and verdict for negative controls
 - **PR #313**: refactor: share the klayout_tools test double across generator suites
 - **PR #306**: refactor: share corner-report reduction across both summarisers

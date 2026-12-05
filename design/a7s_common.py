@@ -202,7 +202,9 @@ def v1(d, x, y0):
 
 def link(d, y0, vias):
     """M2 wire at y0..y0+18 over a V1 (18 x 18) at each x in `vias`, running 5 nm
-    past the outer vias."""
+    past the outer vias. The M1 under each via is the caller's and must enclose the
+    via by 2 nm at one end and 5 nm at the other (V1.M1.EN.1): a stripe that ends
+    flush with the via violates."""
     d.box("M2", min(vias) - 5, y0, max(vias) + 23, y0 + 18)
     for x in vias:
         v1(d, x, y0)

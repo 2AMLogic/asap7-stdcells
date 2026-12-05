@@ -8,6 +8,8 @@ copy when run_regression is the script.
 """
 from __future__ import annotations
 
+import re
+
 ORIENTS = ("R0", "MX", "MY", "R180")
 FLIPPED = {"R0": "MX", "MX": "R0", "MY": "R180", "R180": "MY"}  # the same orientation mirrored in y
 
@@ -214,6 +216,37 @@ def family_coverage(cfg, fired):
     fams = cfg.get("spec_rule_families", [])
     per = {f: sorted(r for r in fired if r.split(".")[0] == f) for f in fams}
     return {"families": per, "families_without_control": [f for f, rules in per.items() if not rules]}
+
+
+def version_tuple(text):
+    """The release triple of a `klt --version` string as a sort key, or None when there is none.
+
+    `0.10.1.dev344+g6ad5748` reads as 0.10.1. A `.devN` pre-release of a release (`0.10.0.dev27`)
+    sorts just below that release, as it does under PEP 440.
+    """
+    m = re.match(r"(\d+)\.(\d+)\.(\d+)(\.dev\d+)?", text or "")
+    return (int(m[1]), int(m[2]), int(m[3]), 0 if m[4] else 1) if m else None
+
+
+def control_known_gap(ctl, deck_rules, klt_version):
+    """The `known_drc_gap` a DRC box control carries when it applies to this run, else None.
+
+    It applies only when all of these hold: the control opts in with a `known_drc_gap` that
+    names its own `expect_rule` and the issue tracking the gap; the running klt is older than
+    `since_klt`, the first release whose deck declares the rule; and this deck's declared rule
+    list does not carry the rule. A deck that declares the rule, a klt at or past `since_klt`,
+    a deck that does not list its rules and a gap without its issue all leave the control to
+    its normal verdict.
+    """
+    gap, rule = ctl.get("known_drc_gap") or {}, ctl.get("expect_rule")
+    have, need = version_tuple(klt_version), version_tuple(gap.get("since_klt"))
+    if not rule or gap.get("rule") != rule or not str(gap.get("issue") or "").strip():
+        return None
+    if have is None or need is None or have >= need:
+        return None
+    if not isinstance(deck_rules, list) or rule in deck_rules:
+        return None
+    return gap
 
 
 LIBRARY_TOP = "A7S_75t_R_LIBRARY"

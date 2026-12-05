@@ -27,8 +27,9 @@ SHA-256 matches `cells.json`, and copies out only the two pinned files into
 python3 verification/run_regression.py
 ```
 
-The run exits 0 only if every cell passes (or is a documented known gap) and
-every negative control is caught. Exit 1 is a cell or control failure; exit 2 is
+The run exits 0 only if every cell passes (or is a documented known gap) and every
+negative control is caught (or is a documented deck gap, `KNOWN-GAP`, see "Control
+kinds"). Exit 1 is a cell or control failure; exit 2 is
 a setup problem (no `klt`, PDK missing or off its pin, record dir exists).
 Each run writes a new `verification/records/<record-id>/` and never overwrites
 one. Re-check a committed record with
@@ -75,7 +76,8 @@ OpenROAD version and no errors. Tool results against a predictive PDK only.
     Must report `violations` with `M1.S.2` among `rule_counts`.
   - `lvs-wrong-nfin`: INVx1 against a CDL copy with the NMOS fin count +1. Must
     report `mismatch`.
-  A control that is not flagged fails the run.
+  A control that is not flagged fails the run, unless it carries a `known_drc_gap`
+  that applies to this deck (see "Control kinds").
 - klt echoes the layout it ran as an absolute path. The harness rewrites any
   string under the checkout to a repo-relative path before saving an envelope
   (no other field is touched), so records lint clean on another checkout. The
@@ -208,6 +210,22 @@ counts as exercised but is reported separately as incidentally exercised
 (`drawn_rules_exercised_incidentally`: fired by a CAUGHT control on a drawn
 cell but pinned by no CAUGHT control's `expect_rule` on any cell), since
 nothing keeps such a rule covered.
+A DRC box control (`drc_inject_box`, `drc_abutted`) may carry `known_drc_gap`
+`{rule, since_klt, issue}`: the control stays in the set before the deck
+implements its rule. It is recorded `KNOWN-GAP`, and the run does not fail on
+it, only when the entry's `rule` is the control's own `expect_rule`, `issue`
+names the tracker, the running klt is older than `since_klt` (the first
+release whose deck declares the rule; a `.devN` pre-release of that release
+counts as older) and the deck's declared rule list lacks the rule. The
+control still runs and its envelope is kept: the deck's silence is recorded,
+not assumed. `KNOWN-GAP` is not a catch, and it exercises nothing. A deck
+that declares the rule must flag the control; a klt at or past `since_klt`
+whose deck still lacks the rule, a tool error, a rule that fires on the clean
+cell, or an entry without its issue all leave the control `MISSED`, so a
+renamed or dropped rule cannot hide behind the entry.
+`drawn-v1-m1-enclosure` (`V1.M1.EN.1`, since klt `0.10.0`) is the first such
+control: under the CI pin `0.9.0` the rule is a declared gap of the deck
+(2AMLogic/klayout-tools#3147) and the control is `KNOWN-GAP`.
 The summary lists every deck rule id
 no control on a drawn cell fires as **unexercised**: a clean result says nothing
 about those.

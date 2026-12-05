@@ -1,6 +1,6 @@
 openroad: 26Q3-1510-g6cb3f2b704 
 tech LEF sha256: 830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2
-library LEF sha256: e8fb72df9c88d8b32d89837d23da162b93aa01c8dfc11447977bef6ea5dcb834
-[INFO ODB-0227] LEF file: lambdapdk/asap7/base/apr/asap7_tech.lef, created 24 layers, 9 vias
-[INFO ODB-0227] LEF file: ./layout/A7S_75t_R.lef, created 22 library cells
+library LEF sha256: ffafce2ead1d04b713a21f6a9ed46e676b2e355b45000564808b1734b07ca1b4
+[INFO ODB-0227] LEF file: /tmp/loom-nt/w122/asap7_tech.lef, created 24 layers, 9 vias
+[INFO ODB-0227] LEF file: /home/ubuntu/GitHub/asap7-stdcells/.loom/worktrees/issue-122/verification/lef/../../layout/A7S_75t_R.lef, created 22 library cells
 LEF_READ_DONE
