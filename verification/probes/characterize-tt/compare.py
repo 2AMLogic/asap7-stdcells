@@ -58,7 +58,12 @@ ours = parse(ours_path, 1000.0, 1000.0, cell)  # ns->ps, pF->fF
 ref = parse(ref_path, 1.0, 1.0, ref_cell)  # shipped lib is already ps / fF
 
 lines = [
-    f"# {FULL}: probe vs shipped {REF_FULL} asap7sc7p5t RVT TT (ps; slew in ps, load in fF)",
+    # Same-cell title stays as the 2026-11-21 records carry it.
+    (
+        f"# {FULL}: probe vs shipped asap7sc7p5t RVT TT (ps; slew in ps, load in fF)"
+        if REF_FULL == FULL
+        else f"# {FULL}: probe vs shipped {REF_FULL} asap7sc7p5t RVT TT (ps; slew in ps, load in fF)"
+    ),
     "",
     f"Input: {label}.",
     "",

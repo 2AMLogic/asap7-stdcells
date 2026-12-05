@@ -76,9 +76,15 @@ done
 #     three-fin NAND2x1 against the shipped NAND2xp5 (the nearer-sized bin) at
 #     the same slew/load points, at the default 20/80 and the shipped 10/90
 #     slew thresholds. compare.py takes the reference cell as its 6th argument.
+xbin_label() {
+  case "$1" in
+    drawn)    echo "this repo's drawn NAND2x1 (3/3/3/3 fins), default 20/80 slew thresholds, against the shipped NAND2xp5 (nfin 3/3 nMOS, 2/2 pMOS)";;
+    slew1090) echo "this repo's drawn NAND2x1 (3/3/3/3 fins) under the shipped library's 10/90 slew thresholds, against the shipped NAND2xp5 (nfin 3/3 nMOS, 2/2 pMOS)";;
+  esac
+}
 for V in drawn slew1090; do
   python3 -I -B "$HERE/compare.py" NAND2x1 \
-    "$(label "$V"); reference cell: shipped NAND2xp5 (nfin 3/3 nMOS, 2/2 pMOS)" \
+    "$(xbin_label "$V")" \
     "$SCRATCH/run/$V/out/NAND2x1.lib" "$SCRATCH/ref/SIMPLE_TT.lib" \
     "$SCRATCH/run/$V/compare-NAND2x1-vs-NAND2xp5.md" NAND2xp5
 done
