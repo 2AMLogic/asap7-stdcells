@@ -19,7 +19,7 @@ same way `verification/lef/` is scoped to one tool question.
 | `counter8_par.txt` | The recorded run on `sim/counter8.v`. |
 | `counter8_routed.def`, `counter8_route_drc.rpt` | The clean run's routed DEF and routing-DRC report (written by the `routed-clean` branch of `run_par.sh`; the DRC report is empty because zero violations is the passing state). |
 | `negctl_par.sh`, `negctl_par.txt` | Negative control for the driver, and its recorded run. |
-| `pin_access.sh`, `pin_access.v`, `pin_access.txt` | Library-wide pin-access fixture and per-pin results from its routed DEF (decision 0014). |
+| `pin_access.sh`, `pin_access.v`, `pin_access.txt` | Library-wide pin-access fixture and per-pin results from its routed DEF (decision 0015). |
 | `flowctl_par.sh`, `comb8.v`, `flowctl_par.txt` | Positive control for the flow — a design that routes clean — and its recorded run. |
 
 ## Environment facts a reproducer needs
@@ -206,7 +206,7 @@ outside this issue. **Tracked in #122**, with the pins a geometric check flags
 and the caveat that the check is a lower bound rather than an oracle.
 *(Resolved 2026-11-15: the obstruction was not honest after all for these six
 pins — the M2 over each blocked crossing was the pin's own net, which
-`design/write_lef.py:88` had emitted as `OBS`. Decision 0014 records the
+`design/write_lef.py:88` had emitted as `OBS`. Decision 0015 records the
 pin-port rule; the clean run above is the evidence.)*
 
 ## Why these refusals are evidence: the two controls
