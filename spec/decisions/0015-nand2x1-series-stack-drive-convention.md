@@ -97,8 +97,13 @@ six fins is not adopted.
    The drawn cell uses five 54 nm sites (270 nm). The shipped x1 uses six
    (324 nm) and the shipped xp5 uses four (216 nm), all at 270 nm height.
    The drawn cell saves one site against x1 and is 25% wider than xp5.
-   Its five-site width follows the two-input layout convention in decision
-   0008, with the gate pins at odd sites 1 and 3 on the M1 track grid.
+   Under decision 0008, live gate columns occupy odd sites on the M1 track
+   grid, with dummy gates at the cell edges. The five-site frame has two
+   live columns (sites 1 and 3), each crossing at most three nMOS fins.
+   Folding both series nMOS devices to six fins requires four live columns
+   (sites 1, 3, 5 and 7) and a right-edge dummy gate at site 8, for at least
+   nine sites (486 nm). The shipped six-site layout uses consecutive gate
+   columns.
    [Shipped LEF, NAND2x1 and NAND2xp5](https://github.com/siliconcompiler/lambdapdk/blob/v0.2.17/lambdapdk/asap7/libs/asap7sc7p5t_rvt/lef/asap7sc7p5t_28_R.lef#L10560-L10809)
    and [decision 0008](0008-tap-well-geometry-and-logic-cell-conventions.md#decision-conventions-of-the-other-fallback-cells).
 
@@ -123,6 +128,15 @@ six fins is not adopted.
    absolute budget leaves the relative drive of those nine cells open;
    ratifying or changing the drive convention for any of them requires its own
    timing evidence and decision record.
+
+**Tool pin for the TT comparison.** Use klt `0.9.3.dev2575+g6bd18bbc8637`
+to regenerate the five probe Liberty files. This is the build that produced
+byte-identical Liberty files in the two recorded cold starts. Item 9 pins
+that build for the probe and klt 0.9.0 for signoff. The ratios describe the archived TT results.
+Adopting a numeric drive limit would require reproducing the characterization
+on the toolchain selected for that limit.
+[Probe source revision](https://github.com/2AMLogic/klayout-tools/commit/6bd18bbc8637f6d767b3c24e77bd5db7a39e4bbe)
+and [reproduction instructions](../../verification/probes/characterize-tt/README.md#re-run-the-2026-11-21-nand2x1-variants).
 
 ### Nearer shipped bins
 
@@ -211,6 +225,14 @@ two sibling standard-cell canaries:
   ratifies a single absolute per-arc delay limit (`stage_delay <= 2.5074 ns`)
   for T1 item 5 without a relative ratio against a reference library,
   deferring any performance/timing-closure target to a future decision record.
+  Its stacked-NAND sizing probe found five baseline arcs above the limit at
+  SS. The proposed wider pMOS passed at SS, TT and FF. Here the existing
+  NAND2x1 already satisfies decision 0011's 90 ps limit at 10 ps slew and
+  1.44 fF load. The worst arc is 12.89 ps at TT, 9.42 ps at FF and 19.10 ps at SS. The TT
+  comparison therefore serves only to quantify the sizing tradeoff at that
+  corner. Relative drive at FF and SS would need separate comparisons.
+  [Sibling sizing probe](https://github.com/2AMLogic/sg13cmos5l-stdcells/blob/9086ebcb06e82573df1099d201646e761f41b12c/sim/characterize/probe_item5_sizing/results.md)
+  and [NAND2x1 corner results](../../verification/corners/records/2026-11-07/run/summary.md).
 - **Why a per-arc gate is also declined now.** A per-arc ratio is measurable
   for the drawn NAND2x1 probe against published Liberty at TT. Across both
   pins, the matched 10/90 falling-delay ratios span 0.84–1.02× against

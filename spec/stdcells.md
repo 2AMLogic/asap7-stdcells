@@ -68,18 +68,19 @@ be clean with the chosen treatment.
 
 ## Cell list
 
-Library tag `A7S`; names are `<FUNC>x1_A7S_75t_R`. The `x1` drive is the unit
-drive: output-stage devices at the fin count of the shipped unit inverter
-(`INVx1` extracts to `NFIN=3` per device, `spec/bringup.md`), stacks widened
-only as far as the cell fits. Per-cell fin counts are fixed in the cell's CDL
-under `design/` and are what LVS compares. Gates are listed with their
-function so the CDL and Liberty are unambiguous.
+Library tag `A7S` uses names of the form `<FUNC>x1_A7S_75t_R`. The `x1`
+suffix denotes the output-stage sizing reference set by the shipped unit
+inverter (`INVx1`, three fins per device). The footprint limits stack widening.
+For `NAND2x1`, the suffix specifies fin-count parity with `INVx1`. The
+per-arc delays below quantify its drive difference from the shipped
+`NAND2x1`. Per-cell fin counts are fixed in the cell's CDL under `design/`
+and are what LVS compares. [Inverter bring-up](bringup.md)
 
-For `NAND2x1`, decision 0015 limits stack widening to the five-site
-footprint chosen in decision 0008.
-Its gate pins occupy odd sites 1 and 3. The nMOS active band fits three fins
-per finger, and the drawing uses a single three-fin finger for each of its
-four devices. The shipped six-site x1 uses two fingers per series nMOS.
+The five-site drawn `NAND2x1` has two live gate columns at odd sites 1 and 3
+and one three-fin finger per device. Each series nMOS already uses all three
+fin tracks in the nMOS active band. Folding each to two fingers under
+decision 0008 would require four odd live sites and at least nine sites
+(486 nm) overall. The shipped six-site x1 fits four consecutive gate columns.
 
 At TT (0.70 V, 25 °C), the five-site drawn `NAND2x1` takes 1.02–1.74× (A→Y) and
 1.09–1.80× (B→Y) the published six-site `NAND2x1` falling delay on the probe
