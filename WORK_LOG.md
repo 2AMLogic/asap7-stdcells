@@ -5,8 +5,15 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-06
+
+- **PR #253**: docs: record NAND2x1 three-fin series-stack convention (decision 0015)
+- **Issue #234** (closed): Widen the NAND2x1 series nMOS stack to the shipped x1 fall drive, or record the divergence
+
 ### 2026-12-05
 
+- **PR #334**: fix(layout): end-cap the 17 M1 stripe ends that carry a V1 flush (V1.M1.EN.1)
+- **Issue #333** (closed): Five drawn cells fail V1.M1.EN.1 under the klt 0.10.0 deck: 17 V1 cuts land flush with the end of an 18 nm M1 stripe
 - **PR #335**: chore(loom): resync installed Loom to v0.20.92
 
 ### 2026-12-04
