@@ -34,13 +34,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:431874a18d6e7c503316e95f7aa32c94c3b74acda6b4cd05072d2e6640708a7e",
+        "content_hash": "sha256:b6f038da7b0ab473d5bf2d7a1d7ad2bda7148a50c217b5748b9bc43ef1efc26b",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:431874a18d6e7c503316e95f7aa32c94c3b74acda6b4cd05072d2e6640708a7e",
+          "content_hash": "sha256:b6f038da7b0ab473d5bf2d7a1d7ad2bda7148a50c217b5748b9bc43ef1efc26b",
           "input_verified": true,
           "members": [
             {
@@ -416,7 +416,7 @@
                 "path": "spec/stdcells.md",
                 "scope": "repo"
               },
-              "content_hash": "sha256:f92855855f8417eb57126adb52b7bebb7f2cdf137b7d4553ac265cadd2ee806e",
+              "content_hash": "sha256:d61faec3fa7a83c9fcde429de99b8dfc0bdbb09f97207ae33b9577e431ed1542",
               "status": "verified"
             }
           ],
@@ -1251,7 +1251,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:a6fc2d99bdfcca969e0b6f5ec169b02f52a005dbcb36de117cd2a54b04a39df6",
+        "content_hash": "sha256:e65ef5836107c003ec819ba7f810e40120f82e8d80767a9037c1dd0891e8d702",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1260,7 +1260,7 @@
             "path": "manifests/t1-item9-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:a6fc2d99bdfcca969e0b6f5ec169b02f52a005dbcb36de117cd2a54b04a39df6",
+          "content_hash": "sha256:e65ef5836107c003ec819ba7f810e40120f82e8d80767a9037c1dd0891e8d702",
           "input_verified": true,
           "summary": "T1 item 9 (Testbenches shipped): 23/23 attestation checks passed (klt signoff --attest)",
           "source": "manifests/t1-item9-inventory.json",

@@ -207,6 +207,14 @@ two sibling standard-cell canaries:
   ratifies a single absolute per-arc delay limit (`stage_delay <= 2.5074 ns`)
   for T1 item 5 without a relative ratio against a reference library,
   deferring any performance/timing-closure target to a future decision record.
+- **Why a per-arc gate is also declined now.** A per-arc ratio is measurable
+  in this flow (this record publishes them), but only as a device-only probe
+  against one analogue cell at a single TT corner; the ranges above are
+  0.87–1.02× against `xp5` and 1.02–1.80× against published `x1`, i.e. they
+  straddle 1.0 depending on which shipped bin is chosen as reference. Any
+  limit would encode that choice rather than a measured requirement, and a
+  ratified gate needs reproducible evidence for every stacked cell, of which
+  only `NAND2x1` is characterized. A gate waits for the trigger below.
 - **Trigger for a future relative gate.** If timing Liberty is promoted from
   stretch to target, or when any of the nine unmeasured stacked cells is
   characterized for drive equivalence, a separate decision record must

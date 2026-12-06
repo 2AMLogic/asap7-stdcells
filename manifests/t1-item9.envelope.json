@@ -178,7 +178,8 @@
         "role": "tools",
         "passed": true,
         "value": {
-          "klayout-tools": "0.9.0"
+          "klayout-tools": "0.9.0",
+          "klayout-tools (characterize-tt probe records)": "0.9.3.dev2575+g6bd18bbc8637"
         }
       }
     ]
@@ -193,7 +194,7 @@
         "path": "manifests/t1-item9-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:a6fc2d99bdfcca969e0b6f5ec169b02f52a005dbcb36de117cd2a54b04a39df6"
+      "content_hash": "sha256:e65ef5836107c003ec819ba7f810e40120f82e8d80767a9037c1dd0891e8d702"
     }
   }
 }

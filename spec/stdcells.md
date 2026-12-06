@@ -71,8 +71,12 @@ be clean with the chosen treatment.
 Library tag `A7S`; names are `<FUNC>x1_A7S_75t_R`. The `x1` drive is the unit
 drive: output-stage devices at the fin count of the shipped unit inverter
 (`INVx1` extracts to `NFIN=3` per device, `spec/bringup.md`), stacks widened
-only as far as the cell fits (for `NAND2x1`, decision 0015 confirms `NFIN=3`
-without widening); per-cell fin counts are fixed in the cell's CDL
+only as far as the cell fits its row height, its two-input five-site width
+and its odd-site gate-pin convention (decision 0008). For `NAND2x1` that
+bound is three fins: the nMOS active band is three fin tracks, so a wider
+device needs a second finger, a sixth site and a gate strap at an even site,
+which the five-site, odd-site-pin convention rules out; decision 0015 records
+`NFIN=3` as that bound, not as an exemption. Per-cell fin counts are fixed in the cell's CDL
 under `design/` and are what LVS compares. Gates are listed with their
 function so the CDL and Liberty are unambiguous.
 
