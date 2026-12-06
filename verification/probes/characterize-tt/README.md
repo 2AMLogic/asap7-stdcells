@@ -32,9 +32,14 @@ group per related pin.
 
 ## 2026-11-21: the cell_fall gap is the drawn n-stack sizing (issue #232)
 
-**Cause, by measurement: the drawn series nMOS stack is half the shipped
-cell's drive.** The pinned CDL and the pinned GDS both give the shipped
-`NAND2x1_ASAP7_75t_R` `nfin=6` on each series nMOS device (12 fins of
+**Cause, by measurement: the drawn series nMOS devices carry half the shipped
+cell's fins, and the drawn falling delay is longer by 1.36–1.87×.**
+The drawn netlist has three fins per series nMOS and the six-fin netlist has
+six. Dividing their recorded 20/80 `cell_fall` values at each matching pin,
+slew and load gives 1.36–1.87× across 32 points (A->Y 1.36–1.86×, B->Y
+1.39–1.87×). Neither the fin count nor this propagation-delay ratio is a
+measurement of drive current. The pinned CDL and the pinned GDS both give
+the shipped `NAND2x1_ASAP7_75t_R` `nfin=6` on each series nMOS device (12 fins of
 pull-down) with the pMOS at 3 fins; this repo's drawn cell carries the
 unit-drive `NFIN=3` on all four devices (decision 0008). Raising only the two
 nMOS fin counts in the drawn adapted netlist to six moves A->Y `cell_fall`
@@ -65,9 +70,11 @@ Candidates from the issue, ruled out by what:
   falling delay drops from 8.29362 ps at 20/80 to 7.91612 ps at 10/90.
   Relative to the published x1 Liberty, the A->Y `cell_fall` range shifts
   from 1.11–1.76× at 20/80 to 1.02–1.74× at 10/90. Drawn
-  `rise_transition` moves from 0.43-0.62 to 0.63-0.92 under
-  10/90, which is the INVx1 0.55-0.68 transition ratio of 2026-11-06
-  explained as a convention, not a cell difference.
+  `rise_transition` ratio to the published x1 moves from 0.43-0.62 to
+  0.63-0.92 under 10/90 on A->Y (B->Y: 0.49-0.65 to 0.72-0.96). This
+  conclusion is limited to NAND2x1: the committed 2026-11-06 INVx1 report
+  uses 20/80 thresholds, and no 10/90 INVx1 run exists, so the INVx1
+  0.55-0.68 transition ratio of 2026-11-06 stays unexplained.
 
 What remains unexplained (recorded, not chased further here):
 
@@ -77,9 +84,11 @@ What remains unexplained (recorded, not chased further here):
   against the publisher's (unknown) driving-cell edges, plus decision 0002's
   model-adaptation uncertainty, are the candidates this probe cannot
   separate.
-- The transition tables reconcile under no single convention: 10/90
-  overshoots `fall_transition` (1.13-1.91) while landing `rise_transition`
-  at 0.63-0.92; the default 20/80 gives 0.89-1.28 against 0.43-0.62.
+- The transition tables reconcile under no single convention. At 10/90,
+  `fall_transition` overshoots (A->Y 1.25-1.91, B->Y 1.13-1.91) while
+  `rise_transition` lands at A->Y 0.63-0.92 and B->Y 0.72-0.96. At the
+  default 20/80, `fall_transition` is A->Y 0.89-1.28 and B->Y 0.81-1.28,
+  against `rise_transition` A->Y 0.43-0.62 and B->Y 0.49-0.65.
   Asymmetric edge shaping by the publisher's driver is plausible; unmeasured.
 
 Disposition: the drawn sizing is a deliberate spec choice, so the layout
