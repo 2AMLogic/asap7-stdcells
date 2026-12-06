@@ -4,7 +4,7 @@
   "evidence": {
     "1": {
       "file": "manifests/t1-item1.envelope.json",
-      "content_hash": "sha256:1d68b3dc92c88012ebebd5b1d7fd729a3ad5607c18c517c48ecec645f549bbd3"
+      "content_hash": "sha256:d46f4e5e38cdd3e73cff1d09e18b0b0905d779537f37c6dc6b93313e8f3831f6"
     },
     "6": {
       "not_applicable": {
@@ -28,7 +28,7 @@
     },
     "9": {
       "file": "manifests/t1-item9.envelope.json",
-      "content_hash": "sha256:c1c936776ebd0925da04bd584b6b0ad2422041150e5533087052236d72b1cef3"
+      "content_hash": "sha256:170e41f839364ba505bb58d6b955a6e15921db8726d95b636c0403e63bca98a0"
     },
     "10": {
       "file": "manifests/t1-item10.envelope.json",

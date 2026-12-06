@@ -1,4 +1,4 @@
-# 0015 — LEF: every signal pin keeps an M2-row-track via crossing
+# 0016 — LEF: every signal pin keeps an M2-row-track via crossing
 
 Status: accepted (issue #122). Date: 2026-11-15.
 

@@ -41,6 +41,8 @@ sim_env_osdi
 
 # 3. Build the five variant requests (one directory per input, so the
 #    identically named NAND2x1 outputs survive).
+mkdir "$SCRATCH/records"
+(cd "$REPO" && sha256sum layout/NAND2x1_A7S_75t_R.gds) > "$SCRATCH/records/drawn-gds.sha256"
 "$KLT_PY" "$HERE/make_requests.py" "$REPO/layout" "$PDKROOT" \
   "$SCRATCH/shipped-NAND2x1.gds" \
   "$PDKROOT/asap7/base/spice/hspice/7nm_TT_160803.pm" "$OSDI" "$SCRATCH/run"
@@ -72,10 +74,26 @@ for V in $VARIANTS; do
     "$SCRATCH/run/$V/compare-NAND2x1.md"
 done
 
+# 5b. Cross-bin tables (decision 0015, "Nearer shipped bins"): the drawn
+#     three-fin NAND2x1 against the shipped NAND2xp5 (the nearer-sized bin) at
+#     the same slew/load points, at the default 20/80 and the shipped 10/90
+#     slew thresholds. compare.py takes the reference cell as its 6th argument.
+xbin_label() {
+  case "$1" in
+    drawn)    echo "this repo's drawn NAND2x1 (3/3/3/3 fins), default 20/80 slew thresholds, against the shipped NAND2xp5 (nfin 3/3 nMOS, 2/2 pMOS)";;
+    slew1090) echo "this repo's drawn NAND2x1 (3/3/3/3 fins) under the shipped library's 10/90 slew thresholds, against the shipped NAND2xp5 (nfin 3/3 nMOS, 2/2 pMOS)";;
+  esac
+}
+for V in drawn slew1090; do
+  python3 -I -B "$HERE/compare.py" NAND2x1 \
+    "$(xbin_label "$V")" \
+    "$SCRATCH/run/$V/out/NAND2x1.lib" "$SCRATCH/ref/SIMPLE_TT.lib" \
+    "$SCRATCH/run/$V/compare-NAND2x1-vs-NAND2xp5.md" NAND2xp5
+done
+
 # 6. Substrate-bias evidence: the generated testbench ties each cell
 #    instance's extracted nMOS bulk terminal (`vsubs`, last node of the
 #    instance) to ngspice node 0 (ground). Quote the lines.
-mkdir "$SCRATCH/records"
 {
   echo "# NAND2x1 nMOS bulk (vsubs) bias in the generated characterize testbenches"
   echo
@@ -116,6 +134,9 @@ for V in $VARIANTS; do
   cp "$SCRATCH/run/$V/out/NAND2x1.lib" "$SCRATCH/records/NAND2x1-$V.lib"
   cp "$SCRATCH/run/$V/compare-NAND2x1.md" "$SCRATCH/records/compare-NAND2x1-$V.md"
   cp "$SCRATCH/run/$V/out/sim-report.json" "$SCRATCH/records/NAND2x1-$V.sim-report.json"
+done
+for V in drawn slew1090; do
+  cp "$SCRATCH/run/$V/compare-NAND2x1-vs-NAND2xp5.md" "$SCRATCH/records/compare-NAND2x1-$V-vs-NAND2xp5.md"
 done
 cp "$SCRATCH/run/NAND2x1-drawn.extract.spice" "$SCRATCH/records/"
 cp "$SCRATCH/run/NAND2x1-shipped-gds.extract.spice" "$SCRATCH/records/"

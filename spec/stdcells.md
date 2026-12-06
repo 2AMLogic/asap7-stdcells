@@ -68,12 +68,58 @@ be clean with the chosen treatment.
 
 ## Cell list
 
-Library tag `A7S`; names are `<FUNC>x1_A7S_75t_R`. The `x1` drive is the unit
-drive: output-stage devices at the fin count of the shipped unit inverter
-(`INVx1` extracts to `NFIN=3` per device, `spec/bringup.md`), stacks widened
-only as far as the cell fits; per-cell fin counts are fixed in the cell's CDL
-under `design/` and are what LVS compares. Gates are listed with their
-function so the CDL and Liberty are unambiguous.
+Library tag `A7S` uses names of the form `<FUNC>x1_A7S_75t_R`. The `x1`
+suffix denotes the output-stage sizing reference set by the shipped unit
+inverter (`INVx1`, three fins per device). The footprint limits stack widening.
+For `NAND2x1`, the suffix specifies fin-count parity with `INVx1`. The
+per-arc delays below quantify its drive difference from the shipped
+`NAND2x1`. Per-cell fin counts are fixed in the cell's CDL under `design/`
+and are what LVS compares. [Inverter bring-up](bringup.md)
+
+The five-site drawn `NAND2x1` has two live gate columns at odd sites 1 and 3
+and one three-fin finger per device. Each series nMOS already uses all three
+fin tracks in the nMOS active band. Folding each to two fingers under
+decision 0008 would require four odd live sites and at least nine sites
+(486 nm) overall. The shipped six-site x1 fits four consecutive gate columns.
+
+At TT (0.70 V, 25 °C), the five-site drawn `NAND2x1` takes 1.02–1.74× (A→Y) and
+1.09–1.80× (B→Y) the published six-site `NAND2x1` falling delay on the probe
+grid. Against the four-site `NAND2xp5` the same arcs take 0.87–1.02× and
+0.84–1.01×. Both comparisons match physical slew and load at 10/90 slew
+thresholds. The drawn cell matches the `xp5` pull-down sizing (three fins per
+series nMOS) and uses three fins per pMOS to `xp5`'s two, inverting the
+fall/rise skew (`cell_fall / cell_rise` = 0.95–1.45 at 10/90 and 0.93–1.44 at
+20/80, versus 0.62–0.80 for published `NAND2x1` and 0.73–0.95 for published
+`NAND2xp5`). The drawn cell falls more slowly than it rises at 31 of 32
+matched pin/grid points. At matched 10/90 the drawn rising delay is
+0.62–0.73× (A→Y) and 0.60–0.73× (B→Y) that of `NAND2xp5`. At default 20/80
+the same rising ratios are 0.67–0.84× and 0.66–0.84×.
+
+The drawn TT probe used klt `0.9.3.dev2575+g6bd18bbc8637`, ngspice-47
+and a source-built BSIM-CMG module. Full probe regeneration with the released
+klt 0.9.0 used for signoff remains unverified.
+[Probe versions](../verification/probes/characterize-tt/records/2026-11-21/versions.txt)
+
+The drawn probe omits interconnect R and C. The parasitics in the published
+Liberty references are unknown. As a control, the six-fin device-only x1
+probe at 20/80 gives 0.76–1.05× the published 10/90 x1 falling delay. That
+range includes a slew-threshold mismatch. The remaining flow offset is
+unresolved, and there is no same-flow xp5 control to calibrate the xp5 ratios.
+With both device-only netlists probed at 20/80, the drawn falling delay is
+1.36–1.87× that of the six-fin variant and the rising delay is 0.87–0.99×.
+A matched 10/90 six-fin probe and relative timing at SS remain unmeasured.
+Decision 0002's BSIM-CMG model-adaptation caveat applies.
+
+The current CDLs for `NAND3x1`, `NOR2x1`, `NOR3x1`, `AOI21x1`, `AOI22x1`,
+`OAI21x1`, `OAI22x1`, `XOR2x1` and `XNOR2x1` also draw three fins per device
+(decisions 0008 and 0009), matching the shipped `NAND3xp33` and `NOR3xp33`
+series-stack fin counts on the three-high stacks. Their drawn-to-shipped
+delay ratios are unmeasured; the item-5 corner sweep checks only one absolute
+point (10 ps, 1.44 fF) against decision 0011's 90 ps budget (over twice the
+44.14 ps worst shipped low-drive analogue), where the drawn `x1` cells span
+13.59 ps (`INVx1`) to 38.82 ps (`NOR3x1`) at SS. Decision 0015 applies only
+to `NAND2x1` and does not ratify a drive convention for those nine cells.
+[Decision 0015](decisions/0015-nand2x1-series-stack-drive-convention.md)
 
 | # | Cell | Function | Fallback set |
 |---|---|---|---|
@@ -189,7 +235,7 @@ suppressed.
 |---|---|---|
 | GDS | target | the DRC/LVS-checked file, with the hash of the generating script recorded |
 | CDL | target | the file LVS compares against; `design/` |
-| LEF | target | macro size equals the boundary, pins on the M1 track grid, every signal pin keeps at least one M1-track × M2-row-track point where a V1 cut fits clear of the cell's M2 obstruction and of every other pin's port M2 (decision 0015), rails present, OpenROAD reads it with the tech LEF without error; checked against the GDS |
+| LEF | target | macro size equals the boundary, pins on the M1 track grid, every signal pin keeps at least one M1-track × M2-row-track point where a V1 cut fits clear of the cell's M2 obstruction and of every other pin's port M2 (decision 0016), rails present, OpenROAD reads it with the tech LEF without error; checked against the GDS |
 | Liberty, structural | target (needed by Yosys) | pins, directions, functions and areas only. Carries **no timing numbers**. Whether OpenROAD/OpenSTA accept it without timing tables is unverified; if not, the integration fallback applies |
 | Liberty, timing | stretch | only from a reproducible characterization run per decision 0002; sequential arcs not assumed possible |
 

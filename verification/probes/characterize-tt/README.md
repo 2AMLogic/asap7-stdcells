@@ -32,9 +32,14 @@ group per related pin.
 
 ## 2026-11-21: the cell_fall gap is the drawn n-stack sizing (issue #232)
 
-**Cause, by measurement: the drawn series nMOS stack is half the shipped
-cell's drive.** The pinned CDL and the pinned GDS both give the shipped
-`NAND2x1_ASAP7_75t_R` `nfin=6` on each series nMOS device (12 fins of
+**Cause, by measurement: the drawn series nMOS devices carry half the shipped
+cell's fins, and the drawn falling delay is longer by 1.36–1.87×.**
+The drawn netlist has three fins per series nMOS and the six-fin netlist has
+six. Dividing their recorded 20/80 `cell_fall` values at each matching pin,
+slew and load gives 1.36–1.87× across 32 points (A->Y 1.36–1.86×, B->Y
+1.39–1.87×). Neither the fin count nor this propagation-delay ratio is a
+measurement of drive current. The pinned CDL and the pinned GDS both give
+the shipped `NAND2x1_ASAP7_75t_R` `nfin=6` on each series nMOS device (12 fins of
 pull-down) with the pMOS at 3 fins; this repo's drawn cell carries the
 unit-drive `NFIN=3` on all four devices (decision 0008). Raising only the two
 nMOS fin counts in the drawn adapted netlist to six moves A->Y `cell_fall`
@@ -42,10 +47,9 @@ from 1.11 to 1.76 times shipped to **0.76 to 1.03** (B->Y: 1.20 to 1.82 ->
 0.81 to 1.05) across the same 16 grid points. The discriminating control:
 the shipped GDS through this flow (clip, extract, adapt, well tie) and the
 shipped CDL subcircuit both characterise to the same tables as the widened
-drawn netlist to under 0.001 ps, so extraction, model adaptation and the
-measurement flow add no measurable distortion — with the fin count matched,
-this flow reads the shipped cell back. INVx1 has no stack, which is why it
-was always within about 10 percent.
+drawn netlist to within 0.0001 ps across 128 delay and transition entries.
+All three are device-only probes at 20/80. Their falling delays span
+0.76–1.05× the published 10/90 x1 Liberty across both inputs.
 
 Candidates from the issue, ruled out by what:
 
@@ -59,15 +63,18 @@ Candidates from the issue, ruled out by what:
   order (A device at VSS, B device at Y, one shared internal node); only the
   nMOS fin count differs, and the shipped GDS through the same flow reproduces
   the shipped CDL's tables.
-- **Measurement setup** — ruled out for the delay gap. Delay thresholds are
-  50% on both sides in both libraries. A separate run of the drawn cell under
-  the shipped header's 10/90 slew thresholds moves A->Y `cell_fall` ratios
-  only from 1.11-1.76 to 1.02-1.74 (each delay falls by about 0.2 x the slew
-  index, as the linear-ramp arithmetic predicts) — nowhere near a
-  load-scaling 1.7. The slew convention is real for the *transition* tables,
-  though: drawn `rise_transition` moves from 0.43-0.62 to 0.63-0.92 under
-  10/90, which is the INVx1 0.55-0.68 transition ratio of 2026-11-06
-  explained as a convention, not a cell difference.
+- **Slew convention.** Both runs measure delay at the 50% input and output
+  crossings. Across both inputs on the 4×4 TT grid, the drawn cell's falling
+  delay at 10/90 slew thresholds is 0.88–0.99× its delay at 20/80 for the
+  same slew index and load. For example, at 5 ps and 0.72 fF, the A->Y
+  falling delay drops from 8.29362 ps at 20/80 to 7.91612 ps at 10/90.
+  Relative to the published x1 Liberty, the A->Y `cell_fall` range shifts
+  from 1.11–1.76× at 20/80 to 1.02–1.74× at 10/90. Drawn
+  `rise_transition` ratio to the published x1 moves from 0.43-0.62 to
+  0.63-0.92 under 10/90 on A->Y (B->Y: 0.49-0.65 to 0.72-0.96). This
+  conclusion is limited to NAND2x1: the committed 2026-11-06 INVx1 report
+  uses 20/80 thresholds, and no 10/90 INVx1 run exists, so the INVx1
+  0.55-0.68 transition ratio of 2026-11-06 stays unexplained.
 
 What remains unexplained (recorded, not chased further here):
 
@@ -77,9 +84,11 @@ What remains unexplained (recorded, not chased further here):
   against the publisher's (unknown) driving-cell edges, plus decision 0002's
   model-adaptation uncertainty, are the candidates this probe cannot
   separate.
-- The transition tables reconcile under no single convention: 10/90
-  overshoots `fall_transition` (1.13-1.91) while landing `rise_transition`
-  at 0.63-0.92; the default 20/80 gives 0.89-1.28 against 0.43-0.62.
+- The transition tables reconcile under no single convention. At 10/90,
+  `fall_transition` overshoots (A->Y 1.25-1.91, B->Y 1.13-1.91) while
+  `rise_transition` lands at A->Y 0.63-0.92 and B->Y 0.72-0.96. At the
+  default 20/80, `fall_transition` is A->Y 0.89-1.28 and B->Y 0.81-1.28,
+  against `rise_transition` A->Y 0.43-0.62 and B->Y 0.49-0.65.
   Asymmetric edge shaping by the publisher's driver is plausible; unmeasured.
 
 Disposition: the drawn sizing is a deliberate spec choice, so the layout
@@ -150,13 +159,23 @@ tables behind the published ratios to `$scratch/run/compare-INVx1.md` and
 
 ### Re-run the 2026-11-21 NAND2x1 variants
 
-Use klt `0.9.3.dev2575+g6bd18bbc8637` and ngspice-47 with the `run.sh` in
-the current tree. [Recorded tool versions](records/2026-11-21/versions.txt)
+Use klt `0.9.3.dev2575+g6bd18bbc8637` and ngspice-47. Set `KLT_SRC` to the
+matching checkout and leave `OSDI_PREBUILT` unset to build the module from
+source. The prebuilt route accepts the November 7 binary (`4e755d14…`).
+The November 21 run recorded a source-built binary (`5d7425d5…`).
+[Recorded tool versions](records/2026-11-21/versions.txt)
 
 ```sh
 scratch=$(mktemp -d)
 verification/probes/characterize-tt/run.sh "$scratch"
 ```
+
+Item 9 checks the drawn layout against its [recorded SHA-256](records/2026-11-21/drawn-gds.sha256).
+The digest was recovered from the layout in commit `64913395`, which added
+the November 21 probe records. Subsequent runs record the digest before
+extraction. Item 9's top-level cold start exercises the shipped INVx1 DRC/LVS
+regression. Regenerating the full TT probe with released klt 0.9.0 remains
+unverified.
 
 The script clips the shipped NAND2x1 from the pinned GDS and characterizes
 the drawn GDS, the drawn netlist with six fins on each series nMOS, the
@@ -164,5 +183,10 @@ shipped GDS, the shipped CDL and the drawn cell with 10/90 slew thresholds.
 It collects each variant's request, netlist, report, simulation report,
 `.lib` and comparison table under `$scratch/records/` with host paths stripped.
 
-`layout/A7S_75t_R_structural.lib`, the manifest and the signoff record are
-untouched.
+It also writes two cross-bin tables, `compare-NAND2x1-drawn-vs-NAND2xp5.md`
+and `compare-NAND2x1-slew1090-vs-NAND2xp5.md`, which compare the drawn
+three-fin NAND2x1 against the shipped NAND2xp5 (the nearer-sized bin;
+decision 0015) at the same slew/load points, at 20/80 and 10/90 slew
+thresholds. `compare.py` takes the reference cell as an optional sixth
+argument (default: the probe's own cell name), so the seven tables are all
+regenerated by `run.sh`.

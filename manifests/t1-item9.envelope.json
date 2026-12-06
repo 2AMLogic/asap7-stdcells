@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 16/16 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 27/27 attestation checks passed (klt signoff --attest)",
   "source": "manifests/t1-item9-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 16,
-    "passed_count": 16,
+    "check_count": 27,
+    "passed_count": 27,
     "checks": [
       {
         "check": "present",
@@ -22,9 +22,23 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "layout/NAND2x1_A7S_75t_R.gds",
+        "passed": true,
+        "content_hash": "sha256:ca225773ada0018220aafb6c433194ea111e2e1e0ba37a26eccd2f5c979dcf37"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "verification/README.md",
         "passed": true,
-        "content_hash": "sha256:b42f51c1af12ff7580985c6bc247ca27b3cfb7fbc451755f2cea38126be67e8d"
+        "content_hash": "sha256:d8f97dff6e8918da098ba946cea8cbfeacded20efd24d38d93f18c8e5faa6637"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/bsimcmg_env.py",
+        "passed": true,
+        "content_hash": "sha256:36e1f759e7307b7c47d78dcfa1a0ad8741a600ec1b7fa91165874028d3880d5b"
       },
       {
         "check": "present",
@@ -43,6 +57,13 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "verification/corners/liberty_budget.py",
+        "passed": true,
+        "content_hash": "sha256:93525d440734e3a5d98fc002289bc10c16ae93351a61db455a6f242b89485d5b"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "verification/klt_helper.py",
         "passed": true,
         "content_hash": "sha256:3fee4f3886f1778a0eff426c661c8df381f28185581bbb56c07c30b75ce46158"
@@ -53,6 +74,48 @@
         "path": "verification/klt_interp.py",
         "passed": true,
         "content_hash": "sha256:9d13875e548c7fba18b04cbb88fbba40931ffd2c2b23d1c948bcedb9e9c306b4"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/normalize_paths.py",
+        "passed": true,
+        "content_hash": "sha256:2af9cb63ea59b1631758ed2cf9ec7bd0de4f05f56a21dd79fe22242ad0c726ab"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/probes/characterize-tt/README.md",
+        "passed": true,
+        "content_hash": "sha256:8001dbbbaab47a0c6939d8ba0c19bea7cecbf45bd30213c34d628f8c66c7e04a"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/probes/characterize-tt/compare.py",
+        "passed": true,
+        "content_hash": "sha256:3752a0d6efbcbe8e154c2ff45477a0dbaf6016759d566255c71503ee3af23ce5"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/probes/characterize-tt/make_requests.py",
+        "passed": true,
+        "content_hash": "sha256:f1eaaceacf634f0ec21480ef9018f114e4557b70fdc19a0ab50dc7fb57a64145"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/probes/characterize-tt/records/2026-11-21/drawn-gds.sha256",
+        "passed": true,
+        "content_hash": "sha256:90de6aae584a67b39010441b0616e400726802615f63ba5266f352f55b4cceed"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/probes/characterize-tt/run.sh",
+        "passed": true,
+        "content_hash": "sha256:84356e4736748aaf8d72e010cfc6a565469b690709bd38dab497f6ff5424ffac"
       },
       {
         "check": "present",
@@ -92,6 +155,13 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "verification/sim_env.sh",
+        "passed": true,
+        "content_hash": "sha256:90fd5639e3e5f689b2b61d842554efc8e5298b1054ec03a55ea1adde374de790"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "verification/test_klt_interp.py",
         "passed": true,
         "content_hash": "sha256:afb434e6c10f1c8fa26c939254a45ad4c0768a6abce1523ef8cd1d469d3d03d1"
@@ -116,6 +186,19 @@
         "passed": true
       },
       {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "verification/probes/characterize-tt/records/2026-11-21/drawn-gds.sha256",
+        "argv": [
+          "sha256sum",
+          "--check",
+          "verification/probes/characterize-tt/records/2026-11-21/drawn-gds.sha256"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
         "check": "pin",
         "role": "pdk",
         "passed": true,
@@ -129,7 +212,8 @@
         "role": "tools",
         "passed": true,
         "value": {
-          "klayout-tools": "0.9.0"
+          "klayout-tools": "0.9.0",
+          "klayout-tools (characterize-tt probe records)": "0.9.3.dev2575+g6bd18bbc8637"
         }
       }
     ]
@@ -144,7 +228,7 @@
         "path": "manifests/t1-item9-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:c1c936776ebd0925da04bd584b6b0ad2422041150e5533087052236d72b1cef3"
+      "content_hash": "sha256:170e41f839364ba505bb58d6b955a6e15921db8726d95b636c0403e63bca98a0"
     }
   }
 }
