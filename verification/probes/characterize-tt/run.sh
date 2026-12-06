@@ -72,7 +72,7 @@ for V in $VARIANTS; do
     "$SCRATCH/run/$V/compare-NAND2x1.md"
 done
 
-# 5b. Cross-bin tables (decision 0014, "Nearer shipped bins"): the drawn
+# 5b. Cross-bin tables (decision 0015, "Nearer shipped bins"): the drawn
 #     three-fin NAND2x1 against the shipped NAND2xp5 (the nearer-sized bin) at
 #     the same slew/load points, at the default 20/80 and the shipped 10/90
 #     slew thresholds. compare.py takes the reference cell as its 6th argument.

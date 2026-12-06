@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "t1-attestation-inventory",
   "t1_item": 9,
-  "description": "Testbenches shipped: the DRC/LVS regression harness, its self-check, its pinned inputs and the committed run records. Every result is a klt tool result against the predictive ASAP7 model.",
+  "description": "Testbenches shipped: the DRC/LVS regression harness, its self-check, the TT characterization probe driver and comparison scripts, their pinned inputs and the committed run records. Every result is a klt tool result against the predictive ASAP7 model.",
   "testbenches": [
     "verification/run_regression.py",
     "verification/test_run_regression.py",
@@ -16,7 +16,14 @@
     "design/write_lef.py",
     "verification/cells.json",
     "verification/README.md",
-    "verification/records/SUPERSEDED.txt"
+    "verification/records/SUPERSEDED.txt",
+    "verification/sim_env.sh",
+    "verification/normalize_paths.py",
+    "verification/corners/liberty_budget.py",
+    "verification/probes/characterize-tt/run.sh",
+    "verification/probes/characterize-tt/compare.py",
+    "verification/probes/characterize-tt/make_requests.py",
+    "verification/probes/characterize-tt/README.md"
   ],
   "cold_start": {
     "argv": [
