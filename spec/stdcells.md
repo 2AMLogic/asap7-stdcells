@@ -75,7 +75,8 @@ only as far as the cell fits. Per-cell fin counts are fixed in the cell's CDL
 under `design/` and are what LVS compares. Gates are listed with their
 function so the CDL and Liberty are unambiguous.
 
-Decision 0015 retains the five-site `NAND2x1` drawing from decision 0008.
+For `NAND2x1`, decision 0015 limits stack widening to the five-site
+footprint chosen in decision 0008.
 Its gate pins occupy odd sites 1 and 3. The nMOS active band fits three fins
 per finger, and the drawing uses a single three-fin finger for each of its
 four devices. The shipped six-site x1 uses two fingers per series nMOS.
@@ -92,6 +93,11 @@ fall/rise skew (`cell_fall / cell_rise` = 0.95–1.45 at 10/90 and 0.93–1.44 a
 matched pin/grid points. At matched 10/90 the drawn rising delay is
 0.62–0.73× (A→Y) and 0.60–0.73× (B→Y) that of `NAND2xp5`. At default 20/80
 the same rising ratios are 0.67–0.84× and 0.66–0.84×.
+
+The drawn TT probe used klt `0.9.3.dev2575+g6bd18bbc8637`, ngspice-47
+and a source-built BSIM-CMG module. Full probe regeneration with the released
+klt 0.9.0 used for signoff remains unverified.
+[Probe versions](../verification/probes/characterize-tt/records/2026-11-21/versions.txt)
 
 The drawn probe omits interconnect R and C. The parasitics in the published
 Liberty references are unknown. As a control, the six-fin device-only x1

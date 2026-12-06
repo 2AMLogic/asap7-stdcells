@@ -58,13 +58,14 @@ Candidates from the issue, ruled out by what:
   order (A device at VSS, B device at Y, one shared internal node); only the
   nMOS fin count differs, and the shipped GDS through the same flow reproduces
   the shipped CDL's tables.
-- **Slew convention.** Delay thresholds are
-  50% on both sides in both libraries. A separate run of the drawn cell under
-  the shipped header's 10/90 slew thresholds moves A->Y `cell_fall` ratios
-  only from 1.11-1.76 to 1.02-1.74 (each delay falls by about 0.2 x the slew
-  index, as the linear-ramp arithmetic predicts) — nowhere near a
-  load-scaling 1.7. The slew convention is real for the *transition* tables,
-  though: drawn `rise_transition` moves from 0.43-0.62 to 0.63-0.92 under
+- **Slew convention.** Both runs measure delay at the 50% input and output
+  crossings. Across both inputs on the 4×4 TT grid, the drawn cell's falling
+  delay at 10/90 slew thresholds is 0.88–0.99× its delay at 20/80 for the
+  same slew index and load. For example, at 5 ps and 0.72 fF, the A->Y
+  falling delay drops from 8.29362 ps at 20/80 to 7.91612 ps at 10/90.
+  Relative to the published x1 Liberty, the A->Y `cell_fall` range shifts
+  from 1.11–1.76× at 20/80 to 1.02–1.74× at 10/90. Drawn
+  `rise_transition` moves from 0.43-0.62 to 0.63-0.92 under
   10/90, which is the INVx1 0.55-0.68 transition ratio of 2026-11-06
   explained as a convention, not a cell difference.
 

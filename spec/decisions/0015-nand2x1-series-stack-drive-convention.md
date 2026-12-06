@@ -40,19 +40,21 @@ Two effects influence the comparison with the published Liberty.
   on a fall and 0.87–0.99× on a rise. The smaller nMOS drain capacitance on
   Y favors the three-fin variant on a rise.
 
-- **Fall/rise skew inversion.** Keeping `NFIN=3` on all four devices puts two
-  series three-fin nMOS devices (pull-down resistance ≈ 2·R_3fin) against a
-  worst-case single three-fin pMOS pull-up (resistance ≈ R_3fin). Across the
-  4×4 TT grid, the drawn `NAND2x1` therefore has `cell_fall / cell_rise` of
-  **0.95–1.45** at matched 10/90 thresholds (A: 0.95–1.44; B: 1.13–1.45;
-  fall-slower on 31 of 32 points) and **0.93–1.44** at default 20/80
-  (A: 0.93–1.42; B: 1.12–1.44). Both shipped bins keep fall faster than rise
-  at every grid point: published `NAND2x1` (6/6 nMOS, 3/3 pMOS; doubling the
-  series nMOS cancels the factor of two) has `cell_fall / cell_rise` of
-  **0.62–0.80** (0.61–0.82 in the 20/80 six-fin control probe), and published
-  `NAND2xp5` (3/3 nMOS, 2/2 pMOS; narrowing pMOS raises pull-up resistance)
-  has **0.73–0.95**. Leaving the series nMOS unwidened while keeping three-fin
-  pMOS thus inverts the fall/rise skew relative to both shipped bins.
+- **Fall/rise skew inversion.** Let `R_n` and `R_p` represent the on-resistances
+  of a three-fin nMOS and pMOS, respectively. In a simple resistance model,
+  the two series nMOS devices give a pull-down resistance of about `2 × R_n`.
+  A rise through one conducting pMOS sees about `R_p`. Widening only the nMOS
+  devices lowers the stack resistance.
+
+  The TT timing probe gives `cell_fall / cell_rise` of **0.95–1.45** for the
+  drawn three-fin cell at matched 10/90 thresholds (0.95–1.44 for A and
+  1.13–1.45 for B). Fall is slower at 31 of the 32 pin, slew and load
+  combinations. At default 20/80 thresholds the ratio is **0.93–1.44**
+  (0.93–1.42 for A and 1.12–1.44 for B). Widening just the two nMOS devices
+  to six fins in the same 20/80 probe brings that ratio to **0.61–0.82**.
+  Both published bins also have faster falls than rises throughout this grid.
+  The x1 Liberty (6/6 nMOS, 3/3 pMOS) gives **0.62–0.80** and the xp5 Liberty
+  (3/3 nMOS, 2/2 pMOS) gives **0.73–0.95**.
 
 The six-fin netlist experiment and the probes of the
 [shipped GDS](../../verification/probes/characterize-tt/records/2026-11-21/compare-NAND2x1-shipped-gds.md)

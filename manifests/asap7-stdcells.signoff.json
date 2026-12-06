@@ -34,13 +34,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:0057eadc4f832e61240c30c6525748ea9e093cf5bd08f201927744da1e38e04e",
+        "content_hash": "sha256:f0cedee9a02b6ed5c6aa7b3d0ca1faae3696a244f30fd6307a7824bca16f2936",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:0057eadc4f832e61240c30c6525748ea9e093cf5bd08f201927744da1e38e04e",
+          "content_hash": "sha256:f0cedee9a02b6ed5c6aa7b3d0ca1faae3696a244f30fd6307a7824bca16f2936",
           "input_verified": true,
           "members": [
             {
@@ -416,7 +416,7 @@
                 "path": "spec/stdcells.md",
                 "scope": "repo"
               },
-              "content_hash": "sha256:c12ba91a654a89950b5d82a1bfa82c5df41b52995528feb7ac45f26e1f8c48e2",
+              "content_hash": "sha256:6e426c4acbecfb7665948f478dc5f51bcf4445863ded6d8b472b7303dd73b7b4",
               "status": "verified"
             }
           ],
