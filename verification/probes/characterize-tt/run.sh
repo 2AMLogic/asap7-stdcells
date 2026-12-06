@@ -41,6 +41,8 @@ sim_env_osdi
 
 # 3. Build the five variant requests (one directory per input, so the
 #    identically named NAND2x1 outputs survive).
+mkdir "$SCRATCH/records"
+(cd "$REPO" && sha256sum layout/NAND2x1_A7S_75t_R.gds) > "$SCRATCH/records/drawn-gds.sha256"
 "$KLT_PY" "$HERE/make_requests.py" "$REPO/layout" "$PDKROOT" \
   "$SCRATCH/shipped-NAND2x1.gds" \
   "$PDKROOT/asap7/base/spice/hspice/7nm_TT_160803.pm" "$OSDI" "$SCRATCH/run"
@@ -92,7 +94,6 @@ done
 # 6. Substrate-bias evidence: the generated testbench ties each cell
 #    instance's extracted nMOS bulk terminal (`vsubs`, last node of the
 #    instance) to ngspice node 0 (ground). Quote the lines.
-mkdir "$SCRATCH/records"
 {
   echo "# NAND2x1 nMOS bulk (vsubs) bias in the generated characterize testbenches"
   echo

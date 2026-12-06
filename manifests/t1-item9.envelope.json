@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 23/23 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 27/27 attestation checks passed (klt signoff --attest)",
   "source": "manifests/t1-item9-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 23,
-    "passed_count": 23,
+    "check_count": 27,
+    "passed_count": 27,
     "checks": [
       {
         "check": "present",
@@ -22,9 +22,23 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "layout/NAND2x1_A7S_75t_R.gds",
+        "passed": true,
+        "content_hash": "sha256:ca225773ada0018220aafb6c433194ea111e2e1e0ba37a26eccd2f5c979dcf37"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "verification/README.md",
         "passed": true,
         "content_hash": "sha256:eef2ef312c6850857e46d526a3bd43fdb4dcd9b60985ee17cfa941187958a9aa"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/bsimcmg_env.py",
+        "passed": true,
+        "content_hash": "sha256:36e1f759e7307b7c47d78dcfa1a0ad8741a600ec1b7fa91165874028d3880d5b"
       },
       {
         "check": "present",
@@ -73,7 +87,7 @@
         "role": "testbench",
         "path": "verification/probes/characterize-tt/README.md",
         "passed": true,
-        "content_hash": "sha256:65e3ad1f3bb8a2c27b8c4d9b2fef9047b0cf346f4014c35d0264057caa52fdc5"
+        "content_hash": "sha256:ebf13318d64001c6f2cf211a6d077813680c274fd9c03390a3426ce833e8e848"
       },
       {
         "check": "present",
@@ -92,9 +106,16 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "verification/probes/characterize-tt/records/2026-11-21/drawn-gds.sha256",
+        "passed": true,
+        "content_hash": "sha256:90de6aae584a67b39010441b0616e400726802615f63ba5266f352f55b4cceed"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "verification/probes/characterize-tt/run.sh",
         "passed": true,
-        "content_hash": "sha256:62a9be9e102c544290ce05954a9f20ecd53b6e492ebbc48ab7e8cab855c72b80"
+        "content_hash": "sha256:84356e4736748aaf8d72e010cfc6a565469b690709bd38dab497f6ff5424ffac"
       },
       {
         "check": "present",
@@ -165,6 +186,19 @@
         "passed": true
       },
       {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "verification/probes/characterize-tt/records/2026-11-21/drawn-gds.sha256",
+        "argv": [
+          "sha256sum",
+          "--check",
+          "verification/probes/characterize-tt/records/2026-11-21/drawn-gds.sha256"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
         "check": "pin",
         "role": "pdk",
         "passed": true,
@@ -194,7 +228,7 @@
         "path": "manifests/t1-item9-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:e65ef5836107c003ec819ba7f810e40120f82e8d80767a9037c1dd0891e8d702"
+      "content_hash": "sha256:170e41f839364ba505bb58d6b955a6e15921db8726d95b636c0403e63bca98a0"
     }
   }
 }

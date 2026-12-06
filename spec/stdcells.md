@@ -71,17 +71,16 @@ be clean with the chosen treatment.
 Library tag `A7S`; names are `<FUNC>x1_A7S_75t_R`. The `x1` drive is the unit
 drive: output-stage devices at the fin count of the shipped unit inverter
 (`INVx1` extracts to `NFIN=3` per device, `spec/bringup.md`), stacks widened
-only as far as the cell fits its row height, its two-input five-site width
-and its odd-site gate-pin convention (decision 0008). For `NAND2x1` that
-bound is three fins: the nMOS active band is three fin tracks, so a wider
-device needs a second finger, a sixth site and a gate strap at an even site,
-which the five-site, odd-site-pin convention rules out; decision 0015 records
-`NFIN=3` as that bound, not as an exemption. Per-cell fin counts are fixed in the cell's CDL
+only as far as the cell fits. Per-cell fin counts are fixed in the cell's CDL
 under `design/` and are what LVS compares. Gates are listed with their
 function so the CDL and Liberty are unambiguous.
 
-For `NAND2x1`, all four devices keep three fins (`NFIN=3`). At TT
-(0.70 V, 25 °C), the five-site drawn `NAND2x1` takes 1.02–1.74× (A→Y) and
+Decision 0015 retains the five-site `NAND2x1` drawing from decision 0008.
+Its gate pins occupy odd sites 1 and 3. The nMOS active band fits three fins
+per finger, and the drawing uses a single three-fin finger for each of its
+four devices. The shipped six-site x1 uses two fingers per series nMOS.
+
+At TT (0.70 V, 25 °C), the five-site drawn `NAND2x1` takes 1.02–1.74× (A→Y) and
 1.09–1.80× (B→Y) the published six-site `NAND2x1` falling delay on the probe
 grid. Against the four-site `NAND2xp5` the same arcs take 0.87–1.02× and
 0.84–1.01×. Both comparisons match physical slew and load at 10/90 slew
@@ -89,15 +88,20 @@ thresholds. The drawn cell matches the `xp5` pull-down sizing (three fins per
 series nMOS) and uses three fins per pMOS to `xp5`'s two, inverting the
 fall/rise skew (`cell_fall / cell_rise` = 0.95–1.45 at 10/90 and 0.93–1.44 at
 20/80, versus 0.62–0.80 for published `NAND2x1` and 0.73–0.95 for published
-`NAND2xp5`). With both device-only netlists probed at 20/80, the drawn
-falling delay is 1.36–1.87× that of the variant with six-fin series nMOS, and
-the rising delay is 0.87–0.99×. At matched 10/90 the drawn rising delay is
-0.62–0.73× (A→Y) and 0.60–0.73× (B→Y) that of `NAND2xp5`; at default 20/80
+`NAND2xp5`). The drawn cell falls more slowly than it rises at 31 of 32
+matched pin/grid points. At matched 10/90 the drawn rising delay is
+0.62–0.73× (A→Y) and 0.60–0.73× (B→Y) that of `NAND2xp5`. At default 20/80
 the same rising ratios are 0.67–0.84× and 0.66–0.84×.
-All ratios come from device-only `klt extract` netlists with no interconnect
-R or C, so they exclude layout-dependent loading. A six-fin probe at matched
-10/90 thresholds has not been run. Decision 0002's BSIM-CMG model-adaptation
-caveat applies. Relative timing at SS is unmeasured.
+
+The drawn probe omits interconnect R and C. The parasitics in the published
+Liberty references are unknown. As a control, the six-fin device-only x1
+probe at 20/80 gives 0.76–1.05× the published 10/90 x1 falling delay. That
+range includes a slew-threshold mismatch. The remaining flow offset is
+unresolved, and there is no same-flow xp5 control to calibrate the xp5 ratios.
+With both device-only netlists probed at 20/80, the drawn falling delay is
+1.36–1.87× that of the six-fin variant and the rising delay is 0.87–0.99×.
+A matched 10/90 six-fin probe and relative timing at SS remain unmeasured.
+Decision 0002's BSIM-CMG model-adaptation caveat applies.
 
 The current CDLs for `NAND3x1`, `NOR2x1`, `NOR3x1`, `AOI21x1`, `AOI22x1`,
 `OAI21x1`, `OAI22x1`, `XOR2x1` and `XNOR2x1` also draw three fins per device
