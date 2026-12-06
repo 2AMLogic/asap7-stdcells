@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 16/16 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 17/17 attestation checks passed (klt signoff --attest)",
   "source": "manifests/t1-item10-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 16,
-    "passed_count": 16,
+    "check_count": 17,
+    "passed_count": 17,
     "checks": [
       {
         "check": "present",
@@ -45,7 +45,7 @@
         "role": "hygiene",
         "path": "design/check_gds_fresh_negctl.py",
         "passed": true,
-        "content_hash": "sha256:6d62c355ff49ad1e5e02d6e077841c719d84d06e6a29d3fd443568ceb6c5024a"
+        "content_hash": "sha256:d9847b3c9e0a1031a35713a455021a4bc5b35d1d427af9e4166dd768d28e49ef"
       },
       {
         "check": "present",
@@ -115,7 +115,14 @@
         "role": "hygiene",
         "path": "verification/check_tier_floor_negctl.py",
         "passed": true,
-        "content_hash": "sha256:0c1111d9ad617f9081f2c6169b106253bda31a73aa511149c81fdcbb0b9775c0"
+        "content_hash": "sha256:1e1261e1f5513ac3ef1c85b13a8ff1f920db63a07d2f4cb4f972f35a30d8da97"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "verification/negctl_report.py",
+        "passed": true,
+        "content_hash": "sha256:71366ed825ab91a74cbe1ec4da8b51116498857f0dac370306c9254b600dc872"
       },
       {
         "check": "command",
@@ -141,7 +148,7 @@
         "path": "manifests/t1-item10-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:90b5f26c0c6130e807da4b5301de6b5ef5f40cc64b33d7014177001293373dfe"
+      "content_hash": "sha256:5e9f776c88201a1362faffdfd4d6cedd19a1c0671251052115bfc053e4c85579"
     }
   }
 }

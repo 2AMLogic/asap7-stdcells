@@ -127,6 +127,7 @@ class DocstringFlags(unittest.TestCase):
         "verification/corners/test_logic_table.py": ["-I"],
         "verification/pex/test_pex.py": ["-I"],
         "verification/test_run_selftests.py": [],
+        "verification/test_negctl_report.py": ["-I"],
     }
 
     @staticmethod
