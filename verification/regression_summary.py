@@ -100,6 +100,13 @@ def summary(m, rows):
     lines += ["", "## Negative controls (must be CAUGHT)", "", "| control | base cell | result | observed |", "|---|---|---|---|"]
     for c in m["controls"]:
         lines.append(f"| {c['id']} | {c['base_cell']} | {c['result']} | {q(c.get('observed') or c.get('error'))} |")
+    for c in m["controls"]:
+        if c.get("known_drc_gap"):
+            g = c["known_drc_gap"]
+            lines.append(f"\nKNOWN-GAP control {c['id']}: this deck does not declare its rule `{c['expect_rule']}` (klt "
+                         f"`{m['klt_version']}`, {m['deck']['rule_categories']} rule categories; declared since klt "
+                         f"`{g['since_klt']}`, {g['issue']}). The control ran and was not flagged: a documented "
+                         f"gap, not a catch.")
     if drawn:
         lines += ["", f"Rules fired by a control on a drawn cell ({len(m['drawn_rules_fired_by_controls'])}): "
                   + ", ".join(f"`{r}`" for r in m["drawn_rules_fired_by_controls"]) + ".", "",

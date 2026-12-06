@@ -8,7 +8,9 @@ Cells with `source: drawn` live in this repo (`layout/`, `design/`); they are
 also checked in abutment cases (in a row, flipped row stacks, grid and boundary
 checks) and re-drawn from their script to prove the GDS reproduces byte for
 byte. It also runs the negative controls: seeded DRC violations (standalone and in an abutted row), a wrong-fin-
-count CDL and a grid offset, each of which must be reported as a failure.
+count CDL and a grid offset, each of which must be reported as a failure. A DRC box control
+that carries `known_drc_gap` is recorded KNOWN-GAP, not MISSED, on a klt older than the
+release whose deck declares its rule (regression_cases.control_known_gap).
 
 Everything here is a tool result against the predictive ASAP7 PDK. Nothing is
 fabricated or measured.
@@ -16,9 +18,10 @@ fabricated or measured.
     python3 verification/run_regression.py --fetch-pdk     # first run
     python3 verification/run_regression.py                 # later runs
 
-Exit codes: 0 every cell passed and every control was caught; 1 a cell failed,
-errored, or a control was missed; 2 setup problem (no klt, PDK missing or
-failing its pin, record dir already exists, bad cells.json).
+Exit codes: 0 every cell passed and every control was caught or is a documented
+deck gap (KNOWN-GAP); 1 a cell failed, errored, or a control was missed; 2 setup
+problem (no klt, PDK missing or failing its pin, record dir already exists, bad
+cells.json).
 """
 from __future__ import annotations
 
@@ -579,6 +582,7 @@ def run(args, klt=None):
             if ctl["kind"] in ("drc_inject_box", "drc_abutted"):
                 name = ctl["base_cell"]
                 expect_rule = ctl["expect_rule"]
+                gap = _rc.control_known_gap(ctl, info.get("rules"), klt_version)
                 klt.extract(base_gds, name, gds, inject_spec(ctl))
                 clean_row = next((r for r in rows if r["cell"] == name), {})
                 if ctl["kind"] == "drc_abutted":
@@ -598,6 +602,10 @@ def run(args, klt=None):
                 res["fires_on_clean_cell"] = fires_on_clean_cell
                 res["result"] = ("CAUGHT" if verdict_drc(env) == "FAIL" and expect_rule in rules
                                  and not fires_on_clean_cell else "MISSED")
+                if gap and env is not None and expect_rule not in rules and not fires_on_clean_cell:
+                    # A documented deck gap, not a catch: the control ran, and this deck does not
+                    # implement its rule. It stays in the set for a deck that does.
+                    res["result"], res["known_drc_gap"] = "KNOWN-GAP", gap
             elif ctl["kind"] == "grid_offset":
                 chk = klt.grid(base_gds, ctl["base_cell"], {"layer": ctl["layer"], "dx_nm": ctl["dx_nm"], "dy_nm": ctl["dy_nm"]})
                 save(out / "checks.json", chk)
@@ -620,7 +628,7 @@ def run(args, klt=None):
                 res["result"] = "CAUGHT" if verdict_lvs(env) == "FAIL" else "MISSED"
         except SetupError as e:
             res["error"] = str(e)
-        ok &= res["result"] == "CAUGHT"
+        ok &= res["result"] in ("CAUGHT", "KNOWN-GAP")
 
     merged = None
     if not args.only and inv in drawn_libs and tap in drawn_libs:

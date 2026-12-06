@@ -7,7 +7,9 @@ Run under klt's interpreter (it is the one that has `klayout.db`):
 
 Gates at sites 1 (A) and 3 (B) on one continuous diffusion (no gate at site 2).
 NMOS in parallel VSS-A-Y-B-VSS, PMOS in series VDD-A-p1-B-Y with the p1 region
-uncontacted. The NMOS Y stripe runs up to an M2 link to the PMOS Y pin.
+uncontacted. The NMOS Y stripe runs up to an M2 link to the PMOS Y pin. Both Y
+stripes carry that link's V1 at their top end and run 2 nm past it to y 236
+(V1.M1.EN.1), 25 nm from the VDD rail (M1.S.2).
 Shared helpers: design/a7s_common.py. Topology as drawn: design/NOR2x1_A7S_75t_R.cdl.
 """
 import sys
@@ -30,9 +32,9 @@ def build(name=CELL):
     contact54(d, "N", 216, 216)         # VSS
     stub(d, "N", 216)
     contact(d, "N", 144, (144, 168))    # Y, NMOS
-    m1(d, 144, 36, 162, 234)
+    m1(d, 144, 36, 162, 236)
     contact54(d, "P", 216, 216)         # Y, PMOS
-    m1(d, 216, 198, 234, 234)
+    m1(d, 216, 198, 234, 236)
     link(d, 216, [144, 216])
     gate_contact(d, 1)
     gate_contact(d, 3)

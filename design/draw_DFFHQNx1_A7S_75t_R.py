@@ -20,7 +20,9 @@ A column's N and P devices share its gate net, so each transmission gate straddl
 Links on M2 (rows are wire lower edges): 36 CLKb; 72 D (N end), m1, QN (N end); 108 m3 (N end),
 m2 (N end), s2; 144 m3 (P end), m2 (P end), s1; 180 D (P end), m2 (gate), QN (P end); 216 CLK. A
 node's N and P ends cannot share a stripe when they carry different nets, so m3, m2 and QN each use
-two rows, and D is one M2 polygon with a jog at x 198.
+two rows, and D is one M2 polygon with a jog at x 198. A stripe that carries a V1 at its
+end runs at least 2 nm past it (V1.M1.EN.1); the CLK stripes stop at y 236, 25 nm from the
+VDD rail (M1.S.2).
 Shared helpers: design/a7s_common.py. Topology as drawn: design/DFFHQNx1_A7S_75t_R.cdl.
 """
 import sys
@@ -105,9 +107,11 @@ def build(name=CELL):
     contact54(d, "P", 216 + dx, 216 + dx)
     m1(d, 216 + dx, 34, 234 + dx, 236)
 
-    # --- gate pins
-    for j in (1, 5, 7, 11, 13, 17, 19, 23, 25):
+    # --- gate pins; gates 23 and 25 take a link V1 at the end of their stripe, on row 144 and 108
+    for j in (1, 5, 7, 11, 13, 17, 19):
         gate_contact(d, j)
+    gate_link(d, 23, 144)                             # s1
+    gate_link(d, 25, 108)                             # s2
     g = lambda j: gx(j) - 9  # x of a gate stripe
 
     # CLKb (row 36): inverter node, gates 5 and 17
@@ -119,7 +123,7 @@ def build(name=CELL):
     wire(d, 36, 31, g(17) + 23)
     # CLK (row 216): gates 1, 7, 19
     for j in (1, 7, 19):
-        m1(d, g(j), 162, g(j) + 18, 234)
+        m1(d, g(j), 162, g(j) + 18, 236)
         v1(d, g(j), 216)
     wire(d, 216, g(1) - 5, g(19) + 18)
     # D: N end at x 252 (row 72), P end at x 432 (row 180), jog at x 198
@@ -128,8 +132,10 @@ def build(name=CELL):
     wire(d, 72, 198, 36 + M_DX + 23)
     d.box("M2", 198, 72, 216, 198)
     wire(d, 180, 198, 216 + M_DX + 23)
-    # m1 (row 72): master node, gate 13
-    m1(d, g(13), 72, g(13) + 18, 108)
+    # m1 (row 72): master node, gate 13. Ending 2 nm past the V1 (y 70) would leave 19.3 nm to the
+    # corner of the VSS stub at its left (M1.S.6, 20 nm), so the stripe runs to y 61, below the
+    # stub's top (y 63), where the two face each other side to side at 18 nm (M1.S.1).
+    m1(d, g(13), 61, g(13) + 18, 108)
     v1(d, 144 + M_DX, 72)
     v1(d, g(13), 72)
     wire(d, 72, 144 + M_DX - 5, g(13) + 18)
@@ -141,7 +147,7 @@ def build(name=CELL):
     v1(d, 36 + A_DX, 144)
     wire(d, 144, 36 + M_DX - 5, 36 + A_DX + 18)
     # m2: gate 11 and node x 756 (row 180); node and slave N end x 1080 (row 108); node and slave P end x 900 (row 144)
-    m1(d, g(11), 162, g(11) + 18, 198)
+    m1(d, g(11), 162, g(11) + 18, 200)
     v1(d, g(11), 180)
     v1(d, 216 + A_DX, 180)
     wire(d, 180, g(11) - 5, 216 + A_DX + 23)
@@ -160,11 +166,9 @@ def build(name=CELL):
     wire(d, 180, 216 + S_DX - 5, 216 + B_DX + 23)
     # s1 (row 144): slave node x 1008, gate 23
     v1(d, 144 + S_DX, 144)
-    v1(d, g(23), 144)
     wire(d, 144, 144 + S_DX - 5, g(23) + 23)
     # s2 (row 108): node x 1224, gate 25
     v1(d, 36 + B_DX, 108)
-    v1(d, g(25), 108)
     wire(d, 108, 36 + B_DX - 5, g(25) + 23)
     for text, x, y in (("CLK", 81, 135), ("D", 261, 80), ("QN", 1413, 135)):
         d.label(text, x, y)
