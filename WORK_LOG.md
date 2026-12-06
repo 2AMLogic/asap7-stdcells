@@ -8,7 +8,6 @@ triage role. Newest first.
 ### 2026-12-06
 
 - **PR #253**: docs: record NAND2x1 three-fin series-stack convention (decision 0015)
-- **Issue #234** (closed): Widen the NAND2x1 series nMOS stack to the shipped x1 fall drive, or record the divergence
 
 ### 2026-12-05
 

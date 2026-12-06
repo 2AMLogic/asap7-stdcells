@@ -4,7 +4,7 @@ Roadmap generated from GitHub label state by the Guide triage role. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-06T12:45:47Z (snapshot; compare against live labels)_
+_Generated: 2026-12-06T12:55:59Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -60,6 +60,7 @@ Issues carrying `loom:curated`.
 
 - **#110**: Re-take the full DRC/LVS regression record under the CI-pinned klt 0.9.0 *(curated)* *(held)*
 - **#122**: Library: several signal pins have no routable access point, so OpenROAD detailed routing cannot complete (DRT-0073) *(curated)*
+- **#234**: Widen the NAND2x1 series nMOS stack to the shipped x1 fall drive, or record the divergence *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
@@ -81,7 +82,7 @@ _None._
 | Held, no other bucket | 8 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 1 |
-| Curated | 2 |
+| Curated | 3 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
