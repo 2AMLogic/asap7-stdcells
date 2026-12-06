@@ -22,6 +22,7 @@
   | [`0012`](decisions/0012-sequential-corner-sweep-and-setup-hold-budget.md) | sequential corner sweep and the setup/hold margin budget |
   | [`0013`](decisions/0013-drop-vendored-design-evidence-tiers.md) | drop the vendored design-evidence tiers checklist (operator ruling 2026-11-23) |
   | [`0014`](decisions/0014-v1-end-caps-on-m1-stripe-ends.md) | a stripe that carries a V1 at its end runs past the via (V1.M1.EN.1) |
+  | [`0015`](decisions/0015-nand2x1-series-stack-drive-convention.md) | NAND2x1 keeps three fins on the series stack; drive difference from shipped recorded (operator ruling 2026-11-23) |
 
 Spec changes go through a new decision record; nothing here is relaxed to make
 a result pass.
