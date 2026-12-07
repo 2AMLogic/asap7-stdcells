@@ -15,6 +15,7 @@ import os
 import shutil
 import sys
 import tempfile
+import threading
 import types
 import unittest
 import unittest.mock
@@ -263,6 +264,32 @@ class RunRegressionTest(RegressionCheckout):
         before = marker.read_text()
         self.assertEqual(self.go(FakeKlt(drc="violations")), 2)
         self.assertEqual(marker.read_text(), before)
+
+    def test_parallel_jobs_matches_serial_manifest_and_order(self):
+        self.assertEqual(self.go(FakeKlt(), record_id="r-serial", extra=["--jobs", "1"]), 0)
+        self.assertEqual(self.go(FakeKlt(), record_id="r-par", extra=["--jobs", "4"]), 0)
+        m_serial = json.loads((rr.HERE / "records" / "r-serial" / "manifest.json").read_text())
+        m_par = json.loads((rr.HERE / "records" / "r-par" / "manifest.json").read_text())
+        for m in (m_serial, m_par):
+            m.pop("record_id", None)
+            m.pop("utc", None)
+        self.assertEqual(m_par, m_serial)
+        self.assertEqual([c["cell"] for c in m_par["cells"]], ["INVx1_X", "TAP_X"])
+        self.assertEqual([c["id"] for c in m_par["controls"]], ["ctl-drc", "ctl-lvs"])
+
+    def test_parallel_jobs_runs_cells_concurrently(self):
+        barrier = threading.Barrier(2, timeout=5.0)
+
+        class ConcurrentKlt(FakeKlt):
+            def run(self, cmd, request):
+                if cmd == "drc" and "ctl" not in json.dumps(request):
+                    barrier.wait()
+                return super().run(cmd, request)
+
+        self.assertEqual(self.go(ConcurrentKlt(), record_id="r-concurrent", extra=["--jobs", "2"]), 0)
+
+    def test_invalid_jobs_is_setup_error(self):
+        self.assertEqual(self.go(FakeKlt(), extra=["--jobs", "0"]), 2)
 
     def test_missing_cdl_is_setup_error(self):
         (rr.HERE / ".pdk" / "lambdapdk-1" / "l.cdl").unlink()

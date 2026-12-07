@@ -30,6 +30,7 @@ cells.json).
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import datetime
 import hashlib
 import io
@@ -466,7 +467,16 @@ def verify(args, klt=None):
     return _rv.verify(_host(), args, klt)
 
 
+def _default_jobs() -> int:
+    return min(4, os.cpu_count() or 1)
+
+
 def run(args, klt=None):
+    jobs = getattr(args, "jobs", None)
+    if jobs is None:
+        jobs = _default_jobs()
+    if jobs < 1:
+        raise SetupError(f"--jobs must be >= 1 (got {jobs})")
     cfg = load_cells(Path(args.cells))
     pdk_dir = HERE / ".pdk"
     if args.fetch_pdk:
@@ -498,13 +508,10 @@ def run(args, klt=None):
     work = HERE / ".work"
     work.mkdir(exist_ok=True)
 
-    rows, ok = [], True
-    for cell in cfg["cells"]:
-        if args.only and cell["name"] not in args.only:
-            continue
+    def _run_cell(cell):
         name, out = cell["name"], record / cell["name"]
         row = {"cell": name, "source": cell["source"], "drc": "ERROR", "lvs": "ERROR"}
-        rows.append(row)
+        cell_ok = True
         src_gds, src_cdl = cell_files(cell, paths)
         if cell["source"] == "drawn":
             gds = src_gds  # a drawn cell is a stream of its own: check the committed file itself
@@ -516,15 +523,14 @@ def run(args, klt=None):
             except SetupError as e:
                 row["reproducible"] = "ERROR"
                 row["error"] = str(e)
-            ok &= row["reproducible"] == "PASS"
+            cell_ok &= row["reproducible"] == "PASS"
         else:
             gds = work / f"{name}.gds"
             try:
                 klt.extract(src_gds, name, gds)
             except SetupError as e:
                 row["error"] = str(e)
-                ok = False
-                continue
+                return row, False
         env, err = run_one(klt, "drc", drc_request(gds, info), out, "drc")
         row["drc"] = verdict_drc(env)
         row["drc_envelope"] = env
@@ -542,7 +548,7 @@ def run(args, klt=None):
             if cell.get("structure"):
                 st = structural_check(klt, gds, name, sorted(cell["structure"]["layers"]), out)
                 row["structure"] = st
-                ok &= st["result"] == "PASS"
+                cell_ok &= st["result"] == "PASS"
         else:
             env, err = run_one(klt, "lvs", lvs_request(gds, src_cdl, name, cfg["lvs_options"]), out, "lvs")
             row["lvs"] = verdict_lvs(env)
@@ -552,7 +558,7 @@ def run(args, klt=None):
             if cell["source"] == "drawn":
                 nf = reconcile_nfin(klt, gds, src_cdl, name, out)
                 row["nfin_reconcile"] = nf
-                ok &= nf["result"] == "PASS"
+                cell_ok &= nf["result"] == "PASS"
         verdict = cell.get("abutment_verdict")
         if verdict:
             # Decision 0007: the standalone result stays recorded (row["drc"]); the cell's
@@ -565,10 +571,10 @@ def run(args, klt=None):
             passed = all(c["result"] == "PASS" for c in row["cases"])
             row["drc_standalone"] = row["drc"]
             row["drc"] = f"{row['drc_standalone']} standalone / {'PASS' if passed else 'FAIL'} abutted"
-            ok &= passed and row["drc_standalone"] in ("PASS", "FAIL")
-            ok &= row["lvs"] in ("PASS", "n/a")
+            cell_ok &= passed and row["drc_standalone"] in ("PASS", "FAIL")
+            cell_ok &= row["lvs"] in ("PASS", "n/a")
         else:
-            ok &= row["drc"] in ("PASS", "KNOWN-GAP") and row["lvs"] in ("PASS", "n/a")
+            cell_ok &= row["drc"] in ("PASS", "KNOWN-GAP") and row["lvs"] in ("PASS", "n/a")
 
         if cell["source"] == "drawn":
             if not verdict:  # a cell with an abutment verdict (decision 0007) has just run its cases
@@ -576,11 +582,11 @@ def run(args, klt=None):
                 neighbour = cell.get("neighbour", name)
                 libs = {name: gds, neighbour: cell_files(by_name[neighbour], paths)[0]}
                 row["cases"] += run_abutment_cases(klt, info, work, out, name, libs, neighbour)
-                ok &= all(c["result"] == "PASS" for c in row["cases"])
+                cell_ok &= all(c["result"] == "PASS" for c in row["cases"])
             if inv in drawn_libs and tap in drawn_libs:
                 lib_cases = run_library_cases(klt, info, work, out, name, drawn_libs, drawn_names, inv, tap)
                 row["cases"] += lib_cases
-                ok &= all(c["result"] == "PASS" for c in lib_cases)
+                cell_ok &= all(c["result"] == "PASS" for c in lib_cases)
             res = {"id": "case5-grid", "kind": "grid_check", "result": "ERROR"}
             row["cases"].append(res)
             try:
@@ -590,17 +596,24 @@ def run(args, klt=None):
                 res["observed"] = {"status": chk["status"], "failed": chk["failed"]}
             except SetupError as e:
                 res["error"] = str(e)
-            ok &= res["result"] == "PASS"
+            cell_ok &= res["result"] == "PASS"
+        return row, cell_ok
 
-    controls = []
-    for ctl in _rc.expand_controls(cfg):
-        if args.only and ctl["base_cell"] not in args.only:
-            continue
+    selected_cells = [c for c in cfg["cells"] if not args.only or c["name"] in args.only]
+    if jobs > 1 and len(selected_cells) > 1:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(jobs, len(selected_cells))) as pool:
+            cell_results = list(pool.map(_run_cell, selected_cells))
+    else:
+        cell_results = [_run_cell(c) for c in selected_cells]
+    rows = [row for row, _ in cell_results]
+    ok = all(cell_ok for _, cell_ok in cell_results)
+    rows_by_name = {r["cell"]: r for r in rows}
+
+    def _run_control(ctl):
         base = by_name[ctl["base_cell"]]
         base_gds, base_cdl = cell_files(base, paths)
         out = record / "controls" / ctl["id"]
         res = {"id": ctl["id"], "kind": ctl["kind"], "base_cell": ctl["base_cell"], "result": "ERROR"}
-        controls.append(res)
         gds = work / f"{ctl['base_cell']}.{ctl['id']}.gds"
         try:
             if ctl["kind"] in ("drc_inject_box", "drc_abutted"):
@@ -608,7 +621,7 @@ def run(args, klt=None):
                 expect_rule = ctl["expect_rule"]
                 gap = _rc.control_known_gap(ctl, info.get("rules"), klt_version)
                 klt.extract(base_gds, name, gds, inject_spec(ctl))
-                clean_row = next((r for r in rows if r["cell"] == name), {})
+                clean_row = rows_by_name.get(name, {})
                 if ctl["kind"] == "drc_abutted":
                     drc_gds = gds.with_suffix(".placed.gds")
                     klt.place({name: gds}, _rc.self_row(name), drc_gds)
@@ -652,7 +665,16 @@ def run(args, klt=None):
                 res["result"] = "CAUGHT" if verdict_lvs(env) == "FAIL" else "MISSED"
         except SetupError as e:
             res["error"] = str(e)
-        ok &= res["result"] in ("CAUGHT", "KNOWN-GAP")
+        return res, res["result"] in ("CAUGHT", "KNOWN-GAP")
+
+    selected_controls = [ctl for ctl in _rc.expand_controls(cfg) if not args.only or ctl["base_cell"] in args.only]
+    if jobs > 1 and len(selected_controls) > 1:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(jobs, len(selected_controls))) as pool:
+            ctl_results = list(pool.map(_run_control, selected_controls))
+    else:
+        ctl_results = [_run_control(ctl) for ctl in selected_controls]
+    controls = [res for res, _ in ctl_results]
+    ok &= all(ctl_ok for _, ctl_ok in ctl_results)
 
     merged = None
     if not args.only and inv in drawn_libs and tap in drawn_libs:
@@ -713,6 +735,8 @@ def main(argv=None, klt=None):
     ap.add_argument("--klt", default="klt", help="klt executable (default: klt on PATH)")
     ap.add_argument("--record-id", help="record directory name (default: UTC time + klt version)")
     ap.add_argument("--only", action="append", help="run just this cell (repeatable)")
+    ap.add_argument("--jobs", "-j", type=int, default=_default_jobs(),
+                    help="parallel worker threads for per-cell and per-control runs (default: min(4, cpu_count); 1 = serial)")
     ap.add_argument("--verify", metavar="RECORD_DIR", help="re-check a committed record with klt --check")
     args = ap.parse_args(argv)
     try:

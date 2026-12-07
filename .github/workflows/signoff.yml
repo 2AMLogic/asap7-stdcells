@@ -29,6 +29,12 @@ on:
   # bare -- no paths/branches filters (rule 3).
   merge_group:
 
+# Concurrency follows .loom/docs/ci-principles.md rule 2: cancel a superseded
+# pull_request run, never a push to main, workflow_dispatch, or merge_group run.
+concurrency:
+  group: signoff-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
