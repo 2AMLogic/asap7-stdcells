@@ -12,7 +12,7 @@ name: klt signoff
 # grader exit 0 with the block at T1 (tier T1, t1_met_count 10 as of
 # 2026-11-15), so the re-grade step accepts exit 0 only and exit 3 -- a T1
 # item unmet -- is a hard error. The tolerance is deliberately strict: the
-# pinned grader (klayout-tools==0.9.0) grades T1 items only, so a future
+# pinned grader (klayout-tools==0.10.0) grades T1 items only, so a future
 # tier-2 item cannot make a legitimate PR exit 3 under this pin. A
 # klayout-tools repin must re-check the grader's exit semantics and the
 # tier-floor literals in verification/check_tier_floor.py (T1 / 10) in the
@@ -44,7 +44,7 @@ jobs:
           python-version: "3.10"
 
       - name: Install pinned klt
-        run: pip install klayout-tools==0.9.0
+        run: pip install klayout-tools==0.10.0
 
       - name: Repo self-tests (verification/**/test_*.py)
         run: |
@@ -95,6 +95,10 @@ jobs:
           # (the uv tool venv the records were run in) is the only prefix
           # allowed; the checkout/worktree prefix is never allowed, so layout
           # paths stay repo-relative (operator ruling, issue #14).
+          # Records since issue #110 carry `<klt-install>` / `<klayout-bin>`
+          # tags in those fields instead: the harness scrubs them with klt's
+          # own scrub_payload (operator ruling, 2026-12-06), so a record taken
+          # under any install needs no prefix and this list stays as it is.
           # /opt/pdk is the Spot batch worker's own PDK install prefix, which
           # the remote envelope records at
           # environment.remote.worker_environment.pdk.root for batch-sim
@@ -320,7 +324,7 @@ jobs:
           python-version: "3.10"
 
       - name: Install pinned klt
-        run: pip install klayout-tools==0.9.0
+        run: pip install klayout-tools==0.10.0
 
       - name: Install KLayout (klt DRC runs the system klayout binary)
         run: |

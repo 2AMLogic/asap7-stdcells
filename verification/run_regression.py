@@ -4,6 +4,10 @@
 For each cell in cells.json this runs `klt drc` (ASAP7 deck) and `klt lvs`
 (inline FinFET extraction against the reference CDL), stores the klt JSON
 envelopes under verification/records/<record-id>/ and prints a summary table.
+A record names a host location by reference, never by path: the directory klt
+is installed in and the klayout binary's directory are `<klt-install>` /
+`<klayout-bin>` tags (klt's own scrub_payload), and a path under the checkout
+is repo-relative.
 Cells with `source: drawn` live in this repo (`layout/`, `design/`); they are
 also checked in abutment cases (in a row, flipped row stacks, grid and boundary
 checks) and re-drawn from their script to prove the GDS reproduces byte for
@@ -77,10 +81,11 @@ class Klt:
         if self.python is None:
             raise SetupError(f"cannot find klt's interpreter from {exe}; set KLT_PYTHON")
 
-    def _helper(self, *args):
+    def _helper(self, *args, stdin=None):
         # klt_helper.py runs under klt's own interpreter (the only place klayout
         # + the packaged deck are importable); the harness itself stays stdlib-only.
-        r = subprocess.run([self.python, "-I", str(HERE / "klt_helper.py"), *args], capture_output=True, text=True, cwd=REPO)
+        r = subprocess.run([self.python, "-I", str(HERE / "klt_helper.py"), *args], input=stdin,
+                           capture_output=True, text=True, cwd=REPO)
         if r.returncode != 0:
             raise SetupError(f"klt helper {args[0]} failed: {r.stderr.strip()}")
         return r.stdout
@@ -91,6 +96,11 @@ class Klt:
 
     def info(self):
         return json.loads(self._helper("info"))
+
+    def scrub(self, obj):
+        """A copy of the JSON payload `obj` through klt's own `env_provenance.scrub_payload`, run under
+        klt's interpreter (klt_helper.py `scrub`): the host roots it names replaced by tags."""
+        return json.loads(self._helper("scrub", stdin=json.dumps(obj)))
 
     def extract(self, src, cell, out, inject=None):
         args = ["extract", str(src), cell, str(out)]
@@ -297,7 +307,7 @@ def reconcile_nfin(klt, gds, cdl, cell, outdir):
     if env is None:
         res["error"] = f"klt extract: {err}"
         return res
-    save(outdir / "extract.json", repo_relative(env))
+    save(outdir / "extract.json", record_paths(klt, env))
     got = {"nmos": [], "pmos": []}
     for d in env.get("devices", []):
         got["nmos" if d["class"].lower().startswith("nmos") else "pmos"].append(int(d["params"]["nfin"]))
@@ -315,7 +325,7 @@ def structural_check(klt, gds, cell, expect_layers, outdir):
     if env is None:
         res["error"] = f"klt extract: {err}"
         return res
-    save(outdir / "extract.json", repo_relative(env))
+    save(outdir / "extract.json", record_paths(klt, env))
     layers = klt.layers(gds)
     res["observed"] = {"device_count": env.get("device_count"), "net_count": env.get("net_count"), "layers": layers}
     res["expected_layers"] = expect_layers
@@ -368,8 +378,7 @@ def repo_relative(obj):
 
     klt echoes the layout it was given as an absolute path (the checkout that
     ran it), which fails `klt env-provenance lint-envelope` on any other
-    checkout. Only the checkout prefix is rewritten; the tool's own deck install
-    path is left as emitted. Hashes and every other field pass through unchanged.
+    checkout. Hashes and every other field pass through unchanged.
     """
     prefix = str(REPO) + os.sep
     if isinstance(obj, str):
@@ -381,11 +390,26 @@ def repo_relative(obj):
     return obj
 
 
+def record_paths(klt, obj):
+    """Rewrite the host paths a klt payload carries, for a committed record.
+
+    klt's own `scrub_payload` first (Klt.scrub): the running klt's install directory and a
+    recorded `environment.klayout_binary`'s directory become `<klt-install>` / `<klayout-bin>`
+    tags, so a record taken under one install lints clean against any other without widening
+    the signoff lint's allow-prefix (operator ruling on issue #110, 2026-12-06), and still
+    re-verifies: `klt drc --check` resolves the deck by its recorded name and content hash
+    when the recorded path does not exist. Then the checkout prefix, through repo_relative:
+    the scrub runs first so a klt installed under the checkout is tagged, not written as a
+    repo-relative path that exists in no other checkout.
+    """
+    return repo_relative(klt.scrub(obj))
+
+
 def run_one(klt, cmd, request, outdir: Path, stem):
-    save(outdir / f"{stem}.request.json", request)
+    save(outdir / f"{stem}.request.json", record_paths(klt, request))
     env, err = klt.run(cmd, request)
     if env is not None:
-        env = repo_relative(env)
+        env = record_paths(klt, env)
         save(outdir / f"{stem}.json", env)
     else:
         (outdir / f"{stem}.error.txt").write_text(err + "\n")
@@ -661,7 +685,7 @@ def run(args, klt=None):
         "klayout_version": info["klayout"],
         "pdk": {k: cfg["pdk"][k] for k in ("name", "version", "asap7_release", "tarball_sha256")},
         "pdk_files_sha256": {k: v["sha256"] for k, v in cfg["pdk"]["files"].items()},
-        "deck": {"path": info["deck_path"], "rule_categories": info["rule_count"]},
+        "deck": {"path": record_paths(klt, info["deck_path"]), "rule_categories": info["rule_count"]},
         "overall": "PASS" if ok else "FAIL",
         "cells": [{k: v for k, v in r.items() if not k.endswith("_envelope")} for r in rows],
         "controls": controls,

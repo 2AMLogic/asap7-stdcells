@@ -1,0 +1,14 @@
+$ python3 verification/run_regression.py --verify verification/.work/negctl-deck-hash --klt <klt 0.10.0>
+DRIFT verification/.work/negctl-deck-hash/drc.json
+$ echo $?:
+1
+
+$ klt drc --check verification/.work/negctl-deck-hash/drc.json
+report: verification/.work/negctl-deck-hash/drc.json
+status: drifted
+  [OK] provenance.input.content_hash
+  [DRIFTED] provenance.deck.content_hash
+      expected: sha256:02a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f
+      actual:   sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f
+$ echo $?:
+3

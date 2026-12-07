@@ -18,6 +18,7 @@
     "design/write_liberty.py",
     "verification/check_tier_floor.py",
     "verification/check_tier_floor_negctl.py",
+    "verification/negctl_report.py",
     "verification/check_family_gate_negctl.py"
   ],
   "checks": [
