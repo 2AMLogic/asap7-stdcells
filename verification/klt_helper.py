@@ -1,6 +1,25 @@
 #!/usr/bin/env python3
 """Subprocess helper for run_regression.py: runs under klt's own interpreter (the only place klayout + the packaged deck are importable). The stdlib-only harness executes it as a file; the dispatch lives in main(argv=None), so the module itself imports with no klayout installed and its geometry logic is unit-testable with a stubbed klayout.db. Derived streams are written through save_opts() (timestamps suppressed), so identical specs produce identical bytes."""
-import json, sys
+import json, os, sys
+
+KLT_INSTALL_TAG = "<klt-install>"
+KLAYOUT_BIN_TAG = "<klayout-bin>"
+
+
+def scrub_subs(payload, package_dir):
+    """The (host root, tag) pairs the `scrub` branch hands klt's scrub_payload, longest root first.
+
+    `package_dir`, the directory the running klt is installed in (the parent of
+    `klayout_tools`), is always one root, tagged KLT_INSTALL_TAG; a recorded absolute
+    `environment.klayout_binary` adds the directory it was found in, tagged KLAYOUT_BIN_TAG.
+    scrub_payload refuses an empty root, so a bare binary name adds none.
+    """
+    subs = [(package_dir, KLT_INSTALL_TAG)]
+    env = payload.get("environment") if isinstance(payload, dict) else None
+    binary = env.get("klayout_binary") if isinstance(env, dict) else None
+    if isinstance(binary, str) and os.path.isabs(binary):
+        subs.append((os.path.dirname(binary), KLAYOUT_BIN_TAG))
+    return sorted(subs, key=lambda s: len(s[0]), reverse=True)
 
 
 def save_opts():
@@ -27,6 +46,13 @@ def main(argv=None):
         from klayout_tools.decks import asap7_rules as r
         print(json.dumps({"deck_path": str(r.DECK_PATH), "rule_count": len(r.RULES),
                           "rules": sorted(x.id for x in r.RULES), "klayout": db.__version__}))
+    elif a[0] == "scrub":
+        # klt's own scrub_payload over the JSON payload on stdin, so a record lints clean on
+        # any install (run_regression.record_paths).
+        import klayout_tools
+        from klayout_tools.env_provenance import scrub_payload
+        payload = json.load(sys.stdin)
+        json.dump(scrub_payload(payload, scrub_subs(payload, os.path.dirname(klayout_tools.__path__[0]))), sys.stdout)
     elif a[0] == "extract":
         src, cell, out = a[1:4]
         inject = json.loads(a[4]) if len(a) > 4 else None

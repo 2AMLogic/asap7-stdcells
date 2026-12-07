@@ -77,11 +77,19 @@ OpenROAD version and no errors. Tool results against a predictive PDK only.
     report `mismatch`.
   A control that is not flagged fails the run, unless it carries a `known_drc_gap`
   that applies to this deck (see "Control kinds").
-- klt echoes the layout it ran as an absolute path. The harness rewrites any
-  string under the checkout to a repo-relative path before saving an envelope
-  (no other field is touched), so records lint clean on another checkout. The
-  tool's own deck install path is emitted absolute; the signoff workflow
-  allows that one prefix (`--allow-prefix`) and never the checkout prefix.
+- A record names a host location by reference, never by path. Before a klt
+  payload is saved, the harness rewrites the host paths it carries
+  (`record_paths`): klt's own `env_provenance.scrub_payload`, run under klt's
+  interpreter, replaces the directory klt is installed in (the deck's) with
+  `<klt-install>` and the directory of the recorded `environment.klayout_binary`
+  with `<klayout-bin>` (operator ruling on issue #110, 2026-12-06); then any
+  string under the checkout becomes a repo-relative path. No other field is
+  touched. The tags are the lint's own template placeholders, so a record taken
+  under any install passes the signoff evidence lint, whose two `--allow-prefix`
+  entries (the tool venv, `/opt/pdk`) stay for the older records and never
+  cover the checkout prefix. A tagged deck still re-verifies: `klt drc --check`
+  resolves it by `provenance.deck.name` and content hash when the recorded path
+  does not exist, and reports drift under any other deck.
 - Records replaced by a later run are listed in `records/SUPERSEDED.txt`. They
   stay byte-for-byte in the tree and are skipped only by the evidence lint.
 - Writes the klt request and JSON envelope for each step, `manifest.json` and
