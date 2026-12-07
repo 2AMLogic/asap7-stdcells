@@ -14,10 +14,10 @@ fabricated.
 ## DRC record (T1 item 3)
 
 All five acceptance cases of `spec/stdcells.md` run for every drawn cell:
-`verification/records/20261029T012553Z-klt0.8.1.dev670_g680c6f4a7518/`
-(klt `0.8.1.dev670+g680c6f4a7518`, KLayout 0.30.12, deck
-`sha256:14f146f02cd731de3e0b59452eadfdab9c2c947724a219a1002a31b5e0f12d13`,
-267 rule categories). Predictive-PDK tool results only.
+`verification/records/20261207T125736Z-klt0.10.0/`
+(klt `0.10.0`, the released build CI pins, KLayout module 0.30.14, deck
+`sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f`,
+272 rule categories). Predictive-PDK tool results only.
 
 - Cases 1, 2 (all 484 ordered pairs), 3, 4 and 5 are clean for all 22 cells.
 - The case 4 finding on `FILLER1_A7S_75t_R` (`NSELECT.W.1` / `PSELECT.W.1`, three
@@ -27,33 +27,31 @@ All five acceptance cases of `spec/stdcells.md` run for every drawn cell:
   are unchanged and no waiver was issued. The record that showed the finding,
   `verification/records/20261028T181104Z-klt0.8.1.dev604_g4f345a577997/`, is kept
   and listed in `verification/records/SUPERSEDED.txt`.
-- **Record currency (2026-12-05, #333, decision 0014).** `AOI21x1`, `OAI21x1`,
-  `NOR2x1`, `DHLx1` and `DFFHQNx1` changed: 17 M1 stripe ends gained a 2 nm
-  end-cap for `V1.M1.EN.1`, a rule the deck first checks in klt `0.10.0`. No
-  record under `verification/records/` covers their committed bytes: a record
-  taken under klt `0.10.0` does not pass CI's evidence lint from this fleet's
-  install paths, the question issue #110 holds open. Items 3 and 4 therefore
-  still cite records taken on the earlier bytes of these five cells. Measured
-  under klt `0.10.0` (deck `sha256:82a03bff...`, 272 rule categories), run in the
-  #333 worktree and not committed: the five cells and every case of theirs are
-  clean, `case2-pairs` is clean for all 22 cells, the merged stream is
-  `status: clean`, and library LVS is `match`.
+- **Record currency (2026-12-07, #110).** The record is taken under the
+  released, CI-pinned klt `0.10.0` on the committed bytes of every cell,
+  including the five decision 0014 changed (`AOI21x1`, `OAI21x1`, `NOR2x1`,
+  `DHLx1`, `DFFHQNx1`: 17 M1 stripe ends with a 2 nm end-cap for `V1.M1.EN.1`).
+  That deck checks `V1.M1.EN.1` for the first time: the five cells and every
+  case of theirs are clean, and the control `drawn-v1-m1-enclosure` is `CAUGHT`.
+  No cell, case or control has a verdict different from the 2026-11-16 record.
+  The two records items 3, 4 and 11 cited before are listed in
+  `verification/records/SUPERSEDED.txt`.
 - The library-wide envelope `merged/drc.json` (one `klt drc` request on one stream
   with cases 1-4 of every cell, 924 cases) has `status: clean`, `violation_count`
-  0, `coverage_assertion` 267 expected and 267 observed. It is the item 3
+  0, `coverage_assertion` 272 expected and 272 observed. It is the item 3
   evidence. Its input stream is the scratch `verification/.work/LIBRARY_CASES.gds`
   (not committed); the manifest pins it by content hash
-  `sha256:54ed8000e771ea0d3e49bfe256eb4655b9410a1a002b33d88db17aa1974ee133`.
+  `sha256:20f279594b19723952aa9b58544fa473959d3fb04375756612cc32a8342f6b2b`.
 - Coverage fields of that envelope, quoted: `coverage.layers_in_stream_without_rules`
   `[]`, `coverage.rules_skipped` `[]`, `coverage.deck_scope` `[]`. The envelope also
-  reports 67 `unmodeled_rules` (DRM rules the deck does not implement) and 5
+  reports 62 `unmodeled_rules` (DRM rules the deck does not implement) and 5
   `isolation_only_rules` (`FIN.W.2`, `GATE.S.3`, `NSELECT.W.1`, `PSELECT.W.1`,
   `WELL.W.1`), as it states them. A clean result says nothing about those.
 - Negative controls: every family the spec lists (`WELL`, `FIN`, `GATE`, `ACTIVE`,
   `GCUT`, `NSELECT`/`PSELECT`/`SLVT`/`LVT`, `SDT`, `LISD`, `LIG`, `V0`, `M1`-`M3`,
-  `V1`-`V3`) has at least one CAUGHT control. 210 deck rules still have none that
+  `V1`-`V3`) has at least one CAUGHT control. 199 deck rules still have none that
   fires them and are listed as unexercised in the record's `summary.md`.
-- `klt signoff` (pinned `klayout-tools==0.9.0`) grades item 3 `met` on that
+- `klt signoff` (pinned `klayout-tools==0.10.0`) grades item 3 `met` on that
   envelope. Item 2 is attested with `klt signoff --attest 2` on the committed library
   stream `verification/library/A7S_75t_R_LIBRARY.gds` (all 22 drawn cells), plus the
   inventory check `design/check_gds_fresh.py`, which redraws every `layout/<CELL>.gds`
@@ -68,8 +66,9 @@ All five acceptance cases of `spec/stdcells.md` run for every drawn cell:
   `python3 -m venv /tmp/v && /tmp/v/bin/pip install klayout && PATH=/tmp/v/bin:$PATH python3 -I design/check_gds_fresh.py`)
   instead of a `DRAWFAIL` per cell. `--attest 2` takes one stream, so it attests the
   library stream, not each cell. The grader reports item 2 `met`.
-- Item 4 now cites the library `lvs.json` of the new record, whose layout stream
-  is the regenerated library GDS.
+- Item 4 and item 11's second citation name the library `lvs.json` of the same
+  record: `match` on the committed library GDS (120 devices, 98 nets and 2 pins,
+  all matched).
 
 ## LVS and the `finfet_bulk` warnings
 

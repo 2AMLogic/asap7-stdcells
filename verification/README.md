@@ -77,11 +77,19 @@ OpenROAD version and no errors. Tool results against a predictive PDK only.
     report `mismatch`.
   A control that is not flagged fails the run, unless it carries a `known_drc_gap`
   that applies to this deck (see "Control kinds").
-- klt echoes the layout it ran as an absolute path. The harness rewrites any
-  string under the checkout to a repo-relative path before saving an envelope
-  (no other field is touched), so records lint clean on another checkout. The
-  tool's own deck install path is emitted absolute; the signoff workflow
-  allows that one prefix (`--allow-prefix`) and never the checkout prefix.
+- A record names a host location by reference, never by path. Before a klt
+  payload is saved, the harness rewrites the host paths it carries
+  (`record_paths`): klt's own `env_provenance.scrub_payload`, run under klt's
+  interpreter, replaces the directory klt is installed in (the deck's) with
+  `<klt-install>` and the directory of the recorded `environment.klayout_binary`
+  with `<klayout-bin>` (operator ruling on issue #110, 2026-12-06); then any
+  string under the checkout becomes a repo-relative path. No other field is
+  touched. The tags are the lint's own template placeholders, so a record taken
+  under any install passes the signoff evidence lint, whose two `--allow-prefix`
+  entries (the tool venv, `/opt/pdk`) stay for the older records and never
+  cover the checkout prefix. A tagged deck still re-verifies: `klt drc --check`
+  resolves it by `provenance.deck.name` and content hash when the recorded path
+  does not exist, and reports drift under any other deck.
 - Records replaced by a later run are listed in `records/SUPERSEDED.txt`. They
   stay byte-for-byte in the tree and are skipped only by the evidence lint.
 - Writes the klt request and JSON envelope for each step, `manifest.json` and
@@ -223,8 +231,9 @@ whose deck still lacks the rule, a tool error, a rule that fires on the clean
 cell, or an entry without its issue all leave the control `MISSED`, so a
 renamed or dropped rule cannot hide behind the entry.
 `drawn-v1-m1-enclosure` (`V1.M1.EN.1`, since klt `0.10.0`) is the first such
-control: under the CI pin `0.9.0` the rule is a declared gap of the deck
-(2AMLogic/klayout-tools#3147) and the control is `KNOWN-GAP`.
+control: under klt `0.9.0` the rule was a declared gap of the deck
+(2AMLogic/klayout-tools#3147) and the control read `KNOWN-GAP`; under the CI
+pin `0.10.0` the deck declares it and the control is `CAUGHT`.
 The summary lists every deck rule id
 no control on a drawn cell fires as **unexercised**: a clean result says nothing
 about those.
@@ -265,7 +274,7 @@ Item 11 cites `erc.json` with item 4's library `lvs.json`, which pairs `VDD` and
 - The substrate tie is declared with `well_complement_of`, so `klt` reports it
   under `checked_by_well_assertion`: the region is derived from the stream, not
   drawn.
-- `erc.json` was run with `klt 0.8.1.dev604`; CI grades with `klayout-tools==0.9.0`,
+- `erc.json` was run with `klt 0.8.1.dev604`; CI grades with `klayout-tools==0.10.0`,
   which also grades item 11 `met` on it. `klt erc --check --rerun` on 0.8.0 reports
   drift on `provenance.klt_git_commit`, `provenance.klt_reinstall_spec` and
   `erc_coverage.inapplicable` only (tool-version fields, filed as

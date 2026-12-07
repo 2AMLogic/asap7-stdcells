@@ -1,0 +1,4 @@
+$ python3 verification/run_regression.py --verify verification/.work/negctl-input-hash --klt <klt 0.10.0>
+DRIFT verification/.work/negctl-input-hash/drc.json
+$ echo $?:
+1

@@ -94,7 +94,7 @@ docs/          repo-owned CI and process notes
 ## How to reproduce
 
 The signoff verdict of record is graded by `klt signoff`, pinned to
-`klayout-tools==0.9.0` — the version `.github/workflows/signoff.yml` installs,
+`klayout-tools==0.10.0` — the version `.github/workflows/signoff.yml` installs,
 recorded as `build.version` in the record itself. Regenerate it with:
 
 ```

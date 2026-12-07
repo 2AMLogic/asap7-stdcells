@@ -33,6 +33,7 @@ class FakeKlt:
     """Stands in for the klt CLI. `drc`/`lvs` map a stem to an envelope status."""
 
     exe = "klt"
+    install_dir = "/deck"  # the directory the fake klt is "installed" in: scrub tags it
 
     def __init__(self, drc="clean", lvs="match", control_drc="violations", control_lvs="mismatch", error=False,
                  bad_case=None, grid="pass", control_grid="fail", redrawn=b"drawn-gds", lef="PASS"):
@@ -44,10 +45,14 @@ class FakeKlt:
         self.redrawn = redrawn
         self.placed = []
         self.injects = []
+        self.requests = []
 
     def info(self):
-        return {"deck_path": "/deck/asap7.drc", "rule_count": 263, "klayout": "0.0",
+        return {"deck_path": self.install_dir + "/asap7.drc", "rule_count": 263, "klayout": "0.0",
                 "rules": ["M1.S.1", "M1.S.2", "FIN.W.1"]}
+
+    def scrub(self, obj):
+        return json.loads(json.dumps(obj).replace(self.install_dir + "/", "<klt-install>/"))
 
     def place(self, libs, rows, out, top="CASE_TOP", rail_labels=False):
         self.placed.append((libs, rows, Path(out).name))
@@ -79,6 +84,7 @@ class FakeKlt:
         return []
 
     def run(self, cmd, request):
+        self.requests.append((cmd, copy.deepcopy(request)))
         if self.error:
             return None, "boom"
         is_control = "ctl" in json.dumps(request)
@@ -176,7 +182,38 @@ class RunRegressionTest(RegressionCheckout):
         self.assertEqual(self.go(Abs()), 0)
         env = json.loads((rr.HERE / "records" / "r1" / "INVx1_X" / "drc.json").read_text())
         self.assertEqual(env["file"], "verification/.work/x.gds")
-        self.assertEqual(env["deck"], "/deck/asap7.drc")
+        self.assertEqual(env["deck"], "<klt-install>/asap7.drc")
+
+    def test_record_names_the_klt_install_by_tag_and_klt_ran_the_real_path(self):
+        """The request and envelope on disk tag the deck; the request klt ran carried the path."""
+        klt = FakeKlt()
+        self.assertEqual(self.go(klt), 0)
+        rec = rr.HERE / "records" / "r1"
+        drc = [r for c, r in klt.requests if c == "drc"]
+        self.assertTrue(drc and all(r["deck_file"] == "/deck/asap7.drc" for r in drc))
+        for saved in (rec / "INVx1_X" / "drc.request.json", rec / "controls" / "ctl-drc" / "drc.request.json"):
+            self.assertEqual(json.loads(saved.read_text())["deck_file"], "<klt-install>/asap7.drc")
+        manifest = json.loads((rec / "manifest.json").read_text())
+        self.assertEqual(manifest["deck"], {"path": "<klt-install>/asap7.drc", "rule_categories": 263})
+        self.assertIn("`<klt-install>/asap7.drc`", (rec / "summary.md").read_text())
+
+    def test_klt_installed_under_the_checkout_is_tagged_not_made_repo_relative(self):
+        """The scrub runs before repo_relative: a venv inside the checkout is a tag, never a path that exists nowhere else."""
+        under = rr.REPO / ".venv" / "lib" / "site-packages"
+
+        class VenvKlt(FakeKlt):
+            install_dir = str(under)
+
+        self.assertEqual(self.go(VenvKlt()), 0)
+        manifest = json.loads((rr.HERE / "records" / "r1" / "manifest.json").read_text())
+        self.assertEqual(manifest["deck"]["path"], "<klt-install>/asap7.drc")
+
+    def test_failing_scrub_is_a_setup_error(self):
+        class Broken(FakeKlt):
+            def scrub(self, obj):
+                raise rr.SetupError("klt helper scrub failed: no scrub_payload in this klt")
+
+        self.assertEqual(self.go(Broken()), 2)
 
     def test_missed_drc_control_fails_run(self):
         self.assertEqual(self.go(FakeKlt(control_drc="clean")), 1)
@@ -1137,6 +1174,127 @@ class HelperCwdTest(unittest.TestCase):
         args, kwargs = run.call_args
         self.assertEqual(args[0], [sys.executable, "-I", str(rr.HERE / "klt_helper.py"), "info"])
         self.assertEqual(kwargs["cwd"], rr.REPO)
+
+
+class KltScrubTest(unittest.TestCase):
+    """`Klt.scrub`: the payload goes to klt_helper.py's `scrub` on stdin under klt's interpreter (stdlib-only, no klt)."""
+
+    def scrub(self, stdout, returncode=0):
+        klt = rr.Klt.__new__(rr.Klt)
+        klt.python = sys.executable
+        fake = unittest.mock.Mock(returncode=returncode, stdout=stdout, stderr="boom")
+        with unittest.mock.patch.object(rr.subprocess, "run", return_value=fake) as run:
+            result = klt.scrub({"deck": "/opt/klt/klayout_tools/decks/asap7.drc"})
+        return result, run.call_args
+
+    def test_payload_travels_on_stdin_and_the_scrubbed_json_comes_back(self):
+        result, (args, kwargs) = self.scrub('{"deck": "<klt-install>/klayout_tools/decks/asap7.drc"}')
+        self.assertEqual(result, {"deck": "<klt-install>/klayout_tools/decks/asap7.drc"})
+        self.assertEqual(args[0], [sys.executable, "-I", str(rr.HERE / "klt_helper.py"), "scrub"])
+        self.assertEqual(json.loads(kwargs["input"]), {"deck": "/opt/klt/klayout_tools/decks/asap7.drc"})
+        self.assertEqual(kwargs["cwd"], rr.REPO)
+
+    def test_a_failing_helper_is_a_setup_error(self):
+        with self.assertRaises(rr.SetupError):
+            self.scrub("", returncode=1)
+
+
+class ScrubSubsTest(unittest.TestCase):
+    """klt_helper.scrub_subs: the (root, tag) pairs the `scrub` branch hands klt's scrub_payload, longest root first."""
+
+    PKG = "/opt/hostedtoolcache/site-packages"
+
+    def test_the_install_directory_is_always_a_root(self):
+        self.assertEqual(klt_helper.scrub_subs({"deck": "/x/decks/asap7.drc"}, self.PKG),
+                         [(self.PKG, "<klt-install>")])
+
+    def test_a_recorded_absolute_binary_adds_its_directory(self):
+        subs = klt_helper.scrub_subs({"environment": {"klayout_binary": "/usr/bin/klayout"}}, self.PKG)
+        self.assertEqual(subs, [(self.PKG, "<klt-install>"), ("/usr/bin", "<klayout-bin>")])
+
+    def test_only_the_klayout_binary_adds_a_root(self):
+        self.assertEqual(klt_helper.scrub_subs({"environment": {"netgen_binary": "/opt/netgen/bin/netgen"}}, self.PKG),
+                         [(self.PKG, "<klt-install>")])
+
+    def test_no_environment_or_a_bare_binary_name_adds_no_root(self):
+        for payload in ({}, "/a/string", [], {"environment": {}}, {"environment": {"klayout_binary": None}},
+                        {"environment": {"klayout_binary": "klayout"}}):
+            self.assertEqual(klt_helper.scrub_subs(payload, self.PKG), [(self.PKG, "<klt-install>")], payload)
+
+    def test_the_longest_root_is_applied_first(self):
+        subs = klt_helper.scrub_subs({"environment": {"klayout_binary": "/opt/klt/bin/klayout"}}, "/opt/klt")
+        self.assertEqual(subs, [("/opt/klt/bin", "<klayout-bin>"), ("/opt/klt", "<klt-install>")])
+
+
+def run_helper_scrub(stdin_text):
+    """Run klt_helper.main(["scrub"]) with `stdin_text` as its stdin; returns its stdout."""
+    out = io.StringIO()
+    with unittest.mock.patch.object(sys, "stdin", io.StringIO(stdin_text)), contextlib.redirect_stdout(out):
+        klt_helper.main(["scrub"])
+    return out.getvalue()
+
+
+class HelperScrubTest(unittest.TestCase):
+    """klt_helper's `scrub` branch against a stub klayout_tools: the payload on stdin goes through
+    klt's scrub_payload with scrub_subs' roots, and the result is what gets printed."""
+
+    def setUp(self):
+        self.tmp = scratch_dir(self)
+        self.calls = []
+        pkg = types.ModuleType("klayout_tools")
+        pkg.__path__ = [str(self.tmp / "site-packages" / "klayout_tools")]
+
+        def scrub_payload(payload, subs):
+            self.calls.append((payload, subs))
+            return {"scrubbed": subs}
+        env = types.ModuleType("klayout_tools.env_provenance")
+        env.scrub_payload = scrub_payload
+        pkg.env_provenance = env
+        kl, db, _res = place_db({})  # main() imports klayout.db before it dispatches; scrub never uses it
+        self.stubs = {"klayout": kl, "klayout.db": db, "klayout_tools": pkg, "klayout_tools.env_provenance": env}
+
+    def test_scrub_hands_scrub_payload_the_install_dir_and_the_binary_dir(self):
+        payload = {"deck": str(self.tmp / "site-packages" / "klayout_tools" / "decks" / "asap7.drc"),
+                   "environment": {"klayout_binary": "/usr/bin/klayout"}}
+        saved = sys.modules.copy()
+        sys.modules.update(self.stubs)
+        try:
+            out = run_helper_scrub(json.dumps(payload))
+        finally:
+            sys.modules.clear()
+            sys.modules.update(saved)
+        self.assertEqual(json.loads(out), {"scrubbed": [[str(self.tmp / "site-packages"), "<klt-install>"],
+                                                        ["/usr/bin", "<klayout-bin>"]]})
+        self.assertEqual(self.calls, [(payload, [(str(self.tmp / "site-packages"), "<klt-install>"),
+                                                 ("/usr/bin", "<klayout-bin>")])])
+
+
+class HelperScrubRealKltTest(unittest.TestCase):
+    """The `scrub` branch under the real klayout_tools (CI's runner has it; elsewhere this skips).
+
+    The tags are the lint's own template placeholders, so the scrubbed payload carries no absolute
+    host path for `env_provenance.find_absolute_path_fields`, the detector behind `lint-envelope`,
+    and nothing outside the two path fields changes.
+    """
+
+    def test_scrubbed_payload_carries_no_absolute_path_and_nothing_else_changes(self):
+        try:
+            import klayout_tools
+            from klayout_tools.env_provenance import find_absolute_path_fields
+        except ImportError:
+            self.skipTest("klayout_tools not importable; run under klt's interpreter or CI")
+        pkg_dir = os.path.dirname(klayout_tools.__path__[0])
+        payload = {"deck": os.path.join(pkg_dir, "klayout_tools", "decks", "asap7.drc"),
+                   "environment": {"klayout_binary": "/usr/bin/klayout", "klayout_binary_sha256": "ab"},
+                   "provenance": {"deck": {"content_hash": "sha256:x", "name": "asap7.drc"}, "klt_version": "0.10.0"},
+                   "rule_counts": {"M1.S.2": 1}}
+        self.assertTrue(find_absolute_path_fields(payload))  # the control: unscrubbed, the lint finds the paths
+        out = json.loads(run_helper_scrub(json.dumps(payload)))
+        self.assertEqual(out["deck"], "<klt-install>/klayout_tools/decks/asap7.drc")
+        self.assertEqual(out["environment"], {"klayout_binary": "<klayout-bin>/klayout", "klayout_binary_sha256": "ab"})
+        self.assertEqual({k: v for k, v in out.items() if k not in ("deck", "environment")},
+                         {k: v for k, v in payload.items() if k not in ("deck", "environment")})
+        self.assertEqual(find_absolute_path_fields(out), [])
 
 
 class InjectBoxTest(unittest.TestCase):

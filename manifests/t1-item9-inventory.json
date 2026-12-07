@@ -46,7 +46,7 @@
       "revision": "v0.2.17"
     },
     "tools": {
-      "klayout-tools": "0.9.0",
+      "klayout-tools": "0.10.0",
       "klayout-tools (characterize-tt probe records)": "0.9.3.dev2575+g6bd18bbc8637"
     }
   }

@@ -8,7 +8,7 @@ cells draw no devices and are not run.
 
 ## Result (records/2026-11-07)
 
-Every cell's tied run is `status: pass`; `klt signoff` (klayout-tools 0.9.0, the
+Every cell's tied run is `status: pass`; `klt signoff` (klayout-tools 0.10.0, the
 CI pin) grades item 7 `met` citing the 18 reports. That grade says only that
 `klt pex` produced a schematic-vs-extracted comparison with every row inside the
 limits the harness declared. It is not an SDF-annotated gate-level result, and
@@ -108,7 +108,7 @@ All self-tests at once (no klt or PDK needed for the offline suites):
 `run.sh` fetches the pinned lambdapdk 0.2.17 (sha256 checked) and builds the
 OSDI module into the scratch dir. Tool versions: `records/2026-11-07/versions.txt`
 (klt 0.9.2.dev247+g6c8de4e4f36a, ngspice-46, bsimcmg.osdi sha256 `4e755d14...`).
-The reports were produced with that klt; the manifest is graded with 0.9.0 (the
+The reports were produced with that klt; the manifest is graded with 0.10.0 (the
 CI pin), which accepts them. Path normalisation as in
 `verification/probes/characterize-tt`: scratch prefix, repo root, interpreter and
 ngspice paths are replaced by text substitution in `run_pex.py`, nothing else.
