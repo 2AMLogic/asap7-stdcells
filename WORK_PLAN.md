@@ -4,12 +4,12 @@ Roadmap generated from GitHub label state by the Guide triage role. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-06T12:55:59Z (snapshot; compare against live labels)_
+_Generated: 2026-12-07T02:17:06Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#324**: refactor: report negative-control cases through one shared reporter *(held)*
+- **#337**: chore(loom): resync installed Loom to v0.20.99 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -22,6 +22,7 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 `loom:important`; taken before unlabelled work.
 
 - **#110**: Re-take the full DRC/LVS regression record under the CI-pinned klt 0.9.0 *(held)*
+- **#238**: integration: AC 1's "demonstrated by the router" covers DFFHQNx1 only — four of the five #122 macros are never instantiated *(held)*
 
 ## Ready
 
@@ -33,8 +34,7 @@ _None._
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-- **#122**: Library: several signal pins have no routable access point, so OpenROAD detailed routing cannot complete (DRT-0073) — open PR #161 (in review)
-- **#323**: Share case reporting across the GDS, CDL and tier-floor negative controls — open PR #324 (held)
+- **#122**: Library: several signal pins have no routable access point, so OpenROAD detailed routing cannot complete (DRT-0073) — open PR #161 (approved)
 
 ## In Progress
 
@@ -46,13 +46,14 @@ _None._
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#161**: fix(lef): emit a pin's own net M2 as port geometry, not obstruction
+_None._
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#324**: refactor: report negative-control cases through one shared reporter — closes #323 *(held)*
+- **#161**: fix(lef): emit a pin's own net M2 as port geometry, not obstruction — closes #122
+- **#337**: chore(loom): resync installed Loom to v0.20.99 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -60,7 +61,6 @@ Issues carrying `loom:curated`.
 
 - **#110**: Re-take the full DRC/LVS regression record under the CI-pinned klt 0.9.0 *(curated)* *(held)*
 - **#122**: Library: several signal pins have no routable access point, so OpenROAD detailed routing cannot complete (DRT-0073) *(curated)*
-- **#234**: Widen the NAND2x1 series nMOS stack to the shipped x1 fall drive, or record the divergence *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
@@ -76,13 +76,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 1 |
 | Very important | 1 |
-| Important | 1 |
+| Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 8 |
-| PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 1 |
-| Curated | 3 |
+| PRs awaiting review | 0 |
+| Approved PRs awaiting merge | 2 |
+| Curated | 2 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
