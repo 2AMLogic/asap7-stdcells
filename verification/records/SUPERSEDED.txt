@@ -14,3 +14,14 @@
 # finding is resolved by decision 0010 (FILLER1 drawn without implants) and the
 # record below re-runs all five case families.
 20261028T181104Z-klt0.8.1.dev604_g4f345a577997 20261029T012553Z-klt0.8.1.dev670_g680c6f4a7518
+#
+# 20261029T012553Z-klt0.8.1.dev670_g680c6f4a7518 is the last full record a
+# development build of klt took, and the one T1 items 3 and 4 and item 11's
+# second citation rested on until issue #110. It is re-recorded under the
+# released, CI-pinned klt 0.10.0 (operator ruling of 2026-12-06): its deck
+# (sha256:14f146f0..., 267 rule categories) predates the five V0-V3 rules
+# klt 0.10.0 checks, and its cells predate decision 0014's end-caps.
+# 20261116T064348Z-klt0.9.3.dev27_g37fcbce0e52c held item 4's citation from
+# 2026-11-16 (#156); its library LVS ran on the bytes before decision 0014.
+20261029T012553Z-klt0.8.1.dev670_g680c6f4a7518 20261207T125736Z-klt0.10.0
+20261116T064348Z-klt0.9.3.dev27_g37fcbce0e52c 20261207T125736Z-klt0.10.0

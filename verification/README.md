@@ -231,8 +231,9 @@ whose deck still lacks the rule, a tool error, a rule that fires on the clean
 cell, or an entry without its issue all leave the control `MISSED`, so a
 renamed or dropped rule cannot hide behind the entry.
 `drawn-v1-m1-enclosure` (`V1.M1.EN.1`, since klt `0.10.0`) is the first such
-control: under the CI pin `0.9.0` the rule is a declared gap of the deck
-(2AMLogic/klayout-tools#3147) and the control is `KNOWN-GAP`.
+control: under klt `0.9.0` the rule was a declared gap of the deck
+(2AMLogic/klayout-tools#3147) and the control read `KNOWN-GAP`; under the CI
+pin `0.10.0` the deck declares it and the control is `CAUGHT`.
 The summary lists every deck rule id
 no control on a drawn cell fires as **unexercised**: a clean result says nothing
 about those.
@@ -273,7 +274,7 @@ Item 11 cites `erc.json` with item 4's library `lvs.json`, which pairs `VDD` and
 - The substrate tie is declared with `well_complement_of`, so `klt` reports it
   under `checked_by_well_assertion`: the region is derived from the stream, not
   drawn.
-- `erc.json` was run with `klt 0.8.1.dev604`; CI grades with `klayout-tools==0.9.0`,
+- `erc.json` was run with `klt 0.8.1.dev604`; CI grades with `klayout-tools==0.10.0`,
   which also grades item 11 `met` on it. `klt erc --check --rerun` on 0.8.0 reports
   drift on `provenance.klt_git_commit`, `provenance.klt_reinstall_spec` and
   `erc_coverage.inapplicable` only (tool-version fields, filed as

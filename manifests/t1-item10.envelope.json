@@ -17,7 +17,7 @@
         "role": "hygiene",
         "path": ".github/workflows/signoff.yml",
         "passed": true,
-        "content_hash": "sha256:dfb9252a78cb0dc2cc0bc19ba56c7666b00c69b50cc1e650b516e07b7fc151e1"
+        "content_hash": "sha256:713e1a8b35893b4369ad5fb63996410e26ec8d2e7277c75e3d574754cff0f10a"
       },
       {
         "check": "present",
@@ -31,7 +31,7 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:3d895c24ee03ad3b6f82929d7c389c328f13635dd20c44fd77543ef051618044"
+        "content_hash": "sha256:aa7ff7c9b1a3cf328b4369edcd74193616d160f8f22b38df826f8d3a7c8dcde2"
       },
       {
         "check": "present",
@@ -80,7 +80,7 @@
         "role": "hygiene",
         "path": "spec/bringup.md",
         "passed": true,
-        "content_hash": "sha256:62c7ea1addcbd5c58f1bb31a0a76668341df0715f46ee9e9038c6b443f53529f"
+        "content_hash": "sha256:bc90117f65d2a748ad6ffe036ad4f7ea05911551e5b93a77e834ba07d901ea3a"
       },
       {
         "check": "present",
@@ -136,11 +136,14 @@
         "exit_status": 0,
         "passed": true
       }
-    ]
+    ],
+    "description": "Repo hygiene: README, license, the ratified spec and decision records, the signoff workflow, the design/ harness and Liberty scripts, and the verification/ tier-floor and family-gate checks with their negative controls, with the harness self-check as the audit command."
   },
   "provenance": {
-    "klt_version": "0.9.0",
-    "klayout_version": null,
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
