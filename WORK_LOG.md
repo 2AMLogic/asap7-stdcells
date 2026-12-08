@@ -5,6 +5,20 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-08
+
+- **PR #346**: chore(loom): resync installed Loom to v0.20.112
+
+### 2026-12-07
+
+- **PR #345**: chore(loom): resync installed Loom to v0.20.108
+- **PR #344**: ci: parallelize per-cell/control regression runs and add PR concurrency
+- **PR #343**: chore(loom): resync installed Loom to v0.20.103
+- **PR #342**: feat(evidence): re-take the DRC/LVS record under the CI-pinned klt 0.10.0
+- **Issue #110** (closed): Re-take the full DRC/LVS regression record under the CI-pinned klt 0.9.0
+- **PR #340**: chore(loom): resync installed Loom to v0.20.101
+- **Issue #323** (closed): Share case reporting across the GDS, CDL and tier-floor negative controls
+
 ### 2026-12-06
 
 - **PR #324**: refactor: report negative-control cases through one shared reporter
