@@ -1,0 +1,21 @@
+.........F..........
+======================================================================
+FAIL: test_neighbour_port_m2_blocks_crossing (__main__.Controls.test_neighbour_port_m2_blocks_crossing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/asap7-read-lef-350.R0Tryx6Z/asap7-stdcells/verification/test_check_lef.py", line 98, in test_neighbour_port_m2_blocks_crossing
+    self.assertEqual(set(cl.check_cell(CELL, mac, gds)), {"access_point"})
+AssertionError: Items in the first set but not the second:
+'port_net'
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.759s
+
+FAILED (failures=1)
+
+Rerun at 9384f157 with the corrected neighbour-port fixture from #354
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 0.301s
+
+OK

@@ -84,8 +84,11 @@ capped at 200 chars (#188);
 verdict driver (issue #122; the routed DEF is byte-identical). Single
 local runs. On 2026-12-03 the counter reproduced the committed DEF byte for
 byte. The counter and LEF-read transcripts use relative labels for the checkout,
-PDK and scratch paths. `negctl_par.txt` and `pin_access.txt` record the
-2026-12-03 control and coverage runs.
+PDK and scratch paths. `negctl_par.txt` records the 2026-12-03 control run.
+`pin_access.txt` was reproduced byte for byte by a single 2026-12-10 coverage
+run using the regenerated library LEF (#167), pinned lambdapdk v0.2.17, and
+the #351 driver that emits the five `PIN_NET` rows. The run used OpenROAD
+from `openroad/orfs:26Q3-383-g205191eb2`.
 
 ## Result: routing completed clean (2026-11-15, issue #122)
 

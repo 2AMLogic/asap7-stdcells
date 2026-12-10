@@ -7,12 +7,14 @@ Run under klt's interpreter (it is the one that has `klayout.db`):
 
 One MACRO per `layout/*.gds`, in name order. Everything is derived from the
 GDS: SIZE from the boundary shape on 100/0, each PIN from the merged M1 shapes
-that touch the pin's net label on 19/251 plus the M2 shapes of the pin's own
-net (M2 reached from the claimed M1 through V1 cuts, grown to closure), OBS
-from every M1 shape no pin claims plus every M2 shape no pin's net claims. A
-pin's own M2 is port geometry, not obstruction: the router must see the metal
-it may land on (issue #122 -- with all of a net's M2 in OBS its M1 stripe can
-be left without a single via-able M2 row-track crossing). The SITE (name
+that touch the pin's net label on 19/251 plus the rest of the pin's own net on
+both layers (M2 reached from the claimed M1 through V1 cuts, and the M1 reached
+back down through V1 from that M2, grown to closure), OBS from every M1 and M2
+shape no pin's net claims. A pin's own metal is port geometry, not obstruction:
+the router must see the metal it may land on (issue #122 -- with all of a
+net's M2 in OBS its M1 stripe can be left without a single via-able M2
+row-track crossing; issue #167 -- the same rule for the net's M1 that is not
+under the label). The SITE (name
 `asap7sc7p5t`, 54 nm x 270 nm) is defined here because the pinned tech LEF
 carries no SITE section; its values are the grid in spec/stdcells.md. No
 shipped-library LEF geometry is read or copied. The output carries no
@@ -74,9 +76,10 @@ def read_cell(path):
     return cell.name, boundary, labels, region(LAYER_M1), region(LAYER_M2), region(LAYER_V1), lay
 
 
-def net_m2(m1_net, m1, m2, v1):
-    """The M2 shapes of the same net as the claimed M1 `m1_net`: the M2 over V1
-    cuts on the net's M1, grown through further cuts until nothing new touches.
+def net_closure(m1_net, m1, m2, v1):
+    """Both halves of a pin's net: `(conn_m1, conn_m2)`, the M1 and M2 shapes of
+    the same net as the label-touching M1 `m1_net`. The M2 over V1 cuts on the
+    net's M1, and the M1 under V1 cuts on that M2, grown until nothing new touches.
     A V1 lands on one net's M1 and one net's M2 only (a cut across two nets
     would be a short), so the growth cannot cross into another net's metal."""
     conn_m1, conn_m2 = m1_net.merged(), db.Region()
@@ -84,7 +87,7 @@ def net_m2(m1_net, m1, m2, v1):
         new_m2 = m2.interacting(v1.interacting(conn_m1)) - conn_m2
         new_m1 = m1.interacting(v1.interacting(new_m2)) - conn_m1
         if new_m2.is_empty() and new_m1.is_empty():
-            return conn_m2
+            return conn_m1, conn_m2
         conn_m2 += new_m2
         conn_m1 += new_m1
 
@@ -102,10 +105,10 @@ def macro(path):
         net = m1.merged().interacting(seeds)
         if net.is_empty():
             raise SystemExit(f"{name}: label {pin_name} touches no M1 shape")
-        claimed += net
-        net_m2_r = net_m2(net, m1, m2, v1)
+        net_m1_r, net_m2_r = net_closure(net, m1, m2, v1)
+        claimed += net_m1_r
         claimed_m2 += net_m2_r
-        pins.append((pin_name, rects(net), rects(net_m2_r)))
+        pins.append((pin_name, rects(net_m1_r), rects(net_m2_r)))
     obs_m1 = rects(m1.merged() - claimed)
     obs_m2 = rects(m2.merged() - claimed_m2)
 

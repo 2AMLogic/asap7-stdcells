@@ -18,8 +18,8 @@ each of the six pins the M2 over the blocked crossing is the pin's own net
 (V1-connected to its own M1 — verified from the committed GDS), so the LEF told
 the router that the one place the net already reaches M2 is off limits. The fix
 moves those shapes into the pin's port and out of the obstruction; the same
-"metal the net may land on is port geometry, not obstruction" rule `obs_m1`
-already applied to M1.
+"metal the net may land on is port geometry, not obstruction" rule, which the
+writer applied to M1 only for the M1 under the net label (see the amendment).
 
 `spec/stdcells.md` line 57 ("Pin layer / access": signal pins on M1 on the
 36 nm vertical track grid; access from M2 through V1) already requires this in
@@ -48,6 +48,32 @@ pins had lost every candidate crossing under the old obstruction rule.
 3. A pin's net M2 (the M2 reached from the pin's claimed M1 through V1 cuts,
    grown to closure) is part of that pin's PORT in `layout/A7S_75t_R.lef`, and
    never part of OBS. `design/write_lef.py` derives both from the committed GDS.
+   Amended by issue #167: the same holds for the net's M1 (see below).
+
+## Amendment (issue #167, 2026-12-10): the rule covers M1 too
+
+The Context sentence above overstated what the writer did for M1. `claimed`
+held only the M1 touching the pin's net label; the M1 reached through
+V1 -> M2 -> V1 was found by the closure fixpoint and then dropped, so it stayed
+in OBS. Measured with an independent re-derivation from the committed GDS
+(`verification/records/20261210T-lef-own-net-obs-issue167/`), on `main` after
+#161: 20 own-net-in-OBS cases, all on M1, none on M2, none on VDD/VSS.
+
+Decision: `net_closure()` returns both halves of the fixpoint, and `macro()`
+claims both. A pin's own-net M1 is part of its PORT and never part of OBS, as
+its own-net M2 is. Measured effect on the regenerated LEF:
+
+- own-net-in-OBS cases: 20 -> 0 (M1 and M2, every pin including VDD/VSS);
+- `check_lef.py` passes on all 22 cells (`track_grid`, `access_point` included)
+  and `test_check_lef.py` passes;
+- `NAND2x1` and `NOR2x1` now emit no `OBS` block; OpenROAD reads the library
+  (`verification/lef/read_lef.sh`: PASS, 22 library cells);
+- `run_par.sh` records `PAR_VERDICT routed-clean`; the counter route changes
+  (placement differs), so `counter8_par.txt` and `counter8_routed.def` are
+  re-recorded, and `pin_access.sh` still routes all 56 signal pins on 18
+  masters. `negctl_par.txt` and `pin_access.txt` carry the new LEF hash.
+
+The writer is deterministic: two regenerations are byte-identical.
 
 ## DRC/LVS evidence
 

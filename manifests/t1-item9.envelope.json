@@ -17,7 +17,7 @@
         "role": "testbench",
         "path": "design/write_lef.py",
         "passed": true,
-        "content_hash": "sha256:427d2eb9da8031755bb65c78e80655a2975c5da04964d2a8a4b0e02956981a26"
+        "content_hash": "sha256:a9c4bb25f46b522faa6f6b7bee7be28b2df9b072767d19c0d7bf2663692c2c97"
       },
       {
         "check": "present",
