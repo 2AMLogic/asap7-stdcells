@@ -4,7 +4,7 @@ Roadmap generated from GitHub label state by the Guide triage role. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-10T09:13:05Z (snapshot; compare against live labels)_
+_Generated: 2026-12-10T11:12:01Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -21,7 +21,7 @@ _None._
 
 `loom:important`; taken before unlabelled work.
 
-- **#238**: integration: AC 1's "demonstrated by the router" covers DFFHQNx1 only — four of the five #122 macros are never instantiated
+_None._
 
 ## Ready
 
@@ -39,13 +39,13 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-_None._
+- **#167**: write_lef: obs_m1 still emits a pin's own-net M1 as obstruction for 20 pins (the M1 half of #122)
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#350**: fix(lef): claim a pin's whole own-net M1 as port geometry
 
 ## Approved (Awaiting Merge)
 
@@ -57,8 +57,7 @@ _None._
 
 Issues carrying `loom:curated`.
 
-- **#164**: check_lef access_point ignores other pins' M2 port shapes, so a via point that would short two nets counts as clear *(curated)*
-- **#238**: integration: AC 1's "demonstrated by the router" covers DFFHQNx1 only — four of the five #122 macros are never instantiated *(curated)*
+- **#167**: write_lef: obs_m1 still emits a pin's own-net M1 as obstruction for 20 pins (the M1 half of #122) *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -74,13 +73,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 1 |
+| Important | 0 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 0 |
+| In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 3 |
-| PRs awaiting review | 0 |
+| PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 2 |
+| Curated | 1 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
