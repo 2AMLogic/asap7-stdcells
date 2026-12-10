@@ -102,7 +102,8 @@ Liberty and routes it with the same tech LEF, tracks and flow. The driver
 reopens the routed DEF, checks connectivity with OpenROAD's
 `design_is_routed` and verifies that each non-supply terminal in the library
 LEF appears on a routed net. `pin_access.txt` lists all 56 signal pins on
-18 masters, including the six from #122. The route has zero unrouted nets and
+18 masters, including the six from #122. It also records a `PIN_NET` row (master, DEF instance, pin, routed net) for
+the five #122 terminals counter8 does not exercise. The route has zero unrouted nets and
 zero routing-DRC violations. The tap and three fillers have only supply pins.
 
 The exit contract: a stage that ran and refused — any stage after
