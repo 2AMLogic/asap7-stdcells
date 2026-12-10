@@ -52,7 +52,7 @@
         "role": "testbench",
         "path": "verification/check_lef.py",
         "passed": true,
-        "content_hash": "sha256:2ccfa5b46ec88233a85d4220851ec1a29ec479705a28f8203f016618c762f4c4"
+        "content_hash": "sha256:4889d481cb4756bd366776ccb714293ede62e4ebd169d4064992e7de0381cdff"
       },
       {
         "check": "present",

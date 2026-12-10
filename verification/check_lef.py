@@ -40,7 +40,7 @@ SITE_NM, HEIGHT_NM, TRACK_PITCH, TRACK_OFFSET, M1_WIDTH, RAIL_HALF = 54, 270, 36
 # Interior M2 row tracks from the pinned tracks.tcl (spec/stdcells.md).
 ROW_TRACKS_NM = (45, 81, 117, 153, 189, 225)
 POWER = {"VDD": "POWER", "VSS": "GROUND"}
-CHECKS = ("macro_set", "size", "site_width", "height", "pin_set", "pin_geometry", "track_grid", "access_point", "rails")
+CHECKS = ("macro_set", "size", "site_width", "height", "pin_set", "pin_geometry", "track_grid", "access_point", "rails", "port_net")
 
 
 def nm(text):
@@ -115,7 +115,9 @@ def via_crossings(pin_m1_rects, blockers):
 
 def check_cell(name, mac, gds):
     """Failed check ids for one cell. `gds` = {"size": (w, h) nm, "labels": {net: [(x, y)]},
-    "m1": [rects], "m2": [rects] nm}."""
+    "m1": [rects], "m2": [rects] nm, optionally "net_of_label": {pin: net id | None},
+    "m2_by_net": {net id: [rects]}} -- the last two are extracted M1-V1-M2 connectivity
+    and enable the `port_net` check."""
     fails = {}
 
     def fail(cid, why):
@@ -139,6 +141,17 @@ def check_cell(name, mac, gds):
         for rc in pin["m2"]:
             if not covered(rc, gds.get("m2", [])):
                 fail("pin_geometry", f"{pn}: rect {rc} is not drawn M2 in the GDS")
+        if "net_of_label" in gds and pin["m2"]:
+            net = gds["net_of_label"].get(pn)
+            own = gds["m2_by_net"].get(net, []) if net is not None else []
+            for rc in pin["m2"]:
+                if net is None:
+                    fail("port_net", f"{pn}: M2 port rect {rc} but the pin label lands on no extracted net")
+                elif not covered(rc, own):
+                    on = sorted(n for n, rs in gds["m2_by_net"].items() if n != net and any(
+                        rc[0] < q[2] and q[0] < rc[2] and rc[1] < q[3] and q[1] < rc[3] for q in rs))
+                    fail("port_net", f"{pn}: M2 port rect {rc} is not wholly on the pin's extracted net {net}"
+                                     f" (overlaps other nets {on})")
         for x, y in gds["labels"].get(pn, []):
             if not any(a <= x <= c and b <= y <= d for a, b, c, d in pin["m1"]):
                 fail("pin_geometry", f"{pn}: pin does not cover its GDS label at ({x}, {y})")
@@ -172,19 +185,46 @@ def check_cell(name, mac, gds):
 
 
 def read_gds(path):
-    """{"name", "size", "labels", "m1", "m2"} for one GDS (needs klayout.db)."""
+    """{"name", "size", "labels", "m1", "m2", "net_of_label", "m2_by_net"} for one GDS
+    (needs klayout.db). Net identity comes from a LayoutToNetlist extraction of
+    M1-V1-M2, independent of design/write_lef.py."""
     import klayout.db as db
     lay = db.Layout()
     lay.read(str(path))
     cell = lay.top_cell()
     li = lay.find_layer(100, 0)
     bb = cell.bbox_per_layer(li) if li is not None else db.Box()
-    labels = {}
+    labels, label_pts = {}, {}
     li = lay.find_layer(19, 251)
     if li is not None:
         for s in cell.shapes(li).each():
             if s.is_text():
                 labels.setdefault(s.text.string, []).append((s.text.x // 4, s.text.y // 4))
+                label_pts.setdefault(s.text.string, []).append(db.Point(s.text.x, s.text.y))
+
+    l2n = db.LayoutToNetlist(db.RecursiveShapeIterator(lay, cell, []))
+    ext = {}
+    for key, ly in (("m1", (19, 0)), ("v1", (21, 0)), ("m2", (20, 0))):
+        i = lay.find_layer(*ly)
+        ext[key] = l2n.make_layer(i, key) if i is not None else l2n.make_layer(key)
+        l2n.connect(ext[key])
+    l2n.connect(ext["m1"], ext["v1"])
+    l2n.connect(ext["v1"], ext["m2"])
+    l2n.extract_netlist()
+    net_of_label = {}
+    for pn, pts in label_pts.items():
+        nets = {n.cluster_id for n in (l2n.probe_net(ext["m1"], pt) for pt in pts) if n is not None}
+        net_of_label[pn] = nets.pop() if len(nets) == 1 else None
+    m2_by_net = {}
+    for net in l2n.netlist().top_circuit().each_net():
+        reg = l2n.shapes_of_net(net, ext["m2"], True)
+        rs = []
+        for poly in reg.merged().each():
+            for trap in poly.decompose_trapezoids():
+                b = trap.bbox()
+                rs.append((b.left // 4, b.bottom // 4, b.right // 4, b.top // 4))
+        if rs:
+            m2_by_net[net.cluster_id] = rs
 
     def rects_of(layer):
         out = []
@@ -198,7 +238,8 @@ def read_gds(path):
         return out
 
     return {"name": cell.name, "size": (bb.width() // 4, bb.height() // 4),
-            "labels": labels, "m1": rects_of((19, 0)), "m2": rects_of((20, 0))}
+            "labels": labels, "m1": rects_of((19, 0)), "m2": rects_of((20, 0)),
+            "net_of_label": net_of_label, "m2_by_net": m2_by_net}
 
 
 def check_library(lef_text, gds_dir):

@@ -97,6 +97,35 @@ class Controls(unittest.TestCase):
         mac["pins"]["A"]["m2"].append((67, 108, 95, 162))
         self.assertNotIn("access_point", set(cl.check_cell(CELL, mac, self.gds)))
 
+    def test_swapped_m2_ports_fire_port_net(self):
+        # Swapping XNOR2x1's A/B M2 PORT rects is a LEF-declared short between two
+        # signal nets. Every drawn-geometry check stays green; only the extracted
+        # net identity (port_net) can see it.
+        cell = "XNOR2x1_A7S_75t_R"
+        mac = cl.parse_lef(macro_text(cell))[cell]
+        gds = cl.read_gds(LAYOUT / f"{cell}.gds")
+        self.assertEqual(cl.check_cell(cell, mac, gds), {})
+        pa, pb = mac["pins"]["A"], mac["pins"]["B"]
+        pa["m2"], pb["m2"] = pb["m2"], pa["m2"]
+        fails = cl.check_cell(cell, mac, gds)
+        self.assertEqual(set(fails), {"port_net"})
+        self.assertEqual(len(fails["port_net"]), len(pa["m2"]) + len(pb["m2"]))
+        self.assertTrue(any(w.startswith("A:") for w in fails["port_net"]))
+        self.assertTrue(any(w.startswith("B:") for w in fails["port_net"]))
+
+    def test_port_net_unresolved_label_fails_not_raises(self):
+        cell = "NAND2x1_A7S_75t_R"  # only one pin has M2: still checked
+        mac = cl.parse_lef(macro_text(cell))[cell]
+        gds = copy.deepcopy(cl.read_gds(LAYOUT / f"{cell}.gds"))
+        pn = next(n for n, p in mac["pins"].items() if p["m2"])
+        gds["net_of_label"][pn] = None
+        self.assertIn("port_net", cl.check_cell(cell, mac, gds))
+
+    def test_port_net_needs_no_extraction_data(self):
+        # check_cell stays callable on a plain dict without the extraction keys.
+        gds = {k: v for k, v in self.gds.items() if k not in ("net_of_label", "m2_by_net")}
+        self.assertEqual(self.fails(macro_text(CELL), gds), set())
+
     def test_missing_rail_rejected(self):
         t = re.sub(r"  PIN VDD\n.*?  END VDD\n", "", macro_text(CELL), flags=re.S)
         self.assertIn("rails", self.fails(t))
