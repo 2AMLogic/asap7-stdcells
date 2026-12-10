@@ -17,7 +17,11 @@ tool results against the predictive ASAP7 PDK; no silicon, no measurement.
 | two LEF regenerations | byte-identical |
 
 LEF sha256 `a2ecfddb17d161880f531471467538c62644f46cbebc6117cbc72c1af82d2148`
-(was `ffafce2e...`). `measure_own_net_obs.py` re-derives each pin's closure from
-the GDS and intersects it with the OBS the writer emitted; run with klt's
-interpreter: `python -I measure_own_net_obs.py <dir with write_lef.py> <layout dir>`.
+(was `ffafce2e...`). `measure_own_net_obs.py` applies the writer's closure rules
+to GDS geometry and intersects the result with the writer's OBS. The after
+count is a consistency check, not independent verification: the writer now
+subtracts that same closure when building M1 OBS. `check_lef.py` checks the
+emitted LEF independently, and the OpenROAD runs verify routing.
+Run the measurement with klt's interpreter:
+`python -I measure_own_net_obs.py <dir with write_lef.py> <layout dir>`.
 `flowctl_par.txt` was re-run (verdict unchanged) but not re-recorded.
