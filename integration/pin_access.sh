@@ -27,6 +27,7 @@ sed -n 's/[[:blank:]]*$//; 1,/^== openroad place and route/p; /^A7S_STAGE_OK det
 if {![design_is_routed -verbose]} { error "DEF contains an incomplete route" }
 set block [ord::get_db_block]
 set routed [dict create]
+set bound [dict create]
 foreach instance [$block getInsts] {
     foreach terminal [$instance getITerms] {
         set mterm [$terminal getMTerm]
@@ -36,6 +37,7 @@ foreach instance [$block getInsts] {
             error "Unrouted terminal [$instance getName]/[$mterm getName]"
         }
         dict set routed [[$instance getMaster] getName] [$mterm getName] 1
+        dict set bound [[$instance getMaster] getName] [$mterm getName] [$instance getName] [$net getName]
     }
 }
 set count 0
@@ -54,6 +56,15 @@ foreach lib [[ord::get_db] getLibs] {
     }
 }
 if {!$count} { error "Empty signal-pin inventory" }
+# Publish the DEF instance and routed net for the five terminals #122 repaired
+# that counter8 does not exercise (DFFHQNx1/D is covered by counter8 itself).
+foreach {name pin} {DHLx1_A7S_75t_R CLK NOR2x1_A7S_75t_R Y XNOR2x1_A7S_75t_R A
+                    XOR2x1_A7S_75t_R A XOR2x1_A7S_75t_R Y} {
+    if {![dict exists $bound $name $pin]} { error "No routed net for $name/$pin" }
+    dict for {inst net} [dict get $bound $name $pin] {
+        puts "PIN_NET $name $inst $pin $net"
+    }
+}
 puts "PIN_ACCESS PASS $count pins across [dict size $routed] masters"
 TCL
 } > "$work/check.tcl"
@@ -61,5 +72,5 @@ if ! openroad -no_splash -exit "$work/check.tcl" >"$work/check.log" 2>&1; then
     cat "$work/check.log" >&2
     exit 1
 fi
-grep '^PIN_ACCESS ' "$work/check.log"
+grep -E '^PIN_(ACCESS|NET) ' "$work/check.log"
 grep -q '^PIN_ACCESS PASS ' "$work/check.log"
