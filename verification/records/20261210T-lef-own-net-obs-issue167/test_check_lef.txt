@@ -12,3 +12,10 @@ AssertionError: Items in the first set but not the second:
 Ran 20 tests in 0.759s
 
 FAILED (failures=1)
+
+Rerun at 9384f157 with the corrected neighbour-port fixture from #354
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 0.301s
+
+OK
