@@ -88,14 +88,18 @@ class Controls(unittest.TestCase):
         self.assertEqual(cl.via_crossings([(72, 252, 90, 279)], []), [])
 
     def test_neighbour_port_m2_blocks_crossing(self):
-        # Another pin's PORT M2 over A's two crossings blocks them just as OBS
-        # would; access_point must fire on A (its own M2 would not count).
+        # The drawn M2 covers both of A's crossings. Its LEF owner determines access.
+        rect = (67, 108, 95, 162)
+        gds = copy.deepcopy(self.gds)
+        gds["m2"].append(rect)
+
         mac = cl.parse_lef(macro_text(CELL))[CELL]
-        mac["pins"]["Y"]["m2"].append((67, 108, 95, 162))
-        self.assertIn("access_point", set(cl.check_cell(CELL, mac, self.gds)))
+        mac["pins"]["Y"]["m2"].append(rect)
+        self.assertEqual(set(cl.check_cell(CELL, mac, gds)), {"access_point"})
+
         mac = cl.parse_lef(macro_text(CELL))[CELL]
-        mac["pins"]["A"]["m2"].append((67, 108, 95, 162))
-        self.assertNotIn("access_point", set(cl.check_cell(CELL, mac, self.gds)))
+        mac["pins"]["A"]["m2"].append(rect)
+        self.assertEqual(cl.check_cell(CELL, mac, gds), {})
 
     def test_missing_rail_rejected(self):
         t = re.sub(r"  PIN VDD\n.*?  END VDD\n", "", macro_text(CELL), flags=re.S)
