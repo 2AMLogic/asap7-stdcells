@@ -52,7 +52,7 @@
         "role": "testbench",
         "path": "verification/check_lef.py",
         "passed": true,
-        "content_hash": "sha256:4a94b5883857cc6c954afee7f3200e5f1e232c0de29f35566aaa29b2f5d8817f"
+        "content_hash": "sha256:2ccfa5b46ec88233a85d4220851ec1a29ec479705a28f8203f016618c762f4c4"
       },
       {
         "check": "present",
@@ -122,7 +122,7 @@
         "role": "testbench",
         "path": "verification/records/SUPERSEDED.txt",
         "passed": true,
-        "content_hash": "sha256:eabe34a6f4388a0850f89de1afcd1f83596702c1baac1df042a43249a0ec33ce"
+        "content_hash": "sha256:0ae2fc8e8a9cf4f2dbc6c27ea55d1448a991147df8198998a8784d69f9897182"
       },
       {
         "check": "present",

@@ -37,7 +37,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SITE_NM, HEIGHT_NM, TRACK_PITCH, TRACK_OFFSET, M1_WIDTH, RAIL_HALF = 54, 270, 36, 9, 18, 9
-ROW_TRACKS_NM = (45, 81, 117, 153, 189, 225, 270)  # M2 horizontal row tracks (spec/stdcells.md)
+# Interior M2 row tracks from the pinned tracks.tcl (spec/stdcells.md).
+ROW_TRACKS_NM = (45, 81, 117, 153, 189, 225)
 POWER = {"VDD": "POWER", "VSS": "GROUND"}
 CHECKS = ("macro_set", "size", "site_width", "height", "pin_set", "pin_geometry", "track_grid", "access_point", "rails")
 

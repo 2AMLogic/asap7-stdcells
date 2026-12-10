@@ -49,7 +49,31 @@ pins had lost every candidate crossing under the old obstruction rule.
    grown to closure) is part of that pin's PORT in `layout/A7S_75t_R.lef`, and
    never part of OBS. `design/write_lef.py` derives both from the committed GDS.
 
+## DRC/LVS evidence
+
+The five affected macros pass standalone DRC, abutment checks and LVS on their
+current GDS hashes in the [klt 0.10.0 regression record](../../verification/records/20261207T125736Z-klt0.10.0/summary.md).
+The November 15 run used pre-end-cap GDS for `NOR2x1`, `DHLx1` and `DFFHQNx1`.
+[The supersession index](../../verification/records/SUPERSEDED.txt) points
+from that historical run to the December 7 record.
+
 ## Limits
+
+The LEF check uses the six interior offsets in the pinned `tracks.tcl`. The
+router also defines a row-boundary track at y = 270 nm, where an in-cell
+18 nm cut would need M1 extending to y = 279 nm. The pinned grid has no track
+at y = 261 nm.
+
+The check models the 18 × 18 nm V1 cut alone. OpenROAD places the
+`VIA12` via (`VIA_VIA12` in the streamed layout), which includes an 18 × 22 nm
+M1 landing pad and a 28 × 18 nm M2 landing pad that joins the routed M2 wire.
+For a cut flush with the end of an 18 nm-wide M1 stripe, the merged pad and
+stripe give 0 nm of M1 enclosure on both sides across the stripe. Along the
+stripe the pad supplies (22 − 18) / 2 = 2 nm beyond the flush end, and the
+stripe supplies at least 5 nm on the other side when it extends that far past
+the cut. That 2 nm / 5 nm pair on one axis satisfies `V1.M1.EN.1` in the klt
+0.10.0 deck ([decision 0014](0014-v1-end-caps-on-m1-stripe-ends.md)). The
+cut-based check does not measure that enclosure or the M2 wire's clearance.
 
 No timing statement anywhere; ASAP7 stays a predictive PDK and nothing here is
 fabricated or measured.

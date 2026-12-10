@@ -206,7 +206,7 @@
         "role": "source",
         "path": "spec/stdcells.md",
         "passed": true,
-        "content_hash": "sha256:7e130dcabe28d222698bc484bfde26344223218a70e727f87f5a9c579887a43a"
+        "content_hash": "sha256:e9bee53a8269b9c488c1697b73c669bd03387640d8a9f1fab4c7222351d3d85a"
       },
       {
         "check": "present",
@@ -586,11 +586,14 @@
         "exit_status": 0,
         "passed": true
       }
-    ]
+    ],
+    "description": "Design sources for a hand-captured full-custom cell library: the hand-written CDL of every device-bearing cell (the netlist), the scripted draw sources, and the spec they implement. Each CDL is hash-bound to its draw script (design/cdl-freshness.json) and checked switch-level against the spec function. Cells without a draw script yet are recorded as such; their layouts are tracked separately."
   },
   "provenance": {
-    "klt_version": "0.9.0",
-    "klayout_version": null,
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
@@ -922,10 +925,10 @@
             "path": "spec/stdcells.md",
             "scope": "repo"
           },
-          "content_hash": "sha256:7e130dcabe28d222698bc484bfde26344223218a70e727f87f5a9c579887a43a"
+          "content_hash": "sha256:e9bee53a8269b9c488c1697b73c669bd03387640d8a9f1fab4c7222351d3d85a"
         }
       ],
-      "content_hash": "sha256:d46f4e5e38cdd3e73cff1d09e18b0b0905d779537f37c6dc6b93313e8f3831f6"
+      "content_hash": "sha256:71e15dcbaea958d3cd587c83d1b064b6cfd7f2b6c414cfc93054c97aaf19fee2"
     }
   }
 }

@@ -82,6 +82,11 @@ class Controls(unittest.TestCase):
             self.assertEqual(cl.via_crossings(pin, [(left, 121, 100, 130)]), [])
         self.assertEqual(cl.via_crossings(pin, [(91, 121, 100, 130)]), [(81, 117)])
 
+    def test_only_interior_m2_row_tracks_are_candidates(self):
+        self.assertEqual(cl.via_crossings([(72, 216, 90, 234)], []), [(81, 225)])
+        # A stripe spanning the edge would fit a cut at 261 or 270 nm.
+        self.assertEqual(cl.via_crossings([(72, 252, 90, 279)], []), [])
+
     def test_neighbour_port_m2_blocks_crossing(self):
         # Another pin's PORT M2 over A's two crossings blocks them just as OBS
         # would; access_point must fire on A (its own M2 would not count).

@@ -184,8 +184,8 @@ no point at which a V1 via can land. Arithmetic on the committed LEF:
 
 - the pin is `RECT 0.252 0.036 0.270 0.095` on M1 — on the M1 vertical track at
   x = 0.261 (tracks at 0.009 + 0.036k), spanning y 0.036–0.095;
-- the only M2 row tracks in that span are y = 0.045 and y = 0.081 (row tracks
-  at 45, 81, 117, 153, 189, 225, 270 nm — `spec/stdcells.md`, "Architecture");
+- the only M2 row tracks in that span are y = 0.045 and y = 0.081 (interior
+  row tracks at 45, 81, 117, 153, 189, 225 nm in `spec/stdcells.md`, "Architecture");
 - the cell's own M2 obstruction covers both: `RECT 0.031 0.036 0.959 0.054`
   covers y = 0.045 at that x, and `RECT 0.198 0.072 0.275 0.090` covers
   y = 0.081.
