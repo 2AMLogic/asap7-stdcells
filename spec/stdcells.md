@@ -51,7 +51,7 @@ geometry is copied.
 | Cell height | 270 nm = 10 fin pitches = 7.5 M2 pitches | LEF site; M2 pitch 36 nm in `base/apr/asap7_tech.lef` |
 | Cell width | integer multiple of 54 nm | LEF site width |
 | M1 | vertical, 36 nm pitch, 18 nm width, track offset 9 nm | `asap7_tech.lef`; `libs/.../apr/openroad/tracks.tcl` |
-| M2 | horizontal, 36 nm pitch, 18 nm width; row tracks at y = 45, 81, 117, 153, 189, 225, 270 nm | `asap7_tech.lef`; `tracks.tcl` |
+| M2 | horizontal, 18 nm width, 36 nm nominal pitch. Interior row offsets y = 45, 81, 117, 153, 189, 225 nm and a boundary track at y = 270 nm, each repeating every 270 nm | `asap7_tech.lef`; `tracks.tcl` |
 | M3 | vertical, 36 nm pitch | `asap7_tech.lef` |
 | Power rails | horizontal, 18 nm wide, centred on the cell's bottom (VSS) and top (VDD) edge, so adjacent mirrored rows share a rail | shipped LEF pin geometry for `VDD`/`VSS`; `pdngen.tcl` follows pins on M1/M2 at 18 nm width |
 | Pin layer / access | signal pins on M1 on the 36 nm vertical track grid; access from M2 through V1 | shipped LEF pins; `tracks.tcl` |
@@ -235,7 +235,7 @@ suppressed.
 |---|---|---|
 | GDS | target | the DRC/LVS-checked file, with the hash of the generating script recorded |
 | CDL | target | the file LVS compares against; `design/` |
-| LEF | target | macro size equals the boundary, pins on the M1 track grid, rails present, OpenROAD reads it with the tech LEF without error; checked against the GDS |
+| LEF | target | macro size equals the boundary, pins on the M1 track grid, every signal pin keeps at least one M1-track × M2-row-track point where a V1 cut fits clear of the cell's M2 obstruction and of every other pin's port M2 (decision 0016), rails present, OpenROAD reads it with the tech LEF without error; checked against the GDS |
 | Liberty, structural | target (needed by Yosys) | pins, directions, functions and areas only. Carries **no timing numbers**. Whether OpenROAD/OpenSTA accept it without timing tables is unverified; if not, the integration fallback applies |
 | Liberty, timing | stretch | only from a reproducible characterization run per decision 0002; sequential arcs not assumed possible |
 

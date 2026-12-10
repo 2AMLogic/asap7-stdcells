@@ -17,7 +17,9 @@ same way `verification/lef/` is scoped to one tool question.
 | `par_counter8.tcl` | The OpenROAD flow: read → floorplan → tracks → pins → taps → PDN → placement → CTS → fillers → routing → read-out. Stage by stage, each stage reporting one `A7S_STAGE_OK` or `A7S_STAGE_REFUSED` sentinel. |
 | `run_par.sh` | The recording driver. Re-runs the Yosys mapping into scratch, asserts the mapped netlist holds only cells of this library, prints `openroad -version` and the sha256 of every input, runs the flow, asserts on its sentinels, and exits with the verdict. |
 | `counter8_par.txt` | The recorded run on `sim/counter8.v`. |
+| `counter8_routed.def`, `counter8_route_drc.rpt` | The clean run's routed DEF and routing-DRC report (written by the `routed-clean` branch of `run_par.sh`; the DRC report is empty because zero violations is the passing state). |
 | `negctl_par.sh`, `negctl_par.txt` | Negative control for the driver, and its recorded run. |
+| `pin_access.sh`, `pin_access.v`, `pin_access.txt` | Library-wide pin-access fixture and per-pin results from its routed DEF (decision 0016). |
 | `flowctl_par.sh`, `comb8.v`, `flowctl_par.txt` | Positive control for the flow — a design that routes clean — and its recorded run. |
 
 ## Environment facts a reproducer needs
@@ -68,6 +70,7 @@ Re-run, from a clean checkout, with the pinned tech LEF (`spec/bringup.md`;
 ```
 integration/run_par.sh <extract>/lambdapdk/asap7/base/apr/asap7_tech.lef \
   | tee integration/counter8_par.txt
+integration/pin_access.sh  <same tech LEF>  | tee integration/pin_access.txt
 integration/negctl_par.sh  <same tech LEF>  | tee integration/negctl_par.txt
 integration/flowctl_par.sh <same tech LEF>  | tee integration/flowctl_par.txt
 ```
@@ -76,17 +79,31 @@ Tools: OpenROAD 26Q3-1510-g6cb3f2b704, Yosys 0.67+post (git b8e7da6f),
 klt 0.9.2.dev1022+g2a9c52b27ce7. Recorded 2026-11-14; `negctl_par.txt`
 re-recorded 2026-11-15 after the setup-failure / refusal split (#149), and
 2026-11-16 after the PASS lines began quoting the matched output line,
-capped at 200 chars (#188). Single
-local runs; nothing is submitted to a batch fleet.
+capped at 200 chars (#188);
+`counter8_par.txt` and its DEF re-recorded 2026-11-17 onto #149's split
+verdict driver (issue #122; the routed DEF is byte-identical). Single
+local runs. On 2026-12-03 the counter reproduced the committed DEF byte for
+byte. The counter and LEF-read transcripts use relative labels for the checkout,
+PDK and scratch paths. `negctl_par.txt` and `pin_access.txt` record the
+2026-12-03 control and coverage runs.
 
-## Result: routing did not complete, and no result is claimed
+## Result: routing completed clean (2026-11-15, issue #122)
 
-`run_par.sh` exits **3**: the flow ran and a stage refused. `spec/stdcells.md`
-item 2 — "placement and detailed routing with zero unrouted nets and zero
-routing-DRC violations" — is **not** met, and the maturity-ladder rung in the
-top-level `README.md` is deliberately left where it was. No routed DEF and no
-merged GDS are committed, because there is no clean route to commit; the
-`routed-clean` branch of `run_par.sh` writes them, and it did not run.
+`run_par.sh` exits **0** with `PAR_VERDICT routed-clean` (recorded in
+`counter8_par.txt`): zero unrouted nets, zero routing-DRC violations of
+OpenROAD's own checker, DEF written (`counter8_routed.def`,
+`counter8_route_drc.rpt`). Spec item 2 is met. The counter exercises one of the six
+repaired pins, `DFFHQNx1/D`, on eight instances. CTS records the expected
+refusal described below.
+
+The separate `pin_access.v` fixture instantiates each signal-bearing master
+once and connects every signal pin. `pin_access.sh` maps it with the structural
+Liberty and routes it with the same tech LEF, tracks and flow. The driver
+reopens the routed DEF, checks connectivity with OpenROAD's
+`design_is_routed` and verifies that each non-supply terminal in the library
+LEF appears on a routed net. `pin_access.txt` lists all 56 signal pins on
+18 masters, including the six from #122. The route has zero unrouted nets and
+zero routing-DRC violations. The tap and three fillers have only supply pins.
 
 The exit contract: a stage that ran and refused — any stage after
 `read_inputs`, this run's `detailed_route` included — is terminal
@@ -97,7 +114,15 @@ status. `routed-dirty` also exits **3**: routing completed, but no
 clean-routing claim is made. Every branch ends with exactly one `PAR_VERDICT`
 line, and `negctl_par.sh` asserts that on every control's captured output.
 
-What did complete, from `counter8_par.txt`:
+## The 2026-11-14 refusal recorded by #109 (superseded by the result above)
+
+`run_par.sh` exited **3**: the flow ran and a stage refused. At the time,
+`spec/stdcells.md` item 2 — "placement and detailed routing with zero unrouted
+nets and zero routing-DRC violations" — was **not** met, no routed DEF and no
+merged GDS were committed, because there was no clean route to commit.
+
+What did complete, from the 2026-11-14 `counter8_par.txt` (since replaced by the
+clean run above):
 
 | Stage | Result |
 |---|---|
@@ -159,8 +184,8 @@ no point at which a V1 via can land. Arithmetic on the committed LEF:
 
 - the pin is `RECT 0.252 0.036 0.270 0.095` on M1 — on the M1 vertical track at
   x = 0.261 (tracks at 0.009 + 0.036k), spanning y 0.036–0.095;
-- the only M2 row tracks in that span are y = 0.045 and y = 0.081 (row tracks
-  at 45, 81, 117, 153, 189, 225, 270 nm — `spec/stdcells.md`, "Architecture");
+- the only M2 row tracks in that span are y = 0.045 and y = 0.081 (interior
+  row tracks at 45, 81, 117, 153, 189, 225 nm in `spec/stdcells.md`, "Architecture");
 - the cell's own M2 obstruction covers both: `RECT 0.031 0.036 0.959 0.054`
   covers y = 0.045 at that x, and `RECT 0.198 0.072 0.275 0.090` covers
   y = 0.081.
@@ -179,16 +204,19 @@ no pin with every crossing blocked. The difference is pin reach, not internal M2
 Fixing it means changing drawn geometry and regenerating `layout/`, which is
 outside this issue. **Tracked in #122**, with the pins a geometric check flags
 and the caveat that the check is a lower bound rather than an oracle.
+*(Resolved 2026-11-15: the obstruction was not honest after all for these six
+pins — the M2 over each blocked crossing was the pin's own net, which
+`design/write_lef.py:88` had emitted as `OBS`. Decision 0016 records the
+pin-port rule; the clean run above is the evidence.)*
 
 ## Why these refusals are evidence: the two controls
 
 A refusal only says something about the library if the thing that produced it
 is known to work. Both halves are checked, and both records are committed.
 
-**`negctl_par.sh` — the driver can fail.** Eight controls, each requiring the
-driver to refuse rather than report a result, and each requiring exactly one
-`PAR_VERDICT` line in its captured output: an unmodified copy reproduces the
-recorded verdict (so the harness is not always-fail); a Liberty cell renamed
+**`negctl_par.sh` checks the driver’s verdicts.** Each of the eight controls
+requires exactly one `PAR_VERDICT` line. The unmodified counter must produce
+`routed-clean` and exit 0. A Liberty cell renamed
 off this library's naming is caught by the cell-name assertion (so spec item
 1's check is live, not decorative); a library LEF with `DFFHQNx1` deleted
 stops the flow in `read_inputs` — a setup failure, exit 1, one verdict line

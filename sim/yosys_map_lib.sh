@@ -27,6 +27,7 @@ a7s_yosys_map() {
   # waits forever for a prompt line that never arrives. Measured cliff at 79
   # printable columns, 2026-11-16; see integration/README.md "Environment".
   COLUMNS=1000 yosys -q -l "$out/yosys.log" -p "
+read_liberty -lib $lib
 read_verilog $rtl
 synth -top $top -flatten
 dfflibmap -liberty $lib

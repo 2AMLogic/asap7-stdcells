@@ -62,6 +62,41 @@ class Controls(unittest.TestCase):
         self.assertIn("track_grid", self.fails(t))
         self.assertIn("pin_geometry", self.fails(t))  # and it is no longer the drawn M1
 
+    def test_blocked_v1_crossing_rejected(self):
+        # A: 0.072..0.090 x 0.108..0.162 has its V1 crossings at (81, 117) and
+        # (81, 153); an M2 obstruction over both must fire access_point on A
+        # (and only A -- Y's crossing column starts at x 108).
+        t = macro_text(CELL).replace(
+            f"END {CELL}",
+            "  OBS\n      LAYER M2 ;\n        RECT 0.067 0.108 0.095 0.162 ;\n  END\n"
+            f"END {CELL}")
+        fails = self.fails(t)
+        self.assertIn("access_point", fails)
+        self.assertNotIn("track_grid", fails)
+        self.assertNotIn("pin_geometry", fails)
+
+    def test_cut_clearance_at_its_edge(self):
+        # The cut at (81, 117) spans x=72..90, y=108..126.
+        pin = [(72, 108, 90, 126)]
+        for left in (89, 90):
+            self.assertEqual(cl.via_crossings(pin, [(left, 121, 100, 130)]), [])
+        self.assertEqual(cl.via_crossings(pin, [(91, 121, 100, 130)]), [(81, 117)])
+
+    def test_only_interior_m2_row_tracks_are_candidates(self):
+        self.assertEqual(cl.via_crossings([(72, 216, 90, 234)], []), [(81, 225)])
+        # A stripe spanning the edge would fit a cut at 261 or 270 nm.
+        self.assertEqual(cl.via_crossings([(72, 252, 90, 279)], []), [])
+
+    def test_neighbour_port_m2_blocks_crossing(self):
+        # Another pin's PORT M2 over A's two crossings blocks them just as OBS
+        # would; access_point must fire on A (its own M2 would not count).
+        mac = cl.parse_lef(macro_text(CELL))[CELL]
+        mac["pins"]["Y"]["m2"].append((67, 108, 95, 162))
+        self.assertIn("access_point", set(cl.check_cell(CELL, mac, self.gds)))
+        mac = cl.parse_lef(macro_text(CELL))[CELL]
+        mac["pins"]["A"]["m2"].append((67, 108, 95, 162))
+        self.assertNotIn("access_point", set(cl.check_cell(CELL, mac, self.gds)))
+
     def test_missing_rail_rejected(self):
         t = re.sub(r"  PIN VDD\n.*?  END VDD\n", "", macro_text(CELL), flags=re.S)
         self.assertIn("rails", self.fails(t))

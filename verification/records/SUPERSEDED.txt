@@ -25,3 +25,7 @@
 # 2026-11-16 (#156); its library LVS ran on the bytes before decision 0014.
 20261029T012553Z-klt0.8.1.dev670_g680c6f4a7518 20261207T125736Z-klt0.10.0
 20261116T064348Z-klt0.9.3.dev27_g37fcbce0e52c 20261207T125736Z-klt0.10.0
+#
+# The LEF pin-access run used pre-0014 GDS for NOR2x1, DHLx1 and DFFHQNx1.
+# The released 0.10.0 record covers all five affected macros on current GDS.
+20261115T140054Z-klt0.9.3.dev3_gd5d57daf9a14 20261207T125736Z-klt0.10.0
