@@ -88,18 +88,17 @@ class Controls(unittest.TestCase):
         self.assertEqual(cl.via_crossings([(72, 252, 90, 279)], []), [])
 
     def test_neighbour_port_m2_blocks_crossing(self):
-        # The drawn M2 covers both of A's crossings. Its LEF owner determines access.
+        # The drawn M2 covers both of A's crossings. Only Y's port blocks A.
         rect = (67, 108, 95, 162)
-        gds = copy.deepcopy(self.gds)
-        gds["m2"].append(rect)
-
-        mac = cl.parse_lef(macro_text(CELL))[CELL]
-        mac["pins"]["Y"]["m2"].append(rect)
-        self.assertEqual(set(cl.check_cell(CELL, mac, gds)), {"access_point"})
-
-        mac = cl.parse_lef(macro_text(CELL))[CELL]
-        mac["pins"]["A"]["m2"].append(rect)
-        self.assertEqual(cl.check_cell(CELL, mac, gds), {})
+        for owner, expected in (("Y", {"access_point"}), ("A", set())):
+            with self.subTest(owner=owner):
+                gds = copy.deepcopy(self.gds)
+                gds["m2"].append(rect)
+                net = gds["net_of_label"][owner]
+                gds["m2_by_net"].setdefault(net, []).append(rect)
+                mac = cl.parse_lef(macro_text(CELL))[CELL]
+                mac["pins"][owner]["m2"].append(rect)
+                self.assertEqual(set(cl.check_cell(CELL, mac, gds)), expected)
 
     def test_swapped_m2_ports_fire_port_net(self):
         # Swapping XNOR2x1's A/B M2 PORT rects is a LEF-declared short between two
