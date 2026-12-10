@@ -9,8 +9,8 @@ tool results against the predictive ASAP7 PDK; no silicon, no measurement.
 | own-net-in-OBS, before (`own_net_obs_before.txt`, HEAD writer) | 20 cases, all M1, 0 on VDD/VSS |
 | own-net-in-OBS, after (`own_net_obs_after.txt`) | 0 cases |
 | `check_lef.py`, 22 cells (`check_lef.txt`) | PASS |
-| `test_check_lef.py` (`test_check_lef.txt`) | 17 tests OK |
-| `verification/lef/read_lef.sh` (tech LEF sha256 830a0328...) | PASS, 22 library cells |
+| `test_check_lef.py` (`test_check_lef.txt`) | 19 of 20 passed after merging `main` at `8564cd1a`. The same neighbour-port control fails on that base ([#353](https://github.com/2AMLogic/asap7-stdcells/issues/353)). |
+| [OpenROAD LEF read](../../lef/openroad-read-lef.log) (tech LEF sha256 830a0328...) | PASS, 22 library cells |
 | `integration/run_par.sh` | `PAR_VERDICT routed-clean` |
 | `integration/pin_access.sh` | PASS, 56 pins across 18 masters |
 | `negctl_par.sh`, `flowctl_par.sh` | PASS |
