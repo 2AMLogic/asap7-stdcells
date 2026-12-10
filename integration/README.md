@@ -90,6 +90,26 @@ run using the regenerated library LEF (#167), pinned lambdapdk v0.2.17, and
 the #351 driver that emits the five `PIN_NET` rows. The run used OpenROAD
 from `openroad/orfs:26Q3-383-g205191eb2`.
 
+**`flowctl_par.txt` is archived evidence of commit `782f1e11` and is not
+re-recorded.** Recorded 2026-11-14 and added by that commit, it is kept as
+written. Its `== inputs (sha256) ==` block names that commit's inputs, and two
+of them differ from the current tree: `layout/A7S_75t_R.lef` (`0652f7a4…`)
+predates the #122 pin-access fix and `integration/par_counter8.tcl`
+(`a6720032…`) predates #149's refusal split. `layout/A7S_75t_R_structural.lib`
+(`e50e150e…`) and `integration/comb8.v` (`3ccae839…`) are unchanged (all four
+checked with `git show 782f1e11:<path> | sha256sum`). The record's closing
+verdict — the counter8 refusal is about the cells it instantiates — therefore
+describes that earlier library: a run on the repaired one would answer a
+different question.
+
+To reproduce it, check out `782f1e11` and run the `flowctl_par.sh | tee` line
+from the re-run block above, with the tools and PDK the record names: OpenROAD
+26Q3-1510-g6cb3f2b704, Yosys 0.67+post (git b8e7da6f), and the pinned
+lambdapdk v0.2.17 PDK (its `asap7_tech.lef` and `tracks.tcl`). For evidence of
+the flow on the current tree read `counter8_par.txt` and `pin_access.txt`
+instead: every in-tree input hash they cite matches the current tree (measured
+2026-12-10), and both record `PAR_VERDICT routed-clean`.
+
 ## Result: routing completed clean (2026-11-15, issue #122)
 
 `run_par.sh` exits **0** with `PAR_VERDICT routed-clean` (recorded in
@@ -243,7 +263,9 @@ with `abc` kept off the cells whose pins the router cannot reach. Result:
 OpenROAD's own checker**, 154 fillers placed with `check_placement` clean after
 fill, DEF written, exit 0. `comb8.v` is a control, not a deliverable — the
 integration design is `sim/counter8.v`, and the control's DEF is written to
-scratch and not committed.
+scratch and not committed. That result is the archived `flowctl_par.txt`, run
+at `782f1e11` on the library as it stood before the #122 pin-access fix; see
+the provenance note above.
 
 So the flow reaches a clean detailed route on this library's cells, with this
 tech LEF, on these tracks, with this PDN, and with CTS skipped. The counter's
@@ -292,8 +314,8 @@ Two things the controls do **not** establish, stated rather than glossed:
   this flow — CTS is skipped and no resizer step is ever called — so there are
   no sites to keep free, and placing them before routing means the row fill is
   part of the record on the refusal branch too. The control confirms the order
-  is harmless: `flowctl_par.txt` routes clean with its 154 fillers already
-  placed.
+  is harmless: the archived `flowctl_par.txt` (`782f1e11`) routes clean with
+  its 154 fillers already placed.
 - **`repair_antennas` is never called.** This library ships no antenna-diode
   cell; all 22 macros are plain `CLASS CORE` and none is `ANTENNACELL`.
 - **Inputs arrive through a generated prelude, not the environment.** This
@@ -350,7 +372,8 @@ only"). Either reading leaves it out of scope here, so nothing in this
 directory invokes it and `spec/stdcells.md` is untouched. For the follow-up:
 **this run would not land on that fallback.** The fallback is about accepting a
 design that is placed but not routed because routing is not achievable; what
-#122 describes is a library defect with a fix in `design/`, and `flowctl_par.txt`
-shows this flow routing these cells clean once the unreachable pins are avoided.
+#122 describes is a library defect with a fix in `design/`, and the archived
+`flowctl_par.txt` (`782f1e11`) shows this flow routing these cells clean once
+the unreachable pins are avoided.
 The question to settle is whether the fallback needs a decision record to
 invoke, not whether this run invokes it.
