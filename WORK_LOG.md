@@ -5,6 +5,12 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-10
+
+- **PR #161**: fix(lef): emit a pin's own net M2 as port geometry, not obstruction
+- **Issue #280** (closed): check_lef access_point: model the full 18 nm V1 cut, not just its centre
+- **Issue #122** (closed): Library: several signal pins have no routable access point, so OpenROAD detailed routing cannot complete (DRT-0073)
+
 ### 2026-12-08
 
 - **PR #346**: chore(loom): resync installed Loom to v0.20.112

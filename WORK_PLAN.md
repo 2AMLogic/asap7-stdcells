@@ -4,7 +4,7 @@ Roadmap generated from GitHub label state by the Guide triage role. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-08T11:40:40Z (snapshot; compare against live labels)_
+_Generated: 2026-12-10T09:13:05Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -15,13 +15,13 @@ _None._
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-- **#122**: Library: several signal pins have no routable access point, so OpenROAD detailed routing cannot complete (DRT-0073)
+_None._
 
 ## Important
 
 `loom:important`; taken before unlabelled work.
 
-- **#238**: integration: AC 1's "demonstrated by the router" covers DFFHQNx1 only — four of the five #122 macros are never instantiated *(held)*
+- **#238**: integration: AC 1's "demonstrated by the router" covers DFFHQNx1 only — four of the five #122 macros are never instantiated
 
 ## Ready
 
@@ -33,7 +33,7 @@ _None._
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-- **#122**: Library: several signal pins have no routable access point, so OpenROAD detailed routing cannot complete (DRT-0073) — open PR #161 (approved)
+_None._
 
 ## In Progress
 
@@ -51,13 +51,14 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#161**: fix(lef): emit a pin's own net M2 as port geometry, not obstruction — closes #122
+_None._
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
-- **#122**: Library: several signal pins have no routable access point, so OpenROAD detailed routing cannot complete (DRT-0073) *(curated)*
+- **#164**: check_lef access_point ignores other pins' M2 port shapes, so a via point that would short two nets counts as clear *(curated)*
+- **#238**: integration: AC 1's "demonstrated by the router" covers DFFHQNx1 only — four of the five #122 macros are never instantiated *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -72,14 +73,14 @@ _None._
 | Bucket | Count |
 |------|-------|
 | Operator merge-risk holds | 0 |
-| Very important | 1 |
+| Very important | 0 |
 | Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 0 |
-| Held, no other bucket | 7 |
+| Held, no other bucket | 3 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 1 |
-| Curated | 1 |
+| Approved PRs awaiting merge | 0 |
+| Curated | 2 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
