@@ -7,6 +7,14 @@ triage role. Newest first.
 
 ### 2026-12-10
 
+- **PR #354**: test(lef): assign synthetic M2 to the declared port net
+- **PR #349**: test(lef): isolate the neighbour-port access-point control
+- **PR #352**: feat(verification): check LEF M2 port rects against extracted net identity
+- **PR #351**: feat(integration): record routed DEF nets for five #122 pin-access terminals
+- **Issue #353** (closed): Fix the neighbour-port LEF control failing signoff on main
+- **Issue #164** (closed): check_lef access_point ignores other pins' M2 port shapes, so a via point that would short two nets counts as clear
+- **Issue #166** (closed): check_lef: nothing verifies a pin's PORT M2 is actually that pin's net
+- **Issue #238** (closed): integration: record routed DEF net names for five #122 pin-access terminals
 - **PR #161**: fix(lef): emit a pin's own net M2 as port geometry, not obstruction
 - **Issue #280** (closed): check_lef access_point: model the full 18 nm V1 cut, not just its centre
 - **Issue #122** (closed): Library: several signal pins have no routable access point, so OpenROAD detailed routing cannot complete (DRT-0073)
