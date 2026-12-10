@@ -4,7 +4,7 @@ yosys:    Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Re
 == inputs (sha256) ==
 asap7_tech.lef [pinned lambdapdk v0.2.17]                      830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2
 tracks.tcl [pinned lambdapdk v0.2.17]                          efa53ebb9b009d917c2b6dd1c8422fc982c39f1473b0a1adc8868f7c9c3115c5
-layout/A7S_75t_R.lef                                           ffafce2ead1d04b713a21f6a9ed46e676b2e355b45000564808b1734b07ca1b4
+layout/A7S_75t_R.lef                                           a2ecfddb17d161880f531471467538c62644f46cbebc6117cbc72c1af82d2148
 layout/A7S_75t_R_structural.lib                                e50e150e548dfc391bc5314e756d14c9a503e658a39f149c206b9fc20596f6e7
 sim/counter8.v                                                 da2e682d49146ad1c8ac1b6ab034b31d244cc849d79a7b31897c9a31a380fe36
 integration/par_counter8.tcl                                   ff72a2ce9f9fc36e7cd144d3ce82132fb748e1fcd5b8fb7a02f1c273cc2e0399
@@ -93,10 +93,10 @@ A7S_STAGE_BEGIN global_placement
 [INFO GPL-0051] Source of initial instance position counters:
 	Odb location = 0	Core center = 41	Region center = 0
 [InitialPlace]  Iter: 1 conjugate gradient residual: 0.00000011 HPWL: 67518
-[InitialPlace]  Iter: 2 conjugate gradient residual: 0.00000007 HPWL: 51011
-[InitialPlace]  Iter: 3 conjugate gradient residual: 0.00000008 HPWL: 50134
-[InitialPlace]  Iter: 4 conjugate gradient residual: 0.00000011 HPWL: 50174
-[InitialPlace]  Iter: 5 conjugate gradient residual: 0.00000008 HPWL: 50130
+[InitialPlace]  Iter: 2 conjugate gradient residual: 0.00000012 HPWL: 50703
+[InitialPlace]  Iter: 3 conjugate gradient residual: 0.00000012 HPWL: 49796
+[InitialPlace]  Iter: 4 conjugate gradient residual: 0.00000008 HPWL: 49820
+[InitialPlace]  Iter: 5 conjugate gradient residual: 0.00000006 HPWL: 49825
 [INFO GPL-0033] ---- Initialize Nesterov Region: Top-level
 [INFO GPL-0023] Placement target density:       0.6000
 [INFO GPL-0024] Movable insts average area:      0.162 um^2
@@ -110,40 +110,41 @@ A7S_STAGE_BEGIN global_placement
 [INFO GPL-0031] HPWL: Half-Perimeter Wirelength
 Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
 ---------------------------------------------------------------
-        0 |   0.6901 |  2.320400e+01 |   +0.00% |  1.56e-11 |      
-       10 |   0.6901 |  2.262700e+01 |   -2.49% |  2.54e-11 |      
-       20 |   0.6901 |  2.261000e+01 |   -0.08% |  4.13e-11 |      
-       30 |   0.6901 |  2.261600e+01 |   +0.03% |  6.73e-11 |      
-       40 |   0.6901 |  2.261700e+01 |   +0.00% |  1.10e-10 |      
-       50 |   0.6901 |  2.262600e+01 |   +0.04% |  1.79e-10 |      
-       60 |   0.6901 |  2.262100e+01 |   -0.02% |  2.91e-10 |      
-       70 |   0.6901 |  2.264600e+01 |   +0.11% |  4.74e-10 |      
-       80 |   0.6901 |  2.267600e+01 |   +0.13% |  7.72e-10 |      
-       90 |   0.6901 |  2.272900e+01 |   +0.23% |  1.26e-09 |      
-      100 |   0.6901 |  2.284500e+01 |   +0.51% |  2.05e-09 |      
-      110 |   0.6901 |  2.296200e+01 |   +0.51% |  3.34e-09 |      
-      120 |   0.6901 |  2.302200e+01 |   +0.26% |  5.44e-09 |      
-      130 |   0.6901 |  2.269100e+01 |   -1.44% |  8.85e-09 |      
-      140 |   0.6901 |  2.278100e+01 |   +0.40% |  1.44e-08 |      
-      150 |   0.6901 |  2.289400e+01 |   +0.50% |  2.35e-08 |      
-      160 |   0.6901 |  2.307300e+01 |   +0.78% |  3.83e-08 |      
-      170 |   0.6901 |  2.346300e+01 |   +1.69% |  6.23e-08 |      
-      180 |   0.6901 |  2.443100e+01 |   +4.13% |  1.02e-07 |      
-      190 |   0.6850 |  2.619500e+01 |   +7.22% |  1.65e-07 |      
-      200 |   0.6564 |  2.831900e+01 |   +8.11% |  2.69e-07 |      
-      210 |   0.6105 |  3.112200e+01 |   +9.90% |  4.39e-07 |      
-      220 |   0.5365 |  3.540100e+01 |  +13.75% |  7.15e-07 |      
-      230 |   0.4768 |  3.833900e+01 |   +8.30% |  1.16e-06 |      
-      240 |   0.4165 |  4.095400e+01 |   +6.82% |  1.90e-06 |      
-      250 |   0.3580 |  4.355000e+01 |   +6.34% |  3.09e-06 |      
-      260 |   0.3094 |  4.569800e+01 |   +4.93% |  4.69e-06 |      
-      270 |   0.2645 |  4.757700e+01 |   +4.11% |  6.91e-06 |      
-      280 |   0.2194 |  4.944200e+01 |   +3.92% |  1.02e-05 |      
-      290 |   0.1753 |  5.130700e+01 |   +3.77% |  1.50e-05 |      
-      300 |   0.1313 |  5.270000e+01 |   +2.72% |  2.21e-05 |      
-      308 |   0.0984 |  5.326000e+01 |          |  3.13e-05 |      
+        0 |   0.6901 |  2.312300e+01 |   +0.00% |  1.54e-11 |      
+       10 |   0.6901 |  2.247500e+01 |   -2.80% |  2.51e-11 |      
+       20 |   0.6901 |  2.244900e+01 |   -0.12% |  4.09e-11 |      
+       30 |   0.6901 |  2.247200e+01 |   +0.10% |  6.67e-11 |      
+       40 |   0.6901 |  2.248300e+01 |   +0.05% |  1.09e-10 |      
+       50 |   0.6901 |  2.247600e+01 |   -0.03% |  1.77e-10 |      
+       60 |   0.6901 |  2.246600e+01 |   -0.04% |  2.88e-10 |      
+       70 |   0.6901 |  2.246000e+01 |   -0.03% |  4.69e-10 |      
+       80 |   0.6901 |  2.247000e+01 |   +0.04% |  7.65e-10 |      
+       90 |   0.6901 |  2.249400e+01 |   +0.11% |  1.25e-09 |      
+      100 |   0.6901 |  2.259400e+01 |   +0.44% |  2.03e-09 |      
+      110 |   0.6901 |  2.273600e+01 |   +0.63% |  3.31e-09 |      
+      120 |   0.6901 |  2.280900e+01 |   +0.32% |  5.38e-09 |      
+      130 |   0.6901 |  2.253600e+01 |   -1.20% |  8.77e-09 |      
+      140 |   0.6901 |  2.258400e+01 |   +0.21% |  1.43e-08 |      
+      150 |   0.6901 |  2.268700e+01 |   +0.46% |  2.33e-08 |      
+      160 |   0.6901 |  2.288200e+01 |   +0.86% |  3.79e-08 |      
+      170 |   0.6901 |  2.329100e+01 |   +1.79% |  6.17e-08 |      
+      180 |   0.6901 |  2.425700e+01 |   +4.15% |  1.01e-07 |      
+      190 |   0.6854 |  2.604500e+01 |   +7.37% |  1.64e-07 |      
+      200 |   0.6569 |  2.820600e+01 |   +8.30% |  2.67e-07 |      
+      210 |   0.6113 |  3.106600e+01 |  +10.14% |  4.35e-07 |      
+      220 |   0.5380 |  3.534500e+01 |  +13.77% |  7.08e-07 |      
+      230 |   0.4773 |  3.841500e+01 |   +8.69% |  1.15e-06 |      
+      240 |   0.4165 |  4.104400e+01 |   +6.84% |  1.88e-06 |      
+      250 |   0.3587 |  4.356300e+01 |   +6.14% |  3.06e-06 |      
+      260 |   0.3095 |  4.571700e+01 |   +4.94% |  4.65e-06 |      
+      270 |   0.2629 |  4.767800e+01 |   +4.29% |  6.84e-06 |      
+      280 |   0.2187 |  4.951100e+01 |   +3.84% |  1.01e-05 |      
+      290 |   0.1757 |  5.148100e+01 |   +3.98% |  1.49e-05 |      
+      300 |   0.1326 |  5.389300e+01 |   +4.69% |  2.19e-05 |      
+      310 |   0.1057 |  5.411800e+01 |   +0.42% |  3.22e-05 |      
+      312 |   0.0982 |  5.461300e+01 |          |  3.62e-05 |      
 ---------------------------------------------------------------
-[INFO GPL-1001] Global placement finished at iteration 308
+[INFO GPL-1001] Global placement finished at iteration 312
 [INFO GPL-1002] Placed Cell Area                6.6401
 [INFO GPL-1003] Available Free Area            13.6760
 [INFO GPL-1004] Minimum Feasible Density        0.4900 (cell_area / free_area)
@@ -174,12 +175,12 @@ Negotiation phase 1 converged at iteration 0.
 [INFO DPL-0500] Runtime: 0.00s
 Placement Analysis
 ---------------------------------
-total displacement         15.9 u
+total displacement         16.9 u
 average displacement        0.2 u
 max displacement            1.3 u
-original HPWL              54.7 u
-legalized HPWL             77.4 u
-delta HPWL                   42 %
+original HPWL              54.8 u
+legalized HPWL             78.3 u
+delta HPWL                   43 %
 
 A7S_STAGE_OK detailed_placement
 A7S_STAGE_BEGIN check_placement_preroute
@@ -195,9 +196,9 @@ Use set_wire_rc to set them.
 A7S_STAGE_REFUSED clock_tree_synthesis :: CTS-0111
 A7S_CLOCK_AS_SIGNAL yes
 A7S_STAGE_BEGIN filler_placement
-[INFO DPL-0001] Placed 162 filler instances.
+[INFO DPL-0001] Placed 157 filler instances.
 A7S_STAGE_OK filler_placement
-A7S_INFO filler_instances 162
+A7S_INFO filler_instances 157
 A7S_STAGE_BEGIN check_placement_postfill
 A7S_STAGE_OK check_placement_postfill
 A7S_STAGE_BEGIN set_routing_layers
@@ -219,7 +220,7 @@ Design:                   counter8_mapped
 Die area:                 ( 0 0 ) ( 4391 4391 )
 Number of track patterns: 32
 Number of DEF vias:       0
-Number of components:     231
+Number of components:     226
 Number of terminals:      11
 Number of snets:          2
 Number of nets:           44
@@ -243,7 +244,7 @@ Number of nets:           44
     default via: VIA9Pad
 [INFO DRT-0162] Library cell analysis.
 [INFO DRT-0163] Instance analysis.
-[INFO DRT-0164] Number of unique instances = 34.
+[INFO DRT-0164] Number of unique instances = 37.
 [INFO DRT-0168] Init region query.
 [INFO DRT-0024]   Complete Active.
 [INFO DRT-0024]   Complete V0.
@@ -268,7 +269,7 @@ Number of nets:           44
 [INFO DRT-0024]   Complete Pad.
 [INFO DRT-0033] Active shape region query size = 0.
 [INFO DRT-0033] V0 shape region query size = 0.
-[INFO DRT-0033] M1 shape region query size = 1094.
+[INFO DRT-0033] M1 shape region query size = 1084.
 [INFO DRT-0033] V1 shape region query size = 0.
 [INFO DRT-0033] M2 shape region query size = 167.
 [INFO DRT-0033] V2 shape region query size = 0.
@@ -288,14 +289,14 @@ Number of nets:           44
 [INFO DRT-0033] V9 shape region query size = 0.
 [INFO DRT-0033] Pad shape region query size = 0.
 [INFO DRT-0165] Start pin access.
-[INFO DRT-0078]   Complete 118 pins.
-[INFO DRT-0081]   Complete 28 unique inst patterns.
-[INFO DRT-0084]   Complete 29 groups.
-#scanned instances     = 231
-#unique  instances     = 28
-#stdCellGenAp          = 460
-#stdCellValidPlanarAp  = 81
-#stdCellValidViaAp     = 445
+[INFO DRT-0078]   Complete 134 pins.
+[INFO DRT-0081]   Complete 31 unique inst patterns.
+[INFO DRT-0084]   Complete 26 groups.
+#scanned instances     = 226
+#unique  instances     = 31
+#stdCellGenAp          = 541
+#stdCellValidPlanarAp  = 86
+#stdCellValidViaAp     = 507
 #stdCellPinNoAp        = 0
 #stdCellPinCnt         = 136
 #instTermValidViaApCnt = 0
@@ -304,9 +305,9 @@ Number of nets:           44
 #macroValidViaAp       = 0
 #macroNoAp             = 0
 [INFO DRT-0166] Complete pin access.
-[INFO DRT-0267] cpu time = 00:00:10, elapsed time = 00:00:10, memory = 187.21 (MB), peak = 187.03 (MB)
+[INFO DRT-0267] cpu time = 00:00:08, elapsed time = 00:00:08, memory = 187.26 (MB), peak = 187.06 (MB)
 
-[INFO DRT-0157] Number of guides:     299
+[INFO DRT-0157] Number of guides:     308
 
 [INFO DRT-0169] Post process guides.
 [INFO DRT-0176] GCELLGRID X 0 DO 7 STEP 570 ;
@@ -356,11 +357,11 @@ Number of nets:           44
 [INFO DRT-0035]   Complete Pad (guide).
 [INFO DRT-0036] Active guide region query size = 0.
 [INFO DRT-0036] V0 guide region query size = 0.
-[INFO DRT-0036] M1 guide region query size = 74.
+[INFO DRT-0036] M1 guide region query size = 80.
 [INFO DRT-0036] V1 guide region query size = 0.
 [INFO DRT-0036] M2 guide region query size = 119.
 [INFO DRT-0036] V2 guide region query size = 0.
-[INFO DRT-0036] M3 guide region query size = 59.
+[INFO DRT-0036] M3 guide region query size = 57.
 [INFO DRT-0036] V3 guide region query size = 0.
 [INFO DRT-0036] M4 guide region query size = 0.
 [INFO DRT-0036] V4 guide region query size = 0.
@@ -376,40 +377,40 @@ Number of nets:           44
 [INFO DRT-0036] V9 guide region query size = 0.
 [INFO DRT-0036] Pad guide region query size = 0.
 [INFO DRT-0179] Init gr pin query.
-[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 187.33 (MB), peak = 187.15 (MB)
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 187.26 (MB), peak = 187.06 (MB)
 [INFO DRT-0245] skipped writing guide updates to database.
 [INFO DRT-0181] Start track assignment.
-[INFO DRT-0184] Done with 133 vertical wires in 1 frboxes and 119 horizontal wires in 1 frboxes.
-[INFO DRT-0186] Done with 23 vertical wires in 1 frboxes and 28 horizontal wires in 1 frboxes.
+[INFO DRT-0184] Done with 137 vertical wires in 1 frboxes and 119 horizontal wires in 1 frboxes.
+[INFO DRT-0186] Done with 22 vertical wires in 1 frboxes and 29 horizontal wires in 1 frboxes.
 [INFO DRT-0182] Complete track assignment.
-[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 187.33 (MB), peak = 187.15 (MB)
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 187.73 (MB), peak = 187.43 (MB)
 [INFO DRT-0187] Start routing data preparation.
-[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 187.33 (MB), peak = 187.15 (MB)
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 187.73 (MB), peak = 187.43 (MB)
 [INFO DRT-0194] Start detail routing.
 [INFO DRT-0195] Start 0th optimization iteration.
     Completing 100% with 0 violations.
-    elapsed time = 00:00:00, memory = 187.50 (MB).
+    elapsed time = 00:00:00, memory = 192.88 (MB).
 [INFO DRT-0199]   Number of violations = 0.
-[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 728.62 (MB), peak = 728.46 (MB)
-Total wire length = 87 um.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 727.57 (MB), peak = 727.24 (MB)
+Total wire length = 83 um.
 Total wire length on LAYER M1 = 0 um.
-Total wire length on LAYER M2 = 38 um.
-Total wire length on LAYER M3 = 47 um.
-Total wire length on LAYER M4 = 1 um.
+Total wire length on LAYER M2 = 32 um.
+Total wire length on LAYER M3 = 45 um.
+Total wire length on LAYER M4 = 5 um.
 Total wire length on LAYER M5 = 0 um.
 Total wire length on LAYER M6 = 0 um.
 Total wire length on LAYER M7 = 0 um.
 Total wire length on LAYER M8 = 0 um.
 Total wire length on LAYER M9 = 0 um.
 Total wire length on LAYER Pad = 0 um.
-Total number of vias = 332.
-Up-via summary (total 332):
+Total number of vias = 341.
+Up-via summary (total 341):
 
 --------------
  Active      0
-     M1     92
-     M2    234
-     M3      6
+     M1     95
+     M2    230
+     M3     16
      M4      0
      M5      0
      M6      0
@@ -417,29 +418,29 @@ Up-via summary (total 332):
      M8      0
      M9      0
 --------------
-       332
+       341
 
 
 [INFO DRT-0198] Complete detail routing.
-Total wire length = 87 um.
+Total wire length = 83 um.
 Total wire length on LAYER M1 = 0 um.
-Total wire length on LAYER M2 = 38 um.
-Total wire length on LAYER M3 = 47 um.
-Total wire length on LAYER M4 = 1 um.
+Total wire length on LAYER M2 = 32 um.
+Total wire length on LAYER M3 = 45 um.
+Total wire length on LAYER M4 = 5 um.
 Total wire length on LAYER M5 = 0 um.
 Total wire length on LAYER M6 = 0 um.
 Total wire length on LAYER M7 = 0 um.
 Total wire length on LAYER M8 = 0 um.
 Total wire length on LAYER M9 = 0 um.
 Total wire length on LAYER Pad = 0 um.
-Total number of vias = 332.
-Up-via summary (total 332):
+Total number of vias = 341.
+Up-via summary (total 341):
 
 --------------
  Active      0
-     M1     92
-     M2    234
-     M3      6
+     M1     95
+     M2    230
+     M3     16
      M4      0
      M5      0
      M6      0
@@ -447,17 +448,17 @@ Up-via summary (total 332):
      M8      0
      M9      0
 --------------
-       332
+       341
 
 
-[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 728.68 (MB), peak = 728.46 (MB)
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 727.61 (MB), peak = 727.24 (MB)
 
 [INFO DRT-0180] Post processing.
-[INFO DRT-0501] Runtime: 10.76s
+[INFO DRT-0501] Runtime: 9.40s
 A7S_STAGE_OK detailed_route
 A7S_RESULT unrouted_nets 0
 A7S_RESULT routing_drc_violations 0
-A7S_RESULT def_written /tmp/tmp.VJHX3Jgxob/counter8_routed.def
+A7S_RESULT def_written /tmp/tmp.rkgu0B5Ql2/counter8_routed.def
 A7S_FLOW_VERDICT routed-clean
 A7S_FLOW_DONE
 == verdict ==
@@ -466,11 +467,12 @@ info:   instances_linked 41
 info:   nets_linked 44
 info:   tap_instances 28
 clock routed as an ordinary signal net: yes
-info:   filler_instances 162
+info:   filler_instances 157
 result: unrouted_nets 0
 result: routing_drc_violations 0
-result: def_written /tmp/tmp.VJHX3Jgxob/counter8_routed.def
+result: def_written /tmp/tmp.rkgu0B5Ql2/counter8_routed.def
 refused: clock_tree_synthesis
   [ERROR CTS-0111] No max capacitance found for cell BUFx1_A7S_75t_R.
 PAR_VERDICT routed-clean
+run_par.sh: PASS (routing complete, zero unrouted nets, zero routing-DRC violations)
 PAR_EXIT 0

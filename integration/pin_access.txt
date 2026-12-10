@@ -4,7 +4,7 @@ yosys:    Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Re
 == inputs (sha256) ==
 asap7_tech.lef [pinned lambdapdk v0.2.17]                      830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2
 tracks.tcl [pinned lambdapdk v0.2.17]                          efa53ebb9b009d917c2b6dd1c8422fc982c39f1473b0a1adc8868f7c9c3115c5
-layout/A7S_75t_R.lef                                           ffafce2ead1d04b713a21f6a9ed46e676b2e355b45000564808b1734b07ca1b4
+layout/A7S_75t_R.lef                                           a2ecfddb17d161880f531471467538c62644f46cbebc6117cbc72c1af82d2148
 layout/A7S_75t_R_structural.lib                                e50e150e548dfc391bc5314e756d14c9a503e658a39f149c206b9fc20596f6e7
 integration/pin_access.v                                       e3c57ad98341ae572400d4c94fe7e4e14563502aa34ab701c074033a6eda63b5
 integration/par_counter8.tcl                                   ff72a2ce9f9fc36e7cd144d3ce82132fb748e1fcd5b8fb7a02f1c273cc2e0399
