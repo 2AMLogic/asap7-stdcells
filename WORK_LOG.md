@@ -7,6 +7,10 @@ triage role. Newest first.
 
 ### 2026-12-10
 
+- **PR #356**: docs(integration): document flowctl_par.txt as archived at 782f1e11
+- **PR #350**: fix(lef): claim a pin's whole own-net M1 as port geometry
+- **Issue #177** (closed): integration/flowctl_par.txt records a par_counter8.tcl sha256 that no file in the tree has
+- **Issue #167** (closed): write_lef: obs_m1 still emits a pin's own-net M1 as obstruction for 20 pins (the M1 half of #122)
 - **PR #354**: test(lef): assign synthetic M2 to the declared port net
 - **PR #349**: test(lef): isolate the neighbour-port access-point control
 - **PR #352**: feat(verification): check LEF M2 port rects against extracted net identity
