@@ -5,6 +5,10 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-13
+
+- **PR #357**: chore(loom): resync installed Loom to v0.20.125
+
 ### 2026-12-10
 
 - **PR #356**: docs(integration): document flowctl_par.txt as archived at 782f1e11
