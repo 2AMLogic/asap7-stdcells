@@ -24,6 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import regression_cases as rc  # noqa: E402
 import regression_summary as rs  # noqa: E402
+import regression_verify as rv  # noqa: E402
 import run_regression as rr  # noqa: E402
 import klt_helper  # noqa: E402  # AC: imports with no klayout installed and no stub
 
@@ -871,12 +872,18 @@ class HashCheckingKlt(FakeKlt):
     for the layout stream, `provenance.reference.content_hash` for a reference
     netlist), so a drift here means the file at the named path no longer matches
     what the envelope recorded -- including when the file only exists because
-    `verify()` regenerated it.
+    `verify()` regenerated it. `extract` and `place` write bytes derived from
+    their inputs, as the real streams are, so a hash a `run()` recorded is one
+    a replay can fail to reproduce.
     """
 
     def __init__(self, **kw):
         super().__init__(**kw)
         self.checked = []
+
+    def extract(self, src, cell, out, inject=None):
+        self.injects.append(inject)
+        Path(out).write_bytes(b"gds:%s:%s:%s" % (cell.encode(), json.dumps(inject).encode(), Path(src).read_bytes()))
 
     def place(self, libs, rows, out, top="CASE_TOP", rail_labels=False):
         # Derived from the sources it abuts and the rows it places them in, as
@@ -904,6 +911,21 @@ class HashCheckingKlt(FakeKlt):
         if r:
             bad += rr.sha256_file(rr.REPO / r["path"]) != env["provenance"]["reference"]["content_hash"].removeprefix("sha256:")
         return 3 if bad else 0
+
+
+class WiringFaultKlt(HashCheckingKlt):
+    """An LVS request against a derived scratch CDL is a control's: it mismatches, with an error-severity category listed.
+
+    `lvs_control_caught` catches a wiring fault on that list and `verdict_lvs`
+    on the status, so every LVS control run against this fake is CAUGHT, as it
+    is against klt, whatever its id.
+    """
+
+    def run(self, cmd, request):
+        env, err = super().run(cmd, request)
+        if cmd == "lvs" and "/.work/" in request["reference"]["netlist"]:
+            env = dict(env, status="mismatch", mismatches=[{"category": "net.mismatch", "severity": "error", "property": None}])
+        return env, err
 
 
 class VerifyTest(RegressionCheckout):
@@ -936,6 +958,8 @@ class VerifyTest(RegressionCheckout):
                  "box_dbu": [0, 0, 1, 1], "expect_rule": "M1.S.2"},
                 {"id": "ctl-abut", "kind": "drc_abutted", "base_cell": "SHIPPEDV", "layer": [1, 0],
                  "box_dbu": [0, 0, 1, 1], "expect_rule": "M1.S.2"},
+                {"id": "ctl-nfin", "kind": "lvs_nfin", "base_cell": "INV", "nfin_delta": 1},
+                {"id": "ctl-fault", "kind": "lvs_fault", "base_cell": "INV", "variant": "netswap"},
             ],
         }
         self.record = rr.HERE / "records" / "r1"
@@ -987,12 +1011,13 @@ class VerifyTest(RegressionCheckout):
             rc = rr.main(["--cells", str(cells), "--verify", str(self.record)], klt=klt)
         return rc, out.getvalue(), err.getvalue()
 
-    def live(self, klt, record_id="live"):
-        """`run()` on SHIPPEDV and its control only: the live placement a record's envelopes hash."""
+    def live(self, klt, record_id="live", only=("SHIPPEDV",)):
+        """`run()` on the cells in `only` and their controls: the live inputs a record's envelopes hash."""
         cells = self.write_cells()
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            rc = rr.main(["--cells", str(cells), "--record-id", record_id, "--only", "SHIPPEDV"], klt=klt)
+            rc = rr.main(["--cells", str(cells), "--record-id", record_id,
+                          *[a for cell in only for a in ("--only", cell)]], klt=klt)
         return rc
 
     def test_passes_when_every_hash_matches_and_regen_is_annotated(self):
@@ -1117,6 +1142,85 @@ class VerifyTest(RegressionCheckout):
         self.assertEqual(out.count("DRIFT"), 2)
         self.assertIn("records/r1/SHIPPEDV/cases/case1-self-row/drc.json", out)
         self.assertIn("records/r1/controls/ctl-abut/drc.json", out)
+
+    def test_run_and_replay_take_each_control_inputs_from_one_builder(self):
+        """`run()` and `derived_plan` take a control's streams and their build operation from `control_inputs`: the run for every kind that derives one, the replay under every file."""
+        self.cfg["controls"].append({"id": "ctl-grid", "kind": "grid_offset", "base_cell": "SHIPPEDV", "layer": [7, 0],
+                                     "dx_nm": 1, "dy_nm": 0, "expect_check": "GATE.X"})
+        klt = WiringFaultKlt(redrawn=(rr.REPO / "layout" / "INV.gds").read_bytes())
+        seen = {}
+        build = rc.control_inputs
+
+        def spy(h, klt_, ctl, *files):
+            seen[ctl["id"]] = (h, files, build(h, klt_, ctl, *files))
+            return seen[ctl["id"]][2]
+
+        with unittest.mock.patch.object(rc, "control_inputs", spy):
+            plan = rr.derived_plan(klt, rr.load_cells(self.write_cells()), rr.pdk_paths(self.cfg, rr.HERE / ".pdk"))
+            replayed = {cid: inputs for cid, (_h, _files, inputs) in seen.items()}
+            seen.clear()
+            self.assertEqual(self.live(klt, only=("INV", "SHIPPEDV")), 0)
+        deriving = [ctl for ctl in rc.expand_controls(self.cfg) if ctl["kind"] != "grid_offset"]
+        self.assertEqual(sorted(seen), sorted(c["id"] for c in deriving))
+        self.assertEqual(sorted(replayed), sorted(c["id"] for c in deriving))
+        self.assertFalse([path for path in plan if "ctl-grid" in path])
+        paths = rr.pdk_paths(self.cfg, rr.HERE / ".pdk")
+        by_name = {c["name"]: c for c in self.cfg["cells"]}
+        for ctl in deriving:
+            h, files, ran = seen[ctl["id"]]
+            self.assertIs(h, rr)
+            self.assertEqual(files, tuple(rr.cell_files(by_name[ctl["base_cell"]], paths)))
+            replay = replayed[ctl["id"]]
+            self.assertEqual(ran.files, replay.files)
+            for path in replay.files:
+                self.assertIs(plan[rr.rel(path)], replay.build)
+
+    def test_every_control_form_replays_from_an_empty_scratch_dir_to_the_run_recorded_hashes(self):
+        """`drc_inject_box`, `drc_abutted`, `lvs_fault` and `lvs_nfin`: from an empty scratch dir `--verify` rebuilds every derived input a `run()` named, to the same bytes; a replay built from a changed recipe drifts instead."""
+        requests = {
+            "ctl-drc": ("verification/.work/INV.ctl-drc.gds",),
+            "ctl-abut": ("verification/.work/SHIPPEDV.ctl-abut.placed.gds",),
+            "ctl-fault": ("layout/INV.gds", "verification/.work/ctl-fault.cdl"),
+            "ctl-nfin": ("verification/.work/INV.ctl-nfin.gds", "verification/.work/ctl-nfin.cdl"),
+        }
+
+        def files_of(request):
+            return [request["file"]] if "file" in request else [request["layout"]["file"], request["reference"]["netlist"]]
+
+        klt = WiringFaultKlt(redrawn=(rr.REPO / "layout" / "INV.gds").read_bytes())
+        self.assertEqual(self.live(klt, only=("INV", "SHIPPEDV")), 0)
+        recorded = {}
+        for cid, files in requests.items():
+            kind = "lvs" if len(files) == 2 else "drc"
+            request = rr.HERE / "records" / "live" / "controls" / cid / f"{kind}.request.json"
+            self.assertEqual(files_of(json.loads(request.read_text())), list(files), cid)
+            recorded.update((path, self.pin(path)) for path in files if rv.is_derived_input(path))
+            self.envelope(f"controls/{cid}/{kind}.json", list(files))
+        shutil.rmtree(rr.HERE / ".work")
+        code, out, _err = self.go(klt)
+        self.assertEqual(code, 0)
+        regen = {p for line in out.splitlines() if "[regen " in line for p in line.split("[regen ", 1)[1].rstrip("]").split(", ")}
+        self.assertEqual(regen, set(recorded))
+        self.assertEqual({path: self.pin(path) for path in recorded}, recorded)
+        next(c for c in self.cfg["controls"] if c["id"] == "ctl-drc")["box_dbu"] = [0, 0, 2, 2]
+        shutil.rmtree(rr.HERE / ".work")
+        code, out, _err = self.go(klt)
+        self.assertEqual(code, 1)
+        self.assertEqual(out.count("DRIFT"), 1)
+        self.assertIn("records/r1/controls/ctl-drc/drc.json", out)
+
+    def test_requesting_either_nfin_input_builds_both_files(self):
+        """The plan aliases a `lvs_nfin` control's stream and its CDL to one operation: asking for either writes both."""
+        klt = HashCheckingKlt()
+        plan = rr.derived_plan(klt, rr.load_cells(self.write_cells()), rr.pdk_paths(self.cfg, rr.HERE / ".pdk"))
+        gds, cdl = "verification/.work/INV.ctl-nfin.gds", "verification/.work/ctl-nfin.cdl"
+        self.assertIs(plan[gds], plan[cdl])
+        (rr.HERE / ".work").mkdir(exist_ok=True)
+        for named in (cdl, gds):
+            plan[named]()
+            self.assertEqual({p for p in (gds, cdl) if (rr.REPO / p).is_file()}, {gds, cdl}, named)
+            for p in (gds, cdl):
+                (rr.REPO / p).unlink()
 
     def test_empty_record_reports_and_exits_zero(self):
         rc, out, _err = self.go(HashCheckingKlt())
@@ -1626,7 +1730,7 @@ class ModuleBoundaryTest(unittest.TestCase):
     HOST_WRAPPERS = (
         "run_drc_case", "run_library_cases", "cell_files", "run_abutment_cases",
         "run_merged", "library_cdl", "write_library_streams", "run_library",
-        "derived_plan", "verify",
+        "control_inputs", "derived_plan", "verify",
     )
 
     def test_pure_helpers_are_not_re_exported_on_run_regression(self):

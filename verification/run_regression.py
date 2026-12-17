@@ -438,6 +438,10 @@ def cell_files(cell, paths):
     return _rc.cell_files(_host(), cell, paths)
 
 
+def control_inputs(klt, ctl, base_gds, base_cdl):
+    return _rc.control_inputs(_host(), klt, ctl, base_gds, base_cdl)
+
+
 def run_abutment_cases(klt, info, work, out, name, libs, neighbour, with_self_row=False):
     return _rc.run_abutment_cases(_host(), klt, info, work, out, name, libs, neighbour, with_self_row)
 
@@ -614,21 +618,17 @@ def run(args, klt=None):
         base_gds, base_cdl = cell_files(base, paths)
         out = record / "controls" / ctl["id"]
         res = {"id": ctl["id"], "kind": ctl["kind"], "base_cell": ctl["base_cell"], "result": "ERROR"}
-        gds = work / f"{ctl['base_cell']}.{ctl['id']}.gds"
         try:
             if ctl["kind"] in ("drc_inject_box", "drc_abutted"):
                 name = ctl["base_cell"]
                 expect_rule = ctl["expect_rule"]
                 gap = _rc.control_known_gap(ctl, info.get("rules"), klt_version)
-                klt.extract(base_gds, name, gds, inject_spec(ctl))
+                drc_gds, _ = control_inputs(klt, ctl, base_gds, base_cdl).build()
                 clean_row = rows_by_name.get(name, {})
                 if ctl["kind"] == "drc_abutted":
-                    drc_gds = gds.with_suffix(".placed.gds")
-                    klt.place({name: gds}, _rc.self_row(name), drc_gds)
                     clean_case = next((c for c in clean_row.get("cases", []) if c["id"] == "case1-self-row"), {})
                     fires_on_clean_cell = clean_case.get("result") != "PASS"
                 else:
-                    drc_gds = gds
                     clean = clean_row.get("drc_envelope") or {}
                     fires_on_clean_cell = expect_rule in clean.get("rule_counts", {})
 
@@ -650,16 +650,13 @@ def run(args, klt=None):
                 res["expect_check"] = ctl["expect_check"]
                 res["result"] = "CAUGHT" if ctl["expect_check"] in chk["failed"] else "MISSED"
             elif ctl["kind"] == "lvs_fault":
-                cdl = work / f"{ctl['id']}.cdl"
-                cdl.write_text(fault_cdl(base_cdl, ctl["base_cell"], ctl["variant"]))
-                env, err = run_one(klt, "lvs", lvs_request(base_gds, cdl, ctl["base_cell"], cfg["lvs_options"]), out, "lvs")
+                layout, cdl = control_inputs(klt, ctl, base_gds, base_cdl).build()
+                env, err = run_one(klt, "lvs", lvs_request(layout, cdl, ctl["base_cell"], cfg["lvs_options"]), out, "lvs")
                 caught, res["observed"] = lvs_control_caught(env, ctl["variant"])
                 res["variant"] = ctl["variant"]
                 res["result"] = "CAUGHT" if caught else "MISSED"
             else:
-                klt.extract(base_gds, ctl["base_cell"], gds)
-                cdl = work / f"{ctl['id']}.cdl"
-                cdl.write_text(wrong_nfin_cdl(base_cdl, ctl["base_cell"], ctl["nfin_delta"]))
+                gds, cdl = control_inputs(klt, ctl, base_gds, base_cdl).build()
                 env, err = run_one(klt, "lvs", lvs_request(gds, cdl, ctl["base_cell"], cfg["lvs_options"]), out, "lvs")
                 res["observed"] = {"status": (env or {}).get("status"), "category_counts": (env or {}).get("category_counts")}
                 res["result"] = "CAUGHT" if verdict_lvs(env) == "FAIL" else "MISSED"

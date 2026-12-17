@@ -1,6 +1,6 @@
-"""Abutment, merged-row and library-stream case builders and runners for run_regression.py.
+"""Abutment, merged-row, library-stream and negative-control input builders and the case runners for run_regression.py.
 
-The builders are pure. The runners take `h`, the run_regression module, first
+The case builders are pure. The rest take `h`, the run_regression module, first
 and read HERE, REPO, SetupError, run_one and the klt request/verdict helpers off
 it at call time, so a caller (or a test) that rebinds `run_regression.HERE` or
 `.REPO` is honoured. Nothing here imports run_regression: it would be a second
@@ -158,6 +158,63 @@ def cell_files(h, cell, paths):
     if cell["source"] == "drawn":
         return h.REPO / cell["gds"], (h.REPO / cell["cdl"] if cell["cdl"] else None)
     return paths[cell["gds"]], (paths[cell["cdl"]] if cell["cdl"] else None)
+
+
+class ControlInputs:
+    """The scratch streams one negative control derives, and the operation that writes them.
+
+    `files` lists every stream the control writes. `build()` rewrites them all
+    and returns `(layout, reference)`: the layout stream the control's own
+    request names, and its reference netlist, `None` where it has none.
+    """
+
+    def __init__(self, files, build):
+        self.files = files
+        self.build = build
+
+
+def control_inputs(h, klt, ctl, base_gds, base_cdl):
+    """The `ControlInputs` of one negative control from its base cell's (gds, cdl) files.
+
+    The one definition of those paths and of their build order for both entry
+    points: `run()` calls `build()` for the streams its request names, and
+    `derived_plan` indexes the same operation under every file, so a replayed
+    stream is byte-for-byte the stream that produced the record. Nothing is
+    read or written before `build()` runs, which keeps a replay lazy. An
+    injected DRC control is one extraction carrying its box, placed in
+    `self_row` only when it is abutted. An LVS control derives a CDL beside
+    the base cell's own stream (`lvs_fault`) or beside an extracted copy (any
+    other kind). A `grid_offset` control derives no stream and never comes
+    here.
+    """
+    work, cell, cid, kind = h.HERE / ".work", ctl["base_cell"], ctl["id"], ctl["kind"]
+    if kind in ("drc_inject_box", "drc_abutted"):
+        gds, placed = work / f"{cell}.{cid}.gds", work / f"{cell}.{cid}.placed.gds"
+
+        def build():
+            klt.extract(base_gds, cell, gds, h.inject_spec(ctl))
+            if kind == "drc_abutted":
+                klt.place({cell: gds}, self_row(cell), placed)
+                return placed, None
+            return gds, None
+
+        return ControlInputs((gds, placed) if kind == "drc_abutted" else (gds,), build)
+    if kind == "lvs_fault":
+        cdl = work / f"{cid}.cdl"
+
+        def build():
+            cdl.write_text(h.fault_cdl(base_cdl, cell, ctl["variant"]))
+            return base_gds, cdl
+
+        return ControlInputs((cdl,), build)
+    gds, cdl = work / f"{cell}.{cid}.gds", work / f"{cid}.cdl"
+
+    def build():
+        klt.extract(base_gds, cell, gds)
+        cdl.write_text(h.wrong_nfin_cdl(base_cdl, cell, ctl["nfin_delta"]))
+        return gds, cdl
+
+    return ControlInputs((gds, cdl), build)
 
 
 def run_abutment_cases(h, klt, info, work, out, name, libs, neighbour, with_self_row=False):
