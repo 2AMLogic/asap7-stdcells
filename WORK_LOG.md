@@ -5,6 +5,17 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-17
+
+- **Issue #364** (closed): Share negative-control input construction between regression and replay
+- **PR #365**: refactor: build negative-control inputs from one shared builder
+- **PR #363**: Bump Repo Skills 0.26.1 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #362**: chore(loom): resync installed Loom to v0.20.144
+- **PR #359**: chore(loom): resync installed Loom to v0.20.136
+
 ### 2026-12-13
 
 - **PR #357**: chore(loom): resync installed Loom to v0.20.125
