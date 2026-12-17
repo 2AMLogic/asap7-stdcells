@@ -93,35 +93,12 @@ def derived_plan(h, klt, cfg, paths):
         for member in (f"verification/library/{_rc.LIBRARY_TOP}.gds", f"verification/library/{_rc.LIBRARY_TOP}.cdl"):
             plan[member] = (lambda: h.write_library_streams(klt, cfg))
     for ctl in _rc.expand_controls(cfg):
+        if ctl["kind"] == "grid_offset":
+            continue  # writes checks.json only: no drc/lvs envelope names a stream of it
         base = by_name[ctl["base_cell"]]
-        base_gds, base_cdl = h.cell_files(base, paths)
-        kind, cid, cell = ctl["kind"], ctl["id"], ctl["base_cell"]
-        if kind == "drc_inject_box":
-            out = f"{work}/{cell}.{cid}.gds"
-            plan[out] = (lambda out=out, base_gds=base_gds, cell=cell, ctl=ctl:
-                         klt.extract(base_gds, cell, h.REPO / out, h.inject_spec(ctl)))
-        elif kind == "drc_abutted":
-            out, placed = f"{work}/{cell}.{cid}.gds", f"{work}/{cell}.{cid}.placed.gds"
-
-            def build_abutted(out=out, placed=placed, base_gds=base_gds, cell=cell, ctl=ctl):
-                klt.extract(base_gds, cell, h.REPO / out, h.inject_spec(ctl))
-                klt.place({cell: h.REPO / out}, _rc.self_row(cell), h.REPO / placed)
-
-            plan[placed] = plan[out] = build_abutted
-        elif kind == "grid_offset":
-            pass  # writes checks.json only: no drc/lvs envelope names a stream of it
-        elif kind == "lvs_fault":
-            out = f"{work}/{cid}.cdl"
-            plan[out] = (lambda out=out, base_cdl=base_cdl, cell=cell, ctl=ctl:
-                         (h.REPO / out).write_text(h.fault_cdl(base_cdl, cell, ctl["variant"])))
-        else:  # lvs_nfin and any other extract + wrong-nfin CDL control (run()'s else branch)
-            out, cdl = f"{work}/{cell}.{cid}.gds", f"{work}/{cid}.cdl"
-
-            def build_nfin(out=out, cdl=cdl, base_gds=base_gds, base_cdl=base_cdl, cell=cell, ctl=ctl):
-                klt.extract(base_gds, cell, h.REPO / out)
-                (h.REPO / cdl).write_text(h.wrong_nfin_cdl(base_cdl, cell, ctl["nfin_delta"]))
-
-            plan[out] = plan[cdl] = build_nfin
+        inputs = _rc.control_inputs(h, klt, ctl, *h.cell_files(base, paths))
+        for path in inputs.files:
+            plan[h.rel(path)] = inputs.build
     return plan
 
 
