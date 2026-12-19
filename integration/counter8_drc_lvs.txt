@@ -1,6 +1,6 @@
 == tools ==
 klt:          0.10.0 (CI pin 0.10.0)
-klt python:   Python 3.14.10
+klt python:   Python 3.12.3
 == inputs (sha256) ==
 lambdapdk/asap7/base/apr/asap7_tech.lef [pinned lambdapdk v0.2.17] 830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2
 lambdapdk/asap7/base/apr/asap7.layermap [pinned lambdapdk v0.2.17] 2ce51d6dae7ed4f7ca3298d7a99a4b0d3d2b956b24cc4e092db8c29dd204a647
@@ -29,14 +29,14 @@ layout/TIEHIx1_A7S_75t_R.gds                                   90b631717968a96fa
 layout/TIELOx1_A7S_75t_R.gds                                   8aea407bb2ba6591f9edc3f62966646c50f97fdaaa287e16584329f62481c60b
 layout/XNOR2x1_A7S_75t_R.gds                                   291b6a49e9fab3bfae799bb056ecb71ca6c2c0adc28de449db6f18e130ed8976
 layout/XOR2x1_A7S_75t_R.gds                                    2f993a86c7fc67ed58be9324a128a1d22e10f96a668542f24fcf3e7560da8491
-integration/streamout.py                                       0348c0c159ca99187f64acec5f85073f2981d93ebaad3c2a7bf953c2985e8a0f
-integration/run_drc_lvs.py                                     748a755f911975ac21a1dbbff6f1f90cf02105dee0e9055898fc3b7793ecffbb
+integration/streamout.py                                       050623923f20a056f3dde933a43c2013913e48eeb6f302503aeaeeb9ece5b88b
+integration/run_drc_lvs.py                                     b2aa86121bd455f7f0b5579202cd50adb8fdccbd3fdb5e103b2cbf21e6d7ac95
 == stream-out ==
 design:   counter8_mapped
-gds:      integration/.work/counter8_routed.gds sha256 f6f35d476a1fd6171f54ffbdb6bacc84c42a1e40a50e242304dbfe49ff02ddbb
+gds:      integration/.work/counter8_routed.gds sha256 c0bb7b6a27d9f66c6ebc70c2690c65c57bf3b6c11bf6fae85cb73cc6606e003b
 instances 226 on 10 masters; two builds byte-identical
 read-back: DBU pass, TOP pass, INSTANCES pass, SHAPES pass, EXACT pass, LABELS pass, MASTERS pass
-klayout LEF/DEF reader: instances equal; routing XOR M1 30 piece(s), 0 unexplained, M2 11 piece(s), 0 unexplained, M3 0 piece(s), 0 unexplained, M4 0 piece(s), 0 unexplained, V1 0 piece(s), 0 unexplained, V2 0 piece(s), 0 unexplained, V3 0 piece(s), 0 unexplained
+klayout LEF/DEF reader: instances equal; routing XOR M1 0 piece(s), 0 unexplained, M2 11 piece(s), 0 unexplained, M3 0 piece(s), 0 unexplained, M4 0 piece(s), 0 unexplained, V1 0 piece(s), 0 unexplained, V2 0 piece(s), 0 unexplained, V3 0 piece(s), 0 unexplained
 routing layers drawn: 19/0 20/0 21/0 25/0 30/0 35/0 40/0 235/5
 == references ==
 integration/.work/counter8_routed.cdl        sha256 06fca0d049302f6b007626cc05fec750912cc67e73912f1135e8354bdc4d6854
@@ -62,7 +62,7 @@ nets      layout 146, reference 146, matched 146
 pins      layout 12, reference 11, matched 12
 errors by category: {}
 == record ==
-directory: integration/records/20261219T230426Z-klt0.10.0
+directory: integration/records/20261219T233931Z-klt0.10.0
 drc --check counter8_routed.drc                  exit 0
 lvs --check counter8_routed.lvs                  exit 0
 lvs --check counter8_routed.lvs-railvdd          exit 0

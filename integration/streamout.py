@@ -19,8 +19,7 @@ driver calls directly.
 What `gds` draws, and nothing else: every COMPONENT as an instance of its
 committed GDS master at its DEF location and orientation; every NETS and
 SPECIALNETS wire as the rectangle the DEF defines (default width from the tech
-LEF, each end extended by half the width unless the point carries its own
-extension); every via as the rectangles of its tech LEF or DEF VIAS definition;
+LEF, default end extension of half the width for NETS and zero for SPECIALNETS); every via as the rectangles of its tech LEF or DEF VIAS definition;
 every RECT patch; every top-level PIN port rectangle, as net metal, with the
 pin's name as text on the layer map's NAME <layer>/PIN layer; and DIEAREA on the
 layer map's DIEAREA row. Each shape reaches GDS through the layer map: a wire or
@@ -45,6 +44,7 @@ import re
 import sys
 
 DBU_UM = 0.00025
+PHYSICAL_ONLY_MASTERS = {"FILLER1_A7S_75t_R", "FILLER2_A7S_75t_R", "FILLER4_A7S_75t_R", "TAP_A7S_75t_R"}
 BOUNDARY_LAYER = (100, 0)
 ORIENTS = ("N", "W", "S", "E", "FN", "FW", "FS", "FE")
 BLOCK_SECTIONS = ("COMPONENTS", "PINS", "SPECIALNETS", "NETS", "VIAS")
@@ -500,7 +500,8 @@ def wire_rects(wire, scale, lef, vias, net_purpose, out):
         width = lef["layers"][layer]["width"]
     else:
         width = wire["width"] * scale
-    half = width // 2
+    # OpenROAD writes the bounds of its special-wire boxes as the DEF endpoints.
+    default_extension = 0 if net_purpose == "SPNET" else width // 2
     purpose = layer_purpose(lef, layer, net_purpose)
     current = None
     for item in wire["items"]:
@@ -510,7 +511,7 @@ def wire_rects(wire, scale, lef, vias, net_purpose, out):
             y = current[1] if y is None else y * scale
             if current is None and (x is None or y is None):
                 raise StreamoutError("wire on %s starts with a '*' point" % layer)
-            point = (x, y, half if ext is None else ext * scale)
+            point = (x, y, default_extension if ext is None else ext * scale)
             if current is not None and current[:2] != point[:2]:
                 out.append(("wire", layer, purpose) + segment_rect(current, point, width))
             current = point
@@ -623,10 +624,14 @@ def rail_supplies(data, lef, scale, sizes, pins=("VDD",)):
             continue
         rects = []
         for wire in net["wires"]:
+            if wire["shape"] != "FOLLOWPIN" or any(item[0] != "point" for item in wire["items"]):
+                raise StreamoutError("special net %s has routing beyond followpin rails" % net["name"])
             wire_rects(wire, scale, lef, {}, "SPNET", rects)
         for _, layer, _, x1, y1, x2, y2 in rects:
             if layer != "M1":
                 raise StreamoutError("special net %s is drawn on %s, not M1" % (net["name"], layer))
+            if x2 - x1 <= y2 - y1:
+                raise StreamoutError("special net %s has a non-horizontal rail" % net["name"])
             rails.append((net["name"], x1, y1, x2, y2, "%s_rail_%d" % (net["name"], (y1 + y2) // (2 * scale))))
     out = {}
     for comp in data["components"]:
@@ -647,8 +652,7 @@ def rail_supplies(data, lef, scale, sizes, pins=("VDD",)):
 
 def compose_reference(data, cdl_text, supplies=None):
     """The post-route SPICE reference: a top subckt that instantiates, in CDL pin order, every
-    component of the DEF having a subckt in the CDL, on the nets the DEF connects it to, followed
-    by the bodies of those subckts.
+    functional component on its DEF nets, followed by the bodies of those subckts.
 
     `supplies` (rail_supplies) sends each named instance's supply pins to the rail island
     they touch instead of to the netlist's single supply net.
@@ -668,7 +672,9 @@ def compose_reference(data, cdl_text, supplies=None):
     for comp in data["components"]:
         subckt = subckts.get(comp["master"])
         if subckt is None:
-            continue
+            if comp["master"] in PHYSICAL_ONLY_MASTERS:
+                continue
+            raise StreamoutError("%s: no CDL subcircuit for master %s" % (comp["name"], comp["master"]))
         nets = []
         for pin in subckt["pins"]:
             if pin in (supplies or {}).get(comp["name"], {}):
@@ -880,10 +886,8 @@ def oracle_gds(spec, gds, dbu=DBU_UM):
 
     The reader draws the DEF at its own dbu; its routing is scaled to the stream's and
     XOR-ed with the stream's top-level metal per DEF layer, and its instance transforms
-    are compared with the stream's. Two differences are the reader's conventions rather
-    than disagreements about the DEF, and only these are tolerated: the half-width
-    end-caps of SPECIALNETS wires, which the reader does not extend, and the top-level
-    pin rectangles, which it draws on a separate pin layer. Anything else is unexplained.
+    are compared with the stream's. The reader draws top-level pin rectangles on a separate pin layer.
+    Every difference outside those rectangles is unexplained.
     """
     import klayout.db as db
     data, lef, layermap, scale = load_spec(spec)
@@ -929,8 +933,9 @@ def oracle_gds(spec, gds, dbu=DBU_UM):
     for tag, layer, purpose, x1, y1, x2, y2 in shapes:
         if tag == "diearea":
             continue
-        entry = by_layer.setdefault(layer, {"gds": gds_layer(layermap, layer, purpose), "shapes": []})
-        entry["shapes"].append((tag, purpose, x1, y1, x2, y2))
+        entry = by_layer.setdefault(layer, {"gds": gds_layer(layermap, layer, purpose), "pins": []})
+        if tag == "pin":
+            entry["pins"].append((x1, y1, x2, y2))
     layers, unexplained = {}, 0
     for layer, entry in sorted(by_layer.items()):
         if layer not in names:
@@ -942,24 +947,14 @@ def oracle_gds(spec, gds, dbu=DBU_UM):
                 theirs.insert(db.Region(inst.cell.shapes(index)).transformed(inst.trans))
         ours_index = layout.find_layer(*entry["gds"])
         ours = db.Region() if ours_index is None else db.Region(top.shapes(ours_index))
-        caps, pins = db.Region(), db.Region()
-        for tag, purpose, x1, y1, x2, y2 in entry["shapes"]:
-            if tag == "pin":
-                pins.insert(db.Box(x1, y1, x2, y2))
-            elif tag == "wire" and purpose == "SPNET" and x2 - x1 < y2 - y1:
-                half = (x2 - x1) // 2
-                caps.insert(db.Box(x1, y1, x2, y1 + half))
-                caps.insert(db.Box(x1, y2 - half, x2, y2))
-            elif tag == "wire" and purpose == "SPNET":
-                half = (y2 - y1) // 2
-                caps.insert(db.Box(x1, y1, x1 + half, y2))
-                caps.insert(db.Box(x2 - half, y1, x2, y2))
+        pins = db.Region()
+        for box in entry["pins"]:
+            pins.insert(db.Box(*box))
         difference = ours.merged().xor(theirs.merged().transformed(to_stream))
-        tolerated = caps.merged() + pins.merged()
-        left = difference - tolerated
+        left = difference - pins
         unexplained += left.count()
         layers[layer] = {"xor_pieces": difference.count(), "xor_area": difference.area(),
-                         "rail_end_caps_and_pins_area": (difference & tolerated).area(),
+                         "pin_area_in_xor": (difference & pins).area(),
                          "unexplained_pieces": left.count(), "unexplained_area": left.area()}
     return {"ok": unexplained == 0 and reader_instances == stream_instances,
             "instances": {"reader": sum(reader_instances.values()), "stream": sum(stream_instances.values()),

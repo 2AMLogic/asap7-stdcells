@@ -50,6 +50,7 @@ import json
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -227,8 +228,7 @@ def _copy_and_via_guards(klt, inputs, scratch, base, def_text):
     return rows
 
 
-def _run(klt, inputs, record, scratch):
-    base = driver.block(klt, inputs, scratch / "baseline")
+def _run(klt, inputs, record, scratch, base):
     base_gds = base["stream"]["sha256"]
     data, lef, _, scale = streamout.load_spec(inputs.spec())
     def_text = inputs.def_path.read_text(encoding="utf-8")
@@ -276,16 +276,17 @@ def _run(klt, inputs, record, scratch):
             "diagnosis": diagnosis}
 
 
-def run(klt, inputs, record):
-    """{"controls": [row], "guards": [row]}: two controls and three guards, each on a scratch copy.
-
-    The copies and what the engine draws from them live under integration/.work/negctl/,
-    cleared first: inside the checkout, so a recorded envelope names them repo-relative.
-    """
-    scratch = driver.REPO / driver.WORK / "negctl"
-    shutil.rmtree(scratch, ignore_errors=True)
-    scratch.mkdir(parents=True)
-    return _run(klt, inputs, record, scratch)
+def check_record(record, identity):
+    """Require the selected baseline's full input, tool and output inventories."""
+    try:
+        manifest = json.loads((record / "signoff.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise driver.SetupError("cannot read signoff.json in %s: %s" % (record, exc)) from exc
+    if not isinstance(manifest, dict) or manifest.get("kind") != "counter8-routed-drc-lvs":
+        raise driver.SetupError("%s does not contain a routed counter8 baseline" % record)
+    for field, expected in identity.items():
+        if manifest.get(field) != expected:
+            raise driver.SetupError("selected signoff.json %s differ from the regenerated baseline" % field)
 
 
 def main(argv=None):
@@ -325,16 +326,26 @@ def control(tech_lef, layermap, record):
     if klt.version != pin:
         raise driver.SetupError("klt %s is not the CI pin %s" % (klt.version, pin))
     inputs = driver.Inputs(tech_lef, layermap).require()
-    target = None
-    if record is not None:
-        if not (record.resolve() / "signoff.json").is_file():
-            raise driver.SetupError("%s is not a run_drc_lvs.py record directory" % record)
-        target = record.resolve() / CONTROLS
-        if target.exists():
-            raise driver.SetupError("%s already exists; records are append-only" % target)
+    target = record.resolve() / CONTROLS if record is not None else None
+    if target is not None and target.exists():
+        raise driver.SetupError("%s already exists; records are append-only" % target)
     print("== controls (scratch copies of %s, sha256 %s) ==" % (driver.DEF, driver.sha256_file(inputs.def_path)))
+    with tempfile.TemporaryDirectory(prefix="a7s-baseline-") as directory:
+        base = driver.block(klt, inputs, Path(directory))
+        if target is not None:
+            check_record(record, driver.baseline_identity(inputs.hashes(), base))
+    if base["lvs_railvdd"] is None:
+        raise driver.SetupError("the split-rail control reference is unavailable: %s" % base["rail_diagnostic_error"])
+    scratch = driver.REPO / driver.WORK / "negctl"
+    if target is not None:
+        try:
+            target.mkdir()
+        except FileExistsError as exc:
+            raise driver.SetupError("%s already exists; records are append-only" % target) from exc
     try:
-        result = run(klt, inputs, target)
+        shutil.rmtree(scratch, ignore_errors=True)
+        scratch.mkdir(parents=True)
+        result = _run(klt, inputs, target, scratch, base)
         rechecks, lint = _recheck(klt, target)
         if rechecks and (any(rechecks.values()) or lint.returncode != 0):
             raise driver.SetupError("a control envelope does not re-verify or lint clean; it is not a result")

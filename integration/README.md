@@ -91,7 +91,9 @@ python3 integration/negctl_drc_lvs.py --record integration/records/<id> <same te
 ```
 
 It needs no OpenROAD and no tracks file; `verification/bringup/reproduce.sh`
-fetches the archive the tech LEF and `asap7.layermap` come from.
+fetches the archive the tech LEF and `asap7.layermap` come from. Both commands
+verify each file against its lambdapdk v0.2.17 digest before streaming. If klt
+uses a shell launcher, set `KLT_PYTHON` to the Python executable in its environment.
 
 Tools: OpenROAD 26Q3-1510-g6cb3f2b704, Yosys 0.67+post (git b8e7da6f),
 klt 0.9.2.dev1022+g2a9c52b27ce7. Recorded 2026-11-14; `negctl_par.txt`
@@ -159,9 +161,10 @@ line, and `negctl_par.sh` asserts that on every control's captured output.
 ## DRC and LVS on the routed block (2026-12-19, items 3 and 4)
 
 `run_drc_lvs.py` merges `counter8_routed.def` into GDS and grades it with the
-pinned klt. The record is `records/20261219T230426Z-klt0.10.0`; its `findings.md`
+pinned klt. The record is `records/20261219T233931Z-klt0.10.0`; its `findings.md`
 carries the reading of every finding, and #368 tracks what the findings ask of the
-flow. Every figure below is a tool result against the predictive ASAP7 model.
+flow. This run supersedes `20261219T230426Z-klt0.10.0`, whose stream
+extended each power rail by 9 nm at both ends. Every figure below is a tool result against the predictive ASAP7 model.
 
 | Check | Result |
 |---|---|
@@ -179,8 +182,10 @@ runs; nothing went to a batch fleet.
 `streamout.py` draws exactly what the DEF says and nothing else. Every
 `COMPONENT` becomes an instance of its committed `layout/*.gds` master at its DEF
 location and orientation. Every wire becomes the rectangle the DEF defines: width
-from the wire statement or the tech LEF, each end extended by half the width unless
-the point carries its own extension, `*` taken from the other end. Every via is the
+from the wire statement or the tech LEF, with any explicit point extension in DEF
+units. The default extension is half the width on signal wires and zero on special
+wires. All 15 M1 power rails span x = 270 to 4104 nm. A `*` repeats the previous
+coordinate. Every via is the
 rectangles of its tech LEF definition (`VIA12`, `VIA23`, `VIA34` here) or its DEF
 `VIAS` entry, every `RECT` patch is placed from its point. The top-level pins go
 down as net metal with the pin's name as text; `DIEAREA` goes down on the layer
@@ -195,26 +200,27 @@ regenerated on every run, and the driver proves three things about it before any
 check runs:
 
 - **byte-identical**: two independent builds of the same inputs hash the same
-  (`f6f35d47…`, timestamps suppressed);
+  (`c0bb7b6a…`, timestamps suppressed);
 - **reads back to the DEF**: instances, every rectangle, the labels and the masters'
   own geometry are re-read from the written stream and held to what the DEF says,
   computed with plain arithmetic rather than the transform table the build used;
 - **agrees with a second DEF interpreter**: klayout.db's own LEF/DEF reader draws
   the same DEF into the same masters, and the two are XOR-ed per layer. All 226
-  instance transforms are equal and M3, M4, V1, V2 and V3 differ by nothing. M1
-  differs by the 15 rails' half-width end-caps, which the reader does not extend,
-  and M2 by the 11 pin rectangles, which it keeps on a pin layer: nothing is left
-  unexplained.
+  instance transforms agree. The XOR is empty on M1, M3, M4 and all three via
+  layers. The 11 M2 differences are the top-level pins that KLayout draws on a
+  separate pin layer.
 
 ### The two references
 
 The post-route reference is composed from the DEF itself: the `NETS` connectivity
 gives each instance's pins their nets, and `verification/library/A7S_75t_R_LIBRARY.cdl`
 gives the subckts, in CDL pin order. 41 instances; `FILLER*` and `TAP` have no
-devices and are not instantiated. The second reference is the same netlist with each
+devices and are not instantiated. Every functional master requires a CDL subcircuit. The second reference is the same netlist with each
 instance's VDD pin on the rail island it physically touches. It exists because the
 routed block does not have one VDD net (below); it is a diagnostic, not the item-4
-reference, and the driver records both.
+reference, and the driver records both. If the supply routing exceeds the
+horizontal M1 rail model, the driver records the reason the diagnostic is
+unavailable and still runs DRC and post-route LVS.
 
 ### Finding 1: one router via landing the DRM forbids (item 3)
 
@@ -260,6 +266,10 @@ HELD, each on a scratch copy of the DEF under `integration/.work/negctl/`.
   nothing; an unmodified copy reports nothing new; a DEF naming an undefined via is
   refused by the stream-out, and a setup error is not a control.
 
+Before writing controls, `--record` reproduces the baseline and compares all
+input digests, tool versions, and GDS and CDL digests with the selected
+`signoff.json`. A difference produces a setup failure and leaves the record intact.
+
 The controls' verdicts are decided by `drc_control` and `lvs_control`, two plain
 functions under unit test in `verification/test_counter8_streamout.py`.
 
@@ -294,7 +304,8 @@ what they say about supply connectivity and nothing more. The merged GDS, the
 references and the control copies are derived artifacts, regenerated byte for byte
 by the driver and the controls and never committed; `integration/records/` is the
 committed evidence, append-only, and `klt drc --check` / `klt lvs --check` re-verify
-every envelope in it once the driver has run.
+the current record after the driver and controls regenerate the artifacts. To
+reproduce the superseded record, use commit `90d5dfde`.
 
 ## The 2026-11-14 refusal recorded by #109 (superseded by the result above)
 

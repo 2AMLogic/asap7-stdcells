@@ -64,6 +64,9 @@ WORKFLOW = ".github/workflows/signoff.yml"
 RESULT = "STREAMOUT_RESULT "
 LVS_OPTIONS = {"finfet_bulk": {"nmos": "VSS", "pmos": "VDD"}, "flatten_layout": True, "flatten_reference": True}
 RAIL_PINS = ("VDD",)
+# Extracted from the lambdapdk v0.2.17 archive pinned in spec/bringup.md.
+TECH_LEF_SHA256 = "830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2"
+LAYERMAP_SHA256 = "2ce51d6dae7ed4f7ca3298d7a99a4b0d3d2b956b24cc4e092db8c29dd204a647"
 
 
 class SetupError(Exception):
@@ -122,7 +125,15 @@ class Klt:
         if self.python is None:
             raise SetupError("cannot resolve klt's interpreter; set KLT_PYTHON")
         version = subprocess.run([self.exe, "--version"], capture_output=True, text=True)
-        self.version = version.stdout.strip().split()[-1] if version.returncode == 0 else "unknown"
+        self.version = version.stdout.split()[-1] if version.returncode == 0 and version.stdout.split() else "unknown"
+        try:
+            probe = subprocess.run([self.python, "-I", "-c", "import platform; print(platform.python_version())"],
+                                   capture_output=True, text=True)
+        except OSError as exc:
+            raise SetupError("cannot run klt's interpreter; set KLT_PYTHON to its Python executable") from exc
+        self.python_version = probe.stdout.strip()
+        if probe.returncode or not re.fullmatch(r"\d+\.\d+\.\d+\S*", self.python_version):
+            raise SetupError("cannot identify klt's interpreter; set KLT_PYTHON to its Python executable")
 
     def helper(self, *args, stdin=None):
         """verification/klt_helper.py under klt's interpreter, as run_regression.py calls it."""
@@ -173,19 +184,26 @@ class Inputs:
         for path in (self.tech_lef, self.layermap, self.def_path, self.cdl, self.lib_lef):
             if not path.is_file():
                 raise SetupError("cannot read %s" % path)
+        for path, expected in ((self.tech_lef, TECH_LEF_SHA256), (self.layermap, LAYERMAP_SHA256)):
+            actual = sha256_file(path)
+            if actual != expected:
+                raise SetupError("%s has sha256 %s; lambdapdk v0.2.17 requires %s" % (path, actual, expected))
         if not self.cells:
             raise SetupError("no layout/*.gds masters")
         return self
 
     def table(self):
         """[(label, path, note)] for the transcript, in a stable order."""
-        rows = [("lambdapdk/asap7/base/apr/" + self.tech_lef.name, self.tech_lef, "pinned lambdapdk v0.2.17"),
-                ("lambdapdk/asap7/base/apr/" + self.layermap.name, self.layermap, "pinned lambdapdk v0.2.17"),
+        rows = [("lambdapdk/asap7/base/apr/asap7_tech.lef", self.tech_lef, "pinned lambdapdk v0.2.17"),
+                ("lambdapdk/asap7/base/apr/asap7.layermap", self.layermap, "pinned lambdapdk v0.2.17"),
                 (DEF, self.def_path, None), (CDL, self.cdl, None), (LIB_LEF, self.lib_lef, None)]
         rows += [(rel(p), p, None) for p in self.cells.values()]
         rows += [("integration/streamout.py", HERE / "streamout.py", None),
                  ("integration/run_drc_lvs.py", HERE / "run_drc_lvs.py", None)]
         return rows
+
+    def hashes(self):
+        return {label: sha256_file(path) for label, path, _ in self.table()}
 
     def spec(self, def_path=None):
         return {"def": str(def_path or self.def_path), "tech_lef": str(self.tech_lef), "layermap": str(self.layermap),
@@ -239,15 +257,25 @@ def references(inputs, stream, work, def_path=None):
     """The post-route reference, and one whose VDD goes to the rail island each instance touches."""
     data, lef, _, scale = streamout.load_spec(inputs.spec(def_path))
     cdl_text = inputs.cdl.read_text(encoding="utf-8")
-    supplies = streamout.rail_supplies(data, lef, scale, stream["summary"]["sizes"], RAIL_PINS + ("VSS",))
-    islands = {pin: sorted({row[pin] for row in supplies.values()}) for pin in RAIL_PINS + ("VSS",)}
-    posts = {}
-    for name, split in ((STEM + ".cdl", ()), (STEM + ".railvdd.cdl", RAIL_PINS)):
-        text = streamout.compose_reference(data, cdl_text, {k: {p: v[p] for p in split} for k, v in supplies.items()} if split else None)
+
+    def write_reference(name, supplies=None):
+        try:
+            text = streamout.compose_reference(data, cdl_text, supplies)
+        except streamout.StreamoutError as exc:
+            raise SetupError(str(exc)) from exc
         path = work / name
         path.write_text(text, encoding="utf-8")
-        posts[name] = (path, sha256_text(text))
-    return posts, islands
+        return path, sha256_text(text)
+
+    posts = {STEM + ".cdl": write_reference(STEM + ".cdl")}
+    try:
+        supplies = streamout.rail_supplies(data, lef, scale, stream["summary"]["sizes"], RAIL_PINS + ("VSS",))
+    except streamout.StreamoutError as exc:
+        return posts, {}, str(exc)
+    islands = {pin: sorted({row[pin] for row in supplies.values()}) for pin in RAIL_PINS + ("VSS",)}
+    split = {inst: {pin: row[pin] for pin in RAIL_PINS} for inst, row in supplies.items()}
+    posts[STEM + ".railvdd.cdl"] = write_reference(STEM + ".railvdd.cdl", split)
+    return posts, islands, None
 
 
 def drc_request(info, gds):
@@ -327,13 +355,14 @@ def block(klt, inputs, work, def_path=None, record=None, prefix=""):
     absolute, since nothing of it is recorded.
     """
     stream = stream_out(klt, inputs, work, def_path)
-    posts, islands = references(inputs, stream, work, def_path)
+    posts, islands, rail_error = references(inputs, stream, work, def_path)
     top = stream["summary"]["top"]
     info = klt.info()
     gds = klt_path(stream["gds"])
     runs = [("drc", STEM + ".drc", drc_request(info, stream["gds"])),
-            ("lvs", STEM + ".lvs", lvs_request(stream["gds"], posts[STEM + ".cdl"][0], top)),
-            ("lvs", STEM + ".lvs-railvdd", lvs_request(stream["gds"], posts[STEM + ".railvdd.cdl"][0], top))]
+            ("lvs", STEM + ".lvs", lvs_request(stream["gds"], posts[STEM + ".cdl"][0], top))]
+    if rail_error is None:
+        runs.append(("lvs", STEM + ".lvs-railvdd", lvs_request(stream["gds"], posts[STEM + ".railvdd.cdl"][0], top)))
     results = []
     for command, stem, request in runs:
         if record is None:
@@ -344,7 +373,17 @@ def block(klt, inputs, work, def_path=None, record=None, prefix=""):
         else:
             results.append(run_check(klt, command, prefix + stem, request, record))
     return {"stream": stream, "references": posts, "islands": islands, "top": top, "info": info,
-            "drc": results[0], "lvs": results[1], "lvs_railvdd": results[2], "gds_rel": gds}
+            "drc": results[0], "lvs": results[1], "lvs_railvdd": results[2] if rail_error is None else None,
+            "rail_diagnostic_error": rail_error, "gds_rel": gds}
+
+
+def baseline_identity(inputs_hashes, block_result):
+    """Manifest fields shared by a recorded baseline and a scratch reproduction."""
+    provenance = block_result["drc"]["provenance"]
+    tools = {k: provenance[k] for k in ("klt_version", "klt_git_commit", "klayout_module_version", "klayout_version")}
+    outputs = {f"{WORK}/{name}": digest for name, (_, digest) in block_result["references"].items()}
+    outputs[f"{WORK}/{STEM}.gds"] = block_result["stream"]["sha256"]
+    return {"inputs": inputs_hashes, "tools": tools, "outputs": outputs}
 
 
 def main(argv=None):
@@ -368,14 +407,13 @@ def run(tech_lef, layermap):
     pin = ci_pin()
     print("== tools ==")
     print("klt:          %s (CI pin %s)" % (klt.version, pin))
-    print("klt python:   Python %s" % subprocess.run([klt.python, "--version"], capture_output=True, text=True).stdout.split()[1])
+    print("klt python:   Python %s" % klt.python_version)
     if klt.version != pin:
         raise SetupError("klt %s is not the CI pin %s; put the pinned install first on PATH" % (klt.version, pin))
     inputs = Inputs(tech_lef, layermap).require()
     print("== inputs (sha256) ==")
-    hashes = {}
-    for label, path, note in inputs.table():
-        hashes[label] = sha256_file(path)
+    hashes = inputs.hashes()
+    for label, _, note in inputs.table():
         print("%-62s %s" % (label + (" [%s]" % note if note else ""), hashes[label]))
     record = REPO / "integration" / "records" / record_id(klt.version)
     if record.exists():
@@ -423,8 +461,11 @@ def finish(klt, inputs, record, hashes):
             violation.get("source_cell")))
     print("unmodeled by the deck: %d rule id(s): %s" % (len(drc["unmodeled_rules"]), " ".join(drc["unmodeled_rules"])))
     for label, key in (("klt lvs: post-route netlist", "lvs"), ("klt lvs: VDD split per rail island", "lvs_railvdd")):
-        lvs = lvs_summary(block_result[key])
         print("== %s ==" % label)
+        if block_result[key] is None:
+            print("unavailable: %s" % block_result["rail_diagnostic_error"])
+            continue
+        lvs = lvs_summary(block_result[key])
         print("status:   %s, %d error(s), %d warning(s)" % (
             lvs["status"], lvs["error_count"], lvs["mismatch_count"] - lvs["error_count"]))
         print("devices   layout %d, reference %d, matched %d" % tuple(lvs["counts"]["devices"][k] for k in ("layout", "reference", "matched")))
@@ -432,7 +473,11 @@ def finish(klt, inputs, record, hashes):
         print("pins      layout %d, reference %d, matched %d" % tuple(lvs["counts"]["pins"][k] for k in ("layout", "reference", "matched")))
         print("errors by category: %s" % json.dumps(lvs["category_error_counts"], sort_keys=True))
     checks = {}
-    for command, stem in (("drc", "counter8_routed.drc"), ("lvs", "counter8_routed.lvs"), ("lvs", "counter8_routed.lvs-railvdd")):
+    reports = [("drc", STEM + ".drc"), ("lvs", STEM + ".lvs")]
+    rail_lvs = block_result["lvs_railvdd"]
+    if rail_lvs is not None:
+        reports.append(("lvs", STEM + ".lvs-railvdd"))
+    for command, stem in reports:
         checks["%s --check %s" % (command, stem)] = klt.check(command, record / (stem + ".json"))
     lint = klt.lint(sorted(str(rel(p)) for p in record.glob("*.json")))
     print("== record ==")
@@ -446,28 +491,27 @@ def finish(klt, inputs, record, hashes):
         raise SetupError("the record does not re-verify or lint clean (see above); it is not a result")
     clean = drc["status"] == "clean" and block_result["lvs"]["status"] == "match"
     verdict = "clean" if clean else "findings"
-    outputs = {rel(path): digest for path, digest in block_result["references"].values()}
-    outputs[block_result["gds_rel"]] = stream["sha256"]
     signoff = {
         "schema_version": 1, "kind": "counter8-routed-drc-lvs", "record_id": record.name,
         "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "tools": {k: drc[k] for k in ("klt_version", "klt_git_commit", "klayout_module_version", "klayout_version")},
-        "inputs": hashes, "outputs": outputs,
+        **baseline_identity(hashes, block_result),
         "stream": {"byte_identical": True, "instances": summary["instances"], "masters": summary["masters"],
                    "routing_shapes": summary["routing_shapes"], "labels": summary["labels"],
                    "read_back": [c["id"] for c in stream["read_back"] if c["status"] == "pass"],
                    "klayout_lefdef_reader": stream["oracle"]},
         "supply_rail_islands": block_result["islands"],
-        "drc": drc, "lvs": lvs_summary(block_result["lvs"]), "lvs_railvdd": lvs_summary(block_result["lvs_railvdd"]),
+        "drc": drc, "lvs": lvs_summary(block_result["lvs"]), "lvs_railvdd": lvs_summary(rail_lvs) if rail_lvs else None,
         "lvs_options": LVS_OPTIONS, "rail_reference_pins": list(RAIL_PINS), "waivers": [],
         "envelope_checks": checks, "env_provenance_lint_exit": lint.returncode,
         "verdict": verdict,
     }
+    if rail_lvs is None:
+        signoff["rail_diagnostic_error"] = block_result["rail_diagnostic_error"]
     save_json(record / "signoff.json", signoff)
     print("== verdict ==")
     print("SIGNOFF_DRC %s" % drc["status"])
     print("SIGNOFF_LVS %s" % block_result["lvs"]["status"])
-    print("SIGNOFF_LVS_RAILVDD %s" % block_result["lvs_railvdd"]["status"])
+    print("SIGNOFF_LVS_RAILVDD %s" % (rail_lvs["status"] if rail_lvs else "unavailable"))
     print("SIGNOFF_VERDICT %s" % verdict)
     print("SIGNOFF_EXIT %d" % (0 if clean else 3))
     return 0 if clean else 3

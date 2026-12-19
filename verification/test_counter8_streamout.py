@@ -24,6 +24,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "integration"))
@@ -167,8 +168,8 @@ END BLOCKAGES
 COMPONENTS 4 ;
    - u1 INV + SOURCE TIMING + WEIGHT 2 + PLACED ( 54 0 ) N ;
    - u2 INV + PLACED ( 108 270 ) FS ;
-   - u3 TAP + FIXED ( 216 0 ) FN ;
-   - u4 TAP + COVER ( 270 0 ) S ;
+   - u3 TAP_A7S_75t_R + FIXED ( 216 0 ) FN ;
+   - u4 TAP_A7S_75t_R + COVER ( 270 0 ) S ;
 END COMPONENTS
 PINS 1 ;
    - in + NET in + DIRECTION INPUT + USE SIGNAL
@@ -418,8 +419,8 @@ class MiniShapes(unittest.TestCase):
     def test_every_rectangle_of_the_mini_def(self):
         data, shapes = mini_shapes()
         self.assertEqual(shapes, [
-            ("wire", "M1", "SPNET", -36, 1044, 1236, 1116),
-            ("wire", "M1", "SPNET", -36, -36, 1236, 36),
+            ("wire", "M1", "SPNET", 0, 1044, 1200, 1116),
+            ("wire", "M1", "SPNET", 0, -36, 1200, 36),
             ("wire", "M2", "NET", 72, 1964, 324, 2036),
             ("via", "M1", "NET", 252, 1964, 324, 2036),
             ("via", "M2", "NET", 232, 1964, 344, 2036),
@@ -434,6 +435,11 @@ class MiniShapes(unittest.TestCase):
             ("diearea", "DIEAREA", "ALL", 0, 0, 4000, 4000),
         ])
         self.assertEqual(streamout.expected_shapes(data, mini_lef(), 4)[1], [("in", "M2", 74, 2000)])
+
+    def test_explicit_special_wire_extension(self):
+        data = streamout.parse_def(mini_def(("( 0 270 ) ( 300 270 )", "( 0 270 7 ) ( 300 270 )")))
+        shapes, _ = streamout.expected_shapes(data, mini_lef(), 4)
+        self.assertIn(("wire", "M1", "SPNET", -28, 1044, 1200, 1116), shapes)
 
     def test_an_explicit_wire_width_and_a_mirrored_pin(self):
         """A width on the wire statement replaces the LEF default; a mirrored pin orients its
@@ -477,19 +483,19 @@ class CommittedDef(unittest.TestCase):
         self.assertEqual(sum(got.values()), 1374)
         self.assertEqual(len(self.labels), 11)
 
-    def test_special_nets_are_drawn_under_spnet_and_extended_by_half_their_width(self):
-        """15 followpin rails 18 nm wide, each from x 261 to 4113 nm: half a width past its 270..4104 ends."""
+    def test_special_nets_preserve_the_def_box_endpoints(self):
+        """15 followpin rails 18 nm wide, each from x 270 to 4104 nm."""
         rails = {net["name"]: sorted(w["items"][0][1:3] for w in net["wires"]) for net in self.data["nets"] if net["special"]}
         self.assertEqual(rails, {
             "VDD": [(270, c) for c in (540, 1080, 1620, 2160, 2700, 3240, 3780)],
             "VSS": [(270, c) for c in (270, 810, 1350, 1890, 2430, 2970, 3510, 4050)]})
         drawn = [s for s in self.shapes if s[0] == "wire" and s[1] == "M1"]
-        self.assertEqual({(s[2], s[3], s[5], s[6] - s[4]) for s in drawn}, {("SPNET", 1044, 16452, 72)})
+        self.assertEqual({(s[2], s[3], s[5], s[6] - s[4]) for s in drawn}, {("SPNET", 1080, 16416, 72)})
         centers = sorted(y for points in rails.values() for _, y in points)
         self.assertEqual(sorted(s[4] for s in drawn), [(c - 9) * 4 for c in centers])
-        self.assertIn(("wire", "M1", "SPNET", 1044, 1044, 16452, 1116), self.shapes)
-        self.assertIn(("wire", "M1", "SPNET", 1044, 15084, 16452, 15156), self.shapes)
-        self.assertIn(("wire", "M1", "SPNET", 1044, 16164, 16452, 16236), self.shapes)
+        self.assertIn(("wire", "M1", "SPNET", 1080, 1044, 16416, 1116), self.shapes)
+        self.assertIn(("wire", "M1", "SPNET", 1080, 15084, 16416, 15156), self.shapes)
+        self.assertIn(("wire", "M1", "SPNET", 1080, 16164, 16416, 16236), self.shapes)
 
     def test_zero_extensions_and_wildcards(self):
         self.assertIn(("wire", "M2", "NET", 36, 7056, 2520, 7128), self.shapes)
@@ -560,6 +566,11 @@ class References(unittest.TestCase):
         self.assertEqual(lines[-1], ".ENDS OAI21x1_A7S_75t_R")
         self.assertEqual(digest(text), "06fca0d049302f6b007626cc05fec750912cc67e73912f1135e8354bdc4d6854")
 
+    def test_missing_functional_subcircuit_is_refused(self):
+        missing = CDL.replace(".SUBCKT DFFHQNx1_A7S_75t_R ", ".SUBCKT removed ")
+        with self.assertRaisesRegex(streamout.StreamoutError, "no CDL subcircuit for master DFFHQNx1_A7S_75t_R"):
+            streamout.compose_reference(self.data, missing)
+
     def test_pin_order_follows_the_cdl_and_an_unconnected_pin_is_refused(self):
         mini = streamout.parse_def(MINI_DEF)
         self.assertEqual(streamout.compose_reference(mini, MINI_CDL).splitlines()[:3],
@@ -600,6 +611,33 @@ class DriverHelpers(unittest.TestCase):
         self.assertEqual(run_drc_lvs.klt_path(Path("/tmp/x.gds")), "/tmp/x.gds")
         self.assertEqual(run_drc_lvs.repo_relative({"a": [inside, "/tmp/y"], "b": 1}), {"a": ["integration/.work/x.gds", "/tmp/y"], "b": 1})
 
+    def test_both_external_files_must_match_their_pins(self):
+        with tempfile.TemporaryDirectory() as root:
+            tech, layer_map = Path(root) / "tech.lef", Path(root) / "test.layermap"
+            tech.write_text(TECH_LEF, encoding="utf-8")
+            layer_map.write_text(LAYERMAP, encoding="utf-8")
+            inputs = run_drc_lvs.Inputs(tech, layer_map)
+            with self.assertRaisesRegex(run_drc_lvs.SetupError, "tech.lef has sha256"):
+                inputs.require()
+            with mock.patch.object(run_drc_lvs, "TECH_LEF_SHA256", digest(TECH_LEF)):
+                with self.assertRaisesRegex(run_drc_lvs.SetupError, "test.layermap has sha256"):
+                    inputs.require()
+
+    def test_post_route_reference_survives_an_unsupported_rail_diagnostic(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tech, layer_map = root / "tech.lef", root / "test.layermap"
+            tech.write_text(TECH_LEF, encoding="utf-8")
+            layer_map.write_text(LAYERMAP, encoding="utf-8")
+            inputs = run_drc_lvs.Inputs(tech, layer_map)
+            routed = root / "stripe.def"
+            routed.write_text(DEF.replace("( 4104 540 ) ;", "( 4104 540 ) NEW M2 18 + SHAPE STRIPE ( 300 540 ) ( * 3780 ) ;"))
+            posts, islands, reason = run_drc_lvs.references(inputs, {"summary": {"sizes": References.SIZES}}, root, routed)
+            self.assertEqual(list(posts), ["counter8_routed.cdl"])
+            self.assertEqual(posts["counter8_routed.cdl"][1], digest(streamout.compose_reference(streamout.parse_def(DEF), CDL)))
+            self.assertEqual(islands, {})
+            self.assertIn("beyond followpin rails", reason)
+
     def test_usable_and_rule_counts(self):
         self.assertTrue(run_drc_lvs.usable({"status": "violations"}))
         self.assertTrue(run_drc_lvs.usable({"status": "violations", "coverage_assertion": {"satisfied": True}}))
@@ -624,6 +662,24 @@ class ControlVerdicts(unittest.TestCase):
     drc = {"status": "violations", "coverage_assertion": {"satisfied": True}, "violations": [{"rule": "V1.M1.EN.1"}]}
     match = {"status": "match", "mismatches": [{"severity": "warning"}]}
     mismatch = {"status": "mismatch", "mismatches": [{"severity": "error"}, {"severity": "warning"}]}
+
+    def test_controls_require_all_baseline_identity_fields(self):
+        identity = {"inputs": {"tech": "lef"}, "tools": {"klt_version": "0.10.0"},
+                    "outputs": {"gds": "layout", "cdl": "reference"}}
+        with tempfile.TemporaryDirectory() as directory:
+            record = Path(directory)
+            path = record / "signoff.json"
+            manifest = dict(identity, kind="counter8-routed-drc-lvs")
+            path.write_text(json.dumps(manifest))
+            negctl.check_record(record, identity)
+            for field in identity:
+                with self.subTest(field=field):
+                    data = json.dumps(dict(manifest, **{field: {}}))
+                    path.write_text(data)
+                    with self.assertRaisesRegex(run_drc_lvs.SetupError, field):
+                        negctl.check_record(record, identity)
+                    self.assertEqual(path.read_text(), data)
+                    self.assertEqual(list(record.iterdir()), [path])
 
     def test_drc_control(self):
         fired = dict(self.drc, violations=self.drc["violations"] + [{"rule": "M3.S.1"}])
@@ -738,8 +794,18 @@ class EngineUnderKlt(unittest.TestCase):
         self.assertEqual((code, oracle["ok"]), (0, True))
         self.assertEqual(oracle["instances"], {"reader": 226, "stream": 226, "equal": True})
         self.assertEqual({l: v["xor_pieces"] for l, v in oracle["layers"].items()},
-                         {"M1": 30, "M2": 11, "M3": 0, "M4": 0, "V1": 0, "V2": 0, "V3": 0})
+                         {"M1": 0, "M2": 11, "M3": 0, "M4": 0, "V1": 0, "V2": 0, "V3": 0})
         self.assertEqual({v["unexplained_pieces"] for v in oracle["layers"].values()}, {0})
+
+    def test_reader_rejects_shortened_and_extended_power_rails(self):
+        for lo, hi in ((279, 4095), (261, 4113)):
+            with self.subTest(lo=lo, hi=hi):
+                altered = DEF.replace("( 270 540 ) ( 4104 540 )", f"( {lo} 540 ) ( {hi} 540 )")
+                path = self.root / "rail.gds"
+                self.assertEqual(self.engine("gds", self.spec_for("rail.def", altered), path)[0], 0)
+                code, oracle = self.engine("oracle", self.root / "spec.json", path)
+                self.assertNotEqual(code, 0)
+                self.assertEqual(oracle["layers"]["M1"]["unexplained_pieces"], 2)
 
     def test_the_reader_comparison_rejects_a_moved_via(self):
         root = self.root
