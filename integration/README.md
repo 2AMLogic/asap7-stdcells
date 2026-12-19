@@ -1,7 +1,8 @@
 # integration
 
-Place and route of the integration design with OpenROAD, and the record of
-that run. `spec/stdcells.md` "Integration design" items 1 and 2; issue #109.
+Place and route of the integration design with OpenROAD, the record of that
+run, and the DRC and LVS checks on the routed result. `spec/stdcells.md`
+"Integration design" items 1 and 2 (issue #109) and items 3 and 4 (issue #367).
 
 ASAP7 is a **predictive** PDK. Everything here is a tool result against a
 model: no silicon, no shuttle, no measurement, nothing manufacturable. No
@@ -21,6 +22,10 @@ same way `verification/lef/` is scoped to one tool question.
 | `negctl_par.sh`, `negctl_par.txt` | Negative control for the driver, and its recorded run. |
 | `pin_access.sh`, `pin_access.v`, `pin_access.txt` | Library-wide pin-access fixture and per-pin results from its routed DEF (decision 0016). |
 | `flowctl_par.sh`, `comb8.v`, `flowctl_par.txt` | Positive control for the flow — a design that routes clean — and its recorded run. |
+| `streamout.py` | The DEF-to-GDS engine. Draws every component, wire, via, patch, pin and the die area of `counter8_routed.def` through the pinned layer map, composes the LVS references, and verifies its own stream two ways. Runs under klt's interpreter. |
+| `run_drc_lvs.py`, `counter8_drc_lvs.txt` | The DRC/LVS recording driver, and its recorded run: streams out twice, composes the references, runs `klt drc` and `klt lvs` at the CI pin, writes the envelopes, re-verifies and lints them. |
+| `negctl_drc_lvs.py`, `negctl_drc_lvs.txt` | Negative controls for the driver, and their recorded run: a DRC mutation, an LVS mutation, a recorded diagnosis, three guards. |
+| `records/<stamp>-klt<version>/` | Append-only evidence: the DRC and LVS envelopes with their requests, `signoff.json` (inputs, hashes, verdicts), `findings.md`, and `controls/` for the controls. |
 
 ## Environment facts a reproducer needs
 
@@ -74,6 +79,19 @@ integration/pin_access.sh  <same tech LEF>  | tee integration/pin_access.txt
 integration/negctl_par.sh  <same tech LEF>  | tee integration/negctl_par.txt
 integration/flowctl_par.sh <same tech LEF>  | tee integration/flowctl_par.txt
 ```
+
+DRC and LVS on the routed block, with the pinned klt first on PATH. The driver
+refuses any other klt version, names the record directory in its transcript, and
+exits 3 when the checks report findings (they do today):
+
+```
+python3 integration/run_drc_lvs.py <same tech LEF> | tee integration/counter8_drc_lvs.txt
+python3 integration/negctl_drc_lvs.py --record integration/records/<id> <same tech LEF> \
+    | tee integration/negctl_drc_lvs.txt
+```
+
+It needs no OpenROAD and no tracks file; `verification/bringup/reproduce.sh`
+fetches the archive the tech LEF and `asap7.layermap` come from.
 
 Tools: OpenROAD 26Q3-1510-g6cb3f2b704, Yosys 0.67+post (git b8e7da6f),
 klt 0.9.2.dev1022+g2a9c52b27ce7. Recorded 2026-11-14; `negctl_par.txt`
@@ -137,6 +155,146 @@ The exit contract: a stage that ran and refused — any stage after
 status. `routed-dirty` also exits **3**: routing completed, but no
 clean-routing claim is made. Every branch ends with exactly one `PAR_VERDICT`
 line, and `negctl_par.sh` asserts that on every control's captured output.
+
+## DRC and LVS on the routed block (2026-12-19, items 3 and 4)
+
+`run_drc_lvs.py` merges `counter8_routed.def` into GDS and grades it with the
+pinned klt. The record is `records/20261219T230426Z-klt0.10.0`; its `findings.md`
+carries the reading of every finding, and #368 tracks what the findings ask of the
+flow. Every figure below is a tool result against the predictive ASAP7 model.
+
+| Check | Result |
+|---|---|
+| `klt drc`, packaged `asap7.drc` `sha256:82a03bff…dd9f`, 272 rule categories | `violations`, 2: `V1.M1.EN.1` x1, `M1.S.2` x1 |
+| `klt lvs` against the post-route netlist | `mismatch`, 174 errors |
+| `klt lvs` against the same netlist with VDD split per rail island | `match`: 302/302 devices, 146/146 nets, 12/12 pins |
+
+Neither item is met on the routed geometry, and nothing is waived. The tools are
+klt 0.10.0 with its klayout Python module 0.30.14 and the system KLayout 0.30.12,
+the same pair as `verification/records/20261207T125736Z-klt0.10.0`. Single local
+runs; nothing went to a batch fleet.
+
+### What is merged, and how it is known to be the DEF
+
+`streamout.py` draws exactly what the DEF says and nothing else. Every
+`COMPONENT` becomes an instance of its committed `layout/*.gds` master at its DEF
+location and orientation. Every wire becomes the rectangle the DEF defines: width
+from the wire statement or the tech LEF, each end extended by half the width unless
+the point carries its own extension, `*` taken from the other end. Every via is the
+rectangles of its tech LEF definition (`VIA12`, `VIA23`, `VIA34` here) or its DEF
+`VIAS` entry, every `RECT` patch is placed from its point. The top-level pins go
+down as net metal with the pin's name as text; `DIEAREA` goes down on the layer
+map's `DIEAREA` row. Each shape reaches GDS through the pinned `asap7.layermap`: a
+`NETS` wire as `<layer> NET`, a `SPECIALNETS` wire as `<layer> SPNET`, a cut as
+`<layer> VIA`. Anything the engine cannot draw exactly — a via it cannot resolve, a
+masked wire, a tapered rule — is refused, never dropped.
+
+The result has M1–M4 and V1–V3 in use, 226 instances on 10 masters, 1374 routing
+rectangles and 11 labels. The merged GDS is not committed; `integration/.work/` is
+regenerated on every run, and the driver proves three things about it before any
+check runs:
+
+- **byte-identical**: two independent builds of the same inputs hash the same
+  (`f6f35d47…`, timestamps suppressed);
+- **reads back to the DEF**: instances, every rectangle, the labels and the masters'
+  own geometry are re-read from the written stream and held to what the DEF says,
+  computed with plain arithmetic rather than the transform table the build used;
+- **agrees with a second DEF interpreter**: klayout.db's own LEF/DEF reader draws
+  the same DEF into the same masters, and the two are XOR-ed per layer. All 226
+  instance transforms are equal and M3, M4, V1, V2 and V3 differ by nothing. M1
+  differs by the 15 rails' half-width end-caps, which the reader does not extend,
+  and M2 by the 11 pin rectangles, which it keeps on a pin layer: nothing is left
+  unexplained.
+
+### The two references
+
+The post-route reference is composed from the DEF itself: the `NETS` connectivity
+gives each instance's pins their nets, and `verification/library/A7S_75t_R_LIBRARY.cdl`
+gives the subckts, in CDL pin order. 41 instances; `FILLER*` and `TAP` have no
+devices and are not instantiated. The second reference is the same netlist with each
+instance's VDD pin on the rail island it physically touches. It exists because the
+routed block does not have one VDD net (below); it is a diagnostic, not the item-4
+reference, and the driver records both.
+
+### Finding 1: one router via landing the DRM forbids (item 3)
+
+Net `_28_`'s `VIA12` at (2313, 585) nm lands on output `Y` of `_57_`
+(`OAI21x1_A7S_75t_R`), its cut flush with the pin rectangle's right and top edges.
+M1 encloses it by 0 nm on the right where DRM Table 3.13.1 asks for 5 and 2 nm on
+two opposite sides: `V1.M1.EN.1`, which the deck and the DRM agree on. The via's
+landing pad then overhangs the pin by 2 nm, 18 nm from the pin's other M1 strip:
+`M1.S.2`. A recorded counterfactual moves that via 9 nm inboard: the enclosure
+finding goes, the notch finding stays. OpenROAD's own checker passes the route
+because the pinned tech LEF draws `VIA12`'s M1 rectangle with no end-cap. This is
+the class klayout-tools#9122 records for this deck, as a deck-versus-flow
+disagreement.
+
+### Finding 2: the VDD grid is open (item 4)
+
+The PDN stage lays M1 followpin rails and nothing above them. The metal holds 7
+VDD islands and 8 VSS islands; the post-route netlist has one `VDD` and one `VSS`.
+Splitting the reference's VDD exactly as the metal draws it turns `mismatch` into
+`match`, so the open grid is the whole of the item-4 mismatch.
+
+VSS reads as one net in the comparison, but that is not evidence of a strapped VSS
+grid: the metal has 8 VSS islands too. Under `options.finfet_bulk: {nmos: VSS, pmos:
+VDD}` — mandatory for this tapless library, per the spec — every nMOS body is joined
+to the deck's single synthesized substrate net. klt reports each join as a
+`device.finfet_bulk_tied` warning, "a caller assertion, not geometry read from the
+layout". The spec's disclosure rule for that warning applies to these records as
+well: 12 of them ride on each `match`.
+
+### The controls
+
+`negctl_drc_lvs.txt`: both controls CAUGHT, the diagnosis CONFIRMED, three guards
+HELD, each on a scratch copy of the DEF under `integration/.work/negctl/`.
+
+- **DRC**: a second M3 wire 27 nm from an existing one reports `M3.S.1`, which the
+  unmodified DEF does not. The stub is on the same net, so the copy's LVS still
+  matches: the control changes geometry only.
+- **LVS**: the `D` connections of two flip-flops exchanged between their nets. The
+  copy streams to the same GDS bytes and the same DRC, and the VDD-per-rail
+  reference flips from `match` to `mismatch`: connectivity only.
+- **Guards**: the same LVS copy against the post-route netlist is refused, because
+  the unmodified DEF already mismatches there — an existing finding establishes
+  nothing; an unmodified copy reports nothing new; a DEF naming an undefined via is
+  refused by the stream-out, and a setup error is not a control.
+
+The controls' verdicts are decided by `drc_control` and `lvs_control`, two plain
+functions under unit test in `verification/test_counter8_streamout.py`.
+
+### What the pinned deck does not check
+
+`coverage` in the DRC envelope reports 272 of 272 rule categories checked, none
+skipped, and the coverage assertion satisfied. Two limits stay, and a `clean` result
+would be subject to both:
+
+- **62 rule ids are unmodeled**, by the deck's own report. 31 of them are on layers
+  this block draws: `ACTIVE.AUX.3`, `ACTIVE.LUP.1`, `GATE.AUX.2`, `V0.LIG.AUX.2`,
+  `V0.LIG.EN.4`, `V0.LISD.EN.2`, `V0.LISD.EN.3`, `V0.M1.AUX.3`, `V0.S.1`–`V0.S.4`,
+  `V1.M2.AUX.2`, `V1.S.1`–`V1.S.4`, `V2.M3.AUX.2`, `V2.S.1`–`V2.S.4`,
+  `V3.S.1`–`V3.S.4`, `M4.AUX.4`, `M4.S.3`–`M4.S.5`, `M4.W.4`. The rest are on
+  M5–M9 and V4–V9, which it does not draw. The unmodeled BEOL rules are the via
+  spacing and enclosure rules that depend on routing-track assignment: no spacing
+  rule for `V0` to `V3` is checked, nor `V0.LIG.EN.4`.
+- **5 FEOL rules run in isolation only**: `FIN.W.2`, `GATE.S.3`, `NSELECT.W.1`,
+  `PSELECT.W.1`, `WELL.W.1`.
+
+klayout-tools#3147, which tracked the via rules, is closed upstream; at this pin
+the deck still does not model them. So these two violations say nothing about the
+31 unmodeled rules, and a clean result on this block would say nothing about them
+either. The deck is the thing under test: a violation here is evidence, and the
+absence of one is not proof.
+
+### Scope of the claim
+
+Predictive ASAP7 tool results. No timing-closure claim: no constraint was read and
+the Liberty has no arcs. No claim that power is delivered: the LVS envelopes say
+what they say about supply connectivity and nothing more. The merged GDS, the
+references and the control copies are derived artifacts, regenerated byte for byte
+by the driver and the controls and never committed; `integration/records/` is the
+committed evidence, append-only, and `klt drc --check` / `klt lvs --check` re-verify
+every envelope in it once the driver has run.
 
 ## The 2026-11-14 refusal recorded by #109 (superseded by the result above)
 
@@ -284,9 +442,9 @@ Two things the controls do **not** establish, stated rather than glossed:
   post-fill `check_placement` calls pass in `counter8_par.txt` and
   `flowctl_par.txt` alike. That answers the question for this OpenROAD build
   only.
-- No `klt drc` or `klt lvs` verdict is claimed for anything here. The control's
-  routed DEF was never merged to GDS or checked against the deck. Those are
-  spec items 3 and 4 and a separate issue, now behind #122.
+- No `klt drc` or `klt lvs` verdict was claimed for anything here when #109
+  closed: the routed DEF had not been merged to GDS. Items 3 and 4 are recorded
+  below, "DRC and LVS on the routed block".
 
 ## Flow decisions worth knowing
 

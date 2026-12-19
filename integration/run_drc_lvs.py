@@ -1,0 +1,477 @@
+#!/usr/bin/env python3
+"""Check the routed counter8 block with `klt drc` and `klt lvs` and record the envelopes
+(spec/stdcells.md "Integration design", items 3 and 4).
+
+usage: run_drc_lvs.py <asap7_tech.lef> [asap7.layermap]
+  <asap7_tech.lef>  base/apr/asap7_tech.lef of the pinned lambdapdk v0.2.17 archive
+                    (spec/bringup.md; verification/bringup/reproduce.sh fetches it)
+  [asap7.layermap]  base/apr/asap7.layermap of the same archive; defaults to the
+                    tech LEF's sibling
+
+Record it:
+  python3 integration/run_drc_lvs.py <asap7_tech.lef> | tee integration/counter8_drc_lvs.txt
+
+What it does, in one command, from a clean checkout:
+  1. prints the klt version and refuses any but the pin in .github/workflows/signoff.yml,
+  2. prints the sha256 of every input,
+  3. streams integration/counter8_routed.def out twice through integration/streamout.py
+     and asserts that the two GDS files are byte-identical, that the stream reads back
+     to the DEF and that klayout.db's own LEF/DEF reader draws the same routing,
+  4. composes the post-route reference from the DEF's connectivity and the library CDL,
+     and a second reference whose VDD is split per rail island as the metal draws it,
+  5. runs `klt drc` (packaged ASAP7 deck) and `klt lvs` (deck asap7, `finfet_bulk` per the
+     spec), writes the envelopes under integration/records/<stamp>-klt<version>/, lints
+     them for absolute paths and re-verifies each with `--check`,
+  6. ends with one SIGNOFF_VERDICT line and a SIGNOFF_EXIT line.
+
+Exit status is the verdict:
+  0  DRC clean and LVS match.
+  3  the checks ran and report findings; the envelopes are the record. Nothing is
+     waived here: a finding is waived only by a decision 0004 record.
+  1  setup failure: a tool or input missing, klt off the pin, a stream that is not
+     byte-identical or does not read back, a klt error. Never a result.
+  2  usage error.
+
+Nothing is submitted to a batch fleet and nothing outside integration/.work and the
+record directory is written. Every figure is a tool result against the predictive
+ASAP7 model: no silicon, no measurement, no timing number.
+"""
+
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+sys.path.insert(0, str(HERE))
+import streamout  # noqa: E402
+
+sys.path.insert(0, str(REPO / "verification"))
+from klt_interp import klt_python  # noqa: E402
+
+DEF = "integration/counter8_routed.def"
+CDL = "verification/library/A7S_75t_R_LIBRARY.cdl"
+LIB_LEF = "layout/A7S_75t_R.lef"
+WORK = "integration/.work"
+STEM = "counter8_routed"
+WORKFLOW = ".github/workflows/signoff.yml"
+RESULT = "STREAMOUT_RESULT "
+LVS_OPTIONS = {"finfet_bulk": {"nmos": "VSS", "pmos": "VDD"}, "flatten_layout": True, "flatten_reference": True}
+RAIL_PINS = ("VDD",)
+
+
+class SetupError(Exception):
+    """Environment or input problem: exit 1, never a result."""
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def sha256_text(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def rel(path):
+    return Path(path).resolve().relative_to(REPO).as_posix()
+
+
+def klt_path(path):
+    """A path as klt is given it: repo-relative inside the checkout (what a committed envelope
+    records), absolute for a scratch copy a negative control never commits."""
+    try:
+        return rel(path)
+    except ValueError:
+        return str(Path(path).resolve())
+
+
+def repo_relative(obj):
+    """Rewrite strings under this checkout to repo-relative paths; every other value passes through."""
+    prefix = str(REPO) + "/"
+    if isinstance(obj, str):
+        return obj[len(prefix):] if obj.startswith(prefix) else obj
+    if isinstance(obj, list):
+        return [repo_relative(v) for v in obj]
+    if isinstance(obj, dict):
+        return {k: repo_relative(v) for k, v in obj.items()}
+    return obj
+
+
+def save_json(path, obj):
+    Path(path).write_text(json.dumps(obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+class Klt:
+    """The pinned klt on PATH, its interpreter, and the three calls this driver makes."""
+
+    def __init__(self):
+        self.exe = shutil.which("klt")
+        if self.exe is None:
+            raise SetupError("klt is not on PATH; install the pinned klayout-tools or put it first")
+        self.python = klt_python(self.exe)
+        if self.python is None:
+            raise SetupError("cannot resolve klt's interpreter; set KLT_PYTHON")
+        version = subprocess.run([self.exe, "--version"], capture_output=True, text=True)
+        self.version = version.stdout.strip().split()[-1] if version.returncode == 0 else "unknown"
+
+    def helper(self, *args, stdin=None):
+        """verification/klt_helper.py under klt's interpreter, as run_regression.py calls it."""
+        proc = subprocess.run([self.python, "-I", str(REPO / "verification" / "klt_helper.py"), *args],
+                              input=stdin, capture_output=True, text=True, cwd=REPO)
+        if proc.returncode != 0:
+            raise SetupError("klt helper %s failed: %s" % (args[0], proc.stderr.strip()[-400:]))
+        return proc.stdout
+
+    def info(self):
+        return json.loads(self.helper("info"))
+
+    def scrub(self, obj):
+        return json.loads(self.helper("scrub", stdin=json.dumps(obj)))
+
+    def run(self, command, request):
+        """`klt <command> - --format json` with the request on stdin: (envelope or None, stderr tail)."""
+        proc = subprocess.run([self.exe, command, "-", "--format", "json"], input=json.dumps(request),
+                              capture_output=True, text=True, cwd=REPO)
+        try:
+            envelope = json.loads(proc.stdout)
+        except ValueError:
+            return None, (proc.stderr.strip() or proc.stdout.strip() or "exit %d" % proc.returncode)[-600:]
+        if not isinstance(envelope, dict) or envelope.get("status") == "error":
+            return None, json.dumps(envelope)[:600]
+        return envelope, proc.stderr.strip()
+
+    def check(self, command, report):
+        return subprocess.run([self.exe, command, "--check", rel(report)], capture_output=True, text=True, cwd=REPO).returncode
+
+    def lint(self, paths):
+        return subprocess.run([self.exe, "env-provenance", "lint-envelope", *paths],
+                              capture_output=True, text=True, cwd=REPO)
+
+
+class Inputs:
+    """Every file the result depends on, with its sha256."""
+
+    def __init__(self, tech_lef, layermap):
+        self.tech_lef = Path(tech_lef).resolve()
+        self.layermap = Path(layermap).resolve()
+        self.def_path = REPO / DEF
+        self.cdl = REPO / CDL
+        self.lib_lef = REPO / LIB_LEF
+        self.cells = {p.stem: p for p in sorted((REPO / "layout").glob("*.gds"))}
+
+    def require(self):
+        for path in (self.tech_lef, self.layermap, self.def_path, self.cdl, self.lib_lef):
+            if not path.is_file():
+                raise SetupError("cannot read %s" % path)
+        if not self.cells:
+            raise SetupError("no layout/*.gds masters")
+        return self
+
+    def table(self):
+        """[(label, path, note)] for the transcript, in a stable order."""
+        rows = [("lambdapdk/asap7/base/apr/" + self.tech_lef.name, self.tech_lef, "pinned lambdapdk v0.2.17"),
+                ("lambdapdk/asap7/base/apr/" + self.layermap.name, self.layermap, "pinned lambdapdk v0.2.17"),
+                (DEF, self.def_path, None), (CDL, self.cdl, None), (LIB_LEF, self.lib_lef, None)]
+        rows += [(rel(p), p, None) for p in self.cells.values()]
+        rows += [("integration/streamout.py", HERE / "streamout.py", None),
+                 ("integration/run_drc_lvs.py", HERE / "run_drc_lvs.py", None)]
+        return rows
+
+    def spec(self, def_path=None):
+        return {"def": str(def_path or self.def_path), "tech_lef": str(self.tech_lef), "layermap": str(self.layermap),
+                "lib_lef": str(self.lib_lef), "cdl": str(self.cdl),
+                "cells": {name: str(path) for name, path in self.cells.items()}}
+
+def engine(klt, command, spec, out):
+    """One integration/streamout.py subcommand under klt's interpreter: its JSON result."""
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as handle:
+        json.dump(spec, handle)
+        spec_path = handle.name
+    try:
+        proc = subprocess.run([klt.python, "-I", str(HERE / "streamout.py"), command, spec_path, str(out)],
+                              capture_output=True, text=True, cwd=REPO)
+    finally:
+        Path(spec_path).unlink()
+    lines = [line for line in proc.stdout.splitlines() if line.startswith(RESULT)]
+    if proc.returncode != 0 or len(lines) != 1:
+        raise SetupError("streamout %s failed (exit %d): %s" % (command, proc.returncode, (proc.stderr.strip() or proc.stdout.strip())[-600:]))
+    result = json.loads(lines[0][len(RESULT):])
+    for check in result.get("checks", []):
+        if check["status"] != "pass":
+            raise SetupError("streamout %s: read-back check %s failed: %s" % (command, check["id"], check["findings"][:3]))
+    if not result.get("ok", True):
+        raise SetupError("streamout %s: %s" % (command, json.dumps(result)[:600]))
+    return result
+
+
+def stream_out(klt, inputs, work, def_path=None):
+    """Stream the DEF to <work>/<STEM>.gds twice; returns what the transcript and signoff.json say about it."""
+    work.mkdir(parents=True, exist_ok=True)
+    gds = work / (STEM + ".gds")
+    with tempfile.TemporaryDirectory(prefix="a7s-streamout-") as scratch:
+        first, second = Path(scratch) / "a.gds", Path(scratch) / "b.gds"
+        summary = engine(klt, "gds", inputs.spec(def_path), first)
+        engine(klt, "gds", inputs.spec(def_path), second)
+        hashes = [sha256_file(first), sha256_file(second)]
+        if hashes[0] != hashes[1]:
+            raise SetupError("two stream-outs of the same inputs differ: %s vs %s" % tuple(hashes))
+        shutil.copyfile(first, gds)
+    read_back = engine(klt, "check", inputs.spec(def_path), gds)
+    oracle = engine(klt, "oracle", inputs.spec(def_path), gds)
+    if sha256_file(gds) != hashes[0]:
+        raise SetupError("the recorded GDS is not the one that was checked")
+    layers = sorted({tuple(map(int, key.split("/"))) for key in summary["routing_shapes"]})
+    return {"gds": gds, "sha256": hashes[0], "summary": summary, "read_back": read_back["checks"], "oracle": oracle,
+            "routing_layers": layers}
+
+
+def references(inputs, stream, work, def_path=None):
+    """The post-route reference, and one whose VDD goes to the rail island each instance touches."""
+    data, lef, _, scale = streamout.load_spec(inputs.spec(def_path))
+    cdl_text = inputs.cdl.read_text(encoding="utf-8")
+    supplies = streamout.rail_supplies(data, lef, scale, stream["summary"]["sizes"], RAIL_PINS + ("VSS",))
+    islands = {pin: sorted({row[pin] for row in supplies.values()}) for pin in RAIL_PINS + ("VSS",)}
+    posts = {}
+    for name, split in ((STEM + ".cdl", ()), (STEM + ".railvdd.cdl", RAIL_PINS)):
+        text = streamout.compose_reference(data, cdl_text, {k: {p: v[p] for p in split} for k, v in supplies.items()} if split else None)
+        path = work / name
+        path.write_text(text, encoding="utf-8")
+        posts[name] = (path, sha256_text(text))
+    return posts, islands
+
+
+def drc_request(info, gds):
+    return {"file": klt_path(gds), "engine": "klayout", "deck_file": info["deck_path"], "expect_rule_categories": info["rule_count"]}
+
+
+def lvs_request(gds, cdl, top):
+    return {"layout": {"file": klt_path(gds), "deck": "asap7", "top": top},
+            "reference": {"netlist": klt_path(cdl), "top": top}, "options": dict(LVS_OPTIONS, finfet_bulk=dict(LVS_OPTIONS["finfet_bulk"]))}
+
+
+def rule_counts(envelope):
+    counts = {}
+    for violation in envelope.get("violations", []):
+        counts[violation["rule"]] = counts.get(violation["rule"], 0) + 1
+    return counts
+
+
+def drc_summary(envelope):
+    coverage = envelope.get("coverage", {})
+    return {"status": envelope["status"], "violation_count": envelope.get("violation_count"), "rules": rule_counts(envelope),
+            "coverage_assertion": envelope.get("coverage_assertion"),
+            "unmodeled_rules": coverage.get("unmodeled_rules", []),
+            "isolation_only_rules": coverage.get("isolation_only_rules", []),
+            "deck_content_hash": envelope["provenance"]["deck"]["content_hash"],
+            "klt_version": envelope["provenance"]["klt_version"],
+            "klt_git_commit": envelope["provenance"]["klt_git_commit"],
+            "klayout_module_version": envelope["provenance"]["klayout_module_version"],
+            "klayout_version": envelope["provenance"]["klayout_version"]}
+
+
+def lvs_summary(envelope):
+    return {"status": envelope["status"], "error_count": envelope["error_count"], "mismatch_count": envelope["mismatch_count"],
+            "category_error_counts": envelope["category_error_counts"], "category_counts": envelope["category_counts"],
+            "counts": envelope["counts"], "pin_set_difference": envelope["pin_set_difference"],
+            "deck_content_hash": envelope["provenance"]["deck"]["content_hash"]}
+
+
+def usable(envelope):
+    """True when a klt envelope is a check result: produced at all, no klt error, DRC coverage satisfied."""
+    if not isinstance(envelope, dict) or envelope.get("status") in (None, "error"):
+        return False
+    assertion = envelope.get("coverage_assertion")
+    return assertion is None or bool(assertion.get("satisfied"))
+
+
+def run_check(klt, command, stem, request, record):
+    """Run one klt check, write its scrubbed request and envelope under `record`: the envelope."""
+    record.mkdir(parents=True, exist_ok=True)
+    save_json(record / (stem + ".request.json"), repo_relative(klt.scrub(request)))
+    envelope, err = klt.run(command, request)
+    if not usable(envelope):
+        raise SetupError("klt %s gave no result: %s" % (command, err))
+    envelope = repo_relative(klt.scrub(envelope))
+    save_json(record / (stem + ".json"), envelope)
+    return envelope
+
+
+def ci_pin():
+    match = re.search(r"klayout-tools==([0-9A-Za-z.]+)", (REPO / WORKFLOW).read_text(encoding="utf-8"))
+    if match is None:
+        raise SetupError("cannot read the klayout-tools pin from %s" % WORKFLOW)
+    return match.group(1)
+
+
+def record_id(version):
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return "%s-klt%s" % (stamp, re.sub(r"[^0-9A-Za-z.]", "_", version))
+
+
+def block(klt, inputs, work, def_path=None, record=None, prefix=""):
+    """Stream the DEF, compose its references and run the three checks on it.
+
+    Nothing is written unless `record` is a directory, which then receives each scrubbed
+    request and envelope as <prefix><stem>. With `def_path` set, that scratch copy of the
+    DEF is used instead of the committed one; a path outside the checkout is given to klt
+    absolute, since nothing of it is recorded.
+    """
+    stream = stream_out(klt, inputs, work, def_path)
+    posts, islands = references(inputs, stream, work, def_path)
+    top = stream["summary"]["top"]
+    info = klt.info()
+    gds = klt_path(stream["gds"])
+    runs = [("drc", STEM + ".drc", drc_request(info, stream["gds"])),
+            ("lvs", STEM + ".lvs", lvs_request(stream["gds"], posts[STEM + ".cdl"][0], top)),
+            ("lvs", STEM + ".lvs-railvdd", lvs_request(stream["gds"], posts[STEM + ".railvdd.cdl"][0], top))]
+    results = []
+    for command, stem, request in runs:
+        if record is None:
+            envelope, err = klt.run(command, request)
+            if not usable(envelope):
+                raise SetupError("klt %s gave no result: %s" % (command, err))
+            results.append(repo_relative(klt.scrub(envelope)))
+        else:
+            results.append(run_check(klt, command, prefix + stem, request, record))
+    return {"stream": stream, "references": posts, "islands": islands, "top": top, "info": info,
+            "drc": results[0], "lvs": results[1], "lvs_railvdd": results[2], "gds_rel": gds}
+
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) not in (1, 2):
+        print(__doc__, file=sys.stderr)
+        return 2
+    layermap = args[1] if len(args) == 2 else str(Path(args[0]).resolve().parent / "asap7.layermap")
+    try:
+        return run(args[0], layermap)
+    except SetupError as exc:
+        print("run_drc_lvs.py: %s" % exc, file=sys.stderr)
+        print("== verdict ==")
+        print("SIGNOFF_VERDICT setup-failed")
+        print("SIGNOFF_EXIT 1")
+        return 1
+
+
+def run(tech_lef, layermap):
+    klt = Klt()
+    pin = ci_pin()
+    print("== tools ==")
+    print("klt:          %s (CI pin %s)" % (klt.version, pin))
+    print("klt python:   Python %s" % subprocess.run([klt.python, "--version"], capture_output=True, text=True).stdout.split()[1])
+    if klt.version != pin:
+        raise SetupError("klt %s is not the CI pin %s; put the pinned install first on PATH" % (klt.version, pin))
+    inputs = Inputs(tech_lef, layermap).require()
+    print("== inputs (sha256) ==")
+    hashes = {}
+    for label, path, note in inputs.table():
+        hashes[label] = sha256_file(path)
+        print("%-62s %s" % (label + (" [%s]" % note if note else ""), hashes[label]))
+    record = REPO / "integration" / "records" / record_id(klt.version)
+    if record.exists():
+        raise SetupError("record %s already exists; records are append-only" % rel(record))
+    try:
+        return finish(klt, inputs, record, hashes)
+    except BaseException:
+        if record.is_dir() and not (record / "signoff.json").exists():
+            shutil.rmtree(record, ignore_errors=True)
+        raise
+
+
+def finish(klt, inputs, record, hashes):
+    work = REPO / WORK
+    print("== stream-out ==")
+    block_result = block(klt, inputs, work, record=record)
+    stream = block_result["stream"]
+    summary = stream["summary"]
+    print("design:   %s" % summary["top"])
+    print("gds:      %s sha256 %s" % (block_result["gds_rel"], stream["sha256"]))
+    print("instances %d on %d masters; two builds byte-identical" % (summary["instances"], len(summary["masters"])))
+    print("read-back: %s" % ", ".join("%s %s" % (c["id"], c["status"]) for c in stream["read_back"]))
+    print("klayout LEF/DEF reader: instances %s; routing XOR %s" % (
+        "equal" if stream["oracle"]["instances"]["equal"] else "DIFFER",
+        ", ".join("%s %d piece(s), %d unexplained" % (layer, v["xor_pieces"], v["unexplained_pieces"])
+                  for layer, v in stream["oracle"]["layers"].items())))
+    print("routing layers drawn: %s" % " ".join("%d/%d" % l for l in stream["routing_layers"]))
+    print("== references ==")
+    for name, (_, digest) in sorted(block_result["references"].items()):
+        print("%-44s sha256 %s" % ("%s/%s" % (WORK, name), digest))
+    for pin_name, names in block_result["islands"].items():
+        print("%s rail islands: %d (%s)" % (pin_name, len(names), " ".join(names)))
+    print("== klt drc: packaged ASAP7 deck ==")
+    drc = drc_summary(block_result["drc"])
+    assertion = drc["coverage_assertion"] or {}
+    print("deck:     %s, %s rule categories expected, %s observed, satisfied %s" % (
+        drc["deck_content_hash"], assertion.get("expected"), assertion.get("observed"), assertion.get("satisfied")))
+    print("status:   %s, %d violation(s)" % (drc["status"], drc["violation_count"] or 0))
+    per_nm = int(round(1.0 / (block_result["drc"]["dbu_um"] * 1000)))
+    for violation in block_result["drc"].get("violations", []):
+        box = violation["bbox"]
+        print("  %-12s %s at nm (%d, %d; %d, %d) in %s" % (
+            violation["rule"], violation["description"].split(": ", 1)[1].split(" (")[0],
+            box["left"] // per_nm, box["bottom"] // per_nm, box["right"] // per_nm, box["top"] // per_nm,
+            violation.get("source_cell")))
+    print("unmodeled by the deck: %d rule id(s): %s" % (len(drc["unmodeled_rules"]), " ".join(drc["unmodeled_rules"])))
+    for label, key in (("klt lvs: post-route netlist", "lvs"), ("klt lvs: VDD split per rail island", "lvs_railvdd")):
+        lvs = lvs_summary(block_result[key])
+        print("== %s ==" % label)
+        print("status:   %s, %d error(s), %d warning(s)" % (
+            lvs["status"], lvs["error_count"], lvs["mismatch_count"] - lvs["error_count"]))
+        print("devices   layout %d, reference %d, matched %d" % tuple(lvs["counts"]["devices"][k] for k in ("layout", "reference", "matched")))
+        print("nets      layout %d, reference %d, matched %d" % tuple(lvs["counts"]["nets"][k] for k in ("layout", "reference", "matched")))
+        print("pins      layout %d, reference %d, matched %d" % tuple(lvs["counts"]["pins"][k] for k in ("layout", "reference", "matched")))
+        print("errors by category: %s" % json.dumps(lvs["category_error_counts"], sort_keys=True))
+    checks = {}
+    for command, stem in (("drc", "counter8_routed.drc"), ("lvs", "counter8_routed.lvs"), ("lvs", "counter8_routed.lvs-railvdd")):
+        checks["%s --check %s" % (command, stem)] = klt.check(command, record / (stem + ".json"))
+    lint = klt.lint(sorted(str(rel(p)) for p in record.glob("*.json")))
+    print("== record ==")
+    print("directory: %s" % rel(record))
+    for name, code in checks.items():
+        print("%-48s exit %d" % (name, code))
+    print("env-provenance lint-envelope: exit %d" % lint.returncode)
+    if lint.returncode != 0:
+        print(lint.stdout.strip()[-600:])
+    if any(checks.values()) or lint.returncode != 0:
+        raise SetupError("the record does not re-verify or lint clean (see above); it is not a result")
+    clean = drc["status"] == "clean" and block_result["lvs"]["status"] == "match"
+    verdict = "clean" if clean else "findings"
+    outputs = {rel(path): digest for path, digest in block_result["references"].values()}
+    outputs[block_result["gds_rel"]] = stream["sha256"]
+    signoff = {
+        "schema_version": 1, "kind": "counter8-routed-drc-lvs", "record_id": record.name,
+        "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "tools": {k: drc[k] for k in ("klt_version", "klt_git_commit", "klayout_module_version", "klayout_version")},
+        "inputs": hashes, "outputs": outputs,
+        "stream": {"byte_identical": True, "instances": summary["instances"], "masters": summary["masters"],
+                   "routing_shapes": summary["routing_shapes"], "labels": summary["labels"],
+                   "read_back": [c["id"] for c in stream["read_back"] if c["status"] == "pass"],
+                   "klayout_lefdef_reader": stream["oracle"]},
+        "supply_rail_islands": block_result["islands"],
+        "drc": drc, "lvs": lvs_summary(block_result["lvs"]), "lvs_railvdd": lvs_summary(block_result["lvs_railvdd"]),
+        "lvs_options": LVS_OPTIONS, "rail_reference_pins": list(RAIL_PINS), "waivers": [],
+        "envelope_checks": checks, "env_provenance_lint_exit": lint.returncode,
+        "verdict": verdict,
+    }
+    save_json(record / "signoff.json", signoff)
+    print("== verdict ==")
+    print("SIGNOFF_DRC %s" % drc["status"])
+    print("SIGNOFF_LVS %s" % block_result["lvs"]["status"])
+    print("SIGNOFF_LVS_RAILVDD %s" % block_result["lvs_railvdd"]["status"])
+    print("SIGNOFF_VERDICT %s" % verdict)
+    print("SIGNOFF_EXIT %d" % (0 if clean else 3))
+    return 0 if clean else 3
+
+
+if __name__ == "__main__":
+    sys.exit(main())
