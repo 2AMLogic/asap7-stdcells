@@ -82,7 +82,8 @@ integration/flowctl_par.sh <same tech LEF>  | tee integration/flowctl_par.txt
 
 DRC and LVS on the routed block, with the pinned klt first on PATH. The driver
 refuses any other klt version, names the record directory in its transcript, and
-exits 3 when the checks report findings (they do today):
+exits 0 only when DRC is clean, LVS matches the post-route reference and the metal
+of each supply forms a separate island reaching every instance. A finding gives exit 3.
 
 ```
 python3 integration/run_drc_lvs.py <same tech LEF> | tee integration/counter8_drc_lvs.txt
@@ -110,7 +111,7 @@ capped at 200 chars (#188);
 verdict driver (issue #122; the routed DEF is byte-identical). Single
 local runs. On 2026-12-03 the counter reproduced the committed DEF byte for
 byte. The counter and LEF-read transcripts use relative labels for the checkout,
-PDK and scratch paths. `negctl_par.txt` records the 2026-12-03 control run.
+PDK and scratch paths. `negctl_par.txt` records the 2026-12-20 control run.
 `pin_access.txt` was reproduced byte for byte by a single 2026-12-10 coverage
 run using the regenerated library LEF (#167), pinned lambdapdk v0.2.17, and
 the #351 driver that emits the five `PIN_NET` rows. The run used OpenROAD
@@ -134,7 +135,9 @@ from the re-run block above, with the tools and PDK the record names: OpenROAD
 lambdapdk v0.2.17 PDK (its `asap7_tech.lef` and `tracks.tcl`). For evidence of
 the flow on the current tree read `counter8_par.txt` and `pin_access.txt`
 instead: every in-tree input hash they cite matches the current tree (measured
-2026-12-10), and both record `PAR_VERDICT routed-clean`.
+2026-12-10), and both record `PAR_VERDICT routed-clean`. On 2026-12-20 both were
+re-recorded onto the strapped PDN of issue #368 (`par_counter8.tcl` `50f71564…`),
+and `counter8_routed.def` and `counter8_par.txt` with them.
 
 ## Result: routing completed clean (2026-11-15, issue #122)
 
@@ -167,22 +170,24 @@ line, and `negctl_par.sh` asserts that on every control's captured output.
 ## DRC and LVS on the routed block (2026-12-20, items 3 and 4)
 
 `run_drc_lvs.py` merges `counter8_routed.def` into GDS and grades it with the
-pinned klt. The [current record](records/20261220T011200Z-klt0.10.0/findings.md)
-reproduces the GDS, both CDL references and the findings of
-`20261220T003832Z-klt0.10.0` with the stream-out interpreter verified against
-the CLI and the klt pin read from the workflow’s install steps. Issue #368 tracks the routing
-changes. Every figure below is a tool result against the predictive ASAP7 model.
+pinned klt. The current run verifies both supply rails at all 226 placed instances.
+It reproduces the GDS from the first strapped route. The earlier rail-only route
+had two DRC violations and 174 LVS errors. Every figure below is a tool result
+against the predictive ASAP7 model. [Current record](records/20261220T035722Z-klt0.10.0/findings.md),
+[supply coverage repair](records/20261220T031848Z-klt0.10.0/findings.md),
+[first strapped route](records/20261220T024435Z-klt0.10.0/findings.md).
 
 | Check | Result |
 |---|---|
-| `klt drc`, packaged `asap7.drc` `sha256:82a03bff…dd9f`, 272 rule categories | `violations`, 2: `V1.M1.EN.1` x1, `M1.S.2` x1 |
-| `klt lvs` against the post-route netlist | `mismatch`, 174 errors |
-| `klt lvs` against the same netlist with VDD split per rail island | `match`: 302/302 devices, 146/146 nets, 12/12 pins |
+| `klt drc`, packaged `asap7.drc` `sha256:82a03bff…dd9f`, 272 rule categories | `clean`, 0 violations |
+| `klt lvs` against the post-route netlist | `match`: 302/302 devices, 140/140 nets, 12/12 pins |
+| `klt lvs` against the same netlist with VDD split per rail | `mismatch`, 174 errors |
+| supply metal, read from the `SPECIALNETS` geometry | VDD one island over 29 pieces, VSS one island over 33; no two pieces of different supplies touch |
 
-Neither item is met on the routed geometry, and nothing is waived. The tools are
-klt 0.10.0 with its klayout Python module 0.30.14 and the system KLayout 0.30.12,
-the same pair as `verification/records/20261207T125736Z-klt0.10.0`. Single local
-runs; nothing went to a batch fleet.
+Spec items 3 and 4 are met on the routed geometry, and nothing is waived. The
+tools are klt 0.10.0 with its klayout Python module 0.30.14 and the system
+KLayout 0.30.12, the same pair as `verification/records/20261207T125736Z-klt0.10.0`.
+Single local runs; nothing went to a batch fleet.
 
 ### What is merged, and how it is known to be the DEF
 
@@ -192,23 +197,30 @@ location and orientation. Every wire becomes the rectangle the DEF defines: widt
 from the wire statement or the tech LEF, with any explicit point extension in DEF
 units. The default extension is half the width on signal wires and zero on special
 wires. All 15 M1 power rails span x = 270 to 4104 nm. A `*` repeats the previous
-coordinate. Every via is the
-rectangles of its tech LEF definition (`VIA12`, `VIA23`, `VIA34` here) or its DEF
-`VIAS` entry, every `RECT` patch is placed from its point. The top-level pins go
-down as net metal with the pin's name as text; `DIEAREA` goes down on the layer
-map's `DIEAREA` row. Each shape reaches GDS through the pinned `asap7.layermap`: a
-`NETS` wire as `<layer> NET`, a `SPECIALNETS` wire as `<layer> SPNET`, a cut as
-`<layer> VIA`. Anything the engine cannot draw exactly — a via it cannot resolve, a
-masked wire, a tapered rule, a standalone net rectangle or polygon, a pin polygon
-or via, or a fill section — is refused before signoff.
+coordinate. Every via is the rectangles of its tech LEF definition (`VIA12`,
+`VIA23`, `VIA34`) or of its DEF `VIAS` entry. A bare via identifier or an
+explicit `VIA <name>` placement resolves by its complete declared name.
+A `+ RECT` entry is read as drawn,
+and an entry laid out by via-rule parameters (`+ VIARULE`, `CUTSIZE`, `LAYERS`,
+`CUTSPACING`, `ENCLOSURE`, one cut) is laid out the same way: one cut of `CUTSIZE`
+centred on the via, each metal enclosing it. A cut array, an origin, an offset, a
+generated via or any other parameter is refused. Every `RECT` patch is placed from
+its point. The top-level pins go down as net metal with the pin's name as text;
+`DIEAREA` goes down on the layer map's `DIEAREA` row. Each shape reaches GDS
+through the pinned `asap7.layermap`: a `NETS` wire as `<layer> NET`, a
+`SPECIALNETS` wire as `<layer> SPNET`, a cut as `<layer> VIA`. Anything the engine
+cannot draw exactly — a via it cannot resolve, a masked wire, a tapered rule, a
+standalone net rectangle or polygon, a pin polygon or via, or a fill section — is
+refused before signoff. `BLOCKAGES` are counted and not read: they route nothing
+and draw nothing.
 
-The result has M1–M4 and V1–V3 in use, 226 instances on 10 masters, 1374 routing
+The result has M1–M4 and V1–V3 in use, 226 instances on 10 masters, 1476 routing
 rectangles and 11 labels. The merged GDS is not committed; `integration/.work/` is
 regenerated on every run, and the driver proves three things about it before any
 check runs:
 
 - **byte-identical**: two independent builds of the same inputs hash the same
-  (`c0bb7b6a…`, timestamps suppressed);
+  (`a9add237…`, timestamps suppressed);
 - **reads back to the DEF**: instances, every rectangle, the labels and the masters'
   own geometry are re-read from the written stream and held to what the DEF says,
   computed with plain arithmetic rather than the transform table the build used;
@@ -217,7 +229,8 @@ check runs:
   routing layers seen only by the independent reader. All 226
   instance transforms agree. The XOR is empty on M1, M3, M4 and all three via
   layers. The 11 M2 differences are the top-level pins that KLayout draws on a
-  separate pin layer.
+  separate pin layer. That agreement covers the PDN's via-rule via: both readers
+  lay it out from the same parameters.
 
 ### The two references
 
@@ -229,56 +242,109 @@ external connection. The composer preserves public pin names and gives internal
 nets and generated rails distinct names under the LVS reader's case-insensitive
 comparison. It rejects inconsistent pin declarations, multiple ports on one net
 and public pin names that collide in CDL. 41 instances; `FILLER*` and `TAP` have no
-devices and are not instantiated. Every functional master requires a CDL subcircuit. The second reference is the same netlist with each
-instance's VDD pin on the rail island it physically touches. It exists because the
-routed block does not have one VDD net (below); it is a diagnostic, not the item-4
-reference, and the driver records both. If the supply routing exceeds the
-horizontal M1 rail model, the driver records the reason the diagnostic is
-unavailable and still runs DRC and post-route LVS.
+devices and are not instantiated. Every functional master requires a CDL
+subcircuit. This is the item-4 reference, and it matches.
 
-### Finding 1: one router via landing the DRM forbids (item 3)
+The second reference is the same netlist with each instance's VDD pin on the rail
+it physically touches, whatever the metal between the rails does. It is a
+diagnostic, not the item-4 reference: it matches only when every VDD rail is an
+island of its own, so before the straps it matched where the post-route reference
+mismatched (the 174 errors of the superseded record), and it mismatches now that
+the rails are one grid (174 errors again: 19 nets merged, 13 split). The driver
+records both, and the negative controls use the second as a comparison the
+unmodified block already fails.
 
-Net `_28_`'s `VIA12` at (2313, 585) nm lands on output `Y` of `_57_`
-(`OAI21x1_A7S_75t_R`), its cut flush with the pin rectangle's right and top edges.
-M1 encloses it by 0 nm on the right where DRM Table 3.13.1 asks for 5 and 2 nm on
-two opposite sides: `V1.M1.EN.1`, which the deck and the DRM agree on. The via's
-landing pad then overhangs the pin by 2 nm, 18 nm from the pin's other M1 strip:
-`M1.S.2`. A recorded counterfactual moves that via 9 nm inboard: the enclosure
-finding goes, the notch finding stays. OpenROAD's own checker passes the route
-because the pinned tech LEF draws `VIA12`'s M1 rectangle with no end-cap. This is
-the class klayout-tools#9122 records for this deck, as a deck-versus-flow
-disagreement.
+### The supply metal, read from geometry
 
-### Finding 2: the VDD grid is open (item 4)
+`streamout.supply_islands` cuts each supply's `SPECIALNETS` wiring into pieces (a
+wire segment, a via, or a patch). Same-layer rectangles connect over an area or
+a shared edge of positive length. A corner alone leaves two islands. Within a
+via, a cut must overlap each adjoining metal pad over positive area before the
+pads can form one piece. This check uses geometry alone for both supplies. That
+matters because LVS cannot see a split VSS: under `options.finfet_bulk: {nmos:
+VSS, pmos: VDD}` — mandatory for this tapless library, per the spec — every nMOS
+body is joined to the deck's single synthesized substrate net, a caller assertion
+and not drawn metal, reported as a `device.finfet_bulk_tied` warning (12 of them
+ride on every comparison in these records). The spec's disclosure rule for that
+warning applies to these records as well. For `SIGNOFF_GRID ok`, each supply
+must form one island, the two islands must be separate, and the placed VDD
+and VSS rail points of every instance, including taps and fillers, must each
+land on their own M1 followpin rail.
 
-The PDN stage lays M1 followpin rails and nothing above them. The metal holds 7
-VDD islands and 8 VSS islands; the post-route netlist has one `VDD` and one `VSS`.
-Splitting the reference's VDD exactly as the metal draws it turns `mismatch` into
-`match`, so the open grid is the whole of the item-4 mismatch.
+### History: the two findings of the rail-only route
 
-VSS reads as one net in the comparison, but that is not evidence of a strapped VSS
-grid: the metal has 8 VSS islands too. Under `options.finfet_bulk: {nmos: VSS, pmos:
-VDD}` — mandatory for this tapless library, per the spec — every nMOS body is joined
-to the deck's single synthesized substrate net. klt reports each join as a
-`device.finfet_bulk_tied` warning, "a caller assertion, not geometry read from the
-layout". The spec's disclosure rule for that warning applies to these records as
-well: 12 of them ride on each `match`.
+The route of `20261220T011200Z-klt0.10.0` had M1 rails and nothing above them.
+Its record, and the one before it, are kept unchanged.
+
+**Finding 1: one router via landing the DRM forbids (item 3).** Net `_28_`'s
+`VIA12` at (2313, 585) nm landed on output `Y` of `_57_` (`OAI21x1_A7S_75t_R`),
+flush with the free end of a 54 x 18 nm horizontal bar of that pin. M1 enclosed
+the cut by 0 nm at that end and by the via's own 2 nm landing pad above and
+below, where DRM Table 3.13.1 `V1.M1.EN.1` asks for 5 and 2 nm on two opposite
+sides; the pad's overhang then sat 18 nm from the pin's other M1 strip, under
+`M1.S.2`'s 25 nm. A recorded counterfactual moved that via 9 nm inboard: the
+enclosure finding went, the notch finding stayed. OpenROAD's own checker passed
+the route because the pinned tech LEF's `M2_M1` rule gives a pin via no M1
+enclosure. This is the class klayout-tools#9122 records for this deck, as a
+deck-versus-flow disagreement; it was fixed in the flow, not waived.
+
+**Finding 2: the VDD grid was open (item 4).** With M1 followpin rails and
+nothing above them, the metal held 7 VDD islands and 8 VSS islands against a
+post-route netlist with one `VDD` and one `VSS`. Splitting the reference's VDD
+exactly as the metal drew it turned `mismatch` into `match`, which isolated the
+open grid as the whole of the item-4 mismatch.
+
+### What changed in the flow (issue #368)
+
+- **Straps and via stacks.** After the last placement check, pdngen lays one
+  18 nm M3 strap per supply (VDD at x = 2781 nm, VSS at x = 873 nm) and ties
+  every rail of its net to it with a stack through M2: V1, an M2 landing, V2,
+  15 stacks in all. They come after `check_placement` because that checker
+  reports "Blocked layers check failed" for every instance whose extent covers a
+  stack, although no cell of this library draws M2 within 27 nm of a rail
+  (measured 2026-12-20: 8 flip-flops with the straps before placement, 14
+  instances after). pdngen is given `-obstructions M1` because with M2 among the
+  obstruction layers it judges every rail position blocked once cells fill the
+  rows and reports PDN-0179.
+- **The stack's M1 landing is 54 x 18 nm.** pdngen lays each stack's V1 out by
+  the `M2_M1` rule, as an 18 x 18 nm M1 rectangle flush with the cut. The
+  detailed router then used that via for its own pin landings, flush with pin
+  ends, and 80 of 80 landings reported `V1.M1.EN.1` (measured 2026-12-20). The
+  flow lengthens the landing along the rail to 54 nm (`ENCLOSURE 18 0 2 0` in
+  the DEF via): still inside the 18 nm rail, so it adds no M1 edge, and wider
+  than any signal pin of this library is across.
+- **Pin access.** Three pins of the library end in a 54 x 18 nm horizontal bar
+  crossed by one M2 track (the `Y` of `NAND3x1`, `NOR3x1` and `OAI21x1`), where a
+  cut has at most 2 nm of M1 on three sides. The flow blocks a 2 nm M1 sliver at
+  each end of every such bar (30 blockages in counter8). The router reaches
+  those pins on their other strips. A placement with zero matching bars records
+  zero blockages and proceeds to routing. Vertical pin
+  strips are never blocked: 38 nm or more tall, they give any cut on them 5 and
+  2 nm along their length. `_28_` now reaches `_57_/Y` at (2205, 765) and
+  (2295, 1197) nm.
+- **Router blockages.** With via stacks on the rails the detailed router writes
+  1620 routing blockages of its own into the DEF, 18 x 18 nm on M1 at every M1
+  track crossing of every rail: the places a via could land on a rail. They
+  first appear with the stacks, carry no geometry, and are outside the stream-out's
+  inventory. Their purpose was not pursued here.
 
 ### The controls
 
-`negctl_drc_lvs.txt`: both controls CAUGHT, the diagnosis CONFIRMED, three guards
-HELD, each on a scratch copy of the DEF under `integration/.work/negctl/`.
+`negctl_drc_lvs.txt`: both controls CAUGHT, three guards HELD, the diagnosis of
+finding 1 NOT-APPLICABLE, each on a scratch copy of the DEF under
+`integration/.work/negctl/`.
 
-- **DRC**: a second M3 wire 27 nm from an existing one reports `M3.S.1`, which the
-  unmodified DEF does not. The stub is on the same net, so the copy's LVS still
-  matches: the control changes geometry only.
+- **DRC**: a second M3 wire 27 nm from an existing one reports `M3.S.1`, which
+  the unmodified DEF does not. The stub is on the same net, so the copy's LVS
+  still matches the post-route reference: the control changes geometry only.
 - **LVS**: the `D` connections of two flip-flops exchanged between their nets. The
-  copy streams to the same GDS bytes and the same DRC, and the VDD-per-rail
-  reference flips from `match` to `mismatch`: connectivity only.
-- **Guards**: the same LVS copy against the post-route netlist is refused, because
-  the unmodified DEF already mismatches there — an existing finding establishes
-  nothing; an unmodified copy reports nothing new; a DEF naming an undefined via is
-  refused by the stream-out, and a setup error is not a control.
+  copy streams to the same GDS bytes and the same DRC, and the post-route
+  reference flips from `match` to `mismatch` (9 errors): connectivity only.
+- **Guards**: the same swap against the VDD-per-rail reference is refused, because
+  the unmodified block already mismatches there — an existing finding establishes
+  nothing; an unmodified copy reports nothing the first unmodified copy did not
+  (DRC clean, LVS match); a DEF naming an undefined via is refused by the
+  stream-out, and a setup error is not a control.
 
 Before writing controls, `--record` reproduces the baseline and compares all
 input digests, tool versions, GDS and CDL digests, and the check summaries
@@ -286,8 +352,9 @@ including the DRC and LVS deck content hashes with the selected `signoff.json`.
 The input inventory includes the signoff workflow and the interpreter and deck
 selection helpers. A difference produces a setup failure and leaves the record intact.
 
-The controls' verdicts are decided by `drc_control` and `lvs_control`, two plain
-functions under unit test in `verification/test_counter8_streamout.py`.
+The controls' verdicts are decided by `drc_control` and `lvs_control`, the supply
+metal by `supply_islands`, and all three are under unit test in
+`verification/test_counter8_streamout.py`.
 
 ### What the pinned deck does not check
 
@@ -424,7 +491,7 @@ pin-port rule; the clean run above is the evidence.)*
 A refusal only says something about the library if the thing that produced it
 is known to work. Both halves are checked, and both records are committed.
 
-**`negctl_par.sh` checks the driver’s verdicts.** Each of the eight controls
+**`negctl_par.sh` checks the driver’s verdicts.** Each of the nine controls
 requires exactly one `PAR_VERDICT` line. The unmodified counter must produce
 `routed-clean` and exit 0. A Liberty cell renamed
 off this library's naming is caught by the cell-name assertion (so spec item
@@ -440,7 +507,8 @@ readout returns a non-empty list on a linked, unrouted design — its proc
 spliced in verbatim from the committed flow, the clock input marked CLOCK so
 both sigType branches of its filter are exercised — so spec item 2's "zero
 unrouted nets" is a measured zero, not a predicate that never fires on this
-build. All eight pass.
+build. The ninth control maps `comb8` without the three pin-bar masters and
+checks that it routes with zero bar-end blockages. All nine pass.
 
 **`flowctl_par.sh` — the flow can route.** The same committed Tcl, through the
 same driver, on `comb8.v` (an 8-bit ripple-carry adder, no flop) synthesised
@@ -487,19 +555,21 @@ Two things the controls do **not** establish, stated rather than glossed:
   endcap; this library has one such macro, so the row ends carry
   `TAP_A7S_75t_R`. `TAP` cells are placed, as item 1 of the issue's criteria
   asks, but not because the 25 um rule fired.
-- **The PDN is M1-only.** The shipped `pdngen.tcl` lays `followpins` on M1 *and*
-  M2, but this library's `VDD`/`VSS` pins are drawn on M1 alone — 44 M1 VDD/VSS
-  ports (112 rects) across the library and no M2 power geometry — so an M2 stripe
-  would have nothing to follow. Width 0.018 um and pitch 0.54 um are the shipped
-  values, and they match `spec/stdcells.md`'s "Power rails" row. Stripes above
-  M2 are not needed for item 2 and every extra one is new DRC surface for the
-  item 3/4 follow-up.
+- **The PDN is M1 rails, M3 straps and via stacks through M2.** The shipped
+  `pdngen.tcl` lays `followpins` on M1 *and* M2, but this library's `VDD`/`VSS`
+  pins are drawn on M1 alone — 44 M1 VDD/VSS ports (112 rects) across the library
+  and no M2 power geometry — so an M2 stripe would have nothing to follow. Rail
+  width 0.018 um and pitch 0.54 um are the shipped values, and they match
+  `spec/stdcells.md`'s "Power rails" row. Until issue #368 the rails stood alone,
+  which met item 2 and left item 4's grid open; the straps and stacks that close
+  it are described under "What changed in the flow".
 - **Signal routing is M2–M4.** M1 carries the row rails. Consistent with item
   3's "M1–M4 expected to be in use".
 - **Fillers go in before routing.** Nothing is inserted after placement in
   this flow — CTS is skipped and no resizer step is ever called — so there are
   no sites to keep free, and placing them before routing means the row fill is
-  part of the record on the refusal branch too. The control confirms the order
+  part of the record on the refusal branch too. The power straps and the pin-access
+  blockages follow the fillers' placement check and precede routing. The control confirms the order
   is harmless: the archived `flowctl_par.txt` (`782f1e11`) routes clean with
   its 154 fillers already placed.
 - **`repair_antennas` is never called.** This library ships no antenna-diode

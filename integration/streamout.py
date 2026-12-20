@@ -19,7 +19,7 @@ driver calls directly.
 What `gds` draws, and nothing else: every COMPONENT as an instance of its
 committed GDS master at its DEF location and orientation; every NETS and
 SPECIALNETS wire as the rectangle the DEF defines (default width from the tech
-LEF, default end extension of half the width for NETS and zero for SPECIALNETS); every via as the rectangles of its tech LEF or DEF VIAS definition;
+LEF, default end extension of half the width for NETS and zero for SPECIALNETS); every via as the rectangles of its tech LEF or DEF VIAS definition, a DEF via laid out by via-rule parameters included (one cut, each metal enclosing it);
 every RECT patch; every top-level PIN port rectangle, as net metal, with the
 pin's name as text on the layer map's NAME <layer>/PIN layer; and DIEAREA on the
 layer map's DIEAREA row. Each shape reaches GDS through the layer map: a wire or
@@ -204,17 +204,6 @@ def _wire(toks, i, kind):
         if tok == "(":
             point, i = _point(toks, i)
             wire["items"].append(("point",) + point)
-        elif tok == "VIA" or (tok.startswith("VIA") and len(tok) > 3):
-            glued = len(tok) > 3
-            i += 1
-            if not glued:
-                tok = _need(toks, i, "a via name")
-                i += 1
-            orient = None
-            if toks[i] in ORIENTS:
-                orient = toks[i]
-                i += 1
-            wire["items"].append(("via", tok, orient))
         elif tok == "RECT":
             if toks[i + 1] != "(" or toks[i + 6] != ")":
                 raise StreamoutError("malformed RECT in a %s wire" % wire["layer"])
@@ -223,10 +212,22 @@ def _wire(toks, i, kind):
             if not wire["items"] or wire["items"][-1][0] != "point":
                 raise StreamoutError("RECT on %s does not follow a point" % wire["layer"])
             wire["items"].append(("rect",) + rect)
-        elif tok in ("MASK", "VIRTUAL"):
+        elif tok in ("MASK", "VIRTUAL", "TAPER", "TAPERRULE", "STYLE", "DO", "BY", "STEP"):
             raise StreamoutError("%s wiring on %s is not supported" % (tok, wire["layer"]))
-        else:
+        elif tok in ("+", "NEW", ";") or not wire["items"]:
             return wire, i
+        else:
+            # A via after a route point may have any declared name, either bare
+            # or following the explicit VIA keyword. Resolve it when drawing.
+            i += 1
+            if tok.upper() == "VIA":
+                tok = _need(toks, i, "a via name")
+                i += 1
+            orient = None
+            if toks[i] in ORIENTS:
+                orient = toks[i]
+                i += 1
+            wire["items"].append(("via", tok, orient))
 
 
 def _net(toks, i, special):
@@ -259,9 +260,47 @@ def _net(toks, i, special):
     return net, i + 1
 
 
+_VIA_RULE_PARAMS = {"LAYERS": 3, "CUTSIZE": 2, "CUTSPACING": 2, "ENCLOSURE": 4}
+
+
+def _via_rule(toks, i):
+    """Rects of a DEF via laid out by via-rule parameters, from the token after `+ VIARULE <rule>`: one cut of
+    CUTSIZE on the cut layer of LAYERS, centred on the via, each metal enclosing it by its ENCLOSURE. Any other
+    parameter (a generated via, a cut array, an origin, an offset, a pattern) or a half-unit cut is refused."""
+    params = {}
+    while toks[i] == "+":
+        key = _need(toks, i + 1, "a via rule parameter")
+        if key not in _VIA_RULE_PARAMS:
+            raise StreamoutError("via rule parameter +%s does not fix a single-cut via" % key)
+        if key in params:
+            raise StreamoutError("via rule parameter +%s is given twice" % key)
+        params[key] = []
+        for k in range(_VIA_RULE_PARAMS[key]):
+            tok = _need(toks, i + 2 + k, "in via rule +%s" % key)
+            if tok in ("+", ";"):
+                raise StreamoutError("via rule +%s gives %d values, not %d" % (key, k, _VIA_RULE_PARAMS[key]))
+            params[key].append(tok if key == "LAYERS" else _int(toks, i + 2 + k, "in via rule +%s" % key))
+        i += 2 + _VIA_RULE_PARAMS[key]
+    if toks[i] != ";":
+        raise StreamoutError("unsupported %r in a via-rule via" % toks[i])
+    missing = [key for key in _VIA_RULE_PARAMS if key not in params]
+    if missing:
+        raise StreamoutError("a via-rule via gives no %s" % ", ".join(missing))
+    cut_x, cut_y = params["CUTSIZE"]
+    if cut_x <= 0 or cut_y <= 0 or cut_x % 2 or cut_y % 2:
+        raise StreamoutError("via rule CUTSIZE %d %d is not a pair of positive even numbers" % (cut_x, cut_y))
+    half_x, half_y = cut_x // 2, cut_y // 2
+    bottom, cut, top = params["LAYERS"]
+    x_bottom, y_bottom, x_top, y_top = params["ENCLOSURE"]
+    return [(bottom, -half_x - x_bottom, -half_y - y_bottom, half_x + x_bottom, half_y + y_bottom),
+            (cut, -half_x, -half_y, half_x, half_y),
+            (top, -half_x - x_top, -half_y - y_top, half_x + x_top, half_y + y_top)], i
+
+
 def _via(toks, i):
-    """A DEF VIAS entry. Only `+ RECT ( layer x1 y1 x2 y2 )` groups make a fixed via; any other
-    form (an origin, VIARULE, ROUTED pads) leaves it not fixed, and using it is then refused."""
+    """A DEF VIAS entry. A fixed via is `+ RECT ( layer x1 y1 x2 y2 )` groups or a single-cut via-rule layout
+    (`+ VIARULE <rule>` with CUTSIZE, LAYERS, CUTSPACING and ENCLOSURE); any other form (an origin, a generated
+    via, ROUTED pads) leaves it not fixed, and using it is then refused."""
     i += 1
     name = toks[i]
     i += 1
@@ -271,6 +310,16 @@ def _via(toks, i):
             rect = tuple(_int(toks, i + 4 + k, "in a via RECT") for k in range(4))
             via["rects"].append((toks[i + 3],) + rect)
             i += 9
+        elif toks[i:i + 2] == ["+", "VIARULE"]:
+            try:
+                rects, i = _via_rule(toks, i + 3)
+            except StreamoutError as exc:
+                # A definition can be present without drawing anything. Keep the
+                # reason so a route that actually uses it fails at that point.
+                via.update(fixed=False, error=str(exc))
+                i = toks.index(";", i)
+            else:
+                via["rects"] += rects
         else:
             via["fixed"] = False
             i = _skip_option(toks, i) if toks[i] == "+" else i + 1
@@ -497,8 +546,9 @@ def layer_purpose(lef, layer, net_purpose):
     raise StreamoutError("layer %s is neither a routing nor a cut layer" % layer)
 
 
-def wire_rects(wire, scale, lef, vias, net_purpose, out):
-    """Append every rectangle of one wire statement to `out`: segments, via stacks, patches."""
+def wire_pieces(wire, scale, lef, vias, net_purpose):
+    """The pieces of one wire statement, in order: a segment, a via with all of its rectangles, a patch.
+    Each piece is a list of (tag, layer, purpose, x1, y1, x2, y2)."""
     layer = wire["layer"]
     if wire["width"] is None:
         if layer not in lef["layers"] or lef["layers"][layer]["width"] is None:
@@ -509,6 +559,7 @@ def wire_rects(wire, scale, lef, vias, net_purpose, out):
     # OpenROAD writes the bounds of its special-wire boxes as the DEF endpoints.
     default_extension = 0 if net_purpose == "SPNET" else width // 2
     purpose = layer_purpose(lef, layer, net_purpose)
+    pieces = []
     current = None
     for item in wire["items"]:
         if item[0] == "point":
@@ -519,7 +570,7 @@ def wire_rects(wire, scale, lef, vias, net_purpose, out):
                 raise StreamoutError("wire on %s starts with a '*' point" % layer)
             point = (x, y, default_extension if ext is None else ext * scale)
             if current is not None and current[:2] != point[:2]:
-                out.append(("wire", layer, purpose) + segment_rect(current, point, width))
+                pieces.append([("wire", layer, purpose) + segment_rect(current, point, width)])
             current = point
         elif item[0] == "via":
             name, orient = item[1], item[2]
@@ -527,21 +578,34 @@ def wire_rects(wire, scale, lef, vias, net_purpose, out):
                 raise StreamoutError("via %s on %s has no point before it" % (name, layer))
             if orient not in (None, "N"):
                 raise StreamoutError("via %s rotated to %s is not supported" % (name, orient))
-            if name not in vias and name.startswith("VIA"):
-                name = name[3:]
             if name not in vias:
                 raise StreamoutError("via %s is defined in neither the tech LEF nor the DEF" % name)
             if not vias[name]["fixed"]:
-                raise StreamoutError("via %s is not a fixed set of rectangles" % name)
+                raise StreamoutError("via %s: %s" % (name, vias[name].get("error", "not a fixed set of rectangles")))
             if not vias[name]["rects"]:
                 raise StreamoutError("via %s has no rectangles" % name)
-            for via_layer, a, b, c, d in vias[name]["rects"]:
-                out.append(("via", via_layer, layer_purpose(lef, via_layer, net_purpose),
-                            current[0] + a, current[1] + b, current[0] + c, current[1] + d))
+            pieces.append([("via", via_layer, layer_purpose(lef, via_layer, net_purpose),
+                            current[0] + a, current[1] + b, current[0] + c, current[1] + d)
+                           for via_layer, a, b, c, d in vias[name]["rects"]])
         else:
             _, a, b, c, d = item
-            out.append(("patch", layer, purpose, current[0] + a * scale, current[1] + b * scale,
-                        current[0] + c * scale, current[1] + d * scale))
+            pieces.append([("patch", layer, purpose, current[0] + a * scale, current[1] + b * scale,
+                            current[0] + c * scale, current[1] + d * scale)])
+    return pieces
+
+
+def wire_rects(wire, scale, lef, vias, net_purpose, out):
+    """Append every rectangle of one wire statement to `out`: segments, via stacks, patches."""
+    for piece in wire_pieces(wire, scale, lef, vias, net_purpose):
+        out.extend(piece)
+
+
+def resolved_vias(data, lef, scale):
+    """Every via a wire may name: the tech LEF's fixed rectangles, and the DEF VIAS scaled to dbu."""
+    vias = dict(lef["vias"])
+    for name, via in data["vias"].items():
+        vias[name] = {**via, "rects": [(layer,) + tuple(v * scale for v in rect) for layer, *rect in via["rects"]]}
+    return vias
 
 
 def expected_shapes(data, lef, scale):
@@ -552,10 +616,7 @@ def expected_shapes(data, lef, scale):
     pin is drawn on.
     """
     shapes, labels = [], []
-    vias = dict(lef["vias"])
-    for name, via in data["vias"].items():
-        vias[name] = {"rects": [(layer,) + tuple(v * scale for v in rect) for layer, *rect in via["rects"]],
-                      "fixed": via["fixed"]}
+    vias = resolved_vias(data, lef, scale)
     for net in data["nets"]:
         purpose = "SPNET" if net["special"] else "NET"
         for wire in net["wires"]:
@@ -627,32 +688,42 @@ def _allocate_node(preferred, taken):
     return name
 
 
-def rail_supplies(data, lef, scale, sizes, pins=("VDD",)):
-    """{instance: {pin: island}} for every component whose master `sizes` (dbu) names.
-
-    An island is named for its SPECIALNETS net and centreline y in DEF units, with a
-    suffix if that name is taken. A component's island is the rail rectangle its VDD
-    (local top edge) or VSS (local bottom edge) rail point lies on. The post-route
-    netlist has one net per supply; the routed metal has one island per rail.
-    """
-    taken = {net["name"].upper() for net in data["nets"]}
-    taken.update(pin["name"].upper() for pin in data["pins"])
+def followpin_rails(data, lef, scale, pins=("VDD",)):
+    """The FOLLOWPIN rails of the named SPECIALNETS nets: (net, x1, y1, x2, y2) in dbu, each a horizontal M1
+    rectangle. A wire of another shape (a strap, a via landing) is not a rail and is passed over."""
     rails = []
     for net in data["nets"]:
         if not net["special"] or net["name"] not in pins:
             continue
-        rects = []
         for wire in net["wires"]:
-            if wire["shape"] != "FOLLOWPIN" or any(item[0] != "point" for item in wire["items"]):
-                raise StreamoutError("special net %s has routing beyond followpin rails" % net["name"])
+            if wire["shape"] != "FOLLOWPIN":
+                continue
+            if any(item[0] != "point" for item in wire["items"]):
+                raise StreamoutError("followpin rail of special net %s carries more than points" % net["name"])
+            rects = []
             wire_rects(wire, scale, lef, {}, "SPNET", rects)
-        for _, layer, _, x1, y1, x2, y2 in rects:
-            if layer != "M1":
-                raise StreamoutError("special net %s is drawn on %s, not M1" % (net["name"], layer))
-            if x2 - x1 <= y2 - y1:
-                raise StreamoutError("special net %s has a non-horizontal rail" % net["name"])
-            preferred = "%s_rail_%d" % (net["name"], (y1 + y2) // (2 * scale))
-            rails.append((net["name"], x1, y1, x2, y2, preferred))
+            for _, layer, _, x1, y1, x2, y2 in rects:
+                if layer != "M1":
+                    raise StreamoutError("special net %s is drawn on %s, not M1" % (net["name"], layer))
+                if x2 - x1 <= y2 - y1:
+                    raise StreamoutError("special net %s has a non-horizontal rail" % net["name"])
+                rails.append((net["name"], x1, y1, x2, y2))
+    return rails
+
+
+def rail_supplies(data, lef, scale, sizes, pins=("VDD",)):
+    """{instance: {pin: rail}} for every component whose master `sizes` (dbu) names.
+
+    A rail is named for its SPECIALNETS net and centreline y in DEF units, with a suffix if that
+    name is taken. A component's rail is the one its VDD (local top edge) or VSS (local bottom
+    edge) rail point lies on. The post-route netlist has one net per supply; this names the rail
+    each instance touches, whatever the metal between the rails does (supply_islands reads that).
+    """
+    taken = {net["name"].upper() for net in data["nets"]}
+    taken.update(pin["name"].upper() for pin in data["pins"])
+    rails = []
+    for net, x1, y1, x2, y2 in followpin_rails(data, lef, scale, pins):
+        rails.append((net, x1, y1, x2, y2, "%s_rail_%d" % (net, (y1 + y2) // (2 * scale))))
     island_names = {name: _allocate_node(name, taken) for name in sorted({r[5] for r in rails})}
     out = {}
     for comp in data["components"]:
@@ -669,6 +740,77 @@ def rail_supplies(data, lef, scale, sizes, pins=("VDD",)):
             row[pin] = island_names[hits.pop()]
         out[comp["name"]] = row
     return out
+
+
+def _touching(a, b, cut_interfaces=()):
+    """On one layer, metal connects across area or a shared edge. Within a via,
+    a cut must overlap a pad on the adjacent metal layer over positive area."""
+    dx = min(a[3], b[3]) - max(a[1], b[1])
+    dy = min(a[4], b[4]) - max(a[2], b[2])
+    if a[0] == b[0]:
+        return dx >= 0 and dy >= 0 and (dx > 0 or dy > 0)
+    return dx > 0 and dy > 0 and frozenset((a[0], b[0])) in cut_interfaces
+
+
+def connected_groups(pieces, cut_interfaces=()):
+    """Group (rects, rail) pieces by rectangle contact, in first-piece order."""
+    groups = []
+    for piece in pieces:
+        touching = [group for group in groups
+                    if any(_touching(a, b, cut_interfaces) for rects, _ in group for a in rects for b in piece[0])]
+        for g in touching[1:]:
+            touching[0].extend(g)
+            groups.remove(g)
+        touching[0].append(piece) if touching else groups.append([piece])
+    return groups
+
+
+def supply_islands(data, lef, scale, pins=("VDD", "VSS")):
+    """What the metal of each named SPECIALNETS net connects, read from its geometry alone.
+
+    A piece is a wire segment, a via (all of its rectangles together) or a patch. Two pieces of
+    one net are connected when rectangles of theirs on one layer touch (_touching). Per net:
+    the number of islands (connected groups), the followpin rails each island holds, by centreline
+    y in DEF units, and the layers drawn. `shorts` counts the piece pairs of two different named
+    nets whose rectangles touch: VDD metal meeting VSS metal. Nothing here consults a netlist,
+    so a supply reads split whenever its metal is, whether or not a substrate ties it.
+    """
+    vias = resolved_vias(data, lef, scale)
+    # LEF declares layers in stack order. Only a cut can bridge two layers.
+    layers = list(lef["layers"].items())
+    cut_interfaces = {frozenset((a, b)) for (a, lower), (b, upper) in zip(layers, layers[1:])
+                      if (lower["type"] == "CUT" and upper["type"] in METAL_TYPES)
+                      or (upper["type"] == "CUT" and lower["type"] in METAL_TYPES)}
+    nets, pieces_of, shorts = {}, {}, 0
+    for net in data["nets"]:
+        if not net["special"] or net["name"] not in pins:
+            continue
+        pieces = []
+        for wire in net["wires"]:
+            for piece in wire_pieces(wire, scale, lef, vias, "SPNET"):
+                rects = [(s[1], s[3], s[4], s[5], s[6]) for s in piece]
+                if piece[0][0] == "via" and len(connected_groups([([r], None) for r in rects], cut_interfaces)) != 1:
+                    raise StreamoutError("supply %s has a via with disconnected rectangles at %s" % (net["name"], rects))
+                rail = (piece[0][4] + piece[0][6]) // (2 * scale) if wire["shape"] == "FOLLOWPIN" else None
+                pieces.append((rects, rail))
+        pieces_of[net["name"]] = pieces
+        groups = connected_groups(pieces)
+        islands = [{"rails": set(), "layers": set(), "pieces": len(group)} for group in groups]
+        for island, group in zip(islands, groups):
+            for rects, rail in group:
+                island["layers"].update(r[0] for r in rects)
+                if rail is not None:
+                    island["rails"].add(rail)
+        nets[net["name"]] = {"islands": len(islands), "pieces": len(pieces),
+                             "layers": sorted({layer for e in islands for layer in e["layers"]}),
+                             "rails": sorted(sorted(e["rails"]) for e in islands)}
+    names = sorted(nets)
+    for i, first in enumerate(names):
+        for second in names[i + 1:]:
+            for a, _ in pieces_of[first]:
+                for b, _ in pieces_of[second]:
+                    shorts += any(_touching(x, y) for x in a for y in b)
+    return {"nets": nets, "shorts": shorts}
 
 
 def compose_reference(data, cdl_text, supplies=None):

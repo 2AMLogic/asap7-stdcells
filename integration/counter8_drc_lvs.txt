@@ -4,7 +4,7 @@ stream-out:   Python 3.12.3, KLayout module 0.30.14
 == inputs (sha256) ==
 lambdapdk/asap7/base/apr/asap7_tech.lef [pinned lambdapdk v0.2.17] 830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2
 lambdapdk/asap7/base/apr/asap7.layermap [pinned lambdapdk v0.2.17] 2ce51d6dae7ed4f7ca3298d7a99a4b0d3d2b956b24cc4e092db8c29dd204a647
-integration/counter8_routed.def                                8f7b116989466a0bb576e772529cf3dd3a2a94ba08fad87e7f124dc92d011f58
+integration/counter8_routed.def                                37ae4282d18279e0c6a53ceac4ed1767f9fa8cba0bd28da68ecab8189280d1a2
 verification/library/A7S_75t_R_LIBRARY.cdl                     f9f4fe127718e007e0504a103d8c74ceb5f84269a6a22bb59e9cfc3c673b268f
 layout/A7S_75t_R.lef                                           a2ecfddb17d161880f531471467538c62644f46cbebc6117cbc72c1af82d2148
 layout/AND2x1_A7S_75t_R.gds                                    980f1b52b1f6be933f8e0d079adc93c5ebcd3b897b83e6bc50d6b9534163c700
@@ -29,14 +29,14 @@ layout/TIEHIx1_A7S_75t_R.gds                                   90b631717968a96fa
 layout/TIELOx1_A7S_75t_R.gds                                   8aea407bb2ba6591f9edc3f62966646c50f97fdaaa287e16584329f62481c60b
 layout/XNOR2x1_A7S_75t_R.gds                                   291b6a49e9fab3bfae799bb056ecb71ca6c2c0adc28de449db6f18e130ed8976
 layout/XOR2x1_A7S_75t_R.gds                                    2f993a86c7fc67ed58be9324a128a1d22e10f96a668542f24fcf3e7560da8491
-integration/streamout.py                                       d21421f9bc27348ca12b6b9a1b74cc31ab66fdbe1aaa4bc27dff8947e52fe8f3
-integration/run_drc_lvs.py                                     12c60742412fc4ec16141d5de340a40ca759794b3b2180b189447c7479a620e7
+integration/streamout.py                                       17b38494bc7dd655cba3f9e40765e2b7ce6dc47065b8845feacfd3651db0eb0b
+integration/run_drc_lvs.py                                     46dfa45fed5a3a458105738b44825db4e6f9ebd7aa2e733b35cb1ad54370486e
 .github/workflows/signoff.yml                                  1b98e6e01695bdc7314e42c48f87274914f85b9a1e907ab1aababb4caaf16344
 verification/klt_interp.py                                     9d13875e548c7fba18b04cbb88fbba40931ffd2c2b23d1c948bcedb9e9c306b4
 verification/klt_helper.py                                     2600e6ac404606f1a8f8ee2301b0c6747fd837c31e1c90f7fa5abc9f917bbdbf
 == stream-out ==
 design:   counter8_mapped
-gds:      integration/.work/counter8_routed.gds sha256 c0bb7b6a27d9f66c6ebc70c2690c65c57bf3b6c11bf6fae85cb73cc6606e003b
+gds:      integration/.work/counter8_routed.gds sha256 a9add2377e1794ea3679a9d99efc858522230d4faa36dac530d2ce304bfa3759
 instances 226 on 10 masters; two builds byte-identical
 read-back: DBU pass, TOP pass, INSTANCES pass, SHAPES pass, EXACT pass, LABELS pass, MASTERS pass
 klayout LEF/DEF reader: instances equal; routing XOR M1 0 piece(s), 0 unexplained, M2 11 piece(s), 0 unexplained, M3 0 piece(s), 0 unexplained, M4 0 piece(s), 0 unexplained, V1 0 piece(s), 0 unexplained, V2 0 piece(s), 0 unexplained, V3 0 piece(s), 0 unexplained
@@ -44,35 +44,39 @@ routing layers drawn: 19/0 20/0 21/0 25/0 30/0 35/0 40/0 235/5
 == references ==
 integration/.work/counter8_routed.cdl        sha256 06fca0d049302f6b007626cc05fec750912cc67e73912f1135e8354bdc4d6854
 integration/.work/counter8_routed.railvdd.cdl sha256 96f93b52c4a0d83441a23443152b388865310b306355fd89a92bb92006aef0b6
-VDD rail islands: 7 (VDD_rail_1080 VDD_rail_1620 VDD_rail_2160 VDD_rail_2700 VDD_rail_3240 VDD_rail_3780 VDD_rail_540)
-VSS rail islands: 8 (VSS_rail_1350 VSS_rail_1890 VSS_rail_2430 VSS_rail_270 VSS_rail_2970 VSS_rail_3510 VSS_rail_4050 VSS_rail_810)
+VDD rails: 7 (VDD_rail_1080 VDD_rail_1620 VDD_rail_2160 VDD_rail_2700 VDD_rail_3240 VDD_rail_3780 VDD_rail_540)
+VSS rails: 8 (VSS_rail_1350 VSS_rail_1890 VSS_rail_2430 VSS_rail_270 VSS_rail_2970 VSS_rail_3510 VSS_rail_4050 VSS_rail_810)
+== supply metal, read from the SPECIALNETS geometry ==
+VDD metal: 1 island(s) over 29 piece(s) on M1 M2 M3 V1 V2; rails per island: 540 1080 1620 2160 2700 3240 3780
+VSS metal: 1 island(s) over 33 piece(s) on M1 M2 M3 V1 V2; rails per island: 270 810 1350 1890 2430 2970 3510 4050
+VDD and VSS rails cover all 226 placed instances
+pieces of different supply nets whose metal touches: 0
 == klt drc: packaged ASAP7 deck ==
 deck:     sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f, 272 rule categories expected, 272 observed, satisfied True
-status:   violations, 2 violation(s)
-  M1.S.2       min tip-to-side M1 spacing at nm (2286, 594; 2304, 596) in OAI21x1_A7S_75t_R
-  V1.M1.EN.1   M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm at nm (2304, 576; 2322, 594) in OAI21x1_A7S_75t_R
+status:   clean, 0 violation(s)
 unmodeled by the deck: 62 rule id(s): ACTIVE.AUX.3 ACTIVE.LUP.1 GATE.AUX.2 M4.AUX.4 M4.S.3 M4.S.4 M4.S.5 M4.W.4 M5.AUX.4 M5.S.3 M5.S.4 M5.S.5 M5.W.4 M6.AUX.4 M6.S.3 M6.S.4 M6.S.5 M6.W.4 M7.AUX.4 M7.S.3 M7.S.4 M7.S.5 M7.W.4 M8.S.4 M8.S.5 M8.S.6 M8.S.7 M8.S.8 M9.S.4 M9.S.5 M9.S.6 M9.S.7 M9.S.8 V0.LIG.AUX.2 V0.LIG.EN.4 V0.LISD.EN.2 V0.LISD.EN.3 V0.M1.AUX.3 V0.S.1 V0.S.2 V0.S.3 V0.S.4 V1.M2.AUX.2 V1.S.1 V1.S.2 V1.S.3 V1.S.4 V2.M3.AUX.2 V2.S.1 V2.S.2 V2.S.3 V2.S.4 V3.S.1 V3.S.2 V3.S.3 V3.S.4 V4.S.2 V5.S.2 V6.S.2 V7.M8.AUX.2 V7.S.2 V7.W.1
 == klt lvs: post-route netlist ==
-status:   mismatch, 174 error(s), 16 warning(s)
-devices   layout 302, reference 302, matched 160
-nets      layout 146, reference 140, matched 89
-pins      layout 12, reference 11, matched 12
-errors by category: {"device.unmatched": 142, "net.merged": 13, "net.split": 19}
-== klt lvs: VDD split per rail island ==
 status:   match, 0 error(s), 16 warning(s)
 devices   layout 302, reference 302, matched 302
-nets      layout 146, reference 146, matched 146
+nets      layout 140, reference 140, matched 140
 pins      layout 12, reference 11, matched 12
 errors by category: {}
+== klt lvs: VDD split per rail ==
+status:   mismatch, 174 error(s), 16 warning(s)
+devices   layout 302, reference 302, matched 160
+nets      layout 140, reference 146, matched 89
+pins      layout 12, reference 11, matched 12
+errors by category: {"device.unmatched": 142, "net.merged": 19, "net.split": 13}
 == record ==
-directory: integration/records/20261220T011200Z-klt0.10.0
+directory: integration/records/20261220T035722Z-klt0.10.0
 drc --check counter8_routed.drc                  exit 0
 lvs --check counter8_routed.lvs                  exit 0
 lvs --check counter8_routed.lvs-railvdd          exit 0
 env-provenance lint-envelope: exit 0
 == verdict ==
-SIGNOFF_DRC violations
-SIGNOFF_LVS mismatch
-SIGNOFF_LVS_RAILVDD match
-SIGNOFF_VERDICT findings
-SIGNOFF_EXIT 3
+SIGNOFF_DRC clean
+SIGNOFF_LVS match
+SIGNOFF_LVS_RAILVDD mismatch
+SIGNOFF_GRID ok
+SIGNOFF_VERDICT clean
+SIGNOFF_EXIT 0

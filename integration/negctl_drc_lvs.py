@@ -13,31 +13,30 @@ Every control streams a scratch copy of integration/counter8_routed.def through 
 engine and runs the same `klt drc` and `klt lvs` on it, next to an unmodified copy:
 
   drc-m3-spacing          a second M3 wire added 27 nm from an existing one, leaving a
-                          9 nm gap where the deck's minimum side-to-side spacing is
-                          18 nm. CAUGHT when the copy reports M3.S.1 and the unmodified
-                          copy does not. The stub is on the same net, so the copy's LVS
-                          still matches and its GDS differs: geometry only.
+                           9 nm gap where the deck's minimum side-to-side spacing is
+                           18 nm. CAUGHT when the copy reports M3.S.1 and the unmodified
+                           copy does not. The stub is on the same net, so the copy's LVS
+                           still matches the post-route reference and its GDS differs:
+                           geometry only.
   lvs-swapped-connections the D connections of two flip-flops swapped between their nets
-                          in the DEF's NETS lists. The copy streams to the same GDS bytes
-                          and the same DRC, so it changes connectivity only. CAUGHT when
-                          the VDD-per-rail reference, which matches the unmodified copy,
-                          mismatches it.
+                           in the DEF's NETS lists. The copy streams to the same GDS bytes
+                           and the same DRC, so it changes connectivity only. CAUGHT when
+                           the post-route reference, which matches the unmodified copy,
+                           mismatches it.
 
 Three guards show what must never read as caught:
-  the same swap against the post-route netlist, which already mismatches the unmodified
-      copy: an existing finding establishes nothing;
+  the same swap against the VDD-per-rail reference, which already mismatches the
+      unmodified copy (its reference splits VDD where the metal is one grid): an
+      existing finding establishes nothing;
   an unmodified copy: it reports nothing the first unmodified copy did not;
   a copy naming a via the tech LEF does not define: the stream-out refuses it, and a
       setup error is not a control.
 
 Exit status:
-  0  every control CAUGHT and every guard held.
-  A diagnosis records why the baseline reports what it does; it runs only while the
-  baseline still reports V1.M1.EN.1 at net _28_'s VIA12, and CONTRADICTED means the
-  reading in integration/README.md is wrong.
-
-Exit status:
   0  every control CAUGHT, every guard held and the diagnosis not CONTRADICTED.
+     A diagnosis records why the baseline reports what it does; it runs only while
+     the baseline still reports V1.M1.EN.1 at net _28_'s VIA12, and CONTRADICTED
+     means the reading in integration/README.md is wrong.
   3  a control MISSED, a guard broke or the diagnosis is CONTRADICTED.
   1  setup failure.  2  usage error.
 
@@ -212,7 +211,7 @@ def _copy_and_via_guards(klt, inputs, scratch, base, def_text):
     copy_def.write_text(def_text, encoding="utf-8")
     copy = driver.block(klt, inputs, scratch / "copy.work", def_path=copy_def)
     drc, why_d = drc_control(base["drc"], copy["drc"], STUB_RULE)
-    lvs, why_l = lvs_control(base["lvs_railvdd"], copy["lvs_railvdd"])
+    lvs, why_l = lvs_control(base["lvs"], copy["lvs"])
     rows.append(_row("guard: an unmodified copy", "HELD" if drc != CAUGHT and lvs != CAUGHT else "BROKEN",
                      "DRC %s (%s); LVS %s (%s)" % (drc, why_d, lvs, why_l)))
     broken = scratch / "unknown-via.def"
@@ -245,23 +244,23 @@ def _run(klt, inputs, record, scratch, base):
     net, statement = m3_stub(data, lef, scale)
     stub, stub_sha = mutated("drc-m3-spacing.def", add_wire(def_text, net, statement))
     verdict, reason = drc_control(base["drc"], stub["drc"], STUB_RULE)
-    if verdict == CAUGHT and (stub["lvs_railvdd"]["status"] != "match" or stub["stream"]["sha256"] == base_gds):
+    if verdict == CAUGHT and (stub["lvs"]["status"] != "match" or stub["stream"]["sha256"] == base_gds):
         verdict, reason = MISSED, "the stub also changed connectivity or left the GDS bytes unchanged"
     controls = [_row("drc-m3-spacing", verdict, "%s: `%s` added to net %s; the copy reports %s and its LVS %s" % (
-        reason, statement, net, _tally(driver.rule_counts(stub["drc"])), stub["lvs_railvdd"]["status"]), def_sha256=stub_sha)]
+        reason, statement, net, _tally(driver.rule_counts(stub["drc"])), stub["lvs"]["status"]), def_sha256=stub_sha)]
 
     swapped, swap_sha = mutated("lvs-swapped-connections.def", swap_connections(def_text, *SWAP))
-    verdict, reason = lvs_control(base["lvs_railvdd"], swapped["lvs_railvdd"])
+    verdict, reason = lvs_control(base["lvs"], swapped["lvs"])
     if verdict == CAUGHT and (swapped["stream"]["sha256"] != base_gds
                               or driver.rule_counts(swapped["drc"]) != driver.rule_counts(base["drc"])):
         verdict, reason = MISSED, "the swap also changed the GDS bytes or the DRC"
     controls.append(_row("lvs-swapped-connections", verdict, "%s: %s/%s and %s/%s exchanged between their nets; the "
                          "copy reports %s, and its GDS bytes and DRC are the baseline's" % (
-                             (reason,) + SWAP[0] + SWAP[1] + (_tally(swapped["lvs_railvdd"]["category_error_counts"]),)),
+                             (reason,) + SWAP[0] + SWAP[1] + (_tally(swapped["lvs"]["category_error_counts"]),)),
                          def_sha256=swap_sha))
 
-    verdict, reason = lvs_control(base["lvs"], swapped["lvs"])
-    guards = [_row("guard: the same swap against the post-route netlist", "HELD" if verdict != CAUGHT else "BROKEN",
+    verdict, reason = lvs_control(base["lvs_railvdd"], swapped["lvs_railvdd"])
+    guards = [_row("guard: the same swap against the VDD-per-rail reference", "HELD" if verdict != CAUGHT else "BROKEN",
                    "refused as %s: %s" % (verdict, reason))]
     diagnosis = _row("diagnosis: the flagged via 9 nm inboard", NOT_APPLICABLE,
                      "the unmodified copy does not report %s" % FLAGGED_RULE)
@@ -337,7 +336,7 @@ def control(tech_lef, layermap, record):
         if target is not None:
             check_record(record, driver.baseline_identity(inputs.hashes(), base))
     if base["lvs_railvdd"] is None:
-        raise driver.SetupError("the split-rail control reference is unavailable: %s" % base["rail_diagnostic_error"])
+        raise driver.SetupError("the VDD-per-rail reference the guard needs is unavailable: %s" % base["rail_diagnostic_error"])
     with driver.reserve_record(target) if target is not None else nullcontext():
         return finish_controls(klt, inputs, base, target)
 
