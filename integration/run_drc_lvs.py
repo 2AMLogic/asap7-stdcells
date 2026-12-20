@@ -26,7 +26,7 @@ What it does, in one command, from a clean checkout:
   6. ends with one SIGNOFF_VERDICT line and a SIGNOFF_EXIT line.
 
 Exit status is the verdict:
-  0  DRC clean, LVS match and one island of metal per supply, none touching another.
+  0  DRC clean, LVS match and one isolated grid per supply reaching every placed instance.
   3  the checks ran and report findings; the envelopes are the record. Nothing is
      waived here: a finding is waived only by a decision 0004 record.
   1  setup failure: a tool or input missing, klt off the pin, a stream that is not
@@ -301,14 +301,8 @@ def stream_out(klt, inputs, work, def_path=None):
             "routing_layers": layers}
 
 
-def references(inputs, stream, work, def_path=None):
-    """The post-route reference, and a second whose VDD is split per rail whatever the metal does.
-
-    The second is a diagnostic, not the item-4 reference: it matches only when each VDD rail is
-    an island of its own, and mismatches once the rails are one grid. `islands` names, per
-    supply, the rail each instance touches (rail_supplies); supply_grid reads the metal.
-    """
-    data, lef, _, scale = streamout.load_spec(inputs.spec(def_path))
+def references(inputs, data, work, supplies):
+    """Compose the ordinary reference and, when rail coverage is known, the split-VDD diagnostic."""
     cdl_text = inputs.cdl.read_text(encoding="utf-8")
 
     def write_reference(name, supplies=None):
@@ -321,14 +315,12 @@ def references(inputs, stream, work, def_path=None):
         return path, sha256_text(text)
 
     posts = {STEM + ".cdl": write_reference(STEM + ".cdl")}
-    try:
-        supplies = streamout.rail_supplies(data, lef, scale, stream["summary"]["sizes"], RAIL_PINS + ("VSS",))
-    except streamout.StreamoutError as exc:
-        return posts, {}, str(exc)
-    islands = {pin: sorted({row[pin] for row in supplies.values()}) for pin in RAIL_PINS + ("VSS",)}
+    if supplies is None:
+        return posts, {}
+    islands = {pin: sorted({row[pin] for row in supplies.values()}) for pin in SUPPLY_PINS}
     split = {inst: {pin: row[pin] for pin in RAIL_PINS} for inst, row in supplies.items()}
     posts[STEM + ".railvdd.cdl"] = write_reference(STEM + ".railvdd.cdl", split)
-    return posts, islands, None
+    return posts, islands
 
 
 def drc_request(info, gds):
@@ -409,20 +401,29 @@ def record_id(version):
     return "%s-klt%s" % (stamp, re.sub(r"[^0-9A-Za-z.]", "_", version))
 
 
-def supply_grid(inputs, def_path=None):
-    """What the supply metal connects, read from the SPECIALNETS geometry of the DEF."""
-    data, lef, _, scale = streamout.load_spec(inputs.spec(def_path))
+def supply_grid(data, lef, scale, sizes):
+    """Check the SPECIALNETS islands and locate both supply pins of every placed instance."""
     try:
-        return streamout.supply_islands(data, lef, scale, SUPPLY_PINS)
+        grid = streamout.supply_islands(data, lef, scale, SUPPLY_PINS)
     except streamout.StreamoutError as exc:
         raise SetupError(str(exc)) from exc
 
+    try:
+        supplies = streamout.rail_supplies(data, lef, scale, sizes, SUPPLY_PINS)
+    except streamout.StreamoutError as exc:
+        grid["coverage_error"] = str(exc)
+        return grid, None
+    if len(supplies) != len(data["components"]):
+        raise SetupError("master sizes did not account for every placed instance in the supply check")
+    grid["coverage_error"] = None
+    return grid, supplies
+
 
 def grid_ok(grid):
-    """True when every supply's metal is one island, so one that holds all of its rails, and no supply
-    touches another."""
+    """Every instance touches both rails, each supply is one island, and the supplies are isolated."""
     nets = grid["nets"]
-    return sorted(nets) == sorted(SUPPLY_PINS) and grid["shorts"] == 0 and all(n["islands"] == 1 for n in nets.values())
+    return (grid.get("coverage_error", "unchecked") is None and set(nets) == set(SUPPLY_PINS) and grid["shorts"] == 0
+            and all(net["islands"] == 1 for net in nets.values()))
 
 
 def block(klt, inputs, work, def_path=None, record=None, prefix=""):
@@ -434,8 +435,10 @@ def block(klt, inputs, work, def_path=None, record=None, prefix=""):
     absolute, since nothing of it is recorded.
     """
     stream = stream_out(klt, inputs, work, def_path)
-    posts, islands, rail_error = references(inputs, stream, work, def_path)
-    grid = supply_grid(inputs, def_path)
+    data, lef, _, scale = streamout.load_spec(inputs.spec(def_path))
+    grid, supplies = supply_grid(data, lef, scale, stream["summary"]["sizes"])
+    posts, islands = references(inputs, data, work, supplies)
+    rail_error = grid["coverage_error"]
     top = stream["summary"]["top"]
     info = klt.info()
     gds = klt_path(stream["gds"])
@@ -534,6 +537,10 @@ def finish(klt, inputs, record, hashes):
         print("%s metal: %d island(s) over %d piece(s) on %s; rails per island: %s" % (
             name, net["islands"], net["pieces"], " ".join(net["layers"]),
             "; ".join(" ".join(str(y) for y in rails) for rails in net["rails"]) or "none"))
+    if grid["coverage_error"]:
+        print("instance supply coverage failed: %s" % grid["coverage_error"])
+    else:
+        print("VDD and VSS rails cover all %d placed instances" % summary["instances"])
     print("pieces of different supply nets whose metal touches: %d" % grid["shorts"])
     print("== klt drc: packaged ASAP7 deck ==")
     drc = drc_summary(block_result["drc"])

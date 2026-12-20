@@ -30,6 +30,8 @@
 #       unrouted design                measured zero, not a predicate that never
 #                                      fires on this build
 #
+#   (i) combinational design with no matching pin bars -> exit 0, zero bar-end blockages
+#
 # Every control additionally requires exactly one PAR_VERDICT line in the
 # captured run output: a run ends with one verdict, whatever the branch.
 #
@@ -244,6 +246,14 @@ open(dst, "w").write(scaffold)
 ' "$HERE/par_counter8.tcl" "$T/integration/par_counter8.tcl"
 check h 3 '^A7S_UNROUTED_PROBE signal=[1-9][0-9]* clock=[1-9][0-9]* first_net=.' "$TECH" \
   "the unrouted-net readout returns a non-empty list on a linked, unrouted design"
+
+# (i) Exclude the three masters with horizontal pin bars. The stage must
+# report zero blockages and let the rest of routing complete.
+T="$(build i)"
+cp "$HERE/comb8.v" "$T/integration/"
+A7S_RTL="$T/integration/comb8.v" A7S_RTL_TOP=comb8 \
+  A7S_DONT_USE="NAND3x1_A7S_75t_R NOR3x1_A7S_75t_R OAI21x1_A7S_75t_R" \
+  check i 0 '^A7S_INFO bar_end_blockages 0$' "$TECH" "comb8 routes with no pin bars to protect" 1
 
 echo "== result =="
 if [ "$FAILED" = 0 ]; then

@@ -311,7 +311,6 @@ proc bar_end_blockages {} {
 
 if {![stage pin_access {
     set blocked [bar_end_blockages]
-    if {$blocked == 0} { error "no signal pin of this design ends in an 18 nm bar" }
 }]} { refuse pin_access }
 
 puts "A7S_INFO bar_end_blockages $blocked"

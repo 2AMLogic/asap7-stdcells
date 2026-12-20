@@ -83,7 +83,7 @@ integration/flowctl_par.sh <same tech LEF>  | tee integration/flowctl_par.txt
 DRC and LVS on the routed block, with the pinned klt first on PATH. The driver
 refuses any other klt version, names the record directory in its transcript, and
 exits 0 only when DRC is clean, LVS matches the post-route reference and the metal
-of each supply is one island; it exits 3 when a check reports findings:
+of each supply forms a separate island reaching every instance. A finding gives exit 3.
 
 ```
 python3 integration/run_drc_lvs.py <same tech LEF> | tee integration/counter8_drc_lvs.txt
@@ -111,7 +111,7 @@ capped at 200 chars (#188);
 verdict driver (issue #122; the routed DEF is byte-identical). Single
 local runs. On 2026-12-03 the counter reproduced the committed DEF byte for
 byte. The counter and LEF-read transcripts use relative labels for the checkout,
-PDK and scratch paths. `negctl_par.txt` records the 2026-12-03 control run.
+PDK and scratch paths. `negctl_par.txt` records the 2026-12-20 control run.
 `pin_access.txt` was reproduced byte for byte by a single 2026-12-10 coverage
 run using the regenerated library LEF (#167), pinned lambdapdk v0.2.17, and
 the #351 driver that emits the five `PIN_NET` rows. The run used OpenROAD
@@ -170,11 +170,11 @@ line, and `negctl_par.sh` asserts that on every control's captured output.
 ## DRC and LVS on the routed block (2026-12-20, items 3 and 4)
 
 `run_drc_lvs.py` merges `counter8_routed.def` into GDS and grades it with the
-pinned klt. The [current record](records/20261220T024435Z-klt0.10.0/findings.md)
-is the first on a strapped PDN. It supersedes the findings of
-`20261220T011200Z-klt0.10.0` (two DRC violations and 174 LVS errors, kept
-below as history). Every figure below is a tool result against the predictive
-ASAP7 model.
+pinned klt. The current run verifies both supply rails at all 226 placed instances.
+It reproduces the GDS from the first strapped route. The earlier rail-only route
+had two DRC violations and 174 LVS errors. Every figure below is a tool result
+against the predictive ASAP7 model. [Current record](records/20261220T031848Z-klt0.10.0/findings.md),
+[first strapped route](records/20261220T024435Z-klt0.10.0/findings.md).
 
 | Check | Result |
 |---|---|
@@ -254,17 +254,19 @@ unmodified block already fails.
 ### The supply metal, read from geometry
 
 `streamout.supply_islands` cuts each supply's `SPECIALNETS` wiring into pieces (a
-wire segment, a via with all its rectangles, a patch) and joins two pieces when
-rectangles of theirs on one layer overlap or share an edge; a shared corner is not
-a connection. It consults no netlist, so it reads VSS the same way as VDD. That
+wire segment, a via, or a patch). Same-layer rectangles connect over an area or
+a shared edge of positive length. A corner alone leaves two islands. Within a
+via, a cut must overlap each adjoining metal pad over positive area before the
+pads can form one piece. This check uses geometry alone for both supplies. That
 matters because LVS cannot see a split VSS: under `options.finfet_bulk: {nmos:
 VSS, pmos: VDD}` — mandatory for this tapless library, per the spec — every nMOS
 body is joined to the deck's single synthesized substrate net, a caller assertion
 and not drawn metal, reported as a `device.finfet_bulk_tied` warning (12 of them
 ride on every comparison in these records). The spec's disclosure rule for that
-warning applies to these records as well. The driver refuses to call a block
-clean unless each supply is one island and no piece of one supply touches a piece
-of the other (`SIGNOFF_GRID`).
+warning applies to these records as well. For `SIGNOFF_GRID ok`, each supply
+must form one island, the two islands must be separate, and the placed VDD
+and VSS rail points of every instance, including taps and fillers, must each
+land on their own M1 followpin rail.
 
 ### History: the two findings of the rail-only route
 
@@ -311,8 +313,9 @@ open grid as the whole of the item-4 mismatch.
 - **Pin access.** Three pins of the library end in a 54 x 18 nm horizontal bar
   crossed by one M2 track (the `Y` of `NAND3x1`, `NOR3x1` and `OAI21x1`), where a
   cut has at most 2 nm of M1 on three sides. The flow blocks a 2 nm M1 sliver at
-  each end of every such bar (30 in counter8), so no via pad fits flush with an
-  end; the router then reaches those pins on their other strips. Vertical pin
+  each end of every such bar (30 blockages in counter8). The router reaches
+  those pins on their other strips. A placement with zero matching bars records
+  zero blockages and proceeds to routing. Vertical pin
   strips are never blocked: 38 nm or more tall, they give any cut on them 5 and
   2 nm along their length. `_28_` now reaches `_57_/Y` at (2205, 765) and
   (2295, 1197) nm.
@@ -485,7 +488,7 @@ pin-port rule; the clean run above is the evidence.)*
 A refusal only says something about the library if the thing that produced it
 is known to work. Both halves are checked, and both records are committed.
 
-**`negctl_par.sh` checks the driver’s verdicts.** Each of the eight controls
+**`negctl_par.sh` checks the driver’s verdicts.** Each of the nine controls
 requires exactly one `PAR_VERDICT` line. The unmodified counter must produce
 `routed-clean` and exit 0. A Liberty cell renamed
 off this library's naming is caught by the cell-name assertion (so spec item
@@ -501,7 +504,8 @@ readout returns a non-empty list on a linked, unrouted design — its proc
 spliced in verbatim from the committed flow, the clock input marked CLOCK so
 both sigType branches of its filter are exercised — so spec item 2's "zero
 unrouted nets" is a measured zero, not a predicate that never fires on this
-build. All eight pass.
+build. The ninth control maps `comb8` without the three pin-bar masters and
+checks that it routes with zero bar-end blockages. All nine pass.
 
 **`flowctl_par.sh` — the flow can route.** The same committed Tcl, through the
 same driver, on `comb8.v` (an 8-bit ripple-carry adder, no flop) synthesised

@@ -313,9 +313,13 @@ def _via(toks, i):
         elif toks[i:i + 2] == ["+", "VIARULE"]:
             try:
                 rects, i = _via_rule(toks, i + 3)
-            except (StreamoutError, ValueError) as exc:
-                raise StreamoutError("via %s: %s" % (name, exc)) from exc
-            via["rects"] += rects
+            except StreamoutError as exc:
+                # A definition can be present without drawing anything. Keep the
+                # reason so a route that actually uses it fails at that point.
+                via.update(fixed=False, error=str(exc))
+                i = toks.index(";", i)
+            else:
+                via["rects"] += rects
         else:
             via["fixed"] = False
             i = _skip_option(toks, i) if toks[i] == "+" else i + 1
@@ -579,7 +583,7 @@ def wire_pieces(wire, scale, lef, vias, net_purpose):
             if name not in vias:
                 raise StreamoutError("via %s is defined in neither the tech LEF nor the DEF" % name)
             if not vias[name]["fixed"]:
-                raise StreamoutError("via %s is not a fixed set of rectangles" % name)
+                raise StreamoutError("via %s: %s" % (name, vias[name].get("error", "not a fixed set of rectangles")))
             if not vias[name]["rects"]:
                 raise StreamoutError("via %s has no rectangles" % name)
             pieces.append([("via", via_layer, layer_purpose(lef, via_layer, net_purpose),
@@ -602,8 +606,7 @@ def resolved_vias(data, lef, scale):
     """Every via a wire may name: the tech LEF's fixed rectangles, and the DEF VIAS scaled to dbu."""
     vias = dict(lef["vias"])
     for name, via in data["vias"].items():
-        vias[name] = {"rects": [(layer,) + tuple(v * scale for v in rect) for layer, *rect in via["rects"]],
-                      "fixed": via["fixed"]}
+        vias[name] = {**via, "rects": [(layer,) + tuple(v * scale for v in rect) for layer, *rect in via["rects"]]}
     return vias
 
 
@@ -741,18 +744,22 @@ def rail_supplies(data, lef, scale, sizes, pins=("VDD",)):
     return out
 
 
-def _touching(a, b):
-    """Two rectangles (layer, x1, y1, x2, y2) of one layer that overlap or share an edge. A shared corner alone
-    is not a connection."""
-    return (a[0] == b[0] and min(a[3], b[3]) > max(a[1], b[1]) and min(a[4], b[4]) > max(a[2], b[2])
-            and a[1] < b[3] and b[1] < a[3] and a[2] < b[4] and b[2] < a[4])
+def _touching(a, b, cut_interfaces=()):
+    """On one layer, metal connects across area or a shared edge. Within a via,
+    a cut must overlap a pad on the adjacent metal layer over positive area."""
+    dx = min(a[3], b[3]) - max(a[1], b[1])
+    dy = min(a[4], b[4]) - max(a[2], b[2])
+    if a[0] == b[0]:
+        return dx >= 0 and dy >= 0 and (dx > 0 or dy > 0)
+    return dx > 0 and dy > 0 and frozenset((a[0], b[0])) in cut_interfaces
 
 
-def connected_groups(pieces):
-    """[(rects, rail), ...] grouped by _touching between any two of their rectangles, in first-piece order."""
+def connected_groups(pieces, cut_interfaces=()):
+    """Group (rects, rail) pieces by rectangle contact, in first-piece order."""
     groups = []
     for piece in pieces:
-        touching = [g for g in groups if any(_touching(a, b) for member in g for a in member[0] for b in piece[0])]
+        touching = [group for group in groups
+                    if any(_touching(a, b, cut_interfaces) for rects, _ in group for a in rects for b in piece[0])]
         for g in touching[1:]:
             touching[0].extend(g)
             groups.remove(g)
@@ -771,6 +778,11 @@ def supply_islands(data, lef, scale, pins=("VDD", "VSS")):
     so a supply reads split whenever its metal is, whether or not a substrate ties it.
     """
     vias = resolved_vias(data, lef, scale)
+    # LEF declares layers in stack order. Only a cut can bridge two layers.
+    layers = list(lef["layers"].items())
+    cut_interfaces = {frozenset((a, b)) for (a, lower), (b, upper) in zip(layers, layers[1:])
+                      if (lower["type"] == "CUT" and upper["type"] in METAL_TYPES)
+                      or (upper["type"] == "CUT" and lower["type"] in METAL_TYPES)}
     nets, pieces_of, shorts = {}, {}, 0
     for net in data["nets"]:
         if not net["special"] or net["name"] not in pins:
@@ -779,6 +791,8 @@ def supply_islands(data, lef, scale, pins=("VDD", "VSS")):
         for wire in net["wires"]:
             for piece in wire_pieces(wire, scale, lef, vias, "SPNET"):
                 rects = [(s[1], s[3], s[4], s[5], s[6]) for s in piece]
+                if piece[0][0] == "via" and len(connected_groups([([r], None) for r in rects], cut_interfaces)) != 1:
+                    raise StreamoutError("supply %s has a via with disconnected rectangles at %s" % (net["name"], rects))
                 rail = (piece[0][4] + piece[0][6]) // (2 * scale) if wire["shape"] == "FOLLOWPIN" else None
                 pieces.append((rects, rail))
         pieces_of[net["name"]] = pieces

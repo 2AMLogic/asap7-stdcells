@@ -187,7 +187,7 @@ PINS 1 ;
        + LAYER M2 ( -18 -9 ) ( 19 9 ) + PLACED ( 18 500 ) N ;
 END PINS
 VIAS 2 ;
-   - myvia + RECT ( M1 -9 -9 9 9 ) + RECT ( M2 -14 -9 14 9 ) ;
+   - myvia + RECT ( M1 -9 -9 9 9 ) + RECT ( V1 -9 -9 9 9 ) + RECT ( M2 -14 -9 14 9 ) ;
    - padvia + ROUTED M1 18 + RECT ( -9 -9 9 9 ) ;
 END VIAS
 SPECIALNETS 2 ;
@@ -293,11 +293,11 @@ class ParseDef(unittest.TestCase):
         self.assertEqual(n1["connections"], [("PIN", "in"), ("u1", "A")])
 
     def test_def_vias(self):
-        self.assertEqual(self.data["vias"]["myvia"], {"rects": [("M1", -9, -9, 9, 9), ("M2", -14, -9, 14, 9)], "fixed": True})
+        self.assertEqual(self.data["vias"]["myvia"], {"rects": [("M1", -9, -9, 9, 9), ("V1", -9, -9, 9, 9), ("M2", -14, -9, 14, 9)], "fixed": True})
         self.assertEqual(self.data["vias"]["padvia"], {"rects": [], "fixed": False})
 
     VIA_RULE = "   - myvia + VIARULE M2_M1 + CUTSIZE 18 18 + LAYERS M1 V1 M2 + CUTSPACING 18 18 + ENCLOSURE 0 0 2 0 ;"
-    RECT_VIA = "   - myvia + RECT ( M1 -9 -9 9 9 ) + RECT ( M2 -14 -9 14 9 ) ;"
+    RECT_VIA = "   - myvia + RECT ( M1 -9 -9 9 9 ) + RECT ( V1 -9 -9 9 9 ) + RECT ( M2 -14 -9 14 9 ) ;"
 
     def test_a_via_laid_out_by_its_via_rule_parameters_is_fixed(self):
         text = mini_def((self.RECT_VIA, self.VIA_RULE))
@@ -321,6 +321,13 @@ class ParseDef(unittest.TestCase):
         }.items():
             with self.subTest(what=what), self.assertRaises(streamout.StreamoutError, msg=what):
                 mini_shapes(mini_def((self.RECT_VIA, self.VIA_RULE.replace(old, new))))
+
+    def test_unused_via_rule_array_leaves_all_drawn_shapes_unchanged(self):
+        spare = self.VIA_RULE.replace("myvia", "spare").replace(" ;", " + ROWCOL 2 2 ;")
+        text = mini_def(("VIAS 2 ;", "VIAS 3 ;"), ("END VIAS", spare + "\nEND VIAS"))
+        self.assertEqual(mini_shapes(text)[1], mini_shapes()[1])
+        with self.assertRaisesRegex(streamout.StreamoutError, "via spare"):
+            mini_shapes(text.replace("VIA myvia", "VIA spare"))
 
     def test_spaced_via_and_orientation_are_read(self):
         wire = streamout.parse_def(mini_def(("VIA myvia", "VIA myvia N")))["nets"][2]["wires"][1]
@@ -464,6 +471,7 @@ class MiniShapes(unittest.TestCase):
             ("wire", "M1", "SPNET", 0, -36, 1200, 36),
             ("wire", "M2", "NET", 72, 1964, 324, 2036),
             ("via", "M1", "NET", 252, 1964, 324, 2036),
+            ("via", "V1", "VIA", 252, 1964, 324, 2036),
             ("via", "M2", "NET", 232, 1964, 344, 2036),
             ("wire", "M3", "NET", 252, 1044, 324, 2036),
             ("wire", "M3", "NET", 252, 364, 324, 1116),
@@ -732,7 +740,9 @@ class SupplyMetal(unittest.TestCase):
                     "rails": [[540, 1080, 1620, 2160, 2700, 3240, 3780]]},
             "VSS": {"islands": 1, "pieces": 33, "layers": ["M1", "M2", "M3", "V1", "V2"],
                     "rails": [[270, 810, 1350, 1890, 2430, 2970, 3510, 4050]]}}})
-        self.assertTrue(run_drc_lvs.grid_ok(self.committed()))
+
+    def test_island_counts_alone_cannot_certify_instance_coverage(self):
+        self.assertFalse(run_drc_lvs.grid_ok(self.committed()))
 
     def test_rails_without_stacks_are_one_island_each_and_a_dropped_stack_opens_the_grid(self):
         rails = "+ ROUTED M1 18 + SHAPE FOLLOWPIN ( 0 270 ) ( 300 270 ) ;"
@@ -742,13 +752,27 @@ class SupplyMetal(unittest.TestCase):
             return streamout.supply_islands(streamout.parse_def(mini_def((rails, text))), mini_lef(), 4)
         self.assertEqual([n["islands"] for n in grid(rails)["nets"].values()], [1, 1])
         open_ = grid("+ ROUTED M1 18 + SHAPE FOLLOWPIN ( 0 270 ) ( 300 270 ) NEW M1 18 + SHAPE FOLLOWPIN ( 0 810 ) ( 300 810 ) ;")
-        self.assertEqual((open_["nets"]["VDD"]["islands"], open_["nets"]["VDD"]["rails"], run_drc_lvs.grid_ok(open_)),
-                         (2, [[270], [810]], False))
+        self.assertEqual((open_["nets"]["VDD"]["islands"], open_["nets"]["VDD"]["rails"]), (2, [[270], [810]]))
         tied = grid(rails[:-1] + " " + strap + " " + stack + " ;")
         self.assertEqual((tied["nets"]["VDD"]["islands"], tied["nets"]["VDD"]["rails"], tied["nets"]["VDD"]["pieces"]), (1, [[270, 810]], 8))
         # The strap alone, or the stacks without the strap, leave the upper rail an island.
         self.assertEqual(grid(rails[:-1] + " " + strap + " ;")["nets"]["VDD"]["rails"], [[], [270], [810]])
         self.assertEqual(grid(rails[:-1] + " " + stack + " ;")["nets"]["VDD"]["islands"], 2)
+
+    def test_pads_require_a_cut_on_the_intervening_layer_that_overlaps_both(self):
+        text = mini_def(("( 300 270 ) ;", "( 300 270 ) NEW M1 0 ( 72 270 ) VIA myvia ;"))
+        cut = "+ RECT ( V1 -9 -9 9 9 )"
+        for bad_cut in ("", "+ RECT ( V2 -9 -9 9 9 )", "+ RECT ( V1 9 -9 27 9 )"):
+            with self.subTest(cut=bad_cut), self.assertRaisesRegex(streamout.StreamoutError, "disconnected"):
+                streamout.supply_islands(streamout.parse_def(text.replace(cut, bad_cut)), mini_lef(), 4)
+
+    def test_shared_edges_join_rail_segments_and_short_different_supplies(self):
+        split = mini_def(("( 0 270 ) ( 300 270 )", "( 0 270 ) ( 150 270 ) ( 300 270 )"))
+        grid = streamout.supply_islands(streamout.parse_def(split), mini_lef(), 4)
+        self.assertEqual(grid["nets"]["VDD"]["islands"], 1)
+        edge = mini_def(("( 300 0 ) ;", "( 300 0 ) NEW M1 18 + SHAPE STRIPE ( 100 0 ) ( 100 261 ) ;"))
+        grid = streamout.supply_islands(streamout.parse_def(edge), mini_lef(), 4)
+        self.assertEqual(grid["shorts"], 1)
 
     def test_supply_metal_meeting_and_corner_only_touching(self):
         short = mini_def(("( 300 270 ) ;", "( 300 270 ) NEW M1 18 + SHAPE STRIPE ( 100 270 ) ( 200 270 ) ;"))
@@ -756,14 +780,13 @@ class SupplyMetal(unittest.TestCase):
         self.assertEqual(streamout.supply_islands(streamout.parse_def(short), mini_lef(), 4)["shorts"], 0)
         crossing = mini_def(("( 300 0 ) ;", "( 300 0 ) NEW M1 18 + SHAPE STRIPE ( 100 270 ) ( 200 270 ) ;"))
         grid = streamout.supply_islands(streamout.parse_def(crossing), mini_lef(), 4)
-        self.assertEqual((grid["shorts"], run_drc_lvs.grid_ok(grid)), (1, False))
+        self.assertEqual(grid["shorts"], 1)
         corner = mini_def(("( 300 270 ) ;", "( 300 270 ) NEW M1 18 + SHAPE STRIPE ( 300 288 ) ( 400 288 ) ;"))
         self.assertEqual(streamout.supply_islands(streamout.parse_def(corner), mini_lef(), 4)["nets"]["VDD"]["islands"], 2)
 
     def test_only_the_named_nets_are_read_and_a_supply_may_absent(self):
         self.assertEqual(list(self.committed()["nets"]), ["VDD", "VSS"])
         self.assertEqual(streamout.supply_islands(streamout.parse_def(DEF), mini_lef(), 4, ("VSS",))["nets"].keys(), {"VSS"})
-        self.assertFalse(run_drc_lvs.grid_ok(streamout.supply_islands(streamout.parse_def(DEF), mini_lef(), 4, ("VSS",))))
 
 
 class DriverHelpers(unittest.TestCase):
@@ -868,24 +891,40 @@ class DriverHelpers(unittest.TestCase):
             self.assertEqual(table[name], REPO / name)
 
     def test_both_references_and_the_grid_come_from_a_strapped_def(self):
+        sizes = dict(References.SIZES, FILLER1_A7S_75t_R=[216, 1080], FILLER2_A7S_75t_R=[432, 1080],
+                     FILLER4_A7S_75t_R=[864, 1080], TAP_A7S_75t_R=[432, 1080], INVx1_A7S_75t_R=[648, 1080])
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            tech, layer_map = root / "tech.lef", root / "test.layermap"
-            tech.write_text(TECH_LEF, encoding="utf-8")
-            layer_map.write_text(LAYERMAP, encoding="utf-8")
-            inputs = run_drc_lvs.Inputs(tech, layer_map)
-            posts, islands, reason = run_drc_lvs.references(inputs, {"summary": {"sizes": References.SIZES}}, root)
-            self.assertEqual(list(posts), ["counter8_routed.cdl", "counter8_routed.railvdd.cdl"])
-            self.assertEqual((reason, run_drc_lvs.grid_ok(run_drc_lvs.supply_grid(inputs))), (None, True))
+            inputs = run_drc_lvs.Inputs(root / "tech.lef", root / "test.layermap")
+
+            def check(text):
+                data = streamout.parse_def(text)
+                grid, supplies = run_drc_lvs.supply_grid(data, mini_lef(), 4, sizes)
+                posts, islands = run_drc_lvs.references(inputs, data, root, supplies)
+                return grid, list(posts), islands
+
+            grid, posts, islands = check(DEF)
+            self.assertTrue(run_drc_lvs.grid_ok(grid))
+            self.assertEqual(posts, ["counter8_routed.cdl", "counter8_routed.railvdd.cdl"])
             self.assertEqual({pin: len(names) for pin, names in islands.items()}, {"VDD": 7, "VSS": 8})
-            # A strap that reaches no rail leaves the reference alone and the grid open.
-            routed = root / "stripe.def"
-            routed.write_text(DEF.replace("( 4104 540 ) ;", "( 4104 540 ) NEW M2 18 + SHAPE STRIPE ( 300 540 ) ( * 3780 ) ;"))
-            posts, islands, reason = run_drc_lvs.references(inputs, {"summary": {"sizes": References.SIZES}}, root, routed)
-            self.assertEqual(list(posts), ["counter8_routed.cdl", "counter8_routed.railvdd.cdl"])
-            self.assertEqual((reason, len(islands)), (None, 2))
-            grid = run_drc_lvs.supply_grid(inputs, routed)
+
+            # A strap that reaches no rail preserves coverage but adds an island.
+            stripe = DEF.replace("( 4104 540 ) ;", "( 4104 540 ) NEW M2 18 + SHAPE STRIPE ( 300 540 ) ( * 3780 ) ;")
+            grid, stripe_posts, stripe_islands = check(stripe)
+            self.assertEqual((stripe_posts, stripe_islands), (posts, islands))
             self.assertEqual((grid["nets"]["VDD"]["islands"], run_drc_lvs.grid_ok(grid)), (2, False))
+
+            # Remove a rail AND its stack. Each surviving grid still has one island.
+            for pin, y in (("VSS", 810), ("VDD", 1080)):
+                with self.subTest(pin=pin):
+                    lines = [line for line in DEF.splitlines(keepends=True)
+                             if not ("+ SHAPE " in line and " %d )" % y in line)]
+                    self.assertEqual(len(DEF.splitlines()) - len(lines), 4)
+                    grid, posts, islands = check("".join(lines))
+                    self.assertEqual([net["islands"] for net in grid["nets"].values()], [1, 1])
+                    self.assertIn("%s rail point lies on 0" % pin, grid["coverage_error"])
+                    self.assertFalse(run_drc_lvs.grid_ok(grid))
+                    self.assertEqual((posts, islands), (["counter8_routed.cdl"], {}))
 
     def test_usable_and_rule_counts(self):
         self.assertTrue(run_drc_lvs.usable({"status": "violations"}))
