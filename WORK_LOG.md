@@ -5,6 +5,10 @@ triage role. Newest first.
 
 ## Entries
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
 ### 2026-12-17
 
 - **Issue #364** (closed): Share negative-control input construction between regression and replay
@@ -364,20 +368,3 @@ triage role. Newest first.
 - **PR #15**: Bump Repo Skills 0.24.3 -> 0.24.7
 - **Issue #14** (closed): main red: klt signoff lint-envelope flags absolute paths in verification/records
 
-### 2026-10-20
-
-- **PR #6**: ci: grade block with klt signoff and byte-compare committed verdict
-- **Issue #4** (closed): Add a klt signoff manifest and CI that keeps it and the evidence formats valid (T1 item 10)
-
-### 2026-10-18
-
-- **PR #10**: docs(spec): clarify decision 0002 Liberty-stretch means timing Liberty
-- **Issue #9** (closed): spec: reconcile 'Liberty stays stretch' (decision 0002) with structural Liberty as target (spec/stdcells.md)
-- **PR #8**: feat(verification): per-cell DRC/LVS regression harness with negative controls
-- **Issue #5** (closed): Commit a per-cell DRC/LVS regression harness, proven on the shipped asap7sc7p5t cells (T1 items 3, 4, 9)
-
-### 2026-10-17
-
-- **PR #7**: docs: ASAP7 bring-up record and ratified standard-cell spec
-- **Issue #2** (closed): Draft and ratify the target spec
-- **PR #1**: chore(loom): Install Loom 0.19.1181
