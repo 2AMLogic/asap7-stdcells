@@ -80,7 +80,8 @@ integration/negctl_par.sh  <same tech LEF>  | tee integration/negctl_par.txt
 integration/flowctl_par.sh <same tech LEF>  | tee integration/flowctl_par.txt
 ```
 
-DRC and LVS on the routed block, with the pinned klt first on PATH. The driver
+DRC and LVS on the routed block, with the pinned klt first on PATH (the one
+exact requirement in `verification/requirements-klt.txt`). The driver
 refuses any other klt version, names the record directory in its transcript, and
 exits 0 only when DRC is clean, LVS matches the post-route reference and the metal
 of each supply forms a separate island reaching every instance. A finding gives exit 3.

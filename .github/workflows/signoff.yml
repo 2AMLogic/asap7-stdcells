@@ -12,11 +12,11 @@ name: klt signoff
 # grader exit 0 with the block at T1 (tier T1, t1_met_count 10 as of
 # 2026-11-15), so the re-grade step accepts exit 0 only and exit 3 -- a T1
 # item unmet -- is a hard error. The tolerance is deliberately strict: the
-# pinned grader (klayout-tools==0.10.0) grades T1 items only, so a future
-# tier-2 item cannot make a legitimate PR exit 3 under this pin. A
-# klayout-tools repin must re-check the grader's exit semantics and the
-# tier-floor literals in verification/check_tier_floor.py (T1 / 10) in the
-# same PR that changes the pin.
+# pinned grader (klayout-tools, pinned in verification/requirements-klt.txt)
+# grades T1 items only, so a future tier-2 item cannot make a legitimate PR
+# exit 3 under this pin. A klayout-tools repin must re-check the grader's exit
+# semantics and the tier-floor literals in verification/check_tier_floor.py
+# (T1 / 10) in the same PR that changes the pin.
 
 on:
   push:
@@ -50,7 +50,7 @@ jobs:
           python-version: "3.10"
 
       - name: Install pinned klt
-        run: pip install klayout-tools==0.10.0
+        run: pip install -r verification/requirements-klt.txt
 
       - name: Repo self-tests (verification/**/test_*.py)
         run: |
@@ -282,7 +282,9 @@ jobs:
           # harness: run_regression.py and its helpers under verification/
           # (minus its records/ output tree and prose), the drawn cells'
           # layout stream and their CDL / draw-script sources (layout/,
-          # design/), and this workflow. It reads no manifests/ or spec/ file:
+          # design/), and this workflow. verification/ covers the klt pin
+          # (verification/requirements-klt.txt) too, so a repin runs the pass
+          # under the new version. It reads no manifests/ or spec/ file:
           # those back the signoff job above; spec/stdcells.md is cited in the
           # report text but never opened. Docs-only PRs skip.
           matched="$(printf '%s\n' "$changed" \
@@ -330,7 +332,7 @@ jobs:
           python-version: "3.10"
 
       - name: Install pinned klt
-        run: pip install klayout-tools==0.10.0
+        run: pip install -r verification/requirements-klt.txt
 
       - name: Install KLayout (klt DRC runs the system klayout binary)
         run: |

@@ -1583,7 +1583,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:5e9f776c88201a1362faffdfd4d6cedd19a1c0671251052115bfc053e4c85579",
+        "content_hash": "sha256:2c0ad57ede2d2f82897401aa3c7451b79fd9598700924e248756bc9057c741c0",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1592,16 +1592,16 @@
             "path": "manifests/t1-item10-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:5e9f776c88201a1362faffdfd4d6cedd19a1c0671251052115bfc053e4c85579",
+          "content_hash": "sha256:2c0ad57ede2d2f82897401aa3c7451b79fd9598700924e248756bc9057c741c0",
           "input_verified": true,
-          "summary": "T1 item 10 (Repo hygiene): 17/17 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 10 (Repo hygiene): 18/18 attestation checks passed (klt signoff --attest)",
           "source": "manifests/t1-item10-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 17,
-            "passed_count": 17,
-            "description": "Repo hygiene: README, license, the ratified spec and decision records, the signoff workflow, the design/ harness and Liberty scripts, and the verification/ tier-floor and family-gate checks with their negative controls, with the harness self-check as the audit command."
+            "check_count": 18,
+            "passed_count": 18,
+            "description": "Repo hygiene: README, license, the ratified spec and decision records, the signoff workflow and the klt pin it installs, the design/ harness and Liberty scripts, and the verification/ tier-floor and family-gate checks with their negative controls, with the harness self-check as the audit command."
           }
         }
       }

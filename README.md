@@ -93,9 +93,11 @@ docs/          repo-owned CI and process notes
 
 ## How to reproduce
 
-The signoff verdict of record is graded by `klt signoff`, pinned to
-`klayout-tools==0.10.0` — the version `.github/workflows/signoff.yml` installs,
-recorded as `build.version` in the record itself. Regenerate it with:
+The signoff verdict of record is graded by `klt signoff`, pinned to the
+exact `klayout-tools` version in `verification/requirements-klt.txt` — the one
+requirement both CI jobs install (`pip install -r`) and the routed signoff
+drivers refuse to run without, recorded as `build.version` in the record
+itself. Regenerate it with:
 
 ```
 klt signoff --manifest manifests/asap7-stdcells.json \
