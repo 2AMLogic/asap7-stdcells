@@ -11,6 +11,8 @@ triage role. Newest first.
 
 ### 2026-12-20
 
+- **PR #371**: fix(integration): strap the counter8 PDN and guard pin-bar via ends
+- **Issue #368** (closed): Routed counter8 fails spec items 3 and 4 on its own geometry: an open VDD grid and one V1 landing
 - **PR #369**: feat(integration): stream out the routed counter8 and run klt drc/lvs
 - **Issue #367** (closed): Merge routed counter8 GDS from OpenROAD DEF and run klt drc and klt lvs integration checks
 
