@@ -81,6 +81,11 @@ LAYER M4
   DIRECTION HORIZONTAL ;
  WIDTH 0.024 ;
 END M4
+LAYER M5
+  TYPE ROUTING ;
+  DIRECTION VERTICAL ;
+ WIDTH 0.024 ;
+END M5
 LAYER Pad
   TYPE ROUTING ;
   DIRECTION HORIZONTAL ;
@@ -151,6 +156,8 @@ V2		VIA		25		0
 M3		NET		30		0
 V3		VIA		35		0
 M4		NET	        40		0
+M5		NET		50		0
+M5		SPNET		50		0
 NAME		COMP		101		0
 DIEAREA		ALL		235		5
 """
@@ -172,7 +179,7 @@ COMPONENTS 4 ;
    - u4 TAP_A7S_75t_R + COVER ( 270 0 ) S ;
 END COMPONENTS
 PINS 1 ;
-   - in + NET in + DIRECTION INPUT + USE SIGNAL
+   - in + NET n1 + DIRECTION INPUT + USE SIGNAL
      + PORT
        + LAYER M2 ( -18 -9 ) ( 19 9 ) + PLACED ( 18 500 ) N ;
 END PINS
@@ -263,7 +270,7 @@ class ParseDef(unittest.TestCase):
 
     def test_pins(self):
         pin = self.data["pins"][0]
-        self.assertEqual((pin["name"], pin["net"]), ("in", "in"))
+        self.assertEqual((pin["name"], pin["net"]), ("in", "n1"))
         self.assertEqual(pin["ports"], [{"rects": [("M2", -18, -9, 19, 9)], "place": (18, 500, "N")}])
 
     def test_wires(self):
@@ -299,6 +306,11 @@ class ParseDef(unittest.TestCase):
             ("taper rule", ("+ ROUTED M2 ( 18 500 0 )", "+ ROUTED TAPERRULE ndr M2 ( 18 500 0 )")),
             ("non-default rule", ("( u2 A ) + USE SIGNAL", "( u2 A ) + USE SIGNAL + NONDEFAULTRULE ndr")),
             ("shielded net", ("+ USE SIGNAL\n     + ROUTED M2", "+ USE SIGNAL + SHIELDNET gnd\n     + ROUTED M2")),
+            ("special net rectangle", ("( 300 270 ) ;", "( 300 270 ) + RECT M5 ( 100 100 ) ( 400 200 ) ;")),
+            ("special net polygon", ("( 300 270 ) ;", "( 300 270 ) + POLYGON M5 ( 100 100 ) ( 400 100 ) ( 400 200 ) ( 100 200 ) ;")),
+            ("pin polygon", ("+ PLACED ( 18 500 ) N", "+ POLYGON M5 ( 100 100 ) ( 400 100 ) ( 400 200 ) ( 100 200 ) + PLACED ( 18 500 ) N")),
+            ("pin via", ("+ PLACED ( 18 500 ) N", "+ VIA VIA12 ( 18 500 ) + PLACED ( 18 500 ) N")),
+            ("fills", ("END BLOCKAGES", "END BLOCKAGES\nFILLS 1 ;\n- LAYER M5 RECT ( 100 100 ) ( 400 200 ) ;\nEND FILLS")),
             ("virtual point", ("( * 270 ) ;", "( * 270 ) VIRTUAL ( 0 0 ) ;")),
             ("polygon die", ("DIEAREA ( 0 0 ) ( 1000 1000 )", "DIEAREA ( 0 0 ) ( 1000 0 ) ( 1000 1000 ) ( 0 1000 )")),
             ("no units", ("UNITS DISTANCE MICRONS 1000 ;", "")),
@@ -347,7 +359,7 @@ class ParseLayermap(unittest.TestCase):
         self.assertEqual(streamout.gds_layer(lmap, "NAME", "M2/PIN"), (20, 251))
         self.assertEqual(streamout.gds_layer(lmap, "NAME", "COMP"), (101, 0))
         self.assertEqual(streamout.gds_layer(lmap, "DIEAREA", "ALL"), (235, 5))
-        self.assertEqual(len(lmap), 16)
+        self.assertEqual(len(lmap), 18)
 
     def test_refused_forms(self):
         lmap = streamout.parse_layermap(LAYERMAP)
@@ -574,11 +586,27 @@ class References(unittest.TestCase):
     def test_pin_order_follows_the_cdl_and_an_unconnected_pin_is_refused(self):
         mini = streamout.parse_def(MINI_DEF)
         self.assertEqual(streamout.compose_reference(mini, MINI_CDL).splitlines()[:3],
-                         [".SUBCKT mini in", "Xu1 n1 VDD VSS n2 INV", "Xu2 n2 VDD VSS n3 INV"])
+                         [".SUBCKT mini in", "Xu1 in VDD VSS n2 INV", "Xu2 n2 VDD VSS n3 INV"])
         with self.assertRaises(streamout.StreamoutError):
             streamout.compose_reference(streamout.parse_def(mini_def(("( u1 VSS )", ""))), MINI_CDL)
         with self.assertRaises(streamout.StreamoutError):
             streamout.compose_reference(streamout.parse_def(mini_def(("( u2 A )", "( u2 A ) ( u2 A )"))), MINI_CDL)
+
+    def test_renaming_the_clock_net_preserves_the_reference(self):
+        renamed = DEF.replace("- clk + NET clk", "- clk + NET clk_route").replace(
+            "- clk ( PIN clk )", "- clk_route ( PIN clk )")
+        self.assertEqual(streamout.compose_reference(streamout.parse_def(renamed), CDL),
+                         streamout.compose_reference(self.data, CDL))
+
+    def test_inconsistent_or_ambiguous_port_connections_are_refused(self):
+        for changes in (
+            (("+ NET n1", "+ NET n2"),),
+            (("( PIN in )", ""),),
+            (("( PIN in )", "( PIN in ) ( PIN in )"),),
+            (("- in + NET n1", "- n2 + NET n1"), ("( PIN in )", "( PIN n2 )")),
+        ):
+            with self.subTest(changes=changes), self.assertRaises(streamout.StreamoutError):
+                streamout.compose_reference(streamout.parse_def(mini_def(*changes)), MINI_CDL)
 
     def test_rail_supplies_name_the_island_each_instance_touches(self):
         both = streamout.rail_supplies(self.data, mini_lef(), 4, self.SIZES, ("VDD", "VSS"))
@@ -623,6 +651,12 @@ class DriverHelpers(unittest.TestCase):
                 with self.assertRaisesRegex(run_drc_lvs.SetupError, "test.layermap has sha256"):
                     inputs.require()
 
+    def test_input_inventory_includes_pin_and_deck_selection_files(self):
+        inputs = run_drc_lvs.Inputs("tech.lef", "asap7.layermap")
+        table = {label: path for label, path, _ in inputs.table()}
+        for name in (".github/workflows/signoff.yml", "verification/klt_interp.py", "verification/klt_helper.py"):
+            self.assertEqual(table[name], REPO / name)
+
     def test_post_route_reference_survives_an_unsupported_rail_diagnostic(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -665,7 +699,9 @@ class ControlVerdicts(unittest.TestCase):
 
     def test_controls_require_all_baseline_identity_fields(self):
         identity = {"inputs": {"tech": "lef"}, "tools": {"klt_version": "0.10.0"},
-                    "outputs": {"gds": "layout", "cdl": "reference"}}
+                    "outputs": {"gds": "layout", "cdl": "reference"},
+                    "drc": {"deck_content_hash": "drc-original"}, "lvs": {"deck_content_hash": "lvs-original"},
+                    "lvs_railvdd": {"deck_content_hash": "lvs-original"}}
         with tempfile.TemporaryDirectory() as directory:
             record = Path(directory)
             path = record / "signoff.json"
@@ -680,6 +716,27 @@ class ControlVerdicts(unittest.TestCase):
                         negctl.check_record(record, identity)
                     self.assertEqual(path.read_text(), data)
                     self.assertEqual(list(record.iterdir()), [path])
+
+    def test_baseline_identity_binds_all_three_deck_hashes(self):
+        provenance = {"klt_version": "0.10.0", "klt_git_commit": "commit", "klayout_module_version": "0.30.14",
+                      "klayout_version": "0.30.12", "deck": {"content_hash": "original"}}
+        drc = dict(self.drc, provenance=provenance)
+        lvs = dict(self.match, provenance=provenance, error_count=0, mismatch_count=0,
+                   category_error_counts={}, category_counts={}, counts={}, pin_set_difference={})
+        base = {"stream": {"sha256": "layout"}, "references": {}, "drc": drc, "lvs": lvs, "lvs_railvdd": lvs}
+        identity = run_drc_lvs.baseline_identity({}, base)
+        for field in ("drc", "lvs", "lvs_railvdd"):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as directory:
+                record = Path(directory)
+                path = record / "signoff.json"
+                manifest = json.dumps(dict(identity, kind="counter8-routed-drc-lvs"))
+                path.write_text(manifest)
+                changed = dict(base[field], provenance=dict(provenance, deck={"content_hash": "changed"}))
+                regenerated = run_drc_lvs.baseline_identity({}, dict(base, **{field: changed}))
+                with self.assertRaisesRegex(run_drc_lvs.SetupError, field):
+                    negctl.check_record(record, regenerated)
+                self.assertEqual(path.read_text(), manifest)
+                self.assertEqual(list(record.iterdir()), [path])
 
     def test_drc_control(self):
         fired = dict(self.drc, violations=self.drc["violations"] + [{"rule": "M3.S.1"}])
@@ -806,6 +863,33 @@ class EngineUnderKlt(unittest.TestCase):
                 code, oracle = self.engine("oracle", self.root / "spec.json", path)
                 self.assertNotEqual(code, 0)
                 self.assertEqual(oracle["layers"]["M1"]["unexplained_pieces"], 2)
+
+    def test_reader_detects_metal_on_a_layer_missing_from_custom_inventory(self):
+        root = self.root
+        gds = root / "reader-only.gds"
+        self.assertEqual(self.engine("gds", root / "spec.json", gds)[0], 0)
+        altered = DEF.replace("( 4104 540 ) ;", "( 4104 540 ) + RECT M5 ( 100 100 ) ( 400 200 ) ;")
+        spec = self.spec_for("reader-only.def", altered)
+        # Simulate the custom parser overlooking the rectangle. The real
+        # independent reader still receives the altered DEF.
+        proc = subprocess.run([KLT_PY, "-I", "-c", """
+import json
+import sys
+from unittest import mock
+sys.path.insert(0, sys.argv[1])
+import streamout
+with open(sys.argv[2]) as f:
+    parsed = streamout.load_spec(json.load(f))
+with open(sys.argv[3]) as f, mock.patch.object(streamout, "load_spec", return_value=parsed):
+    print("STREAMOUT_RESULT " + json.dumps(streamout.oracle_gds(json.load(f), sys.argv[4])))
+""", str(REPO / "integration"), str(root / "spec.json"), str(spec), str(gds)], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        lines = [line for line in proc.stdout.splitlines() if line.startswith("STREAMOUT_RESULT ")]
+        self.assertEqual(len(lines), 1, proc.stdout + proc.stderr)
+        oracle = json.loads(lines[0][len("STREAMOUT_RESULT "):])
+        self.assertFalse(oracle["ok"])
+        self.assertEqual(oracle["layers"]["M5"]["unexplained_pieces"], 1)
+        self.assertEqual(oracle["layers"]["M5"]["unexplained_area"], 300 * 100 * 4 ** 2)
 
     def test_the_reader_comparison_rejects_a_moved_via(self):
         root = self.root

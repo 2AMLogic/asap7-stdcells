@@ -177,8 +177,12 @@ def _pin(toks, i):
             orient = _need(toks, i, "an orientation")
             i += 1
             port()["place"] = (x, y, orient)
-        while toks[i] not in ("+", ";"):
+        elif keyword in ("DIRECTION", "USE", "NETEXPR", "SUPPLYSENSITIVITY", "GROUNDSENSITIVITY"):
             i += 1
+        elif keyword == "SPECIAL":
+            pass
+        else:
+            raise StreamoutError("unsupported + %s on pin %s" % (keyword, pin["name"]))
     if pin["net"] is None or not pin["ports"]:
         raise StreamoutError("pin %s has no net or no port" % pin["name"])
     return pin, i + 1
@@ -234,9 +238,9 @@ def _net(toks, i, special):
         second = toks[i + 2]
         if first != "PIN" and second in ("TAPER", "TAPERRULE"):
             raise StreamoutError("tapered connection on net %s is not supported" % net["name"])
-        while toks[i] != ")":
-            i += 1
-        i += 1
+        if toks[i + 3] != ")":
+            raise StreamoutError("unsupported connection on net %s" % net["name"])
+        i += 4
         net["connections"].append((first, second))
     while toks[i] != ";":
         if toks[i] == "NEW":
@@ -248,10 +252,10 @@ def _net(toks, i, special):
         elif toks[i:i + 2] == ["+", "USE"]:
             net["use"] = toks[i + 2]
             i += 3
-        elif toks[i] == "+" and toks[i + 1] in ("NONDEFAULTRULE", "SHIELDNET"):
-            raise StreamoutError("+ %s on net %s is not supported" % (toks[i + 1], net["name"]))
-        else:
+        elif toks[i] == "+" and toks[i + 1] in ("SOURCE", "WEIGHT", "ESTCAP", "PATTERN", "ORIGINAL", "PROPERTY"):
             i = _skip_option(toks, i)
+        else:
+            raise StreamoutError("unsupported %s on net %s" % (" ".join(toks[i:i + 2]), net["name"]))
     return net, i + 1
 
 
@@ -302,6 +306,8 @@ def parse_def(text):
                     data["nets"].append(entry)
             i += 2
         elif is_block:
+            if head not in ("BLOCKAGES", "REGIONS", "GROUPS", "NONDEFAULTRULES", "SCANCHAINS", "PINPROPERTIES"):
+                raise StreamoutError("unsupported DEF section %s" % head)
             data["ignored_sections"][head] = int(toks[i + 1])
             i += 3
             while toks[i:i + 2] != ["END", head]:
@@ -660,13 +666,29 @@ def compose_reference(data, cdl_text, supplies=None):
     if not data["design"]:
         raise StreamoutError("DEF declares no DESIGN")
     subckts = parse_cdl_subckts(cdl_text)
+    pin_nets = {pin["name"]: pin["net"] for pin in data["pins"]}
+    if len(pin_nets) != len(data["pins"]):
+        raise StreamoutError("DEF declares a top-level pin twice")
+    port_of = {}
     net_of = {}
     for net in data["nets"]:
         for inst, pin in net["connections"]:
-            if inst != "PIN":
+            if inst == "PIN":
+                if pin_nets.get(pin) != net["name"]:
+                    raise StreamoutError("PIN %s disagrees with its PINS net on %s" % (pin, net["name"]))
+                if net["name"] in port_of:
+                    raise StreamoutError("net %s has multiple top-level PIN connections" % net["name"])
+                port_of[net["name"]] = pin
+            else:
                 if (inst, pin) in net_of:
                     raise StreamoutError("%s/%s is connected on two nets" % (inst, pin))
                 net_of[(inst, pin)] = net["name"]
+    if set(pin_nets) != set(port_of.values()):
+        raise StreamoutError("PINS without a corresponding net connection: %s" %
+                             ", ".join(sorted(set(pin_nets) - set(port_of.values()))))
+    names = {net["name"] for net in data["nets"]}
+    if len({port_of.get(name, name) for name in names}) != len(names):
+        raise StreamoutError("top-level pin names collide with internal net names")
     top = data["design"]
     instances, used = [], set()
     for comp in data["components"]:
@@ -682,7 +704,8 @@ def compose_reference(data, cdl_text, supplies=None):
                 continue
             if (comp["name"], pin) not in net_of:
                 raise StreamoutError("%s/%s is connected to no DEF net" % (comp["name"], pin))
-            nets.append(net_of[(comp["name"], pin)])
+            net = net_of[(comp["name"], pin)]
+            nets.append(port_of.get(net, net))
         instances.append("X%s %s %s" % (comp["name"], " ".join(nets), comp["master"]))
         used.add(comp["master"])
     if not instances:
@@ -933,9 +956,16 @@ def oracle_gds(spec, gds, dbu=DBU_UM):
     for tag, layer, purpose, x1, y1, x2, y2 in shapes:
         if tag == "diearea":
             continue
-        entry = by_layer.setdefault(layer, {"gds": gds_layer(layermap, layer, purpose), "pins": []})
+        entry = by_layer.setdefault(layer, {"gds": set(), "pins": []})
+        entry["gds"].add(gds_layer(layermap, layer, purpose))
         if tag == "pin":
             entry["pins"].append((x1, y1, x2, y2))
+    # The independent reader can draw routing on layers absent from our shape
+    # inventory. Include its technology layers even when we reported no shapes.
+    for layer in names.keys() & lef["layers"].keys():
+        by_layer.setdefault(layer, {"gds": {gds_layer(layermap, layer, purpose)
+                                            for purpose in ("NET", "SPNET", "VIA")
+                                            if (layer, purpose) in layermap}, "pins": []})
     layers, unexplained = {}, 0
     for layer, entry in sorted(by_layer.items()):
         if layer not in names:
@@ -945,8 +975,13 @@ def oracle_gds(spec, gds, dbu=DBU_UM):
         for inst in reader_top.each_inst():
             if inst.cell.name not in masters:
                 theirs.insert(db.Region(inst.cell.shapes(index)).transformed(inst.trans))
-        ours_index = layout.find_layer(*entry["gds"])
-        ours = db.Region() if ours_index is None else db.Region(top.shapes(ours_index))
+        ours = db.Region()
+        for pair in entry["gds"]:
+            ours_index = layout.find_layer(*pair)
+            if ours_index is not None:
+                ours.insert(db.Region(top.shapes(ours_index)))
+        if theirs.is_empty() and ours.is_empty() and not entry["pins"]:
+            continue
         pins = db.Region()
         for box in entry["pins"]:
             pins.insert(db.Box(*box))

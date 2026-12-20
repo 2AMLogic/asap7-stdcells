@@ -199,7 +199,10 @@ class Inputs:
                 (DEF, self.def_path, None), (CDL, self.cdl, None), (LIB_LEF, self.lib_lef, None)]
         rows += [(rel(p), p, None) for p in self.cells.values()]
         rows += [("integration/streamout.py", HERE / "streamout.py", None),
-                 ("integration/run_drc_lvs.py", HERE / "run_drc_lvs.py", None)]
+                 ("integration/run_drc_lvs.py", HERE / "run_drc_lvs.py", None),
+                 (WORKFLOW, REPO / WORKFLOW, None),
+                 ("verification/klt_interp.py", REPO / "verification/klt_interp.py", None),
+                 ("verification/klt_helper.py", REPO / "verification/klt_helper.py", None)]
         return rows
 
     def hashes(self):
@@ -378,12 +381,19 @@ def block(klt, inputs, work, def_path=None, record=None, prefix=""):
 
 
 def baseline_identity(inputs_hashes, block_result):
-    """Manifest fields shared by a recorded baseline and a scratch reproduction."""
+    """Manifest fields shared by a recorded baseline and a scratch reproduction.
+
+    The check summaries include the DRC and LVS deck content hashes as well as
+    the result counts. All must agree before controls can be attached.
+    """
     provenance = block_result["drc"]["provenance"]
     tools = {k: provenance[k] for k in ("klt_version", "klt_git_commit", "klayout_module_version", "klayout_version")}
     outputs = {f"{WORK}/{name}": digest for name, (_, digest) in block_result["references"].items()}
     outputs[f"{WORK}/{STEM}.gds"] = block_result["stream"]["sha256"]
-    return {"inputs": inputs_hashes, "tools": tools, "outputs": outputs}
+    rail_lvs = block_result["lvs_railvdd"]
+    return {"inputs": inputs_hashes, "tools": tools, "outputs": outputs,
+            "drc": drc_summary(block_result["drc"]), "lvs": lvs_summary(block_result["lvs"]),
+            "lvs_railvdd": lvs_summary(rail_lvs) if rail_lvs is not None else None}
 
 
 def main(argv=None):
@@ -500,7 +510,6 @@ def finish(klt, inputs, record, hashes):
                    "read_back": [c["id"] for c in stream["read_back"] if c["status"] == "pass"],
                    "klayout_lefdef_reader": stream["oracle"]},
         "supply_rail_islands": block_result["islands"],
-        "drc": drc, "lvs": lvs_summary(block_result["lvs"]), "lvs_railvdd": lvs_summary(rail_lvs) if rail_lvs else None,
         "lvs_options": LVS_OPTIONS, "rail_reference_pins": list(RAIL_PINS), "waivers": [],
         "envelope_checks": checks, "env_provenance_lint_exit": lint.returncode,
         "verdict": verdict,

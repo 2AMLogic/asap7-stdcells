@@ -277,7 +277,7 @@ def _run(klt, inputs, record, scratch, base):
 
 
 def check_record(record, identity):
-    """Require the selected baseline's full input, tool and output inventories."""
+    """Require the selected baseline's full inventories and deck-bound check summaries."""
     try:
         manifest = json.loads((record / "signoff.json").read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
