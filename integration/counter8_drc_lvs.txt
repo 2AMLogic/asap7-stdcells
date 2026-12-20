@@ -1,6 +1,6 @@
 == tools ==
 klt:          0.10.0 (CI pin 0.10.0)
-klt python:   Python 3.12.3
+stream-out:   Python 3.12.3, KLayout module 0.30.14
 == inputs (sha256) ==
 lambdapdk/asap7/base/apr/asap7_tech.lef [pinned lambdapdk v0.2.17] 830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2
 lambdapdk/asap7/base/apr/asap7.layermap [pinned lambdapdk v0.2.17] 2ce51d6dae7ed4f7ca3298d7a99a4b0d3d2b956b24cc4e092db8c29dd204a647
@@ -30,7 +30,7 @@ layout/TIELOx1_A7S_75t_R.gds                                   8aea407bb2ba6591f
 layout/XNOR2x1_A7S_75t_R.gds                                   291b6a49e9fab3bfae799bb056ecb71ca6c2c0adc28de449db6f18e130ed8976
 layout/XOR2x1_A7S_75t_R.gds                                    2f993a86c7fc67ed58be9324a128a1d22e10f96a668542f24fcf3e7560da8491
 integration/streamout.py                                       d21421f9bc27348ca12b6b9a1b74cc31ab66fdbe1aaa4bc27dff8947e52fe8f3
-integration/run_drc_lvs.py                                     8e84d90949291ed80c8e0925b7369bdb79a240b34ed29720c000028b98d0cbc4
+integration/run_drc_lvs.py                                     12c60742412fc4ec16141d5de340a40ca759794b3b2180b189447c7479a620e7
 .github/workflows/signoff.yml                                  1b98e6e01695bdc7314e42c48f87274914f85b9a1e907ab1aababb4caaf16344
 verification/klt_interp.py                                     9d13875e548c7fba18b04cbb88fbba40931ffd2c2b23d1c948bcedb9e9c306b4
 verification/klt_helper.py                                     2600e6ac404606f1a8f8ee2301b0c6747fd837c31e1c90f7fa5abc9f917bbdbf
@@ -65,7 +65,7 @@ nets      layout 146, reference 146, matched 146
 pins      layout 12, reference 11, matched 12
 errors by category: {}
 == record ==
-directory: integration/records/20261220T003832Z-klt0.10.0
+directory: integration/records/20261220T011200Z-klt0.10.0
 drc --check counter8_routed.drc                  exit 0
 lvs --check counter8_routed.lvs                  exit 0
 lvs --check counter8_routed.lvs-railvdd          exit 0

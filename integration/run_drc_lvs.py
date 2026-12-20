@@ -155,16 +155,28 @@ class Klt:
         self.python = klt_python(self.exe)
         if self.python is None:
             raise SetupError("cannot resolve klt's interpreter; set KLT_PYTHON")
-        version = subprocess.run([self.exe, "--version"], capture_output=True, text=True)
-        self.version = version.stdout.split()[-1] if version.returncode == 0 and version.stdout.split() else "unknown"
         try:
-            probe = subprocess.run([self.python, "-I", "-c", "import platform; print(platform.python_version())"],
-                                   capture_output=True, text=True)
-        except OSError as exc:
-            raise SetupError("cannot run klt's interpreter; set KLT_PYTHON to its Python executable") from exc
-        self.python_version = probe.stdout.strip()
-        if probe.returncode or not re.fullmatch(r"\d+\.\d+\.\d+\S*", self.python_version):
-            raise SetupError("cannot identify klt's interpreter; set KLT_PYTHON to its Python executable")
+            cli = subprocess.run([self.exe, "version", "--format", "json"], capture_output=True, text=True, check=True)
+            cli_tools = json.loads(cli.stdout)
+            self.version = cli_tools["version"]
+            cli_klayout = cli_tools["klayout_version"]  # Python module in the CLI process
+        except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError) as exc:
+            raise SetupError("cannot identify klt and its KLayout module with klt version") from exc
+
+        # Stream-out, read-back and deck selection all run under this isolated interpreter.
+        probe = ("import platform, klayout.db, klayout_tools; "
+                 "print(platform.python_version(), klayout_tools.__version__, klayout.db.__version__)")
+        try:
+            helper = subprocess.run([self.python, "-I", "-c", probe], capture_output=True, text=True, check=True)
+            self.python_version, helper_klt, self.klayout_module_version = helper.stdout.split()
+        except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+            raise SetupError("cannot identify klt's interpreter and modules; set KLT_PYTHON to its Python executable") from exc
+        if (helper_klt, self.klayout_module_version) != (self.version, cli_klayout):
+            raise SetupError(
+                "stream-out interpreter has klt %s and KLayout module %s; CLI has klt %s and KLayout module %s. "
+                "Set KLT_PYTHON to the CLI environment's Python executable."
+                % (helper_klt, self.klayout_module_version, self.version, cli_klayout)
+            )
 
     def helper(self, *args, stdin=None):
         """verification/klt_helper.py under klt's interpreter, as run_regression.py calls it."""
@@ -368,10 +380,21 @@ def run_check(klt, command, stem, request, record):
 
 
 def ci_pin():
-    match = re.search(r"klayout-tools==([0-9A-Za-z.]+)", (REPO / WORKFLOW).read_text(encoding="utf-8"))
-    if match is None:
-        raise SetupError("cannot read the klayout-tools pin from %s" % WORKFLOW)
-    return match.group(1)
+    workflow = (REPO / WORKFLOW).read_text(encoding="utf-8")
+    # Both jobs use the named install step. Fail if its command no longer
+    # specifies an exact version, even if the other job still has a pin.
+    lines = (line.partition("#")[0].strip() for line in workflow.splitlines())
+    steps = (line for line in lines if line)
+    pins = set()
+    for line in steps:
+        if line == "- name: Install pinned klt":
+            pin = re.fullmatch(r"run:\s+pip\s+install\s+klayout-tools==([0-9A-Za-z.+_-]+)", next(steps, ""))
+            if pin is None:
+                raise SetupError("expected an exact klayout-tools pin in each install step in %s" % WORKFLOW)
+            pins.add(pin.group(1))
+    if len(pins) != 1:
+        raise SetupError("expected one consistent klayout-tools pin across install steps in %s" % WORKFLOW)
+    return pins.pop()
 
 
 def record_id(version):
@@ -448,7 +471,7 @@ def run(tech_lef, layermap):
     pin = ci_pin()
     print("== tools ==")
     print("klt:          %s (CI pin %s)" % (klt.version, pin))
-    print("klt python:   Python %s" % klt.python_version)
+    print("stream-out:   Python %s, KLayout module %s" % (klt.python_version, klt.klayout_module_version))
     if klt.version != pin:
         raise SetupError("klt %s is not the CI pin %s; put the pinned install first on PATH" % (klt.version, pin))
     inputs = Inputs(tech_lef, layermap).require()

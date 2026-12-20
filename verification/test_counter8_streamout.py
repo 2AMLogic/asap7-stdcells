@@ -19,10 +19,12 @@ import collections
 import hashlib
 import importlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
+import venv
 from pathlib import Path
 from unittest import mock
 
@@ -705,8 +707,44 @@ class DriverHelpers(unittest.TestCase):
                 self.assertFalse((scripts / "records").exists())
                 self.assertFalse((scripts / ".work" / "negctl").exists())
 
-    def test_ci_pin_record_id_and_paths(self):
-        self.assertEqual(run_drc_lvs.ci_pin(), "0.10.0")
+    def test_override_must_match_cli_klayout_module(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # Use a separate Python environment so the -I probe imports the
+            # override's modules even when klt is installed in the test runner.
+            venv.EnvBuilder(with_pip=False).create(root / "helper")
+            python = root / "helper/bin/python"
+            site = Path(subprocess.check_output(
+                [python, "-I", "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], text=True).strip())
+            (site / "klayout").mkdir()
+            (site / "klayout/db.py").write_text('__version__ = "0.30.12"')
+            (site / "klayout_tools.py").write_text('__version__ = "0.10.0"')
+            cli = root / "klt"
+            cli.write_text(f"#!{sys.executable}\nfrom pathlib import Path\nprint(Path(__file__).with_suffix('.json').read_text())")
+            cli.chmod(0o755)
+            with mock.patch.dict(os.environ, {"KLT_PYTHON": str(python), "PATH": str(root) + os.pathsep + os.environ["PATH"]}):
+                cli.with_suffix(".json").write_text(json.dumps({"version": "0.10.0", "klayout_version": "0.30.12"}))
+                self.assertEqual(run_drc_lvs.Klt().klayout_module_version, "0.30.12")
+                cli.with_suffix(".json").write_text(json.dumps({"version": "0.10.0", "klayout_version": "0.30.14"}))
+                with self.assertRaisesRegex(run_drc_lvs.SetupError, r"interpreter has .*0\.30\.12; CLI has .*0\.30\.14"):
+                    run_drc_lvs.Klt()
+
+    def test_ci_pin_comes_from_consistent_install_steps(self):
+        self.assertRegex(run_drc_lvs.ci_pin(), r"^\d")
+        stale = "# pinned grader (klayout-tools==0.10.0)\n# run: pip install klayout-tools==0.10.0\n"
+        install = "      - name: Install pinned klt\n        run: pip install klayout-tools==0.10.1  # repinned\n"
+        with tempfile.TemporaryDirectory() as directory:
+            workflow = Path(directory) / "signoff.yml"
+            with mock.patch.object(run_drc_lvs, "WORKFLOW", workflow):
+                workflow.write_text(stale + install * 2)
+                self.assertEqual(run_drc_lvs.ci_pin(), "0.10.1")
+                for steps in ("", install + install.replace("0.10.1", "0.10.0"), install + install.replace("==0.10.1", "")):
+                    with self.subTest(steps=steps):
+                        workflow.write_text(stale + steps)
+                        with self.assertRaisesRegex(run_drc_lvs.SetupError, "pin"):
+                            run_drc_lvs.ci_pin()
+
+    def test_record_id_and_paths(self):
         self.assertRegex(run_drc_lvs.record_id("0.10.0"), r"^[0-9]{8}T[0-9]{6}Z-klt0\.10\.0$")
         self.assertTrue(run_drc_lvs.record_id("1.2.3.dev5+gabc").endswith("-klt1.2.3.dev5_gabc"))
         inside = str(REPO / "integration" / ".work" / "x.gds")

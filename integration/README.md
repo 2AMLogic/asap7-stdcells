@@ -94,6 +94,9 @@ It needs no OpenROAD and no tracks file; `verification/bringup/reproduce.sh`
 fetches the archive the tech LEF and `asap7.layermap` come from. Both commands
 verify each file against its lambdapdk v0.2.17 digest before streaming. If klt
 uses a shell launcher, set `KLT_PYTHON` to the Python executable in its environment.
+Both commands compare the helper’s klt and KLayout module versions with the
+CLI’s versions before reserving a record. A mismatch exits 1 and reports both
+environments.
 The baseline and controls share `integration/.work/`. If either command is already
 running in this checkout, a second invocation exits 1. Retry when the first exits.
 Each command reserves its record directory before writing evidence.
@@ -164,10 +167,10 @@ line, and `negctl_par.sh` asserts that on every control's captured output.
 ## DRC and LVS on the routed block (2026-12-20, items 3 and 4)
 
 `run_drc_lvs.py` merges `counter8_routed.def` into GDS and grades it with the
-pinned klt. The [current record](records/20261220T003832Z-klt0.10.0/findings.md)
+pinned klt. The [current record](records/20261220T011200Z-klt0.10.0/findings.md)
 reproduces the GDS, both CDL references and the findings of
-`20261220T000644Z-klt0.10.0` with case-insensitive CDL name allocation and
-exclusive access to the recording workspace. Issue #368 tracks the routing
+`20261220T003832Z-klt0.10.0` with the stream-out interpreter verified against
+the CLI and the klt pin read from the workflow’s install steps. Issue #368 tracks the routing
 changes. Every figure below is a tool result against the predictive ASAP7 model.
 
 | Check | Result |
