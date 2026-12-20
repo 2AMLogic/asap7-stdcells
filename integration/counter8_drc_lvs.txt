@@ -29,8 +29,8 @@ layout/TIEHIx1_A7S_75t_R.gds                                   90b631717968a96fa
 layout/TIELOx1_A7S_75t_R.gds                                   8aea407bb2ba6591f9edc3f62966646c50f97fdaaa287e16584329f62481c60b
 layout/XNOR2x1_A7S_75t_R.gds                                   291b6a49e9fab3bfae799bb056ecb71ca6c2c0adc28de449db6f18e130ed8976
 layout/XOR2x1_A7S_75t_R.gds                                    2f993a86c7fc67ed58be9324a128a1d22e10f96a668542f24fcf3e7560da8491
-integration/streamout.py                                       153697ecb3c7f6e5ea18ef22587d9e2ded61908c890a8b460855411669b85496
-integration/run_drc_lvs.py                                     6b3dda9beade72c6dc98359d258eab9c6a4aa4c24cb5bdab43f4c48522039892
+integration/streamout.py                                       d21421f9bc27348ca12b6b9a1b74cc31ab66fdbe1aaa4bc27dff8947e52fe8f3
+integration/run_drc_lvs.py                                     8e84d90949291ed80c8e0925b7369bdb79a240b34ed29720c000028b98d0cbc4
 .github/workflows/signoff.yml                                  1b98e6e01695bdc7314e42c48f87274914f85b9a1e907ab1aababb4caaf16344
 verification/klt_interp.py                                     9d13875e548c7fba18b04cbb88fbba40931ffd2c2b23d1c948bcedb9e9c306b4
 verification/klt_helper.py                                     2600e6ac404606f1a8f8ee2301b0c6747fd837c31e1c90f7fa5abc9f917bbdbf
@@ -65,7 +65,7 @@ nets      layout 146, reference 146, matched 146
 pins      layout 12, reference 11, matched 12
 errors by category: {}
 == record ==
-directory: integration/records/20261220T000644Z-klt0.10.0
+directory: integration/records/20261220T003832Z-klt0.10.0
 drc --check counter8_routed.drc                  exit 0
 lvs --check counter8_routed.lvs                  exit 0
 lvs --check counter8_routed.lvs-railvdd          exit 0

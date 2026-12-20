@@ -616,14 +616,27 @@ def parse_cdl_subckts(text):
     return out
 
 
+def _allocate_node(preferred, taken):
+    """Keep a readable CDL node name unique in the reader's case-insensitive namespace."""
+    name = preferred
+    suffix = 0
+    while name.upper() in taken:
+        suffix += 1
+        name = "%s_%d" % (preferred, suffix)
+    taken.add(name.upper())
+    return name
+
+
 def rail_supplies(data, lef, scale, sizes, pins=("VDD",)):
     """{instance: {pin: island}} for every component whose master `sizes` (dbu) names.
 
-    An island is one SPECIALNETS rail rectangle of net `pin`, named `<net>_rail_<y>` for
-    its centreline y in DEF units; a component's island is the rail rectangle its VDD
+    An island is named for its SPECIALNETS net and centreline y in DEF units, with a
+    suffix if that name is taken. A component's island is the rail rectangle its VDD
     (local top edge) or VSS (local bottom edge) rail point lies on. The post-route
     netlist has one net per supply; the routed metal has one island per rail.
     """
+    taken = {net["name"].upper() for net in data["nets"]}
+    taken.update(pin["name"].upper() for pin in data["pins"])
     rails = []
     for net in data["nets"]:
         if not net["special"] or net["name"] not in pins:
@@ -638,7 +651,9 @@ def rail_supplies(data, lef, scale, sizes, pins=("VDD",)):
                 raise StreamoutError("special net %s is drawn on %s, not M1" % (net["name"], layer))
             if x2 - x1 <= y2 - y1:
                 raise StreamoutError("special net %s has a non-horizontal rail" % net["name"])
-            rails.append((net["name"], x1, y1, x2, y2, "%s_rail_%d" % (net["name"], (y1 + y2) // (2 * scale))))
+            preferred = "%s_rail_%d" % (net["name"], (y1 + y2) // (2 * scale))
+            rails.append((net["name"], x1, y1, x2, y2, preferred))
+    island_names = {name: _allocate_node(name, taken) for name in sorted({r[5] for r in rails})}
     out = {}
     for comp in data["components"]:
         if comp["master"] not in sizes:
@@ -651,7 +666,7 @@ def rail_supplies(data, lef, scale, sizes, pins=("VDD",)):
             hits = {r[5] for r in rails if r[0] == pin and r[1] <= px + dx <= r[3] and r[2] <= py + dy <= r[4]}
             if len(hits) != 1:
                 raise StreamoutError("%s: its %s rail point lies on %d %s rails of the DEF" % (comp["name"], pin, len(hits), pin))
-            row[pin] = hits.pop()
+            row[pin] = island_names[hits.pop()]
         out[comp["name"]] = row
     return out
 
@@ -686,9 +701,20 @@ def compose_reference(data, cdl_text, supplies=None):
     if set(pin_nets) != set(port_of.values()):
         raise StreamoutError("PINS without a corresponding net connection: %s" %
                              ", ".join(sorted(set(pin_nets) - set(port_of.values()))))
-    names = {net["name"] for net in data["nets"]}
-    if len({port_of.get(name, name) for name in names}) != len(names):
-        raise StreamoutError("top-level pin names collide with internal net names")
+    # The public interface and named supplies must keep their spellings. All
+    # other DEF nets may take a local alias, shared by every connected terminal.
+    node_of = dict(port_of)
+    for net in data["nets"]:
+        if net["special"]:
+            node_of.setdefault(net["name"], net["name"])
+    taken = {name.upper() for name in node_of.values()}
+    if len(taken) != len(node_of):
+        raise StreamoutError("top-level pin or special net names collide in case-insensitive CDL")
+    taken.update(island.upper() for row in (supplies or {}).values() for island in row.values())
+    for net in data["nets"]:
+        name = net["name"]
+        if name not in node_of:
+            node_of[name] = _allocate_node(name, taken)
     top = data["design"]
     instances, used = [], set()
     for comp in data["components"]:
@@ -705,7 +731,7 @@ def compose_reference(data, cdl_text, supplies=None):
             if (comp["name"], pin) not in net_of:
                 raise StreamoutError("%s/%s is connected to no DEF net" % (comp["name"], pin))
             net = net_of[(comp["name"], pin)]
-            nets.append(port_of.get(net, net))
+            nets.append(node_of[net])
         instances.append("X%s %s %s" % (comp["name"], " ".join(nets), comp["master"]))
         used.add(comp["master"])
     if not instances:

@@ -37,6 +37,7 @@ record directory is written. Every figure is a tool result against the predictiv
 ASAP7 model: no silicon, no measurement, no timing number.
 """
 
+import fcntl
 import hashlib
 import json
 import re
@@ -44,6 +45,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -71,6 +73,35 @@ LAYERMAP_SHA256 = "2ce51d6dae7ed4f7ca3298d7a99a4b0d3d2b956b24cc4e092db8c29dd204a
 
 class SetupError(Exception):
     """Environment or input problem: exit 1, never a result."""
+
+
+@contextmanager
+def workspace_lock():
+    """Hold the checkout's shared .work paths through the last evidence write."""
+    work = REPO / WORK
+    work.mkdir(parents=True, exist_ok=True)
+    # Keep the file in place so every entrant locks the same inode. Closing
+    # the descriptor releases the lock, including when the process exits.
+    with (work / ".signoff.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise SetupError("another DRC/LVS or control run is using %s" % WORK) from exc
+        yield
+
+
+@contextmanager
+def reserve_record(path):
+    """Create an append-only directory exclusively and clean up a failed write."""
+    try:
+        path.mkdir(parents=True)
+    except FileExistsError as exc:
+        raise SetupError("record %s already exists; records are append-only" % path.name) from exc
+    try:
+        yield
+    except BaseException:
+        shutil.rmtree(path)
+        raise
 
 
 def sha256_file(path):
@@ -327,7 +358,6 @@ def usable(envelope):
 
 def run_check(klt, command, stem, request, record):
     """Run one klt check, write its scrubbed request and envelope under `record`: the envelope."""
-    record.mkdir(parents=True, exist_ok=True)
     save_json(record / (stem + ".request.json"), repo_relative(klt.scrub(request)))
     envelope, err = klt.run(command, request)
     if not usable(envelope):
@@ -403,7 +433,8 @@ def main(argv=None):
         return 2
     layermap = args[1] if len(args) == 2 else str(Path(args[0]).resolve().parent / "asap7.layermap")
     try:
-        return run(args[0], layermap)
+        with workspace_lock():
+            return run(args[0], layermap)
     except SetupError as exc:
         print("run_drc_lvs.py: %s" % exc, file=sys.stderr)
         print("== verdict ==")
@@ -426,14 +457,8 @@ def run(tech_lef, layermap):
     for label, _, note in inputs.table():
         print("%-62s %s" % (label + (" [%s]" % note if note else ""), hashes[label]))
     record = REPO / "integration" / "records" / record_id(klt.version)
-    if record.exists():
-        raise SetupError("record %s already exists; records are append-only" % rel(record))
-    try:
+    with reserve_record(record):
         return finish(klt, inputs, record, hashes)
-    except BaseException:
-        if record.is_dir() and not (record / "signoff.json").exists():
-            shutil.rmtree(record, ignore_errors=True)
-        raise
 
 
 def finish(klt, inputs, record, hashes):

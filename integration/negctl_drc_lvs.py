@@ -51,6 +51,7 @@ import re
 import shutil
 import sys
 import tempfile
+from contextlib import nullcontext
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -297,7 +298,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     layermap = args.layermap or str(Path(args.tech_lef).resolve().parent / "asap7.layermap")
     try:
-        return control(args.tech_lef, layermap, args.record)
+        with driver.workspace_lock():
+            return control(args.tech_lef, layermap, args.record)
     except (driver.SetupError, ControlError) as exc:
         print("negctl_drc_lvs.py: %s" % exc, file=sys.stderr)
         print("NEGCTL_VERDICT setup-failed")
@@ -336,23 +338,18 @@ def control(tech_lef, layermap, record):
             check_record(record, driver.baseline_identity(inputs.hashes(), base))
     if base["lvs_railvdd"] is None:
         raise driver.SetupError("the split-rail control reference is unavailable: %s" % base["rail_diagnostic_error"])
+    with driver.reserve_record(target) if target is not None else nullcontext():
+        return finish_controls(klt, inputs, base, target)
+
+
+def finish_controls(klt, inputs, base, target):
     scratch = driver.REPO / driver.WORK / "negctl"
-    if target is not None:
-        try:
-            target.mkdir()
-        except FileExistsError as exc:
-            raise driver.SetupError("%s already exists; records are append-only" % target) from exc
-    try:
-        shutil.rmtree(scratch, ignore_errors=True)
-        scratch.mkdir(parents=True)
-        result = _run(klt, inputs, target, scratch, base)
-        rechecks, lint = _recheck(klt, target)
-        if rechecks and (any(rechecks.values()) or lint.returncode != 0):
-            raise driver.SetupError("a control envelope does not re-verify or lint clean; it is not a result")
-    except BaseException:
-        if target is not None and target.is_dir():
-            shutil.rmtree(target, ignore_errors=True)
-        raise
+    shutil.rmtree(scratch, ignore_errors=True)
+    scratch.mkdir(parents=True)
+    result = _run(klt, inputs, target, scratch, base)
+    rechecks, lint = _recheck(klt, target)
+    if rechecks and (any(rechecks.values()) or lint.returncode != 0):
+        raise driver.SetupError("a control envelope does not re-verify or lint clean; it is not a result")
     for row in result["controls"] + [result["diagnosis"]] + result["guards"]:
         print("NEGCTL %-48s %-16s %s" % (row["name"], row["verdict"], row["detail"]))
         if "def_sha256" in row:
@@ -373,7 +370,7 @@ def control(tech_lef, layermap, record):
     print("NEGCTL_EXIT %d" % (0 if not failed else 3))
     if target is not None:
         driver.save_json(target / "summary.json", {
-            "schema_version": 1, "kind": "counter8-routed-drc-lvs-controls", "record": record.name,
+            "schema_version": 1, "kind": "counter8-routed-drc-lvs-controls", "record": target.parent.name,
             "controls": result["controls"], "guards": result["guards"], "diagnosis": result["diagnosis"],
             "stub_rule": STUB_RULE, "stub_offset_nm": STUB_OFFSET, "swap": [list(s) for s in SWAP],
             "unknown_via": list(UNKNOWN_VIA), "lvs_options": driver.LVS_OPTIONS,

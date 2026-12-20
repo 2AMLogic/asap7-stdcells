@@ -11,7 +11,7 @@ NEGCTL guard: the same swap against the post-route netlist HELD             refu
 NEGCTL guard: an unmodified copy                        HELD             DRC MISSED (the copy reports {"M1.S.2": 1, "V1.M1.EN.1": 1}); LVS MISSED (the copy reports match)
 NEGCTL guard: a via the tech LEF lacks                  HELD             the stream-out refused it (streamout gds failed); the control reads NOT-RUN (the copy produced no DRC result (a setup error is not a control))
 == controls record ==
-directory: integration/records/20261220T000644Z-klt0.10.0/controls
+directory: integration/records/20261220T003832Z-klt0.10.0/controls
 diag-via-inboard.counter8_routed.drc.json                        exit 0
 diag-via-inboard.counter8_routed.lvs-railvdd.json                exit 0
 diag-via-inboard.counter8_routed.lvs.json                        exit 0

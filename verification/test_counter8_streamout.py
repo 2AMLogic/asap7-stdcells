@@ -603,10 +603,48 @@ class References(unittest.TestCase):
             (("+ NET n1", "+ NET n2"),),
             (("( PIN in )", ""),),
             (("( PIN in )", "( PIN in ) ( PIN in )"),),
-            (("- in + NET n1", "- n2 + NET n1"), ("( PIN in )", "( PIN n2 )")),
         ):
             with self.subTest(changes=changes), self.assertRaises(streamout.StreamoutError):
                 streamout.compose_reference(streamout.parse_def(mini_def(*changes)), MINI_CDL)
+
+    def test_public_pin_names_must_be_distinct_in_cdl(self):
+        data = streamout.parse_def(DEF.replace("clr", "CLK"))
+        with self.assertRaisesRegex(streamout.StreamoutError, "collide in case-insensitive CDL"):
+            streamout.compose_reference(data, CDL)
+
+    def test_internal_aliases_preserve_each_connection(self):
+        # n2 joins u1/Y to u2/A, independently of the public pin on u1/A.
+        # The preferred first alias also names the output of u2.
+        renamed = mini_def(("- n2 ", "- IN "), ("- n3 ", "- in_1 "))
+        top = streamout.compose_reference(streamout.parse_def(renamed), MINI_CDL).splitlines()
+        self.assertEqual(top[0], ".SUBCKT mini in")
+        first, second = (line.upper().split() for line in top[1:3])
+        self.assertEqual(first[1], "IN")
+        self.assertEqual(first[4], second[1])
+        self.assertEqual(len({first[1], first[4], second[4], "VDD", "VSS"}), 5)
+
+    def test_internal_signal_distinct_from_clock_and_split_rails(self):
+        for name in ("CLK", "VDD_rail_540", "vdd_RAIL_540"):
+            with self.subTest(name=name):
+                data = streamout.parse_def(DEF.replace("- _00_ ", "- %s " % name))
+                split = streamout.rail_supplies(data, mini_lef(), 4, self.SIZES)
+                for supplies in (None, split):
+                    text = streamout.compose_reference(data, CDL, supplies)
+                    cards = {}
+                    for line in text.split(".ENDS", 1)[0].splitlines()[1:]:
+                        instance, *nets, master = line.upper().split()
+                        cards[instance] = nets
+                    # The renamed signal joins _66_/QN and _35_/A. Its DFF clock,
+                    # its VDD and all seven diagnostic rails must remain separate.
+                    clk, _, vdd, _, signal = cards["X_66_"]
+                    self.assertEqual(clk, "CLK")
+                    self.assertEqual(signal, cards["X_35_"][0])
+                    self.assertNotIn(signal, {clk, vdd, "VSS"})
+                    if supplies:
+                        rails = {row["VDD"].upper() for row in supplies.values()}
+                        self.assertEqual(len(rails), 7)
+                        self.assertIn(vdd, rails)
+                        self.assertNotIn(signal, rails)
 
     def test_rail_supplies_name_the_island_each_instance_touches(self):
         both = streamout.rail_supplies(self.data, mini_lef(), 4, self.SIZES, ("VDD", "VSS"))
@@ -630,6 +668,43 @@ class References(unittest.TestCase):
 
 
 class DriverHelpers(unittest.TestCase):
+    def test_only_owner_can_remove_an_incomplete_record(self):
+        with tempfile.TemporaryDirectory() as directory:
+            record = Path(directory) / "record"
+            with self.assertRaisesRegex(RuntimeError, "incomplete"):
+                with run_drc_lvs.reserve_record(record):
+                    evidence = record / "report"
+                    evidence.write_text("original")
+                    with self.assertRaisesRegex(run_drc_lvs.SetupError, "append-only"):
+                        with run_drc_lvs.reserve_record(record):
+                            self.fail("a second writer acquired the same record")
+                    self.assertEqual(evidence.read_text(), "original")
+                    raise RuntimeError("incomplete")
+            self.assertFalse(record.exists())
+            with run_drc_lvs.reserve_record(record):
+                (record / "report").write_text("complete")
+            self.assertEqual((record / "report").read_text(), "complete")
+
+    def test_both_commands_refuse_a_busy_workspace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            # A temporary checkout lets both real CLI entry points contend for
+            # the same lock without touching any workspace used by another run.
+            repo = Path(directory)
+            scripts = repo / "integration"
+            scripts.mkdir()
+            (repo / "verification").symlink_to(REPO / "verification", target_is_directory=True)
+            for name in ("run_drc_lvs.py", "negctl_drc_lvs.py", "streamout.py"):
+                (scripts / name).write_bytes((REPO / "integration" / name).read_bytes())
+            with mock.patch.object(run_drc_lvs, "REPO", repo), run_drc_lvs.workspace_lock():
+                for command in ("run_drc_lvs.py", "negctl_drc_lvs.py"):
+                    result = subprocess.run([sys.executable, "-I", str(scripts / command), "unused.lef"],
+                                            capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("another DRC/LVS or control run", result.stderr)
+            with mock.patch.object(run_drc_lvs, "REPO", repo), run_drc_lvs.workspace_lock():
+                self.assertFalse((scripts / "records").exists())
+                self.assertFalse((scripts / ".work" / "negctl").exists())
+
     def test_ci_pin_record_id_and_paths(self):
         self.assertEqual(run_drc_lvs.ci_pin(), "0.10.0")
         self.assertRegex(run_drc_lvs.record_id("0.10.0"), r"^[0-9]{8}T[0-9]{6}Z-klt0\.10\.0$")

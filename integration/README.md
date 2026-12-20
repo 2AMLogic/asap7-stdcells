@@ -94,6 +94,9 @@ It needs no OpenROAD and no tracks file; `verification/bringup/reproduce.sh`
 fetches the archive the tech LEF and `asap7.layermap` come from. Both commands
 verify each file against its lambdapdk v0.2.17 digest before streaming. If klt
 uses a shell launcher, set `KLT_PYTHON` to the Python executable in its environment.
+The baseline and controls share `integration/.work/`. If either command is already
+running in this checkout, a second invocation exits 1. Retry when the first exits.
+Each command reserves its record directory before writing evidence.
 
 Tools: OpenROAD 26Q3-1510-g6cb3f2b704, Yosys 0.67+post (git b8e7da6f),
 klt 0.9.2.dev1022+g2a9c52b27ce7. Recorded 2026-11-14; `negctl_par.txt`
@@ -161,11 +164,11 @@ line, and `negctl_par.sh` asserts that on every control's captured output.
 ## DRC and LVS on the routed block (2026-12-20, items 3 and 4)
 
 `run_drc_lvs.py` merges `counter8_routed.def` into GDS and grades it with the
-pinned klt. The record is `records/20261220T000644Z-klt0.10.0`; its `findings.md`
-carries the reading of every finding, and #368 tracks what the findings ask of the
-flow. This run supersedes `20261219T233931Z-klt0.10.0` with stricter geometry,
-port connectivity and baseline identity checks. The stream retains the rail endpoint
-correction made in that record. Every figure below is a tool result against the predictive ASAP7 model.
+pinned klt. The [current record](records/20261220T003832Z-klt0.10.0/findings.md)
+reproduces the GDS, both CDL references and the findings of
+`20261220T000644Z-klt0.10.0` with case-insensitive CDL name allocation and
+exclusive access to the recording workspace. Issue #368 tracks the routing
+changes. Every figure below is a tool result against the predictive ASAP7 model.
 
 | Check | Result |
 |---|---|
@@ -219,8 +222,10 @@ The post-route reference is composed from the DEF itself: the `NETS` connectivit
 gives each instance's pins their nets, and `verification/library/A7S_75t_R_LIBRARY.cdl`
 gives the subckts, in CDL pin order. The net connected to each top-level `PIN`
 uses the port name in the CDL, so renaming an internal DEF net preserves the
-external connection. Inconsistent pin declarations, multiple ports on one net
-and internal net name collisions are refused. 41 instances; `FILLER*` and `TAP` have no
+external connection. The composer preserves public pin names and gives internal
+nets and generated rails distinct names under the LVS reader's case-insensitive
+comparison. It rejects inconsistent pin declarations, multiple ports on one net
+and public pin names that collide in CDL. 41 instances; `FILLER*` and `TAP` have no
 devices and are not instantiated. Every functional master requires a CDL subcircuit. The second reference is the same netlist with each
 instance's VDD pin on the rail island it physically touches. It exists because the
 routed block does not have one VDD net (below); it is a diagnostic, not the item-4
