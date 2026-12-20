@@ -12,7 +12,7 @@ Record it:
   python3 integration/run_drc_lvs.py <asap7_tech.lef> | tee integration/counter8_drc_lvs.txt
 
 What it does, in one command, from a clean checkout:
-  1. prints the klt version and refuses any but the pin in .github/workflows/signoff.yml,
+  1. prints the klt version and refuses any but the pin in verification/requirements-klt.txt,
   2. prints the sha256 of every input,
   3. streams integration/counter8_routed.def out twice through integration/streamout.py
      and asserts that the two GDS files are byte-identical, that the stream reads back
@@ -64,6 +64,7 @@ LIB_LEF = "layout/A7S_75t_R.lef"
 WORK = "integration/.work"
 STEM = "counter8_routed"
 WORKFLOW = ".github/workflows/signoff.yml"
+PIN_FILE = "verification/requirements-klt.txt"
 RESULT = "STREAMOUT_RESULT "
 LVS_OPTIONS = {"finfet_bulk": {"nmos": "VSS", "pmos": "VDD"}, "flatten_layout": True, "flatten_reference": True}
 RAIL_PINS = ("VDD",)
@@ -246,6 +247,7 @@ class Inputs:
         rows += [("integration/streamout.py", HERE / "streamout.py", None),
                  ("integration/run_drc_lvs.py", HERE / "run_drc_lvs.py", None),
                  (WORKFLOW, REPO / WORKFLOW, None),
+                 (PIN_FILE, REPO / PIN_FILE, None),
                  ("verification/klt_interp.py", REPO / "verification/klt_interp.py", None),
                  ("verification/klt_helper.py", REPO / "verification/klt_helper.py", None)]
         return rows
@@ -379,21 +381,27 @@ def run_check(klt, command, stem, request, record):
 
 
 def ci_pin():
-    workflow = (REPO / WORKFLOW).read_text(encoding="utf-8")
-    # Both jobs use the named install step. Fail if its command no longer
-    # specifies an exact version, even if the other job still has a pin.
-    lines = (line.partition("#")[0].strip() for line in workflow.splitlines())
-    steps = (line for line in lines if line)
-    pins = set()
-    for line in steps:
-        if line == "- name: Install pinned klt":
-            pin = re.fullmatch(r"run:\s+pip\s+install\s+klayout-tools==([0-9A-Za-z.+_-]+)", next(steps, ""))
-            if pin is None:
-                raise SetupError("expected an exact klayout-tools pin in each install step in %s" % WORKFLOW)
-            pins.add(pin.group(1))
-    if len(pins) != 1:
-        raise SetupError("expected one consistent klayout-tools pin across install steps in %s" % WORKFLOW)
-    return pins.pop()
+    """The exact klayout-tools version CI installs: the one requirement in the pin file."""
+    try:
+        text = (REPO / PIN_FILE).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise SetupError("cannot read the klt pin file %s: %s" % (PIN_FILE, exc)) from exc
+    requirements = [req for req in (re.sub(r"(^|\s)#.*$", "", line).strip() for line in text.splitlines()) if req]
+    if len(requirements) != 1:
+        raise SetupError("expected exactly one klayout-tools==<version> requirement in %s, found %s" % (
+            PIN_FILE, len(requirements) or "none"))
+    # Require the normalized PEP 440 spelling so the literal pin agrees with
+    # the version reported by klt. Keep the driver usable with just the stdlib.
+    number = r"(?:0|[1-9][0-9]*)"
+    local = rf"(?:{number}|[0-9]*[a-z][0-9a-z]*)"
+    version = (rf"(?:[1-9][0-9]*!)?{number}(?:\.{number})*"
+               rf"(?:(?:a|b|rc){number})?(?:\.post{number})?(?:\.dev{number})?"
+               rf"(?:\+{local}(?:\.{local})*)?")
+    pin = re.fullmatch(rf"klayout-tools==({version})", requirements[0])
+    if pin is None:
+        raise SetupError("expected exactly one klayout-tools==<version> requirement with a canonical PEP 440 "
+                         "version in %s, found %r" % (PIN_FILE, requirements[0]))
+    return pin.group(1)
 
 
 def record_id(version):

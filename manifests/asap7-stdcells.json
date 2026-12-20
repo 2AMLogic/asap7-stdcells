@@ -32,7 +32,7 @@
     },
     "10": {
       "file": "manifests/t1-item10.envelope.json",
-      "content_hash": "sha256:5e9f776c88201a1362faffdfd4d6cedd19a1c0671251052115bfc053e4c85579"
+      "content_hash": "sha256:2c0ad57ede2d2f82897401aa3c7451b79fd9598700924e248756bc9057c741c0"
     },
     "4": {
       "file": "verification/records/20261207T125736Z-klt0.10.0/library/lvs.json",

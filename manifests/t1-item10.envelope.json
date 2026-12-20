@@ -3,21 +3,21 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 17/17 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 18/18 attestation checks passed (klt signoff --attest)",
   "source": "manifests/t1-item10-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 17,
-    "passed_count": 17,
+    "check_count": 18,
+    "passed_count": 18,
     "checks": [
       {
         "check": "present",
         "role": "hygiene",
         "path": ".github/workflows/signoff.yml",
         "passed": true,
-        "content_hash": "sha256:1b98e6e01695bdc7314e42c48f87274914f85b9a1e907ab1aababb4caaf16344"
+        "content_hash": "sha256:a92ff20bbdc99dea12532c1a3019c79a0ba023071c2139ba51cddb22ffa8c8b2"
       },
       {
         "check": "present",
@@ -31,7 +31,7 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:aa7ff7c9b1a3cf328b4369edcd74193616d160f8f22b38df826f8d3a7c8dcde2"
+        "content_hash": "sha256:5a51a1810e26d0e410522b941a52191702bbb307a404d6012280d3d5da7839b0"
       },
       {
         "check": "present",
@@ -125,6 +125,13 @@
         "content_hash": "sha256:71366ed825ab91a74cbe1ec4da8b51116498857f0dac370306c9254b600dc872"
       },
       {
+        "check": "present",
+        "role": "hygiene",
+        "path": "verification/requirements-klt.txt",
+        "passed": true,
+        "content_hash": "sha256:9d958e5f3afb41c5219f8935611f0093cd8e5f3ad29f50e1792e49d4658c8538"
+      },
+      {
         "check": "command",
         "role": "audit",
         "name": "harness-self-check",
@@ -137,7 +144,7 @@
         "passed": true
       }
     ],
-    "description": "Repo hygiene: README, license, the ratified spec and decision records, the signoff workflow, the design/ harness and Liberty scripts, and the verification/ tier-floor and family-gate checks with their negative controls, with the harness self-check as the audit command."
+    "description": "Repo hygiene: README, license, the ratified spec and decision records, the signoff workflow and the klt pin it installs, the design/ harness and Liberty scripts, and the verification/ tier-floor and family-gate checks with their negative controls, with the harness self-check as the audit command."
   },
   "provenance": {
     "klt_version": "0.10.0",
@@ -151,7 +158,7 @@
         "path": "manifests/t1-item10-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:5e9f776c88201a1362faffdfd4d6cedd19a1c0671251052115bfc053e4c85579"
+      "content_hash": "sha256:2c0ad57ede2d2f82897401aa3c7451b79fd9598700924e248756bc9057c741c0"
     }
   }
 }

@@ -20,6 +20,7 @@ import hashlib
 import importlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -868,20 +869,78 @@ class DriverHelpers(unittest.TestCase):
                 with self.assertRaisesRegex(run_drc_lvs.SetupError, r"interpreter has .*0\.30\.12; CLI has .*0\.30\.14"):
                     run_drc_lvs.Klt()
 
-    def test_ci_pin_comes_from_consistent_install_steps(self):
-        self.assertRegex(run_drc_lvs.ci_pin(), r"^\d")
-        stale = "# pinned grader (klayout-tools==0.10.0)\n# run: pip install klayout-tools==0.10.0\n"
-        install = "      - name: Install pinned klt\n        run: pip install klayout-tools==0.10.1  # repinned\n"
+    def ci_installs(self, workflow):
+        """Every `pip install` command in a workflow text, comments removed, in file order."""
+        return [line.strip() for line in (line.partition("#")[0] for line in workflow.splitlines())
+                if "pip install" in line]
+
+    def test_both_ci_jobs_install_klt_from_the_one_pin_file(self):
+        workflow = (REPO / run_drc_lvs.WORKFLOW).read_text(encoding="utf-8")
+        install = "run: pip install -r verification/requirements-klt.txt"
+        for text in (workflow, workflow.replace("Install pinned klt", "Install klt for signoff")):
+            self.assertEqual(self.ci_installs(text), [install, install])
+            for name in ("signoff", "full-regression"):
+                with self.subTest(job=name):
+                    job = re.search(rf"(?ms)^  {name}:\n(.*?)(?=^  [^#\s]|\Z)", text)
+                    self.assertIsNotNone(job, f"missing {name} job")
+                    self.assertEqual(self.ci_installs(job.group(1)), [install])
+        self.assertEqual(run_drc_lvs.PIN_FILE, "verification/requirements-klt.txt")
+        self.assertTrue(run_drc_lvs.ci_pin())
+
+    def test_ci_pin_follows_the_pin_file_whatever_the_workflow_says(self):
+        workflow = (REPO / run_drc_lvs.WORKFLOW).read_text(encoding="utf-8")
         with tempfile.TemporaryDirectory() as directory:
-            workflow = Path(directory) / "signoff.yml"
-            with mock.patch.object(run_drc_lvs, "WORKFLOW", workflow):
-                workflow.write_text(stale + install * 2)
-                self.assertEqual(run_drc_lvs.ci_pin(), "0.10.1")
-                for steps in ("", install + install.replace("0.10.1", "0.10.0"), install + install.replace("==0.10.1", "")):
-                    with self.subTest(steps=steps):
-                        workflow.write_text(stale + steps)
-                        with self.assertRaisesRegex(run_drc_lvs.SetupError, "pin"):
+            root = Path(directory)
+            conflict = workflow.replace("Install pinned klt", "Install klt for signoff", 1).replace(
+                "pip install -r verification/requirements-klt.txt", "pip install klayout-tools==0.10.1", 1)
+            self.assertEqual(conflict.count("pip install klayout-tools==0.10.1"), 1)
+            (root / "signoff.yml").write_text(conflict, encoding="utf-8")
+            pin_file = root / "requirements-klt.txt"
+            with mock.patch.object(run_drc_lvs, "WORKFLOW", root / "signoff.yml"), \
+                    mock.patch.object(run_drc_lvs, "PIN_FILE", pin_file):
+                for text, version in (("klayout-tools==0.10.1\n", "0.10.1"),
+                                      ("# klayout-tools==0.9.0\n\n  klayout-tools==1.2.3.dev5+gabc  # repinned\n", "1.2.3.dev5+gabc"),
+                                      ("klayout-tools==1!2.0rc1.post2.dev3+build.0\n", "1!2.0rc1.post2.dev3+build.0")):
+                    with self.subTest(text=text):
+                        pin_file.write_text(text, encoding="utf-8")
+                        self.assertEqual(run_drc_lvs.ci_pin(), version)
+
+    def test_ci_pin_refuses_anything_but_one_exact_requirement(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pin_file = Path(directory) / "requirements-klt.txt"
+            with mock.patch.object(run_drc_lvs, "PIN_FILE", pin_file):
+                for text in ("", "# klayout-tools==0.10.1\n"):
+                    with self.subTest(text=text):
+                        pin_file.write_text(text, encoding="utf-8")
+                        with self.assertRaisesRegex(run_drc_lvs.SetupError, "exactly one.*found none"):
                             run_drc_lvs.ci_pin()
+                for extra in ("klayout-tools==0.10.0\n", "klayout-tools==0.10.1\n", "klayout==0.30.14\n", "-r other.txt\n"):
+                    with self.subTest(extra=extra):
+                        pin_file.write_text("klayout-tools==0.10.0\n" + extra, encoding="utf-8")
+                        with self.assertRaisesRegex(run_drc_lvs.SetupError, "exactly one.*found 2"):
+                            run_drc_lvs.ci_pin()
+                for line in ("klayout-tools", "klayout-tools>=0.10.0", "klayout-tools ~= 0.10.0", "klayout-tools === 0.10.0",
+                             "klayout-tools[cli]==0.10.0", "klayout-tools==0.10.0 ; python_version >= '3'",
+                             "klayout-tools @ git+https://example.invalid/x", "-r other.txt"):
+                    with self.subTest(line=line):
+                        pin_file.write_text(line + "\n", encoding="utf-8")
+                        with self.assertRaises(run_drc_lvs.SetupError) as refused:
+                            run_drc_lvs.ci_pin()
+                        self.assertRegex(str(refused.exception), "exactly one klayout-tools==<version>")
+                        self.assertIn("found %r" % line, str(refused.exception))
+                for version in ("0.10..0", "release", "1.0+foo..bar", "1.0+",
+                                "0.10.00", "0!1.0", "1.0RC1", "1.0rc", "1.0-1", "1.0.dev01",
+                                "1.0+ABC", "1.0+00", "1.0+abc_def", "1.0.*"):
+                    with self.subTest(version=version):
+                        pin_file.write_text("klayout-tools==" + version + "\n", encoding="utf-8")
+                        with self.assertRaisesRegex(run_drc_lvs.SetupError, "canonical PEP 440"):
+                            run_drc_lvs.ci_pin()
+                pin_file.write_bytes(b"klayout-tools==0.10.0  # \xff\n")
+                with self.assertRaisesRegex(run_drc_lvs.SetupError, "cannot read"):
+                    run_drc_lvs.ci_pin()
+                with mock.patch.object(run_drc_lvs, "PIN_FILE", Path(directory) / "absent.txt"):
+                    with self.assertRaisesRegex(run_drc_lvs.SetupError, "cannot read"):
+                        run_drc_lvs.ci_pin()
 
     def test_record_id_and_paths(self):
         self.assertRegex(run_drc_lvs.record_id("0.10.0"), r"^[0-9]{8}T[0-9]{6}Z-klt0\.10\.0$")
@@ -906,7 +965,8 @@ class DriverHelpers(unittest.TestCase):
     def test_input_inventory_includes_pin_and_deck_selection_files(self):
         inputs = run_drc_lvs.Inputs("tech.lef", "asap7.layermap")
         table = {label: path for label, path, _ in inputs.table()}
-        for name in (".github/workflows/signoff.yml", "verification/klt_interp.py", "verification/klt_helper.py"):
+        for name in (".github/workflows/signoff.yml", "verification/requirements-klt.txt", "verification/klt_interp.py",
+                     "verification/klt_helper.py"):
             self.assertEqual(table[name], REPO / name)
 
     def test_both_references_and_the_grid_come_from_a_strapped_def(self):
