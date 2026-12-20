@@ -18,14 +18,15 @@ What it does, in one command, from a clean checkout:
      and asserts that the two GDS files are byte-identical, that the stream reads back
      to the DEF and that klayout.db's own LEF/DEF reader draws the same routing,
   4. composes the post-route reference from the DEF's connectivity and the library CDL,
-     and a second reference whose VDD is split per rail island as the metal draws it,
+     a second reference whose VDD is split per rail whatever the metal does, and reads
+     what the supply metal connects from the SPECIALNETS geometry alone,
   5. runs `klt drc` (packaged ASAP7 deck) and `klt lvs` (deck asap7, `finfet_bulk` per the
      spec), writes the envelopes under integration/records/<stamp>-klt<version>/, lints
      them for absolute paths and re-verifies each with `--check`,
   6. ends with one SIGNOFF_VERDICT line and a SIGNOFF_EXIT line.
 
 Exit status is the verdict:
-  0  DRC clean and LVS match.
+  0  DRC clean, LVS match and one island of metal per supply, none touching another.
   3  the checks ran and report findings; the envelopes are the record. Nothing is
      waived here: a finding is waived only by a decision 0004 record.
   1  setup failure: a tool or input missing, klt off the pin, a stream that is not
@@ -66,6 +67,7 @@ WORKFLOW = ".github/workflows/signoff.yml"
 RESULT = "STREAMOUT_RESULT "
 LVS_OPTIONS = {"finfet_bulk": {"nmos": "VSS", "pmos": "VDD"}, "flatten_layout": True, "flatten_reference": True}
 RAIL_PINS = ("VDD",)
+SUPPLY_PINS = ("VDD", "VSS")
 # Extracted from the lambdapdk v0.2.17 archive pinned in spec/bringup.md.
 TECH_LEF_SHA256 = "830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2"
 LAYERMAP_SHA256 = "2ce51d6dae7ed4f7ca3298d7a99a4b0d3d2b956b24cc4e092db8c29dd204a647"
@@ -300,7 +302,12 @@ def stream_out(klt, inputs, work, def_path=None):
 
 
 def references(inputs, stream, work, def_path=None):
-    """The post-route reference, and one whose VDD goes to the rail island each instance touches."""
+    """The post-route reference, and a second whose VDD is split per rail whatever the metal does.
+
+    The second is a diagnostic, not the item-4 reference: it matches only when each VDD rail is
+    an island of its own, and mismatches once the rails are one grid. `islands` names, per
+    supply, the rail each instance touches (rail_supplies); supply_grid reads the metal.
+    """
     data, lef, _, scale = streamout.load_spec(inputs.spec(def_path))
     cdl_text = inputs.cdl.read_text(encoding="utf-8")
 
@@ -402,6 +409,22 @@ def record_id(version):
     return "%s-klt%s" % (stamp, re.sub(r"[^0-9A-Za-z.]", "_", version))
 
 
+def supply_grid(inputs, def_path=None):
+    """What the supply metal connects, read from the SPECIALNETS geometry of the DEF."""
+    data, lef, _, scale = streamout.load_spec(inputs.spec(def_path))
+    try:
+        return streamout.supply_islands(data, lef, scale, SUPPLY_PINS)
+    except streamout.StreamoutError as exc:
+        raise SetupError(str(exc)) from exc
+
+
+def grid_ok(grid):
+    """True when every supply's metal is one island, so one that holds all of its rails, and no supply
+    touches another."""
+    nets = grid["nets"]
+    return sorted(nets) == sorted(SUPPLY_PINS) and grid["shorts"] == 0 and all(n["islands"] == 1 for n in nets.values())
+
+
 def block(klt, inputs, work, def_path=None, record=None, prefix=""):
     """Stream the DEF, compose its references and run the three checks on it.
 
@@ -412,6 +435,7 @@ def block(klt, inputs, work, def_path=None, record=None, prefix=""):
     """
     stream = stream_out(klt, inputs, work, def_path)
     posts, islands, rail_error = references(inputs, stream, work, def_path)
+    grid = supply_grid(inputs, def_path)
     top = stream["summary"]["top"]
     info = klt.info()
     gds = klt_path(stream["gds"])
@@ -428,7 +452,7 @@ def block(klt, inputs, work, def_path=None, record=None, prefix=""):
             results.append(repo_relative(klt.scrub(envelope)))
         else:
             results.append(run_check(klt, command, prefix + stem, request, record))
-    return {"stream": stream, "references": posts, "islands": islands, "top": top, "info": info,
+    return {"stream": stream, "references": posts, "islands": islands, "grid": grid, "top": top, "info": info,
             "drc": results[0], "lvs": results[1], "lvs_railvdd": results[2] if rail_error is None else None,
             "rail_diagnostic_error": rail_error, "gds_rel": gds}
 
@@ -503,7 +527,14 @@ def finish(klt, inputs, record, hashes):
     for name, (_, digest) in sorted(block_result["references"].items()):
         print("%-44s sha256 %s" % ("%s/%s" % (WORK, name), digest))
     for pin_name, names in block_result["islands"].items():
-        print("%s rail islands: %d (%s)" % (pin_name, len(names), " ".join(names)))
+        print("%s rails: %d (%s)" % (pin_name, len(names), " ".join(names)))
+    grid = block_result["grid"]
+    print("== supply metal, read from the SPECIALNETS geometry ==")
+    for name, net in grid["nets"].items():
+        print("%s metal: %d island(s) over %d piece(s) on %s; rails per island: %s" % (
+            name, net["islands"], net["pieces"], " ".join(net["layers"]),
+            "; ".join(" ".join(str(y) for y in rails) for rails in net["rails"]) or "none"))
+    print("pieces of different supply nets whose metal touches: %d" % grid["shorts"])
     print("== klt drc: packaged ASAP7 deck ==")
     drc = drc_summary(block_result["drc"])
     assertion = drc["coverage_assertion"] or {}
@@ -518,7 +549,7 @@ def finish(klt, inputs, record, hashes):
             box["left"] // per_nm, box["bottom"] // per_nm, box["right"] // per_nm, box["top"] // per_nm,
             violation.get("source_cell")))
     print("unmodeled by the deck: %d rule id(s): %s" % (len(drc["unmodeled_rules"]), " ".join(drc["unmodeled_rules"])))
-    for label, key in (("klt lvs: post-route netlist", "lvs"), ("klt lvs: VDD split per rail island", "lvs_railvdd")):
+    for label, key in (("klt lvs: post-route netlist", "lvs"), ("klt lvs: VDD split per rail", "lvs_railvdd")):
         print("== %s ==" % label)
         if block_result[key] is None:
             print("unavailable: %s" % block_result["rail_diagnostic_error"])
@@ -547,7 +578,8 @@ def finish(klt, inputs, record, hashes):
         print(lint.stdout.strip()[-600:])
     if any(checks.values()) or lint.returncode != 0:
         raise SetupError("the record does not re-verify or lint clean (see above); it is not a result")
-    clean = drc["status"] == "clean" and block_result["lvs"]["status"] == "match"
+    straps = grid_ok(grid)
+    clean = drc["status"] == "clean" and block_result["lvs"]["status"] == "match" and straps
     verdict = "clean" if clean else "findings"
     signoff = {
         "schema_version": 1, "kind": "counter8-routed-drc-lvs", "record_id": record.name,
@@ -557,7 +589,7 @@ def finish(klt, inputs, record, hashes):
                    "routing_shapes": summary["routing_shapes"], "labels": summary["labels"],
                    "read_back": [c["id"] for c in stream["read_back"] if c["status"] == "pass"],
                    "klayout_lefdef_reader": stream["oracle"]},
-        "supply_rail_islands": block_result["islands"],
+        "supply_grid": grid, "supply_rail_islands": block_result["islands"],
         "lvs_options": LVS_OPTIONS, "rail_reference_pins": list(RAIL_PINS), "waivers": [],
         "envelope_checks": checks, "env_provenance_lint_exit": lint.returncode,
         "verdict": verdict,
@@ -569,6 +601,7 @@ def finish(klt, inputs, record, hashes):
     print("SIGNOFF_DRC %s" % drc["status"])
     print("SIGNOFF_LVS %s" % block_result["lvs"]["status"])
     print("SIGNOFF_LVS_RAILVDD %s" % (rail_lvs["status"] if rail_lvs else "unavailable"))
+    print("SIGNOFF_GRID %s" % ("ok" if straps else "short" if grid["shorts"] else "open"))
     print("SIGNOFF_VERDICT %s" % verdict)
     print("SIGNOFF_EXIT %d" % (0 if clean else 3))
     return 0 if clean else 3

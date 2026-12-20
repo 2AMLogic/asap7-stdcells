@@ -158,17 +158,23 @@ if {![stage tapcell {
 puts "A7S_INFO tap_instances [count_master TAP_A7S_75t_R]"
 
 # ------------------------------------------------------------------- 4. power
-# Minimal PDN: the M1 row rails only. The library's VDD/VSS pins are drawn on
-# M1 alone (no M2 power geometry), so the shipped pdngen.tcl's second M2
-# followpins stripe has nothing to follow here, and stripes above M2 are not
-# needed for spec item 2 -- every extra stripe is new DRC surface for the
-# out-of-scope klt drc / klt lvs follow-up.
+# The PDN's row rails: the M1 followpins alone. The library's VDD/VSS pins are
+# drawn on M1 alone (no M2 power geometry), so the shipped pdngen.tcl's second
+# M2 followpins stripe has nothing to follow here. The straps that tie the
+# rails of each supply into one grid are laid in stage 8, after placement.
+# -obstructions names the layers whose instance obstructions pdngen keeps its
+# vias off. M2 must stay off the list: with the default, which includes it,
+# pdngen finds no rail position for a via stack once the rows carry cells
+# (PDN-0178, PDN-0179), although no cell of this library draws M2 within 27 nm
+# of a rail; it appears to judge a position by the extent of the instances
+# over it rather than by their obstructing rectangles. With M1 alone it lays
+# all 15 stacks.
 if {![stage pdn {
     add_global_connection -net VDD -pin_pattern {^VDD$} -power
     add_global_connection -net VSS -pin_pattern {^VSS$} -ground
     global_connect
     set_voltage_domain -name CORE -power VDD -ground VSS
-    define_pdn_grid -name stdcells -voltage_domains CORE
+    define_pdn_grid -name stdcells -voltage_domains CORE -obstructions M1
     add_pdn_stripe -grid stdcells -layer M1 -width 0.018 -pitch 0.54 \
         -offset 0 -followpins
     pdngen
@@ -223,7 +229,94 @@ if {![stage check_placement_postfill {
     check_placement -verbose
 }]} { refuse check_placement_postfill }
 
-# ------------------------------------------------------------------ 8. routing
+# ------------------------------------------------------------ 8. power straps
+# One M3 strap per supply, 18 nm wide, tied to every rail of its net by a via
+# stack through M2 (V1, an M2 landing, V2). Laid as rails only, the metal held
+# one VDD island and one VSS island per rail (7 and 8) against a netlist with
+# one net per supply. The straps follow the last check_placement on purpose:
+# with a stack on the rails, that checker reports "Blocked layers check
+# failed" for every instance whose extent covers a stack, although no cell
+# draws M2 on a rail (measured 2026-12-20: 8 flip-flops with straps before
+# placement, 14 instances after). The straps depend on the rows alone.
+if {![stage pdn_straps {
+    add_pdn_stripe -grid stdcells -layer M3 -width 0.018 -pitch 3.8 \
+        -offset 0.6 -snap_to_grid
+    add_pdn_connect -grid stdcells -layers {M1 M3}
+    pdngen
+    # pdngen lays each stack's V1 out by the tech LEF's M2_M1 rule: an M1
+    # rectangle flush with the cut, 18 x 18 nm. That rectangle also fits
+    # inside any 18 nm signal pin, and the detailed router, finding it in the
+    # design, lands its own pin vias with it, flush with the pin's end, where
+    # DRM Table 3.13.1 V1.M1.EN.1 asks for 5 and 2 nm of M1 on opposite
+    # sides (measured 2026-12-20: 80 of 80 router landings). Lengthen the
+    # landing along the rail to 54 nm: still inside the 18 nm rail, so it adds
+    # no M1 edge, and wider than any signal pin of this library is across.
+    set tech [ord::get_db_tech]
+    set m1 [$tech findLayer M1]
+    set m2 [$tech findLayer M2]
+    set widened 0
+    foreach via [[ord::get_db_block] getVias] {
+        if {![$via hasParams]} { continue }
+        set params [$via getViaParams]
+        if {[odb::dbViaParams_getBottomLayer $params] ne $m1 || \
+            [odb::dbViaParams_getTopLayer $params] ne $m2} { continue }
+        odb::dbViaParams_setXBottomEnclosure $params 18
+        odb::dbViaParams_setYBottomEnclosure $params 0
+        $via setViaParams $params
+        incr widened
+    }
+    if {$widened != 1} {
+        error "pdngen laid $widened M1-M2 via stacks, not one"
+    }
+}]} { refuse pdn_straps }
+
+# ---------------------------------------------------------------- 9. pin access
+# The tech LEF's M2_M1 rule gives a pin via no M1 enclosure, so the detailed
+# router sees nothing wrong with landing a via flush with the end of a pin.
+# Three pins of this library end in a 54 x 18 nm horizontal bar (the Y of
+# NAND3x1, NOR3x1 and OAI21x1), crossed by one M2 track: there the bar gives
+# a cut 2 nm of M1 above and below at most (the tech via's own landing pad)
+# and 0 nm at the free end, and DRM Table 3.13.1 V1.M1.EN.1 asks for 5 and
+# 2 nm on two opposite sides. The first route landed exactly there, on
+# _57_/Y (finding 1 of integration/README.md). Block a 2 nm sliver at each
+# end of every such bar, so no via pad fits flush with an end; the pads are
+# 18 nm wide, so a via centred 11 nm or more from the end clears the sliver.
+# A vertical pin strip is never blocked: 38 nm or more tall, it gives any cut
+# on it 5 and 2 nm along its length.
+proc bar_end_blockages {} {
+    set m1 [[ord::get_db_tech] findLayer M1]
+    set block [ord::get_db_block]
+    set count 0
+    foreach inst [$block getInsts] {
+        foreach iterm [$inst getITerms] {
+            if {[odb::dbITerm_getSigType $iterm] ne "SIGNAL"} { continue }
+            foreach entry [odb::dbITerm_getGeometries $iterm] {
+                if {[lindex $entry 0] ne $m1} { continue }
+                set rect [lindex $entry 1]
+                set x1 [odb::Rect_xMin $rect]
+                set y1 [odb::Rect_yMin $rect]
+                set x2 [odb::Rect_xMax $rect]
+                set y2 [odb::Rect_yMax $rect]
+                if {$y2 - $y1 > 18 || $x2 - $x1 <= $y2 - $y1} { continue }
+                set cy [expr {($y1 + $y2) / 2}]
+                foreach {from to} [list $x1 [expr {$x1 + 2}] [expr {$x2 - 2}] $x2] {
+                    odb::dbObstruction_create $block $m1 $from [expr {$cy - 11}] $to [expr {$cy + 11}]
+                    incr count
+                }
+            }
+        }
+    }
+    return $count
+}
+
+if {![stage pin_access {
+    set blocked [bar_end_blockages]
+    if {$blocked == 0} { error "no signal pin of this design ends in an 18 nm bar" }
+}]} { refuse pin_access }
+
+puts "A7S_INFO bar_end_blockages $blocked"
+
+# ----------------------------------------------------------------- 10. routing
 # M1 carries the row rails, so signal routing is M2-M4. repair_antennas is not
 # called: this library ships no antenna-diode cell.
 if {![stage set_routing_layers {
@@ -240,7 +333,7 @@ if {$gr_ok} {
 
 if {!$dr_ok} { refuse $::A7S_REFUSED_STAGE }
 
-# ------------------------------------------------------- 9. read out the result
+# ------------------------------------------------------ 11. read out the result
 # Both numbers spec item 2 names, quoted from the tool, not inferred.
 set unrouted [unrouted_signal_nets]
 puts "A7S_RESULT unrouted_nets [llength $unrouted]"

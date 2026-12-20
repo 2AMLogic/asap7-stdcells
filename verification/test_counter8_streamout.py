@@ -156,6 +156,7 @@ NAME		M2/SPNET	20		251
 NAME		M2/PIN		20		251
 V2		VIA		25		0
 M3		NET		30		0
+M3		SPNET		30		0
 V3		VIA		35		0
 M4		NET	        40		0
 M5		NET		50		0
@@ -295,6 +296,32 @@ class ParseDef(unittest.TestCase):
         self.assertEqual(self.data["vias"]["myvia"], {"rects": [("M1", -9, -9, 9, 9), ("M2", -14, -9, 14, 9)], "fixed": True})
         self.assertEqual(self.data["vias"]["padvia"], {"rects": [], "fixed": False})
 
+    VIA_RULE = "   - myvia + VIARULE M2_M1 + CUTSIZE 18 18 + LAYERS M1 V1 M2 + CUTSPACING 18 18 + ENCLOSURE 0 0 2 0 ;"
+    RECT_VIA = "   - myvia + RECT ( M1 -9 -9 9 9 ) + RECT ( M2 -14 -9 14 9 ) ;"
+
+    def test_a_via_laid_out_by_its_via_rule_parameters_is_fixed(self):
+        text = mini_def((self.RECT_VIA, self.VIA_RULE))
+        self.assertEqual(streamout.parse_def(text)["vias"]["myvia"], {
+            "rects": [("M1", -9, -9, 9, 9), ("V1", -9, -9, 9, 9), ("M2", -11, -9, 11, 9)], "fixed": True})
+        # One cut of CUTSIZE centred on the wire point, each metal enclosing it by its ENCLOSURE.
+        self.assertEqual([s for s in mini_shapes(text)[1] if s[0] == "via" and s[4] <= 2000 <= s[6]],
+                         [("via", "M1", "NET", 252, 1964, 324, 2036), ("via", "V1", "VIA", 252, 1964, 324, 2036),
+                          ("via", "M2", "NET", 244, 1964, 332, 2036)])
+
+    def test_via_rule_forms_that_do_not_fix_the_geometry_are_refused(self):
+        for what, (old, new) in {
+            "generated": ("+ VIARULE M2_M1 + CUTSIZE", "+ VIARULE M2_M1 GENERATE + CUTSIZE"),
+            "cut array": ("+ CUTSPACING 18 18", "+ ROWCOL 2 2 + CUTSPACING 18 18"),
+            "origin": ("+ CUTSIZE 18 18", "+ ORIGIN 9 0 + CUTSIZE 18 18"),
+            "offset": ("+ ENCLOSURE 0 0 2 0", "+ OFFSET 0 0 0 2 + ENCLOSURE 0 0 2 0"),
+            "pattern": ("+ CUTSPACING 18 18", "+ PATTERN stagger3 + CUTSPACING 18 18"),
+            "no enclosure": ("+ CUTSPACING 18 18 + ENCLOSURE 0 0 2 0", "+ CUTSPACING 18 18"),
+            "two layers": ("+ LAYERS M1 V1 M2", "+ LAYERS M1 M2"),
+            "half-unit cut": ("+ CUTSIZE 18 18", "+ CUTSIZE 18 21"),
+        }.items():
+            with self.subTest(what=what), self.assertRaises(streamout.StreamoutError, msg=what):
+                mini_shapes(mini_def((self.RECT_VIA, self.VIA_RULE.replace(old, new))))
+
     def test_spaced_via_and_orientation_are_read(self):
         wire = streamout.parse_def(mini_def(("VIA myvia", "VIA myvia N")))["nets"][2]["wires"][1]
         self.assertEqual(wire["items"], [("point", 72, 500, None), ("via", "myvia", "N")])
@@ -361,7 +388,7 @@ class ParseLayermap(unittest.TestCase):
         self.assertEqual(streamout.gds_layer(lmap, "NAME", "M2/PIN"), (20, 251))
         self.assertEqual(streamout.gds_layer(lmap, "NAME", "COMP"), (101, 0))
         self.assertEqual(streamout.gds_layer(lmap, "DIEAREA", "ALL"), (235, 5))
-        self.assertEqual(len(lmap), 18)
+        self.assertEqual(len(lmap), 19)
 
     def test_refused_forms(self):
         lmap = streamout.parse_layermap(LAYERMAP)
@@ -485,21 +512,25 @@ class CommittedDef(unittest.TestCase):
         self.assertEqual([pin["name"] for pin in data["pins"]], ["clk", "clr", "en"] + ["q[%d]" % i for i in range(8)])
         self.assertEqual(len(data["nets"]), 46)
         self.assertEqual([n["name"] for n in data["nets"] if n["special"]], ["VDD", "VSS"])
-        self.assertEqual((data["vias"], data["ignored_sections"]), ({}, {}))
+        self.assertEqual(data["vias"], {"via1_2_18_18_1_1_36_36": {
+            "rects": [("M1", -27, -9, 27, 9), ("V1", -9, -9, 9, 9), ("M2", -11, -9, 11, 9)], "fixed": True}})
+        self.assertEqual(data["ignored_sections"], {"BLOCKAGES": 1650})
 
     def test_shape_counts(self):
         got = counts(self.shapes)
-        for key, n in {("via", "V1"): 95, ("via", "V2"): 230, ("via", "V3"): 16, ("wire", "M1"): 15, ("wire", "M2"): 132,
-                       ("wire", "M3"): 135, ("wire", "M4"): 9, ("patch", "M2"): 37, ("patch", "M3"): 10, ("patch", "M4"): 1,
-                       ("pin", "M2"): 11, ("diearea", "DIEAREA"): 1, ("via", "M1"): 95, ("via", "M2"): 325, ("via", "M3"): 246,
-                       ("via", "M4"): 16}.items():
+        for key, n in {("via", "V1"): 109, ("via", "V2"): 242, ("via", "V3"): 17, ("wire", "M1"): 15, ("wire", "M2"): 148,
+                       ("wire", "M3"): 130, ("wire", "M4"): 9, ("patch", "M2"): 34, ("patch", "M3"): 23, ("patch", "M4"): 1,
+                       ("pin", "M2"): 11, ("diearea", "DIEAREA"): 1, ("via", "M1"): 109, ("via", "M2"): 351, ("via", "M3"): 259,
+                       ("via", "M4"): 17}.items():
             self.assertEqual(got[key], n, key)
-        self.assertEqual(sum(got.values()), 1374)
+        self.assertEqual(sum(got.values()), 1476)
         self.assertEqual(len(self.labels), 11)
 
     def test_special_nets_preserve_the_def_box_endpoints(self):
         """15 followpin rails 18 nm wide, each from x 270 to 4104 nm."""
-        rails = {net["name"]: sorted(w["items"][0][1:3] for w in net["wires"]) for net in self.data["nets"] if net["special"]}
+        special = {net["name"]: net for net in self.data["nets"] if net["special"]}
+        rails = {name: sorted(w["items"][0][1:3] for w in net["wires"] if w["shape"] == "FOLLOWPIN") for name, net in special.items()}
+        straps = {name: [w for w in net["wires"] if w["shape"] == "STRIPE" and w["layer"] == "M3"] for name, net in special.items()}
         self.assertEqual(rails, {
             "VDD": [(270, c) for c in (540, 1080, 1620, 2160, 2700, 3240, 3780)],
             "VSS": [(270, c) for c in (270, 810, 1350, 1890, 2430, 2970, 3510, 4050)]})
@@ -510,20 +541,41 @@ class CommittedDef(unittest.TestCase):
         self.assertIn(("wire", "M1", "SPNET", 1080, 1044, 16416, 1116), self.shapes)
         self.assertIn(("wire", "M1", "SPNET", 1080, 15084, 16416, 15156), self.shapes)
         self.assertIn(("wire", "M1", "SPNET", 1080, 16164, 16416, 16236), self.shapes)
+        # One M3 strap per supply, and at each of the 15 rails a stack through M2.
+        self.assertEqual([(w["layer"], w["width"], [(i[1], i[2]) for i in w["items"]]) for w in straps["VDD"]],
+                         [("M3", 18, [(2781, 526), (2781, 3794)])])
+        self.assertEqual([(w["layer"], w["width"], [(i[1], i[2]) for i in w["items"]]) for w in straps["VSS"]],
+                         [("M3", 18, [(873, 256), (873, 4064)])])
+        stacks = [(name, w["layer"], w["items"][0][1:3]) for name, net in special.items()
+                  for w in net["wires"] if any(i[0] == "via" and i[1] == "via1_2_18_18_1_1_36_36" for i in w["items"])]
+        self.assertEqual(sorted(stacks), sorted((name, "M1", (x, y)) for name, rails_ in (("VDD", (2781,)), ("VSS", (873,)))
+                                                for ys in [rails[name]] for y in [v[1] for v in ys] for x in
+                                                [v + 16 for v in rails_]))
+
+    def test_the_supply_stacks_are_drawn_as_the_def_lays_them_out(self):
+        """The stack on the VDD rail at y 3780 nm: a 54 x 18 nm M1 landing inside the rail, an 18 x 18 nm V1,
+        and the M2 landing of both vias, from the DEF via's rule parameters and the tech LEF's VIA23."""
+        self.assertIn(("via", "M1", "SPNET", 11080, 15084, 11296, 15156), self.shapes)
+        self.assertIn(("via", "V1", "VIA", 11152, 15084, 11224, 15156), self.shapes)
+        self.assertIn(("via", "M2", "SPNET", 11144, 15084, 11232, 15156), self.shapes)
+        self.assertIn(("wire", "M2", "SPNET", 11048, 15084, 11200, 15156), self.shapes)
+        self.assertIn(("via", "V2", "VIA", 11088, 15084, 11160, 15156), self.shapes)
+        self.assertIn(("via", "M3", "SPNET", 11088, 15064, 11160, 15176), self.shapes)
+        self.assertIn(("wire", "M3", "SPNET", 11088, 2104, 11160, 15176), self.shapes)
 
     def test_zero_extensions_and_wildcards(self):
-        self.assertIn(("wire", "M2", "NET", 36, 7056, 2520, 7128), self.shapes)
         self.assertIn(("wire", "M2", "NET", 4608, 14328, 5220, 14400), self.shapes)
+        self.assertIn(("wire", "M3", "NET", 4464, 4752, 4536, 5904), self.shapes)
 
-    def test_the_via_the_deck_flags_is_drawn_where_the_def_puts_it(self):
-        """The recorded V1.M1.EN.1 and M1.S.2 finding is the VIA12 at (2313, 585) of net _28_."""
-        cut = [s for s in self.shapes if s[0] == "via" and s[1] == "V1" and s[3] <= 9252 <= s[5] and s[4] <= 2340 <= s[6]]
-        self.assertEqual(cut, [("via", "V1", "VIA", 9216, 2304, 9288, 2376)])
-        self.assertIn(("via", "M1", "NET", 9216, 2296, 9288, 2384), self.shapes)
-        self.assertIn(("via", "M2", "NET", 9196, 2304, 9308, 2376), self.shapes)
+    def test_no_via_lands_on_the_bar_the_deck_flagged(self):
+        """The V1.M1.EN.1 and M1.S.2 finding was the VIA12 at (2313, 585) of net _28_, flush with the free end
+        of _57_/Y's 54 x 18 nm bar. No V1 is drawn there now; _28_ reaches that pin on its other strips."""
         net = [n for n in self.data["nets"] if n["name"] == "_28_"][0]
         self.assertEqual(sorted(net["connections"]), [("_57_", "Y"), ("_58_", "B")])
-        self.assertIn([("point", 2313, 585, None), ("via", "VIA12", None)], [w["items"] for w in net["wires"]])
+        landings = [w["items"][0][1:3] for w in net["wires"] if w["layer"] == "M1"]
+        self.assertEqual(sorted(landings), [(2205, 765), (2295, 1197)])
+        self.assertFalse([s for s in self.shapes if s[0] == "via" and s[1] == "V1" and s[3] <= 9252 <= s[5] and s[4] <= 2340 <= s[6]])
+        self.assertIn(("via", "V1", "VIA", 8784, 3024, 8856, 3096), self.shapes)
 
     def test_labels(self):
         self.assertEqual([l[0] for l in self.labels], ["clk", "clr", "en"] + ["q[%d]" % i for i in range(8)])
@@ -535,7 +587,8 @@ class CommittedDef(unittest.TestCase):
         mapped = streamout.mapped_shapes(self.shapes, lmap)
         self.assertEqual(sorted({g for _, g, *_ in mapped}), [(19, 0), (20, 0), (21, 0), (25, 0), (30, 0), (35, 0), (40, 0), (235, 5)])
         self.assertEqual(sum(1 for t, g, *_ in mapped if t == "pin" and g == (20, 0)), 11)
-        self.assertEqual(sum(1 for t, g, *_ in mapped if t == "via" and g == (21, 0)), 95)
+        self.assertEqual(sum(1 for t, g, *_ in mapped if t == "via" and g == (21, 0)), 109)
+        self.assertEqual(sum(1 for t, g, *_ in mapped if t == "wire" and g == (30, 0) and t), 130)
         self.assertIn(("diearea", (235, 5), 0, 0, 17564, 17564), mapped)
         self.assertEqual(streamout.mapped_labels(self.labels[:1], lmap), [("clk", (20, 251), 74, 7092)])
 
@@ -669,6 +722,50 @@ class References(unittest.TestCase):
             streamout.rail_supplies(self.data, mini_lef(), 4, dict(self.SIZES, OAI21x1_A7S_75t_R=[1512, 2160]), ("VDD",))
 
 
+class SupplyMetal(unittest.TestCase):
+    def committed(self):
+        return streamout.supply_islands(streamout.parse_def(DEF), mini_lef(), 4)
+
+    def test_the_committed_straps_tie_each_supply_into_one_island(self):
+        self.assertEqual(self.committed(), {"shorts": 0, "nets": {
+            "VDD": {"islands": 1, "pieces": 29, "layers": ["M1", "M2", "M3", "V1", "V2"],
+                    "rails": [[540, 1080, 1620, 2160, 2700, 3240, 3780]]},
+            "VSS": {"islands": 1, "pieces": 33, "layers": ["M1", "M2", "M3", "V1", "V2"],
+                    "rails": [[270, 810, 1350, 1890, 2430, 2970, 3510, 4050]]}}})
+        self.assertTrue(run_drc_lvs.grid_ok(self.committed()))
+
+    def test_rails_without_stacks_are_one_island_each_and_a_dropped_stack_opens_the_grid(self):
+        rails = "+ ROUTED M1 18 + SHAPE FOLLOWPIN ( 0 270 ) ( 300 270 ) ;"
+        strap = "NEW M1 18 + SHAPE FOLLOWPIN ( 0 810 ) ( 300 810 ) NEW M3 18 + SHAPE STRIPE ( 72 270 ) ( 72 810 ) VIA23"
+        stack = "NEW M1 0 ( 72 270 ) VIA myvia NEW M2 0 ( 72 270 ) VIA23 NEW M1 0 ( 72 810 ) VIA myvia NEW M2 0 ( 72 810 ) VIA23"
+        def grid(text):
+            return streamout.supply_islands(streamout.parse_def(mini_def((rails, text))), mini_lef(), 4)
+        self.assertEqual([n["islands"] for n in grid(rails)["nets"].values()], [1, 1])
+        open_ = grid("+ ROUTED M1 18 + SHAPE FOLLOWPIN ( 0 270 ) ( 300 270 ) NEW M1 18 + SHAPE FOLLOWPIN ( 0 810 ) ( 300 810 ) ;")
+        self.assertEqual((open_["nets"]["VDD"]["islands"], open_["nets"]["VDD"]["rails"], run_drc_lvs.grid_ok(open_)),
+                         (2, [[270], [810]], False))
+        tied = grid(rails[:-1] + " " + strap + " " + stack + " ;")
+        self.assertEqual((tied["nets"]["VDD"]["islands"], tied["nets"]["VDD"]["rails"], tied["nets"]["VDD"]["pieces"]), (1, [[270, 810]], 8))
+        # The strap alone, or the stacks without the strap, leave the upper rail an island.
+        self.assertEqual(grid(rails[:-1] + " " + strap + " ;")["nets"]["VDD"]["rails"], [[], [270], [810]])
+        self.assertEqual(grid(rails[:-1] + " " + stack + " ;")["nets"]["VDD"]["islands"], 2)
+
+    def test_supply_metal_meeting_and_corner_only_touching(self):
+        short = mini_def(("( 300 270 ) ;", "( 300 270 ) NEW M1 18 + SHAPE STRIPE ( 100 270 ) ( 200 270 ) ;"))
+        # The stripe is on VDD, over its own rail: no short. Moved onto VSS it meets VDD's rail.
+        self.assertEqual(streamout.supply_islands(streamout.parse_def(short), mini_lef(), 4)["shorts"], 0)
+        crossing = mini_def(("( 300 0 ) ;", "( 300 0 ) NEW M1 18 + SHAPE STRIPE ( 100 270 ) ( 200 270 ) ;"))
+        grid = streamout.supply_islands(streamout.parse_def(crossing), mini_lef(), 4)
+        self.assertEqual((grid["shorts"], run_drc_lvs.grid_ok(grid)), (1, False))
+        corner = mini_def(("( 300 270 ) ;", "( 300 270 ) NEW M1 18 + SHAPE STRIPE ( 300 288 ) ( 400 288 ) ;"))
+        self.assertEqual(streamout.supply_islands(streamout.parse_def(corner), mini_lef(), 4)["nets"]["VDD"]["islands"], 2)
+
+    def test_only_the_named_nets_are_read_and_a_supply_may_absent(self):
+        self.assertEqual(list(self.committed()["nets"]), ["VDD", "VSS"])
+        self.assertEqual(streamout.supply_islands(streamout.parse_def(DEF), mini_lef(), 4, ("VSS",))["nets"].keys(), {"VSS"})
+        self.assertFalse(run_drc_lvs.grid_ok(streamout.supply_islands(streamout.parse_def(DEF), mini_lef(), 4, ("VSS",))))
+
+
 class DriverHelpers(unittest.TestCase):
     def test_only_owner_can_remove_an_incomplete_record(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -770,20 +867,25 @@ class DriverHelpers(unittest.TestCase):
         for name in (".github/workflows/signoff.yml", "verification/klt_interp.py", "verification/klt_helper.py"):
             self.assertEqual(table[name], REPO / name)
 
-    def test_post_route_reference_survives_an_unsupported_rail_diagnostic(self):
+    def test_both_references_and_the_grid_come_from_a_strapped_def(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             tech, layer_map = root / "tech.lef", root / "test.layermap"
             tech.write_text(TECH_LEF, encoding="utf-8")
             layer_map.write_text(LAYERMAP, encoding="utf-8")
             inputs = run_drc_lvs.Inputs(tech, layer_map)
+            posts, islands, reason = run_drc_lvs.references(inputs, {"summary": {"sizes": References.SIZES}}, root)
+            self.assertEqual(list(posts), ["counter8_routed.cdl", "counter8_routed.railvdd.cdl"])
+            self.assertEqual((reason, run_drc_lvs.grid_ok(run_drc_lvs.supply_grid(inputs))), (None, True))
+            self.assertEqual({pin: len(names) for pin, names in islands.items()}, {"VDD": 7, "VSS": 8})
+            # A strap that reaches no rail leaves the reference alone and the grid open.
             routed = root / "stripe.def"
             routed.write_text(DEF.replace("( 4104 540 ) ;", "( 4104 540 ) NEW M2 18 + SHAPE STRIPE ( 300 540 ) ( * 3780 ) ;"))
             posts, islands, reason = run_drc_lvs.references(inputs, {"summary": {"sizes": References.SIZES}}, root, routed)
-            self.assertEqual(list(posts), ["counter8_routed.cdl"])
-            self.assertEqual(posts["counter8_routed.cdl"][1], digest(streamout.compose_reference(streamout.parse_def(DEF), CDL)))
-            self.assertEqual(islands, {})
-            self.assertIn("beyond followpin rails", reason)
+            self.assertEqual(list(posts), ["counter8_routed.cdl", "counter8_routed.railvdd.cdl"])
+            self.assertEqual((reason, len(islands)), (None, 2))
+            grid = run_drc_lvs.supply_grid(inputs, routed)
+            self.assertEqual((grid["nets"]["VDD"]["islands"], run_drc_lvs.grid_ok(grid)), (2, False))
 
     def test_usable_and_rule_counts(self):
         self.assertTrue(run_drc_lvs.usable({"status": "violations"}))
@@ -878,7 +980,7 @@ class ControlVerdicts(unittest.TestCase):
         first, second = negctl.SWAP
         swapped = negctl.swap_connections(DEF, first, second)
         self.assertEqual(len(swapped), len(DEF))
-        self.assertEqual(digest(swapped), "e2f89f0f29e088775b2a9098f4e5505f1c39a6812a5a163b2ca56dec2c448a9a")
+        self.assertEqual(digest(swapped), "76088c0023f70adbf7e8b2ecbefa82df1d7e9550da6297148eb4db968445e46d")
 
         def nets_of(text):
             return {conn: net["name"] for net in streamout.parse_def(text)["nets"] for conn in net["connections"]}
@@ -904,7 +1006,7 @@ class ControlVerdicts(unittest.TestCase):
         self.assertIn("      NEW M3 ( 1296 657 ) ( 1296 810 ) ;\n    - _01_ ( ", added)
         net = [n for n in streamout.parse_def(added)["nets"] if n["name"] == "_00_"][0]
         self.assertEqual(net["wires"][-1]["items"], [("point", 1296, 657, None), ("point", 1296, 810, None)])
-        self.assertEqual(digest(added), "9260d89ca17ee4835d4587f6704673341dccfcc785a2e830700df4adddd3da77")
+        self.assertEqual(digest(added), "3c95fe3e7bea01d9ce9c2a7c90ac9ab288f0b76618c4d4a0799e7241768c6437")
         with self.assertRaises(negctl.ControlError):
             negctl.add_wire(DEF, "no-such-net", "NEW M3 ( 0 0 ) ( 0 1 )")
         self.assertEqual(negctl.rename_first("a b a", "a", "c"), "c b a")
@@ -1006,9 +1108,9 @@ with open(sys.argv[3]) as f, mock.patch.object(streamout, "load_spec", return_va
 
     def test_the_reader_comparison_rejects_a_moved_via(self):
         root = self.root
-        old = "NEW M1 ( 2313 585 ) VIA12"
+        old = "NEW M1 ( 1269 657 ) VIA12"
         self.assertEqual(DEF.count(old), 1)
-        self.assertEqual(self.engine("gds", self.spec_for("moved.def", DEF.replace(old, "NEW M1 ( 2304 585 ) VIA12")), root / "moved.gds")[0], 0)
+        self.assertEqual(self.engine("gds", self.spec_for("moved.def", DEF.replace(old, "NEW M1 ( 1260 657 ) VIA12")), root / "moved.gds")[0], 0)
         code, oracle = self.engine("oracle", root / "spec.json", root / "moved.gds")
         self.assertEqual(code, 1)
         self.assertFalse(oracle["ok"])
@@ -1017,7 +1119,7 @@ with open(sys.argv[3]) as f, mock.patch.object(streamout, "load_spec", return_va
 
     def test_the_read_back_rejects_a_dropped_wire_and_a_missing_master(self):
         root = self.root
-        old = "NEW M3 ( 1449 810 ) ( * 891 )\n"
+        old = "NEW M3 ( 1125 1197 ) ( * 1467 )\n"
         self.assertEqual(DEF.count(old), 1)
         self.engine("gds", self.spec_for("dropped.def", DEF.replace(old, "")), root / "dropped.gds")
         code, checked = self.engine("check", root / "spec.json", root / "dropped.gds")
