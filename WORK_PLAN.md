@@ -4,7 +4,7 @@ Roadmap generated from GitHub label state by the Guide triage role. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-20T01:58:38Z (snapshot; compare against live labels)_
+_Generated: 2026-12-20T04:43:14Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -21,7 +21,7 @@ _None._
 
 `loom:important`; taken before unlabelled work.
 
-- **#368**: Routed counter8 fails spec items 3 and 4 on its own geometry: an open VDD grid and one V1 landing
+_None._
 
 ## Ready
 
@@ -39,7 +39,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#368**: Routed counter8 fails spec items 3 and 4 on its own geometry: an open VDD grid and one V1 landing
+_None._
 
 ## PRs Awaiting Review
 
@@ -57,7 +57,7 @@ _None._
 
 Issues carrying `loom:curated`.
 
-- **#368**: Routed counter8 fails spec items 3 and 4 on its own geometry: an open VDD grid and one V1 landing *(curated)*
+_None._
 
 ## Proposed (Architect / Hermit)
 
@@ -73,13 +73,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 1 |
+| Important | 0 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 2 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 1 |
+| Curated | 0 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
