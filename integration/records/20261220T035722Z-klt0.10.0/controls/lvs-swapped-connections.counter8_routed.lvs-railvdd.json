@@ -1,0 +1,4238 @@
+{
+  "body_verification": {
+    "device_classes": [
+      "nmos_rvt",
+      "pmos_rvt"
+    ],
+    "device_count": 302,
+    "finding_count": 2,
+    "findings": [
+      {
+        "class": "nmos_rvt",
+        "device_count": 151
+      },
+      {
+        "class": "pmos_rvt",
+        "device_count": 151
+      }
+    ],
+    "inspected_count": 302,
+    "reason": null,
+    "status": "unverified"
+  },
+  "category_counts": {
+    "device.body_unverified": 2,
+    "device.finfet_bulk_tied": 12,
+    "device.unmatched": 143,
+    "net.merged": 20,
+    "net.split": 14,
+    "topology.flattened": 2
+  },
+  "category_error_counts": {
+    "device.unmatched": 143,
+    "net.merged": 20,
+    "net.split": 14
+  },
+  "constant_nets_applied": null,
+  "counts": {
+    "devices": {
+      "layout": 302,
+      "matched": 159,
+      "reference": 302
+    },
+    "nets": {
+      "layout": 140,
+      "matched": 87,
+      "reference": 146
+    },
+    "pins": {
+      "layout": 12,
+      "matched": 12,
+      "reference": 11
+    }
+  },
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "resistor"
+  ],
+  "device_parameter_coverage": [
+    {
+      "class": "nmos_rvt",
+      "compared": [
+        "L",
+        "NFIN"
+      ],
+      "device_kind": "mos",
+      "layout_devices": 151,
+      "not_compared": [
+        {
+          "parameter": "W",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "FINGERS",
+          "reason": "secondary"
+        }
+      ],
+      "reference_devices": 151
+    },
+    {
+      "class": "pmos_rvt",
+      "compared": [
+        "L",
+        "NFIN"
+      ],
+      "device_kind": "mos",
+      "layout_devices": 151,
+      "not_compared": [
+        {
+          "parameter": "W",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "FINGERS",
+          "reason": "secondary"
+        }
+      ],
+      "reference_devices": 151
+    }
+  ],
+  "engine": "klayout",
+  "environment": {
+    "engine": "klayout",
+    "engine_version": "0.30.14",
+    "extracted_netlist": null,
+    "layout_sha256": "a9add2377e1794ea3679a9d99efc858522230d4faa36dac530d2ce304bfa3759",
+    "netgen_binary": null,
+    "reference_sha256": "b11fb06dc8b5a2cfb43e4d9ac984bd1e2626ce29b5a982073b26a78e6652c41b"
+  },
+  "error_count": 177,
+  "hints_applied": null,
+  "ignored_layers": [
+    {
+      "datatype": 0,
+      "layer": 100,
+      "shapes": 10
+    },
+    {
+      "datatype": 5,
+      "layer": 235,
+      "shapes": 1
+    }
+  ],
+  "layout": {
+    "path": "integration/.work/negctl/lvs-swapped-connections.def.work/counter8_routed.gds",
+    "scope": "repo"
+  },
+  "mismatch_count": 193,
+  "mismatches": [
+    {
+      "category": "device.body_unverified",
+      "circuit": null,
+      "description": "151 NMOS device body terminal(s) were compared against the 'vsubs' deck-synthesized substrate net, not a real schematic net -- either no substrate-tap geometry is drawn, or the drawn tap's net carries no name label (a body resolves only to a *named* net; label the tap-connected conductor, e.g. VSS, to resolve it; see docs/cli/extract.md, \"Coverage\")",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": null,
+        "reference": null
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.body_unverified",
+      "circuit": null,
+      "description": "151 PMOS device body terminal(s) were compared against an anonymous, KLayout-synthesized well net, not a real schematic net -- either no drawn or derived well-tap geometry exists, or the tap-connected net carries no name label (a body resolves only to a *named* net; label the tap-connected conductor, e.g. VDD, to resolve it; see docs/cli/extract.md, \"Coverage\")",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": null,
+        "reference": null
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the nmos bulk net 'vsubs' onto layout net 'VSS' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "vsubs",
+        "circuit": "NAND3x1_A7S_75t_R",
+        "device_classes": [
+          "nmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VSS",
+        "polarity": "nmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the pmos bulk net '$9' onto layout net 'VDD' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "$9",
+        "circuit": "NAND3x1_A7S_75t_R",
+        "device_classes": [
+          "pmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VDD",
+        "polarity": "pmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the nmos bulk net 'vsubs' onto layout net 'VSS' on 1 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "vsubs",
+        "circuit": "INVx1_A7S_75t_R",
+        "device_classes": [
+          "nmos_rvt"
+        ],
+        "device_count": 1,
+        "net": "VSS",
+        "polarity": "nmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the pmos bulk net '$5' onto layout net 'VDD' on 1 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "$5",
+        "circuit": "INVx1_A7S_75t_R",
+        "device_classes": [
+          "pmos_rvt"
+        ],
+        "device_count": 1,
+        "net": "VDD",
+        "polarity": "pmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the nmos bulk net 'vsubs' onto layout net 'VSS' on 9 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "vsubs",
+        "circuit": "DFFHQNx1_A7S_75t_R",
+        "device_classes": [
+          "nmos_rvt"
+        ],
+        "device_count": 9,
+        "net": "VSS",
+        "polarity": "nmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the pmos bulk net '$31' onto layout net 'VDD' on 9 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "$31",
+        "circuit": "DFFHQNx1_A7S_75t_R",
+        "device_classes": [
+          "pmos_rvt"
+        ],
+        "device_count": 9,
+        "net": "VDD",
+        "polarity": "pmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the nmos bulk net 'vsubs' onto layout net 'VSS' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "vsubs",
+        "circuit": "AOI21x1_A7S_75t_R",
+        "device_classes": [
+          "nmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VSS",
+        "polarity": "nmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the pmos bulk net '$9' onto layout net 'VDD' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "$9",
+        "circuit": "AOI21x1_A7S_75t_R",
+        "device_classes": [
+          "pmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VDD",
+        "polarity": "pmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the nmos bulk net 'vsubs' onto layout net 'VSS' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "vsubs",
+        "circuit": "NOR3x1_A7S_75t_R",
+        "device_classes": [
+          "nmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VSS",
+        "polarity": "nmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the pmos bulk net '$9' onto layout net 'VDD' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "$9",
+        "circuit": "NOR3x1_A7S_75t_R",
+        "device_classes": [
+          "pmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VDD",
+        "polarity": "pmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the nmos bulk net 'vsubs' onto layout net 'VSS' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "vsubs",
+        "circuit": "OAI21x1_A7S_75t_R",
+        "device_classes": [
+          "nmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VSS",
+        "polarity": "nmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the pmos bulk net '$9' onto layout net 'VDD' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "$9",
+        "circuit": "OAI21x1_A7S_75t_R",
+        "device_classes": [
+          "pmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VDD",
+        "polarity": "pmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$10",
+        "reference": "_33__M1"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$102",
+        "reference": "_68__M7"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$103",
+        "reference": "_49__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$104",
+        "reference": "_49__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$108",
+        "reference": "_55__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$109",
+        "reference": "_57__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$110",
+        "reference": "_57__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$114",
+        "reference": "_61__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$115",
+        "reference": "_73__M13"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$116",
+        "reference": "_61__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$120",
+        "reference": "_64__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$121",
+        "reference": "_64__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$122",
+        "reference": "_43__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$126",
+        "reference": "_56__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$127",
+        "reference": "_56__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$128",
+        "reference": "_56__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$132",
+        "reference": "_68__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$133",
+        "reference": "_60__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$134",
+        "reference": "_48__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$138",
+        "reference": "_52__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$139",
+        "reference": "_52__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$140",
+        "reference": "_62__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$144",
+        "reference": "_43__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$145",
+        "reference": "_53__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$146",
+        "reference": "_43__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$150",
+        "reference": "_47__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$151",
+        "reference": "_46__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$152",
+        "reference": "_47__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$156",
+        "reference": "_45__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$157",
+        "reference": "_45__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$158",
+        "reference": "_49__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$16",
+        "reference": "_35__M1"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$18",
+        "reference": "_37__M1"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$196",
+        "reference": "_67__M8"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$197",
+        "reference": "_66__M8"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$198",
+        "reference": "_66__M6"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$199",
+        "reference": "_67__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$2",
+        "reference": "_42__M1"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$20",
+        "reference": "_59__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$201",
+        "reference": "_73__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$204",
+        "reference": "_68__M1"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$205",
+        "reference": "_66__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$206",
+        "reference": "_60__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$207",
+        "reference": "_66__M9"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$208",
+        "reference": "_66__M11"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$209",
+        "reference": "_67__M11"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$210",
+        "reference": "_67__M17"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$211",
+        "reference": "_67__M13"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$212",
+        "reference": "_67__M15"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$214",
+        "reference": "_73__M8"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$215",
+        "reference": "_73__M10"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$216",
+        "reference": "_69__M10"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$217",
+        "reference": "_73__M6"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$219",
+        "reference": "_68__M10"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$222",
+        "reference": "_67__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$223",
+        "reference": "_67__M7"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$224",
+        "reference": "_69__M7"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$225",
+        "reference": "_47__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$226",
+        "reference": "_48__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$227",
+        "reference": "_68__M9"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$228",
+        "reference": "_68__M17"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$229",
+        "reference": "_68__M13"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$230",
+        "reference": "_68__M15"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$232",
+        "reference": "_67__M2"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$233",
+        "reference": "_66__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$234",
+        "reference": "_69__M8"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$235",
+        "reference": "_69__M6"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$237",
+        "reference": "_66__M2"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$24",
+        "reference": "_62__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$240",
+        "reference": "_68__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$241",
+        "reference": "_69__M9"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$242",
+        "reference": "_73__M1"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$243",
+        "reference": "_60__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$244",
+        "reference": "_67__M9"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$245",
+        "reference": "_69__M11"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$246",
+        "reference": "_69__M17"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$247",
+        "reference": "_69__M13"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$248",
+        "reference": "_69__M15"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$25",
+        "reference": "_62__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$26",
+        "reference": "_66__M1"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$269",
+        "reference": "_69__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$270",
+        "reference": "_69__M2"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$271",
+        "reference": "_68__M2"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$273",
+        "reference": "_67__M10"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$276",
+        "reference": "_67__M1"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$277",
+        "reference": "_73__M9"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$278",
+        "reference": "_73__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$279",
+        "reference": "_68__M11"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$280",
+        "reference": "_73__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$281",
+        "reference": "_73__M11"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$282",
+        "reference": "_73__M17"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$283",
+        "reference": "_69__M1"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$284",
+        "reference": "_73__M15"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$286",
+        "reference": "_67__M6"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$287",
+        "reference": "_68__M8"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$288",
+        "reference": "_68__M6"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$289",
+        "reference": "_68__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$291",
+        "reference": "_66__M10"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$294",
+        "reference": "_69__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$295",
+        "reference": "_61__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$296",
+        "reference": "_64__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$297",
+        "reference": "_51__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$298",
+        "reference": "_51__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$299",
+        "reference": "_73__M7"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$30",
+        "reference": "_46__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$300",
+        "reference": "_66__M17"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$301",
+        "reference": "_69__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$302",
+        "reference": "_66__M15"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$31",
+        "reference": "_66__M13"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$32",
+        "reference": "_58__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$36",
+        "reference": "_66__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$37",
+        "reference": "_44__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$38",
+        "reference": "_52__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$4",
+        "reference": "_40__M1"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$42",
+        "reference": "_44__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$43",
+        "reference": "_67__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$44",
+        "reference": "_66__M7"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$48",
+        "reference": "_65__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$49",
+        "reference": "_65__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$50",
+        "reference": "_65__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$54",
+        "reference": "_55__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$55",
+        "reference": "_55__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$56",
+        "reference": "_46__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$6",
+        "reference": "_38__M1"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$60",
+        "reference": "_54__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$61",
+        "reference": "_54__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$62",
+        "reference": "_54__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$66",
+        "reference": "_63__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$67",
+        "reference": "_63__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$68",
+        "reference": "_63__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$72",
+        "reference": "_58__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$73",
+        "reference": "_58__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$74",
+        "reference": "_45__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$78",
+        "reference": "_57__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$79",
+        "reference": "_48__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$8",
+        "reference": "_39__M1"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$80",
+        "reference": "_51__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$90",
+        "reference": "_59__M3"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$91",
+        "reference": "_34__M1"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$92",
+        "reference": "_44__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$96",
+        "reference": "_59__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$97",
+        "reference": "_53__M4"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "pmos_rvt",
+        "layout": "\\$98",
+        "reference": "_53__M5"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "VDD_RAIL_1080",
+        "reference_id": 42
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "VDD_RAIL_1620",
+        "reference_id": 14
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "VDD_RAIL_2160",
+        "reference_id": 24
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "VDD_RAIL_2700",
+        "reference_id": 12
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "VDD_RAIL_3780",
+        "reference_id": 47
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "VDD_RAIL_540",
+        "reference_id": 26
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "_66__M1",
+        "reference_id": 99
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "_66__M2",
+        "reference_id": 100
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "_66__M3",
+        "reference_id": 101
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "_67__M1",
+        "reference_id": 105
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "_67__M2",
+        "reference_id": 106
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "_67__M3",
+        "reference_id": 107
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "_68__M1",
+        "reference_id": 111
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "_68__M2",
+        "reference_id": 112
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "_68__M3",
+        "reference_id": 113
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "_69__M1",
+        "reference_id": 117
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "_69__M2",
+        "reference_id": 118
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "_69__M3",
+        "reference_id": 119
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "_73__M2",
+        "reference_id": 142
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.merged",
+      "circuit": null,
+      "description": "multiple reference nets were collapsed into one layout net",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": null,
+        "layout_id": null,
+        "reference": "_73__M3",
+        "reference_id": 143
+      },
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "net.split",
+      "circuit": null,
+      "description": "a reference net's role is divided across multiple layout nets",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "\\$0",
+        "layout_id": 46,
+        "reference": null,
+        "reference_id": null
+      },
+      "property": null,
+      "severity": "error",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "net.split",
+      "circuit": null,
+      "description": "a reference net's role is divided across multiple layout nets",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "\\$0",
+        "layout_id": 46,
+        "reference": null,
+        "reference_id": null
+      },
+      "property": null,
+      "severity": "error",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "net.split",
+      "circuit": null,
+      "description": "a reference net's role is divided across multiple layout nets",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "\\$0",
+        "layout_id": 46,
+        "reference": null,
+        "reference_id": null
+      },
+      "property": null,
+      "severity": "error",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "net.split",
+      "circuit": null,
+      "description": "a reference net's role is divided across multiple layout nets",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "\\$0",
+        "layout_id": 46,
+        "reference": null,
+        "reference_id": null
+      },
+      "property": null,
+      "severity": "error",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "net.split",
+      "circuit": null,
+      "description": "a reference net's role is divided across multiple layout nets",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "\\$0",
+        "layout_id": 46,
+        "reference": null,
+        "reference_id": null
+      },
+      "property": null,
+      "severity": "error",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "net.split",
+      "circuit": null,
+      "description": "a reference net's role is divided across multiple layout nets",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "\\$0",
+        "layout_id": 46,
+        "reference": null,
+        "reference_id": null
+      },
+      "property": null,
+      "severity": "error",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "net.split",
+      "circuit": null,
+      "description": "a reference net's role is divided across multiple layout nets",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "\\$0",
+        "layout_id": 46,
+        "reference": null,
+        "reference_id": null
+      },
+      "property": null,
+      "severity": "error",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "net.split",
+      "circuit": null,
+      "description": "a reference net's role is divided across multiple layout nets",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "\\$0",
+        "layout_id": 46,
+        "reference": null,
+        "reference_id": null
+      },
+      "property": null,
+      "severity": "error",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "net.split",
+      "circuit": null,
+      "description": "a reference net's role is divided across multiple layout nets",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "\\$0",
+        "layout_id": 46,
+        "reference": null,
+        "reference_id": null
+      },
+      "property": null,
+      "severity": "error",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "net.split",
+      "circuit": null,
+      "description": "a reference net's role is divided across multiple layout nets",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "\\$0",
+        "layout_id": 46,
+        "reference": null,
+        "reference_id": null
+      },
+      "property": null,
+      "severity": "error",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "net.split",
+      "circuit": null,
+      "description": "a reference net's role is divided across multiple layout nets",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "\\$0",
+        "layout_id": 46,
+        "reference": null,
+        "reference_id": null
+      },
+      "property": null,
+      "severity": "error",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "net.split",
+      "circuit": null,
+      "description": "a reference net's role is divided across multiple layout nets",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "\\$0",
+        "layout_id": 46,
+        "reference": null,
+        "reference_id": null
+      },
+      "property": null,
+      "severity": "error",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "net.split",
+      "circuit": null,
+      "description": "a reference net's role is divided across multiple layout nets",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "\\$0",
+        "layout_id": 46,
+        "reference": null,
+        "reference_id": null
+      },
+      "property": null,
+      "severity": "error",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "net.split",
+      "circuit": null,
+      "description": "a reference net's role is divided across multiple layout nets",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "\\$0",
+        "layout_id": 46,
+        "reference": null,
+        "reference_id": null
+      },
+      "property": null,
+      "severity": "error",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "topology.flattened",
+      "circuit": null,
+      "description": "options.flatten_layout flattened the layout netlist before comparing: 11 circuit(s) were collapsed into 5 top-level circuit(s), substituting every subcircuit-call instance in place -- this compare verified topology only after removing the original hierarchy boundaries on this side (see docs/cli/lvs.md, \"topology.flattened\")",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "topology.flattened",
+      "circuit": null,
+      "description": "options.flatten_reference flattened the reference netlist before comparing: 7 circuit(s) were collapsed into 1 top-level circuit(s), substituting every subcircuit-call instance in place -- this compare verified topology only after removing the original hierarchy boundaries on this side (see docs/cli/lvs.md, \"topology.flattened\")",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "reference",
+      "subcircuit": null
+    }
+  ],
+  "mismatches_omitted": false,
+  "net_correspondence": [
+    {
+      "layout": "q[4]",
+      "layout_id": 27,
+      "pin": true,
+      "reference": "Q[4]",
+      "reference_id": 7
+    },
+    {
+      "layout": "vsubs",
+      "layout_id": 0,
+      "pin": true,
+      "reference": "VSS",
+      "reference_id": 13
+    },
+    {
+      "layout": "\\$42",
+      "layout_id": 41,
+      "pin": false,
+      "reference": "_08_",
+      "reference_id": 34
+    },
+    {
+      "layout": "\\$18",
+      "layout_id": 17,
+      "pin": false,
+      "reference": "_11_",
+      "reference_id": 40
+    },
+    {
+      "layout": "\\$16",
+      "layout_id": 15,
+      "pin": false,
+      "reference": "_12_",
+      "reference_id": 43
+    },
+    {
+      "layout": "\\$32",
+      "layout_id": 31,
+      "pin": false,
+      "reference": "_25_",
+      "reference_id": 35
+    },
+    {
+      "layout": "\\$38",
+      "layout_id": 37,
+      "pin": false,
+      "reference": "_30_",
+      "reference_id": 46
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_43__Y_P1",
+      "reference_id": 52
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_43__Y_P2",
+      "reference_id": 53
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_44__Y_N1",
+      "reference_id": 64
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_44__Y_N2",
+      "reference_id": 65
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_45__Y_P1",
+      "reference_id": 54
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_45__Y_P2",
+      "reference_id": 55
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_46__Y_N1",
+      "reference_id": 66
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_46__Y_N2",
+      "reference_id": 67
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_47__Y_P1",
+      "reference_id": 56
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_47__Y_P2",
+      "reference_id": 57
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_48__Y_N1",
+      "reference_id": 68
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_48__Y_N2",
+      "reference_id": 69
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_49__N1",
+      "reference_id": 72
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_49__P1",
+      "reference_id": 73
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_50__N1",
+      "reference_id": 82
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_50__P1",
+      "reference_id": 83
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_51__N1",
+      "reference_id": 84
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_51__P1",
+      "reference_id": 85
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_52__Y_P1",
+      "reference_id": 58
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_52__Y_P2",
+      "reference_id": 59
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_53__N1",
+      "reference_id": 74
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_53__P1",
+      "reference_id": 75
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_54__N1",
+      "reference_id": 86
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_54__P1",
+      "reference_id": 87
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_55__N1",
+      "reference_id": 88
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_55__P1",
+      "reference_id": 89
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_56__Y_P1",
+      "reference_id": 60
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_56__Y_P2",
+      "reference_id": 61
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_57__N1",
+      "reference_id": 76
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_57__P1",
+      "reference_id": 77
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_58__N1",
+      "reference_id": 90
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_58__P1",
+      "reference_id": 91
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_59__N1",
+      "reference_id": 92
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_59__P1",
+      "reference_id": 93
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_60__Y_P1",
+      "reference_id": 62
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_60__Y_P2",
+      "reference_id": 63
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_61__N1",
+      "reference_id": 78
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_61__P1",
+      "reference_id": 79
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_62__Y_N1",
+      "reference_id": 70
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_62__Y_N2",
+      "reference_id": 71
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_63__N1",
+      "reference_id": 94
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_63__P1",
+      "reference_id": 95
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_64__N1",
+      "reference_id": 80
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_64__P1",
+      "reference_id": 81
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_65__N1",
+      "reference_id": 96
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_65__P1",
+      "reference_id": 97
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_66__CLKB",
+      "reference_id": 98
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_66__S1",
+      "reference_id": 102
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_66__S2",
+      "reference_id": 103
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_67__CLKB",
+      "reference_id": 104
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_67__S1",
+      "reference_id": 108
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_67__S2",
+      "reference_id": 109
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_68__CLKB",
+      "reference_id": 110
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_68__S1",
+      "reference_id": 114
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_68__S2",
+      "reference_id": 115
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_69__CLKB",
+      "reference_id": 116
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_69__S1",
+      "reference_id": 120
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_69__S2",
+      "reference_id": 121
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_70__CLKB",
+      "reference_id": 122
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_70__M1",
+      "reference_id": 123
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_70__M2",
+      "reference_id": 124
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_70__M3",
+      "reference_id": 125
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_70__S1",
+      "reference_id": 126
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_70__S2",
+      "reference_id": 127
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_71__CLKB",
+      "reference_id": 128
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_71__M1",
+      "reference_id": 129
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_71__M2",
+      "reference_id": 130
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_71__M3",
+      "reference_id": 131
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_71__S1",
+      "reference_id": 132
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_71__S2",
+      "reference_id": 133
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_72__CLKB",
+      "reference_id": 134
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_72__M1",
+      "reference_id": 135
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_72__M2",
+      "reference_id": 136
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_72__M3",
+      "reference_id": 137
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_72__S1",
+      "reference_id": 138
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_72__S2",
+      "reference_id": 139
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_73__CLKB",
+      "reference_id": 140
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_73__M1",
+      "reference_id": 141
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_73__S1",
+      "reference_id": 144
+    },
+    {
+      "layout": "\\$0",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "_73__S2",
+      "reference_id": 145
+    }
+  ],
+  "options": {
+    "anchor_top_level_pins": null,
+    "combine_devices": false,
+    "combine_devices_max_attempts": 5,
+    "combine_devices_per_circuit": null,
+    "compare_mos_flavour": false,
+    "compare_parameters": null,
+    "finfet_bulk": {
+      "nmos": "VSS",
+      "pmos": "VDD"
+    },
+    "flatten_layout": true,
+    "flatten_reference": true,
+    "ignore_mos_bulk": false,
+    "netgen_setup": null,
+    "normalize_stacks": false,
+    "parameter_tolerance": null,
+    "power_connectivity": null,
+    "strict_top_level_pin_count": false,
+    "supply_nets": [
+      "GND",
+      "VCC",
+      "VDD",
+      "VGND",
+      "VPWR",
+      "VSS"
+    ]
+  },
+  "parameter_tolerance": null,
+  "pin_set_difference": {
+    "deck_synthesized_layout_pins": [
+      "vsubs"
+    ],
+    "layout_only_pins": [],
+    "layout_only_pins_count": 0,
+    "layout_only_pins_truncated": false,
+    "reference_only_pins": [],
+    "reference_only_pins_count": 0,
+    "reference_only_pins_truncated": false
+  },
+  "power_connectivity": {
+    "excluded_pins": [],
+    "expected_nets": null,
+    "finding_count": 0,
+    "findings": [],
+    "instance_count": 0,
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "reason": "reference.form is 'plain-element', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
+    "status": "unchecked",
+    "substrate_pin_method": null,
+    "unchecked_expected_pins": [],
+    "well_pin_method": null
+  },
+  "provenance": {
+    "deck": {
+      "content_hash": "sha256:5c58a50e5f6a9099810b3fde37eaa8d93b0897653cb6597a831baac1f5ebee76",
+      "name": "asap7",
+      "released": true
+    },
+    "input": {
+      "content_hash": "sha256:a9add2377e1794ea3679a9d99efc858522230d4faa36dac530d2ce304bfa3759",
+      "role": "layout"
+    },
+    "klayout_version": "0.30.14",
+    "klayout_version_mismatch": true,
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klt_version": "0.10.0",
+    "pdk": null
+  },
+  "reference": {
+    "path": "integration/.work/negctl/lvs-swapped-connections.def.work/counter8_routed.railvdd.cdl",
+    "scope": "repo"
+  },
+  "reference_top": "COUNTER8_MAPPED",
+  "schema_version": 3,
+  "status": "mismatch",
+  "top": "counter8_mapped",
+  "top_level_pin_anchoring": {
+    "anchored_pin_count": 0,
+    "enabled": false
+  },
+  "warnings": []
+}

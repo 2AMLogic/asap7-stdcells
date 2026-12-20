@@ -29,7 +29,7 @@ layout/TIEHIx1_A7S_75t_R.gds                                   90b631717968a96fa
 layout/TIELOx1_A7S_75t_R.gds                                   8aea407bb2ba6591f9edc3f62966646c50f97fdaaa287e16584329f62481c60b
 layout/XNOR2x1_A7S_75t_R.gds                                   291b6a49e9fab3bfae799bb056ecb71ca6c2c0adc28de449db6f18e130ed8976
 layout/XOR2x1_A7S_75t_R.gds                                    2f993a86c7fc67ed58be9324a128a1d22e10f96a668542f24fcf3e7560da8491
-integration/streamout.py                                       f002fc21146cac40bba7b1b49e0c7ba5705346bfe2f48b15add81014570d6aed
+integration/streamout.py                                       17b38494bc7dd655cba3f9e40765e2b7ce6dc47065b8845feacfd3651db0eb0b
 integration/run_drc_lvs.py                                     46dfa45fed5a3a458105738b44825db4e6f9ebd7aa2e733b35cb1ad54370486e
 .github/workflows/signoff.yml                                  1b98e6e01695bdc7314e42c48f87274914f85b9a1e907ab1aababb4caaf16344
 verification/klt_interp.py                                     9d13875e548c7fba18b04cbb88fbba40931ffd2c2b23d1c948bcedb9e9c306b4
@@ -68,7 +68,7 @@ nets      layout 140, reference 146, matched 89
 pins      layout 12, reference 11, matched 12
 errors by category: {"device.unmatched": 142, "net.merged": 19, "net.split": 13}
 == record ==
-directory: integration/records/20261220T031848Z-klt0.10.0
+directory: integration/records/20261220T035722Z-klt0.10.0
 drc --check counter8_routed.drc                  exit 0
 lvs --check counter8_routed.lvs                  exit 0
 lvs --check counter8_routed.lvs-railvdd          exit 0

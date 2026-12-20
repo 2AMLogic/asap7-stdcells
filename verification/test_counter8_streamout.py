@@ -333,6 +333,25 @@ class ParseDef(unittest.TestCase):
         wire = streamout.parse_def(mini_def(("VIA myvia", "VIA myvia N")))["nets"][2]["wires"][1]
         self.assertEqual(wire["items"], [("point", 72, 500, None), ("via", "myvia", "N")])
 
+    def test_declared_via_names_in_bare_and_explicit_placements(self):
+        expected = mini_shapes()[1]
+        for prefix in ("", "VIA "):
+            with self.subTest(prefix=prefix):
+                text = mini_def(("VIA myvia", prefix + "myvia N"), ("VIA12", prefix + "pg_tech"))
+                data = streamout.parse_def(text)
+                self.assertEqual(data["nets"][2]["wires"][1]["items"][-1], ("via", "myvia", "N"))
+                self.assertEqual(data["nets"][4]["wires"][0]["items"][-1], ("via", "pg_tech", None))
+                lef = streamout.parse_tech_lef(TECH_LEF.replace("VIA12", "pg_tech"))
+                self.assertEqual(streamout.expected_shapes(data, lef, 4)[0], expected)
+
+    def test_undefined_via_names_are_not_aliases(self):
+        for prefix in ("", "VIA "):
+            for old, name in (("VIA myvia", "VIAmyvia"), ("VIA12", "VIAVIA12"), ("VIA12", "pg_missing")):
+                with self.subTest(prefix=prefix, name=name):
+                    text = mini_def((old, prefix + name))
+                    with self.assertRaisesRegex(streamout.StreamoutError, "via %s is defined in neither" % name):
+                        mini_shapes(text)
+
     def test_refused_forms(self):
         cases = [
             ("unplaced component", ("+ PLACED ( 108 270 ) FS", "+ SOURCE NETLIST")),
@@ -1107,6 +1126,31 @@ class EngineUnderKlt(unittest.TestCase):
         self.assertEqual({l: v["xor_pieces"] for l, v in oracle["layers"].items()},
                          {"M1": 0, "M2": 11, "M3": 0, "M4": 0, "V1": 0, "V2": 0, "V3": 0})
         self.assertEqual({v["unexplained_pieces"] for v in oracle["layers"].values()}, {0})
+
+    def test_undefined_duplicate_supply_via_stops_streamout(self):
+        via = "via1_2_18_18_1_1_36_36"
+        placement = "NEW M1 0 + SHAPE STRIPE ( 2797 3780 ) " + via
+        self.assertEqual(DEF.count(placement), 1)
+        unknown = "via" + via
+        altered = DEF.replace(placement, placement + "\n      " + placement.replace(via, unknown))
+        spec = self.spec_for("unknown-supply-via.def", altered)
+        out = self.root / "unknown-supply-via.gds"
+        proc = subprocess.run([KLT_PY, "-I", str(REPO / "integration" / "streamout.py"), "gds", str(spec), str(out)],
+                              capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn("via %s is defined in neither" % unknown, proc.stderr)
+        self.assertFalse(out.exists())
+
+    def test_renamed_supply_via_matches_the_reader(self):
+        baseline = self.root / "original-supply-via.gds"
+        self.assertEqual(self.engine("gds", self.root / "spec.json", baseline)[0], 0)
+        renamed = DEF.replace("via1_2_18_18_1_1_36_36", "pg_v1")
+        spec = self.spec_for("renamed-supply-via.def", renamed)
+        out = self.root / "renamed-supply-via.gds"
+        self.assertEqual(self.engine("gds", spec, out)[0], 0)
+        self.assertEqual(out.read_bytes(), baseline.read_bytes())
+        code, oracle = self.engine("oracle", spec, out)
+        self.assertEqual((code, oracle["ok"]), (0, True))
 
     def test_reader_rejects_shortened_and_extended_power_rails(self):
         for lo, hi in ((279, 4095), (261, 4113)):

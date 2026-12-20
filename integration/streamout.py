@@ -204,18 +204,6 @@ def _wire(toks, i, kind):
         if tok == "(":
             point, i = _point(toks, i)
             wire["items"].append(("point",) + point)
-        elif tok.upper().startswith("VIA"):
-            # `VIA <name>` or a name that begins with VIA, written without the keyword.
-            glued = len(tok) > 3
-            i += 1
-            if not glued:
-                tok = _need(toks, i, "a via name")
-                i += 1
-            orient = None
-            if toks[i] in ORIENTS:
-                orient = toks[i]
-                i += 1
-            wire["items"].append(("via", tok, orient))
         elif tok == "RECT":
             if toks[i + 1] != "(" or toks[i + 6] != ")":
                 raise StreamoutError("malformed RECT in a %s wire" % wire["layer"])
@@ -224,10 +212,22 @@ def _wire(toks, i, kind):
             if not wire["items"] or wire["items"][-1][0] != "point":
                 raise StreamoutError("RECT on %s does not follow a point" % wire["layer"])
             wire["items"].append(("rect",) + rect)
-        elif tok in ("MASK", "VIRTUAL"):
+        elif tok in ("MASK", "VIRTUAL", "TAPER", "TAPERRULE", "STYLE", "DO", "BY", "STEP"):
             raise StreamoutError("%s wiring on %s is not supported" % (tok, wire["layer"]))
-        else:
+        elif tok in ("+", "NEW", ";") or not wire["items"]:
             return wire, i
+        else:
+            # A via after a route point may have any declared name, either bare
+            # or following the explicit VIA keyword. Resolve it when drawing.
+            i += 1
+            if tok.upper() == "VIA":
+                tok = _need(toks, i, "a via name")
+                i += 1
+            orient = None
+            if toks[i] in ORIENTS:
+                orient = toks[i]
+                i += 1
+            wire["items"].append(("via", tok, orient))
 
 
 def _net(toks, i, special):
@@ -578,8 +578,6 @@ def wire_pieces(wire, scale, lef, vias, net_purpose):
                 raise StreamoutError("via %s on %s has no point before it" % (name, layer))
             if orient not in (None, "N"):
                 raise StreamoutError("via %s rotated to %s is not supported" % (name, orient))
-            if name not in vias and name.upper().startswith("VIA"):
-                name = name[3:]
             if name not in vias:
                 raise StreamoutError("via %s is defined in neither the tech LEF nor the DEF" % name)
             if not vias[name]["fixed"]:

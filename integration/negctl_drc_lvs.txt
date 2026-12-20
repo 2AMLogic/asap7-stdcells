@@ -10,7 +10,7 @@ NEGCTL guard: the same swap against the VDD-per-rail reference HELD             
 NEGCTL guard: an unmodified copy                        HELD             DRC MISSED (the copy reports {}); LVS MISSED (the copy reports match)
 NEGCTL guard: a via the tech LEF lacks                  HELD             the stream-out refused it (streamout gds failed); the control reads NOT-RUN (the copy produced no DRC result (a setup error is not a control))
 == controls record ==
-directory: integration/records/20261220T031848Z-klt0.10.0/controls
+directory: integration/records/20261220T035722Z-klt0.10.0/controls
 drc-m3-spacing.counter8_routed.drc.json                          exit 0
 drc-m3-spacing.counter8_routed.lvs-railvdd.json                  exit 0
 drc-m3-spacing.counter8_routed.lvs.json                          exit 0

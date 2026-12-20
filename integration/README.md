@@ -173,7 +173,8 @@ line, and `negctl_par.sh` asserts that on every control's captured output.
 pinned klt. The current run verifies both supply rails at all 226 placed instances.
 It reproduces the GDS from the first strapped route. The earlier rail-only route
 had two DRC violations and 174 LVS errors. Every figure below is a tool result
-against the predictive ASAP7 model. [Current record](records/20261220T031848Z-klt0.10.0/findings.md),
+against the predictive ASAP7 model. [Current record](records/20261220T035722Z-klt0.10.0/findings.md),
+[supply coverage repair](records/20261220T031848Z-klt0.10.0/findings.md),
 [first strapped route](records/20261220T024435Z-klt0.10.0/findings.md).
 
 | Check | Result |
@@ -197,7 +198,9 @@ from the wire statement or the tech LEF, with any explicit point extension in DE
 units. The default extension is half the width on signal wires and zero on special
 wires. All 15 M1 power rails span x = 270 to 4104 nm. A `*` repeats the previous
 coordinate. Every via is the rectangles of its tech LEF definition (`VIA12`,
-`VIA23`, `VIA34`) or of its DEF `VIAS` entry; a `+ RECT` entry is read as drawn,
+`VIA23`, `VIA34`) or of its DEF `VIAS` entry. A bare via identifier or an
+explicit `VIA <name>` placement resolves by its complete declared name.
+A `+ RECT` entry is read as drawn,
 and an entry laid out by via-rule parameters (`+ VIARULE`, `CUTSIZE`, `LAYERS`,
 `CUTSPACING`, `ENCLOSURE`, one cut) is laid out the same way: one cut of `CUTSIZE`
 centred on the via, each metal enclosing it. A cut array, an origin, an offset, a
