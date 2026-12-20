@@ -9,6 +9,11 @@ triage role. Newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-20
+
+- **PR #369**: feat(integration): stream out the routed counter8 and run klt drc/lvs
+- **Issue #367** (closed): Merge routed counter8 GDS from OpenROAD DEF and run klt drc and klt lvs integration checks
+
 ### 2026-12-17
 
 - **Issue #364** (closed): Share negative-control input construction between regression and replay
