@@ -20,6 +20,7 @@ import hashlib
 import importlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -870,18 +871,21 @@ class DriverHelpers(unittest.TestCase):
 
     def ci_installs(self, workflow):
         """Every `pip install` command in a workflow text, comments removed, in file order."""
-        return [line.strip() for line in workflow.splitlines() if "pip install" in line.partition("#")[0]]
+        return [line.strip() for line in (line.partition("#")[0] for line in workflow.splitlines())
+                if "pip install" in line]
 
     def test_both_ci_jobs_install_klt_from_the_one_pin_file(self):
         workflow = (REPO / run_drc_lvs.WORKFLOW).read_text(encoding="utf-8")
         install = "run: pip install -r verification/requirements-klt.txt"
-        self.assertEqual(self.ci_installs(workflow), [install, install])
-        self.assertEqual(self.ci_installs(workflow.replace("Install pinned klt", "Install klt for signoff")), [install, install])
-        pin = run_drc_lvs.ci_pin()
-        self.assertRegex(pin, r"^[0-9][0-9A-Za-z.+_-]*$")
-        requirements = [line.strip() for line in (REPO / "verification/requirements-klt.txt").read_text(encoding="utf-8").splitlines()
-                        if line.strip() and not line.strip().startswith("#")]
-        self.assertEqual(requirements, ["klayout-tools==" + pin])
+        for text in (workflow, workflow.replace("Install pinned klt", "Install klt for signoff")):
+            self.assertEqual(self.ci_installs(text), [install, install])
+            for name in ("signoff", "full-regression"):
+                with self.subTest(job=name):
+                    job = re.search(rf"(?ms)^  {name}:\n(.*?)(?=^  [^#\s]|\Z)", text)
+                    self.assertIsNotNone(job, f"missing {name} job")
+                    self.assertEqual(self.ci_installs(job.group(1)), [install])
+        self.assertEqual(run_drc_lvs.PIN_FILE, "verification/requirements-klt.txt")
+        self.assertTrue(run_drc_lvs.ci_pin())
 
     def test_ci_pin_follows_the_pin_file_whatever_the_workflow_says(self):
         workflow = (REPO / run_drc_lvs.WORKFLOW).read_text(encoding="utf-8")
@@ -895,7 +899,8 @@ class DriverHelpers(unittest.TestCase):
             with mock.patch.object(run_drc_lvs, "WORKFLOW", root / "signoff.yml"), \
                     mock.patch.object(run_drc_lvs, "PIN_FILE", pin_file):
                 for text, version in (("klayout-tools==0.10.1\n", "0.10.1"),
-                                      ("# klayout-tools==0.9.0\n\n  klayout-tools==1.2.3.dev5+gabc  # repinned\n", "1.2.3.dev5+gabc")):
+                                      ("# klayout-tools==0.9.0\n\n  klayout-tools==1.2.3.dev5+gabc  # repinned\n", "1.2.3.dev5+gabc"),
+                                      ("klayout-tools==1!2.0rc1.post2.dev3+build.0\n", "1!2.0rc1.post2.dev3+build.0")):
                     with self.subTest(text=text):
                         pin_file.write_text(text, encoding="utf-8")
                         self.assertEqual(run_drc_lvs.ci_pin(), version)
@@ -923,6 +928,16 @@ class DriverHelpers(unittest.TestCase):
                             run_drc_lvs.ci_pin()
                         self.assertRegex(str(refused.exception), "exactly one klayout-tools==<version>")
                         self.assertIn("found %r" % line, str(refused.exception))
+                for version in ("0.10..0", "release", "1.0+foo..bar", "1.0+",
+                                "0.10.00", "0!1.0", "1.0RC1", "1.0rc", "1.0-1", "1.0.dev01",
+                                "1.0+ABC", "1.0+00", "1.0+abc_def", "1.0.*"):
+                    with self.subTest(version=version):
+                        pin_file.write_text("klayout-tools==" + version + "\n", encoding="utf-8")
+                        with self.assertRaisesRegex(run_drc_lvs.SetupError, "canonical PEP 440"):
+                            run_drc_lvs.ci_pin()
+                pin_file.write_bytes(b"klayout-tools==0.10.0  # \xff\n")
+                with self.assertRaisesRegex(run_drc_lvs.SetupError, "cannot read"):
+                    run_drc_lvs.ci_pin()
                 with mock.patch.object(run_drc_lvs, "PIN_FILE", Path(directory) / "absent.txt"):
                     with self.assertRaisesRegex(run_drc_lvs.SetupError, "cannot read"):
                         run_drc_lvs.ci_pin()

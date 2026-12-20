@@ -384,15 +384,23 @@ def ci_pin():
     """The exact klayout-tools version CI installs: the one requirement in the pin file."""
     try:
         text = (REPO / PIN_FILE).read_text(encoding="utf-8")
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         raise SetupError("cannot read the klt pin file %s: %s" % (PIN_FILE, exc)) from exc
     requirements = [req for req in (re.sub(r"(^|\s)#.*$", "", line).strip() for line in text.splitlines()) if req]
     if len(requirements) != 1:
         raise SetupError("expected exactly one klayout-tools==<version> requirement in %s, found %s" % (
             PIN_FILE, len(requirements) or "none"))
-    pin = re.fullmatch(r"klayout-tools==([0-9A-Za-z.+_-]+)", requirements[0])
+    # Require the normalized PEP 440 spelling so the literal pin agrees with
+    # the version reported by klt. Keep the driver usable with just the stdlib.
+    number = r"(?:0|[1-9][0-9]*)"
+    local = rf"(?:{number}|[0-9]*[a-z][0-9a-z]*)"
+    version = (rf"(?:[1-9][0-9]*!)?{number}(?:\.{number})*"
+               rf"(?:(?:a|b|rc){number})?(?:\.post{number})?(?:\.dev{number})?"
+               rf"(?:\+{local}(?:\.{local})*)?")
+    pin = re.fullmatch(rf"klayout-tools==({version})", requirements[0])
     if pin is None:
-        raise SetupError("expected exactly one klayout-tools==<version> requirement in %s, found %r" % (PIN_FILE, requirements[0]))
+        raise SetupError("expected exactly one klayout-tools==<version> requirement with a canonical PEP 440 "
+                         "version in %s, found %r" % (PIN_FILE, requirements[0]))
     return pin.group(1)
 
 
