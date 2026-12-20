@@ -1,0 +1,78 @@
+{
+  "controls": [
+    {
+      "def_sha256": "9260d89ca17ee4835d4587f6704673341dccfcc785a2e830700df4adddd3da77",
+      "detail": "M3.S.1 x1 on the copy, none on the unmodified copy: `NEW M3 ( 1296 657 ) ( 1296 810 )` added to net _00_; the copy reports M1.S.2 x1, M3.S.1 x1, V1.M1.EN.1 x1 and its LVS match",
+      "name": "drc-m3-spacing",
+      "verdict": "CAUGHT"
+    },
+    {
+      "def_sha256": "e2f89f0f29e088775b2a9098f4e5505f1c39a6812a5a163b2ca56dec2c448a9a",
+      "detail": "140 error(s) on the copy where the unmodified copy matched: _66_/D and _67_/D exchanged between their nets; the copy reports device.unmatched x84, net.merged x28, net.split x28, and its GDS bytes and DRC are the baseline's",
+      "name": "lvs-swapped-connections",
+      "verdict": "CAUGHT"
+    }
+  ],
+  "diagnosis": {
+    "def_sha256": "5ca5845db47d9648422a9afa2f4a4cec685ed5648cd52e2ec44745eb5bf5f679",
+    "detail": "V1.M1.EN.1 gone with the via 9 nm inboard; M1.S.2 x1 stays, on the pad's 2 nm overhang (`NEW M1 ( 2313 585 ) VIA12` -> `NEW M1 ( 2304 585 ) VIA12`)",
+    "name": "diagnosis: the flagged via 9 nm inboard",
+    "verdict": "CONFIRMED"
+  },
+  "env_provenance_lint_exit": 0,
+  "envelope_checks": {
+    "diag-via-inboard.counter8_routed.drc.json": 0,
+    "diag-via-inboard.counter8_routed.lvs-railvdd.json": 0,
+    "diag-via-inboard.counter8_routed.lvs.json": 0,
+    "drc-m3-spacing.counter8_routed.drc.json": 0,
+    "drc-m3-spacing.counter8_routed.lvs-railvdd.json": 0,
+    "drc-m3-spacing.counter8_routed.lvs.json": 0,
+    "lvs-swapped-connections.counter8_routed.drc.json": 0,
+    "lvs-swapped-connections.counter8_routed.lvs-railvdd.json": 0,
+    "lvs-swapped-connections.counter8_routed.lvs.json": 0
+  },
+  "guards": [
+    {
+      "detail": "refused as NOT-ESTABLISHED: the unmodified copy does not match, so a mismatch of the broken copy shows nothing new",
+      "name": "guard: the same swap against the post-route netlist",
+      "verdict": "HELD"
+    },
+    {
+      "detail": "DRC MISSED (the copy reports {\"M1.S.2\": 1, \"V1.M1.EN.1\": 1}); LVS MISSED (the copy reports match)",
+      "name": "guard: an unmodified copy",
+      "verdict": "HELD"
+    },
+    {
+      "detail": "the stream-out refused it (streamout gds failed); the control reads NOT-RUN (the copy produced no DRC result (a setup error is not a control))",
+      "name": "guard: a via the tech LEF lacks",
+      "verdict": "HELD"
+    }
+  ],
+  "kind": "counter8-routed-drc-lvs-controls",
+  "lvs_options": {
+    "finfet_bulk": {
+      "nmos": "VSS",
+      "pmos": "VDD"
+    },
+    "flatten_layout": true,
+    "flatten_reference": true
+  },
+  "record": "20261220T003832Z-klt0.10.0",
+  "schema_version": 1,
+  "stub_offset_nm": 27,
+  "stub_rule": "M3.S.1",
+  "swap": [
+    [
+      "_66_",
+      "D"
+    ],
+    [
+      "_67_",
+      "D"
+    ]
+  ],
+  "unknown_via": [
+    "VIA12",
+    "VIA99"
+  ]
+}

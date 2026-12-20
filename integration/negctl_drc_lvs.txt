@@ -1,0 +1,27 @@
+== tools ==
+klt: 0.10.0 (CI pin 0.10.0)
+== controls (scratch copies of integration/counter8_routed.def, sha256 8f7b116989466a0bb576e772529cf3dd3a2a94ba08fad87e7f124dc92d011f58) ==
+NEGCTL drc-m3-spacing                                   CAUGHT           M3.S.1 x1 on the copy, none on the unmodified copy: `NEW M3 ( 1296 657 ) ( 1296 810 )` added to net _00_; the copy reports M1.S.2 x1, M3.S.1 x1, V1.M1.EN.1 x1 and its LVS match
+                                                                         DEF copy sha256 9260d89ca17ee4835d4587f6704673341dccfcc785a2e830700df4adddd3da77
+NEGCTL lvs-swapped-connections                          CAUGHT           140 error(s) on the copy where the unmodified copy matched: _66_/D and _67_/D exchanged between their nets; the copy reports device.unmatched x84, net.merged x28, net.split x28, and its GDS bytes and DRC are the baseline's
+                                                                         DEF copy sha256 e2f89f0f29e088775b2a9098f4e5505f1c39a6812a5a163b2ca56dec2c448a9a
+NEGCTL diagnosis: the flagged via 9 nm inboard          CONFIRMED        V1.M1.EN.1 gone with the via 9 nm inboard; M1.S.2 x1 stays, on the pad's 2 nm overhang (`NEW M1 ( 2313 585 ) VIA12` -> `NEW M1 ( 2304 585 ) VIA12`)
+                                                                         DEF copy sha256 5ca5845db47d9648422a9afa2f4a4cec685ed5648cd52e2ec44745eb5bf5f679
+NEGCTL guard: the same swap against the post-route netlist HELD             refused as NOT-ESTABLISHED: the unmodified copy does not match, so a mismatch of the broken copy shows nothing new
+NEGCTL guard: an unmodified copy                        HELD             DRC MISSED (the copy reports {"M1.S.2": 1, "V1.M1.EN.1": 1}); LVS MISSED (the copy reports match)
+NEGCTL guard: a via the tech LEF lacks                  HELD             the stream-out refused it (streamout gds failed); the control reads NOT-RUN (the copy produced no DRC result (a setup error is not a control))
+== controls record ==
+directory: integration/records/20261220T011200Z-klt0.10.0/controls
+diag-via-inboard.counter8_routed.drc.json                        exit 0
+diag-via-inboard.counter8_routed.lvs-railvdd.json                exit 0
+diag-via-inboard.counter8_routed.lvs.json                        exit 0
+drc-m3-spacing.counter8_routed.drc.json                          exit 0
+drc-m3-spacing.counter8_routed.lvs-railvdd.json                  exit 0
+drc-m3-spacing.counter8_routed.lvs.json                          exit 0
+lvs-swapped-connections.counter8_routed.drc.json                 exit 0
+lvs-swapped-connections.counter8_routed.lvs-railvdd.json         exit 0
+lvs-swapped-connections.counter8_routed.lvs.json                 exit 0
+env-provenance lint-envelope: exit 0
+== verdict ==
+NEGCTL_VERDICT all-caught
+NEGCTL_EXIT 0

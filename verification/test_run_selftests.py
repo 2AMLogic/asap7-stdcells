@@ -122,6 +122,7 @@ class DocstringFlags(unittest.TestCase):
         "verification/test_klt_interp.py": [],
         "verification/test_sim_env.py": ["-I"],
         "verification/test_bsimcmg_env.py": ["-I"],
+        "verification/test_counter8_streamout.py": ["-I"],
         "verification/characterization/test_characterization.py": [],
         "verification/corners/test_corners.py": [],
         "verification/corners/test_logic_table.py": ["-I"],
