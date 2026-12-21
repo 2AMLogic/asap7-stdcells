@@ -488,6 +488,51 @@ class RunRegressionTest(RegressionCheckout):
         self.assertTrue(rr.lvs_control_caught({"status": "mismatch", "mismatches": [mm("net.mismatch")]}, "netswap")[0])
         self.assertFalse(rr.lvs_control_caught({"status": "match", "mismatches": []}, "netswap")[0])
 
+    def test_pinswap_relabels_only_mos_terminals_on_every_card(self):
+        path = self.tmp / "inv.cdl"
+        path.write_text(CDL.replace("MM1 Y", "MY Y").replace("w=81.0n", "w=81.0n tag=A"))
+        expected = path.read_text().replace("MM0 Y A VSS", "MM0 A Y VSS").replace("MY Y A VDD", "MY A Y VDD")
+        self.assertEqual(rr.fault_cdl(path, "INVx1_X", "pinswap"), expected)
+
+    def test_pinswap_tie_exchanges_gate_and_drain(self):
+        path = self.tmp / "tie.cdl"
+        tie = ".SUBCKT TIE H VDD VSS\nMM0 H VSS VDD VDD pmos_rvt nfin=3\n.ENDS\n"
+        path.write_text(tie)
+        self.assertEqual(rr.fault_cdl(path, "TIE", "pinswap"), tie.replace("MM0 H VSS", "MM0 VSS H"))
+
+    def test_pinswap_requires_an_error_rejecting_a_named_anchor(self):
+        anchor = {"anchored_top_level_pin": "A"}
+        for category, severity, details, caught in (
+            ("hints.rejected", "error", anchor, True),
+            ("hints.rejected", "warning", anchor, False),
+            ("hints.rejected", "error", None, False),
+            ("device.unmatched", "error", anchor, False),
+        ):
+            with self.subTest(category=category, severity=severity, details=details):
+                entry = {"category": category, "severity": severity, "details": details}
+                self.assertEqual(
+                    rr.lvs_control_caught({"status": "mismatch", "mismatches": [entry]}, "pinswap")[0], caught
+                )
+        self.assertFalse(rr.lvs_control_caught({"status": "match", "mismatches": []}, "pinswap")[0])
+
+    def test_unanchored_match_and_unrelated_pinswap_mismatch_fail_the_run(self):
+        cfg = self.drawn_cfg()
+        cfg["cell_lvs_options"] = {"anchor_top_level_pins": True}
+        cfg["controls"] = [{"id": "lvs", "kind": "lvs_each_drawn", "variants": ["pinswap"]}]
+        klt = WiringFaultKlt()
+        self.assertEqual(self.go(klt, cfg), 1)
+        self.assertEqual(self.drawn_row()["lvs"], "FAIL")
+        (control,) = self.manifest()["controls"]
+        self.assertEqual(control["observed"]["error_categories"], ["net.mismatch"])
+        self.assertEqual(control["result"], "MISSED")
+        for cmd, request in klt.requests:
+            if cmd != "lvs":
+                continue
+            if request["layout"]["top"] == rc.LIBRARY_TOP:
+                self.assertNotIn("anchor_top_level_pins", request["options"])
+            else:
+                self.assertIs(request["options"]["anchor_top_level_pins"], True)
+
     def test_lvs_each_drawn_expands_per_cell_and_variant(self):
         cfg = {"cells": [{"name": "INVx1_D", "source": "drawn", "cdl": "c"}, {"name": "TAP_D", "source": "drawn", "cdl": None},
                          {"name": "INVx1_X", "source": "shipped", "cdl": "cdl"}],
@@ -914,12 +959,7 @@ class HashCheckingKlt(FakeKlt):
 
 
 class WiringFaultKlt(HashCheckingKlt):
-    """An LVS request against a derived scratch CDL is a control's: it mismatches, with an error-severity category listed.
-
-    `lvs_control_caught` catches a wiring fault on that list and `verdict_lvs`
-    on the status, so every LVS control run against this fake is CAUGHT, as it
-    is against klt, whatever its id.
-    """
+    """Report a generic wiring error on a derived scratch CDL."""
 
     def run(self, cmd, request):
         env, err = super().run(cmd, request)

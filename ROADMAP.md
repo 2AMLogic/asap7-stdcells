@@ -38,6 +38,12 @@ The [regression manifest](verification/records/20261207T125736Z-klt0.10.0/manife
 records 924 merged DRC cases and all 98 negative controls caught across
 LVS (56), DRC (41) and grid (1).
 
+The [per-cell LVS record](verification/records/20261221T193506Z-klt0.10.0/summary.md)
+adds pin-name checks under decision 0017. All 18 drawn CDLs match with
+top-level pin anchoring enabled, and all 18 pin-swap controls are caught.
+These include gate/drain swaps on the one-device tie-high and tie-low cells
+(klayout-tools#4513).
+
 **Maturity ladder (README): every rung is done.** The last one, integration
 design routed, closed on 2026-12-20. All five "clean" conditions of the spec's
 "Integration design" hold for the 8-bit counter: mapped onto this library only
@@ -83,9 +89,6 @@ sections below is the first of the open direction questions.
 None of these has a local issue yet. Before retiring a harness workaround,
 check that the pinned `klt` includes the corresponding upstream fix.
 
-- **Gate/drain pin-swap LVS control** (klayout-tools#4513; the `netswap`
-  control in `verification/README.md` avoids gate and drain for this reason).
-  Done when the control is CAUGHT for a one-device cell.
 - **Hierarchical library LVS** (klayout-tools#4514). Done when
   `library/lvs.json`, and the routed counter's LVS, match without
   `flatten_layout` / `flatten_reference`, or the remaining reason is recorded.

@@ -71,6 +71,9 @@ OpenROAD version and no errors. Tool results against a predictive PDK only.
   draw no taps, so this is a disclosed comparison-side assumption; klt echoes it
   as `device.finfet_bulk_tied` warnings, which the summary quotes under "LVS
   category_counts".
+- Per-cell LVS adds `options.anchor_top_level_pins = true` on clean references
+  and controls. Each clean match must report anchoring enabled and a positive
+  anchored-pin count. The envelope names the pins klt paired by name.
 - Negative controls (`cells.json` `controls`), both made at run time:
   - `drc-m1-spacing`: an M1 bar 1 nm from an existing stripe on a copy of INVx1.
     Must report `violations` with `M1.S.2` among `rule_counts`.
@@ -141,7 +144,7 @@ carry its `coverage.layers_in_stream_without_rules`, `coverage.rules_skipped` an
 `coverage.deck_scope` verbatim, and the rows of any violation.
 
 LVS controls and library LVS (T1 item 4). For every drawn cell that has a CDL,
-the `lvs_each_drawn` control expands to three `lvs_fault` controls, each a CDL
+the `lvs_each_drawn` control expands to four `lvs_fault` controls, each a CDL
 copy derived from the cell's own CDL (never hand-edited), compared against the
 committed GDS:
 
@@ -149,10 +152,14 @@ committed GDS:
   `TIEHIx1`, which has no NMOS) changed by one. Caught only if klt reports a
   `device.property` error on `nfin`; the layout and reference values are
   recorded.
-- `netswap`: the gate and source nets of the first MOS card exchanged. Caught on
-  any error-severity category, listed in the record. Gate and drain are not
-  used: klt pairs top-level pins by topology, not by name, so in a one-device
-  cell that swap still matches (2AMLogic/klayout-tools#4513).
+- `netswap` exchanges gate and source on the first MOS card where they differ.
+  Any error-severity mismatch catches this wiring fault.
+- `pinswap` exchanges the first two signal pins in declaration order on every
+  MOS card. For a one-device tie cell it exchanges drain and gate. The
+  `.SUBCKT` line keeps the original ports. Only a `mismatch` with a
+  `hints.rejected` error naming an `anchored_top_level_pin` counts as CAUGHT.
+  The record lists the rejected pins. See
+  [decision 0017](../spec/decisions/0017-per-cell-lvs-pin-anchoring.md).
 
 A control that matches fails the run. Beside them, per drawn cell with a CDL the
 run keeps the `klt extract --deck asap7` netlist (`<cell>/extract.spice`,
