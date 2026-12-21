@@ -209,7 +209,11 @@ against a real record; the transcript is committed beside it
 Control kinds: `drc_inject_box` (a box added on a layer; the named
 `expect_rule` must fire and must not fire on the clean cell), `lvs_nfin` (CDL
 copy with the NMOS fin count changed), `grid_offset` (every shape of one layer
-moved; the named scripted check must fail). `cells.json` `spec_rule_families`
+moved; the named scripted check must fail). A `drc_inject_box` control names
+its boxes as `box_dbu` (one), `boxes_dbu` (several on `layer`) or `shapes_dbu`
+(several `{"layer", "boxes"}` groups, for a rule that needs two layers at
+once: a via and the metal that encloses it, which no drawn cell has above
+M1). `cells.json` `spec_rule_families`
 lists the rule-id families `spec/stdcells.md` requires a control for; a family
 in which no CAUGHT control fires any rule fails the run, and the summary table
 "Negative-control coverage per rule family" names it. `expect_rule` is the only
