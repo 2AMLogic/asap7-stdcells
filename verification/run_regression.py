@@ -241,17 +241,35 @@ def wrong_nfin_cdl(src: Path, cell, delta):
     return block.replace(m.group(0), f"{m.group(1)}{int(m.group(2)) + delta}", 1) + "\n"
 
 
+def cdl_ports(block):
+    """Port names in declaration order, with CDL's case-insensitive spelling."""
+    lines = iter(block.upper().splitlines())
+    ports = next(lines).split()[2:]
+    for line in lines:
+        line = line.lstrip()
+        if not line or line.startswith("*"):
+            continue
+        if not line.startswith("+"):
+            break
+        ports.extend(line[1:].split())
+    return ports
+
+
+def signal_pins(ports):
+    return [pin for pin in ports if pin not in ("VDD", "VSS")]
+
+
 def pinswap_cdl(block, cell):
-    """Exchange two declared pin names on MOS terminals throughout the cell."""
+    """Return the rewritten CDL and the two pins exchanged on its MOS terminals."""
     lines = block.splitlines()
-    pins = lines[0].upper().split()[2:]
+    pins = cdl_ports(block)
     cards = {}
     for index, line in enumerate(lines):
         fields = line.split()
         if len(fields) >= 6 and fields[0].upper().startswith("M"):
             cards[index] = fields
 
-    pair = [pin for pin in pins if pin not in ("VDD", "VSS")][:2]
+    pair = signal_pins(pins)[:2]
     if len(cards) == 1:  # On a tie cell both drain and gate are ports.
         pair = [net.upper() for net in next(iter(cards.values()))[1:3]]
     if not cards or len(set(pair)) != 2 or not set(pair).issubset(pins):
@@ -262,11 +280,11 @@ def pinswap_cdl(block, cell):
     for index, fields in cards.items():
         fields[1:5] = [swap.get(net.upper(), net) for net in fields[1:5]]
         lines[index] = " ".join(fields)
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines) + "\n", (first, second)
 
 
 def fault_cdl(src: Path, cell, variant):
-    """A CDL copy of one cell with a single seeded fault (LVS negative control).
+    """A CDL copy with a single seeded fault, and the swapped pins for `pinswap`.
 
     `nfin+1` / `nfin-1` change the fin count of the first NMOS card (first PMOS
     card in a cell with no NMOS). `netswap` swaps the gate and source nets of the
@@ -276,13 +294,13 @@ def fault_cdl(src: Path, cell, variant):
     if variant in ("nfin+1", "nfin-1"):
         delta = 1 if variant == "nfin+1" else -1
         try:
-            return wrong_nfin_cdl(src, cell, delta)
+            return wrong_nfin_cdl(src, cell, delta), ()
         except SetupError:  # no NMOS (a tie-high cell): change the first PMOS card instead
             block = cdl_subckt(src.read_text(), cell)
             m = re.search(r"(pmos\w*\s.*?nfin=)(\d+)", block, re.I)
             if not m:
                 raise
-            return block.replace(m.group(0), f"{m.group(1)}{int(m.group(2)) + delta}", 1) + "\n"
+            return block.replace(m.group(0), f"{m.group(1)}{int(m.group(2)) + delta}", 1) + "\n", ()
     if variant == "pinswap":
         return pinswap_cdl(cdl_subckt(src.read_text(), cell), cell)
     if variant != "netswap":
@@ -292,11 +310,11 @@ def fault_cdl(src: Path, cell, variant):
         f = line.split()
         if len(f) > 5 and f[0].upper().startswith("M") and f[2] != f[3]:
             f[2], f[3] = f[3], f[2]  # card: name drain gate source bulk model ...
-            return block.replace(line, " ".join(f), 1) + "\n"
+            return block.replace(line, " ".join(f), 1) + "\n", ()
     raise SetupError(f"no MOS card with distinct gate and source in {cell}")
 
 
-def lvs_control_caught(env, variant):
+def lvs_control_caught(env, variant, swapped_pins=()):
     """(caught, observed) for an LVS control: it must mismatch in the expected category."""
     if env is None or env.get("status") != "mismatch":
         return False, {"status": (env or {}).get("status")}
@@ -310,7 +328,7 @@ def lvs_control_caught(env, variant):
                 if m["category"] == "hints.rejected" and (m.get("details") or {}).get("anchored_top_level_pin")
             }
         )
-        return bool(rejected), {
+        return bool(set(swapped_pins).intersection(rejected)), {
             "status": env["status"],
             "error_categories": seen,
             "rejected_pins": rejected,
@@ -405,6 +423,23 @@ def verdict_lvs(env):
     if env is None:
         return "ERROR"
     return {"match": "PASS", "mismatch": "FAIL"}.get(env.get("status"), "ERROR")
+
+
+def pin_anchor_error(env, cell, cdl):
+    """Explain why a per-cell match lacks the pin-name evidence of decision 0017."""
+    anchoring = env.get("top_level_pin_anchoring") or {}
+    if anchoring.get("enabled") is not True or anchoring.get("anchored_pin_count", 0) < 1:
+        return "klt lvs matched without anchoring any top-level pins"
+    if cell["source"] == "drawn":
+        declared = cdl_ports(cdl_subckt(cdl.read_text(), cell["name"]))
+        anchored = set()
+        for entry in env.get("mismatches", []):
+            if entry.get("category") == "topology.top_level_pins_anchored":
+                anchored.update((entry.get("details") or {}).get("pins") or [])
+        missing = sorted(set(signal_pins(declared)) - anchored)
+        if missing:
+            return f"klt lvs matched without anchoring declared signal pins: {', '.join(missing)}"
+    return None
 
 
 def save(path: Path, obj):
@@ -595,11 +630,11 @@ def run(args, klt=None):
         else:
             env, err = run_one(klt, "lvs", lvs_request(gds, src_cdl, name, cell_lvs_options), out, "lvs")
             row["lvs"] = verdict_lvs(env)
-            if row["lvs"] == "PASS" and cell_lvs_options.get("anchor_top_level_pins"):
-                anchoring = env.get("top_level_pin_anchoring", {})
-                if anchoring.get("enabled") is not True or anchoring.get("anchored_pin_count", 0) < 1:
+            if row["lvs"] == "PASS":
+                anchor_error = pin_anchor_error(env, cell, src_cdl)
+                if anchor_error:
                     row["lvs"] = "FAIL"
-                    row["error"] = "klt lvs matched without anchoring any top-level pins"
+                    row["error"] = anchor_error
             row["lvs_envelope"] = env
             if env is None:
                 row["error"] = f"klt lvs: {err}"
@@ -667,7 +702,7 @@ def run(args, klt=None):
                 name = ctl["base_cell"]
                 expect_rule = ctl["expect_rule"]
                 gap = _rc.control_known_gap(ctl, info.get("rules"), klt_version)
-                drc_gds, _ = control_inputs(klt, ctl, base_gds, base_cdl).build()
+                drc_gds, _, _ = control_inputs(klt, ctl, base_gds, base_cdl).build()
                 clean_row = rows_by_name.get(name, {})
                 if ctl["kind"] == "drc_abutted":
                     clean_case = next((c for c in clean_row.get("cases", []) if c["id"] == "case1-self-row"), {})
@@ -694,13 +729,13 @@ def run(args, klt=None):
                 res["expect_check"] = ctl["expect_check"]
                 res["result"] = "CAUGHT" if ctl["expect_check"] in chk["failed"] else "MISSED"
             elif ctl["kind"] == "lvs_fault":
-                layout, cdl = control_inputs(klt, ctl, base_gds, base_cdl).build()
+                layout, cdl, swapped_pins = control_inputs(klt, ctl, base_gds, base_cdl).build()
                 env, _ = run_one(klt, "lvs", lvs_request(layout, cdl, ctl["base_cell"], cell_lvs_options), out, "lvs")
-                caught, res["observed"] = lvs_control_caught(env, ctl["variant"])
+                caught, res["observed"] = lvs_control_caught(env, ctl["variant"], swapped_pins)
                 res["variant"] = ctl["variant"]
                 res["result"] = "CAUGHT" if caught else "MISSED"
             else:
-                gds, cdl = control_inputs(klt, ctl, base_gds, base_cdl).build()
+                gds, cdl, _ = control_inputs(klt, ctl, base_gds, base_cdl).build()
                 env, _ = run_one(klt, "lvs", lvs_request(gds, cdl, ctl["base_cell"], cell_lvs_options), out, "lvs")
                 res["observed"] = {"status": (env or {}).get("status"), "category_counts": (env or {}).get("category_counts")}
                 res["result"] = "CAUGHT" if verdict_lvs(env) == "FAIL" else "MISSED"

@@ -164,8 +164,8 @@ class ControlInputs:
     """The scratch streams one negative control derives, and the operation that writes them.
 
     `files` lists every stream the control writes. `build()` rewrites them all
-    and returns `(layout, reference)`: the layout stream the control's own
-    request names, and its reference netlist, `None` where it has none.
+    and returns `(layout, reference, swapped_pins)`: the layout stream, the
+    reference netlist (if any), and the pair exchanged by a pin-swap control.
     """
 
     def __init__(self, files, build):
@@ -195,16 +195,17 @@ def control_inputs(h, klt, ctl, base_gds, base_cdl):
             klt.extract(base_gds, cell, gds, h.inject_spec(ctl))
             if kind == "drc_abutted":
                 klt.place({cell: gds}, self_row(cell), placed)
-                return placed, None
-            return gds, None
+                return placed, None, ()
+            return gds, None, ()
 
         return ControlInputs((gds, placed) if kind == "drc_abutted" else (gds,), build)
     if kind == "lvs_fault":
         cdl = work / f"{cid}.cdl"
 
         def build():
-            cdl.write_text(h.fault_cdl(base_cdl, cell, ctl["variant"]))
-            return base_gds, cdl
+            text, swapped_pins = h.fault_cdl(base_cdl, cell, ctl["variant"])
+            cdl.write_text(text)
+            return base_gds, cdl, swapped_pins
 
         return ControlInputs((cdl,), build)
     gds, cdl = work / f"{cell}.{cid}.gds", work / f"{cid}.cdl"
@@ -212,7 +213,7 @@ def control_inputs(h, klt, ctl, base_gds, base_cdl):
     def build():
         klt.extract(base_gds, cell, gds)
         cdl.write_text(h.wrong_nfin_cdl(base_cdl, cell, ctl["nfin_delta"]))
-        return gds, cdl
+        return gds, cdl, ()
 
     return ControlInputs((gds, cdl), build)
 

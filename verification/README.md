@@ -73,7 +73,8 @@ OpenROAD version and no errors. Tool results against a predictive PDK only.
   category_counts".
 - Per-cell LVS adds `options.anchor_top_level_pins = true` on clean references
   and controls. Each clean match must report anchoring enabled and a positive
-  anchored-pin count. The envelope names the pins klt paired by name.
+  anchored-pin count. For a drawn cell the harness checks that the reported
+  anchor list contains every CDL port except the supply pins `VDD` and `VSS`.
 - Negative controls (`cells.json` `controls`), both made at run time:
   - `drc-m1-spacing`: an M1 bar 1 nm from an existing stripe on a copy of INVx1.
     Must report `violations` with `M1.S.2` among `rule_counts`.
@@ -157,7 +158,8 @@ committed GDS:
 - `pinswap` exchanges the first two signal pins in declaration order on every
   MOS card. For a one-device tie cell it exchanges drain and gate. The
   `.SUBCKT` line keeps the original ports. Only a `mismatch` with a
-  `hints.rejected` error naming an `anchored_top_level_pin` counts as CAUGHT.
+  `hints.rejected` error naming one of the exchanged pins in
+  `details.anchored_top_level_pin` counts as CAUGHT.
   The record lists the rejected pins. See
   [decision 0017](../spec/decisions/0017-per-cell-lvs-pin-anchoring.md).
 
