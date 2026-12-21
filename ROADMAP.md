@@ -26,13 +26,17 @@ same record grades T2 "signoff-validated" unmet; T3 and T4 are silicon tiers.
 |---|---|---|
 | 1 Design sources | met | 18 CDL netlists in `design/`, `manifests/t1-item1.envelope.json` |
 | 2 Layout | met | 22 scripted GDS in `layout/`, `manifests/t1-item2.envelope.json` |
-| 3 DRC clean | met | `verification/records/20261207T125736Z-klt0.10.0/merged/drc.json`: 924 cases, clean, 272 rule categories (#110) |
-| 4 LVS clean | met | same record, `library/lvs.json`; 98 of 98 negative controls caught |
+| 3 DRC clean | met | [Merged DRC record](verification/records/20261207T125736Z-klt0.10.0/merged/drc.json) reports zero violations under deck `82a03bff…dd9f`, with 272 rule categories expected and observed (#110). |
+| 4 LVS clean | met | [Library LVS record](verification/records/20261207T125736Z-klt0.10.0/library/lvs.json) matches all 120 devices, 98 nets and 2 pins. |
 | 5 Corner verification, 8 Report | met | `manifests/t1-item5.envelope.json`, `manifests/t1-item8.envelope.json` (decisions 0011, 0012) |
 | 7 Post-layout | met | `verification/pex/records/2026-11-07/` |
 | 9 Testbenches, 10 Hygiene | met | attestation envelopes in `manifests/` |
 | 11 Power delivery | met | `verification/erc/erc.json` |
 | 6 Statistical claims | not applicable | `manifests/item6-na-statement.json` |
+
+The [regression manifest](verification/records/20261207T125736Z-klt0.10.0/manifest.json)
+records 924 merged DRC cases and all 98 negative controls caught across
+LVS (56), DRC (41) and grid (1).
 
 **Maturity ladder (README): every rung is done.** The last one, integration
 design routed, closed on 2026-12-20. All five "clean" conditions of the spec's
@@ -46,9 +50,11 @@ devices, 140 nets and 12 pins with nothing waived (#367, #368;
 
 Since the 2026-11-13 edition of this file its four "Now" items all closed:
 the routed counter (#109), the regression record re-taken under the released,
-CI-pinned `klt` (#110, by the operator rulings recorded in
-[`spec/bringup.md`](spec/bringup.md)), controls for eleven front-end rule ids
-(#111) and the prose corrections (#112). Decisions 0013 to 0016 were added.
+CI-pinned `klt` (#110), controls for eleven front-end rule ids (#111) and the
+prose corrections (#112). The spec gives 263 rule categories for deck
+`08dba3ee…aa6a` and requires a fresh count when the hash changes.
+[`spec/bringup.md`](spec/bringup.md) records the operator rulings for #110 and
+the count for the 0.10.0 deck used in item 3. Decisions 0013 to 0016 were added.
 
 **Known limits of the evidence, stated in the records themselves:**
 
@@ -64,8 +70,7 @@ CI-pinned `klt` (#110, by the operator rulings recorded in
   (`verification/characterization/REPORT.md`). No timing Liberty exists.
 - Harness workarounds for tool gaps remain in the tree (see Next).
 - `README.md` links the tiers checklist at klayout-tools `v0.9.0` while the pin
-  is `0.10.0`, and `spec/stdcells.md` names 263 rule categories where the
-  pinned deck declares 272.
+  is `0.10.0`.
 
 ## Now
 
@@ -75,9 +80,8 @@ sections below is the first of the open direction questions.
 
 ## Next
 
-None of these has an issue yet. Each retires a workaround the tree still
-carries for a gap filed upstream; each first needs a check that the pinned
-`klt` carries the fix.
+None of these has a local issue yet. Before retiring a harness workaround,
+check that the pinned `klt` includes the corresponding upstream fix.
 
 - **Gate/drain pin-swap LVS control** (klayout-tools#4513; the `netswap`
   control in `verification/README.md` avoids gate and drain for this reason).
@@ -93,8 +97,8 @@ carries for a gap filed upstream; each first needs a check that the pinned
 - **Drop the per-cell copy step** (klayout-tools#3788) and the probe's own unit
   conversion (klayout-tools#5063). Done when a regression record and a probe
   record exist without either workaround.
-- **More of the 199 unexercised rule ids.** CLAUDE.md: "A rule that never fires
-  on anything is a finding, not a pass." Done per rule when a `cells.json`
+- **More of the 199 unexercised rule ids.** Start by running a new control
+  against the current pin. Done per rule when a `cells.json`
   control is CAUGHT in a new record, or a written finding (decision 0004
   procedure) says why a drawn violation does not fire it. #111 is the pattern.
 
@@ -128,9 +132,6 @@ DRC/LVS-clean, is met.
 - **#138** is held for the operator: confirm a worker host's interpreter and
   re-dispatch a sweep. Nothing in this repository depends on it.
 - **#107** is a Champion merge-hold digest with no work in it.
-- **Rule-category count in the spec.** `spec/stdcells.md` names 263; the
-  records report 272. Correcting it needs a decision record (CLAUDE.md: spec
-  changes go through `spec/` with one), and none is filed.
 - **Unmodeled BEOL via rules.** klayout-tools#3147 is closed upstream, and at
   this pin the deck still does not model the `V0` to `V3` spacing rules
   (`integration/README.md`). A later `klt` pin is the only route.
@@ -153,6 +154,3 @@ library; a timing-closure claim while no timing Liberty exists.
    this block, given that it is layout, DRC and LVS against a predictive model?
 4. Which stretch item goes first when stretch starts: more drives, LVT/SLVT
    variants, a scan flip-flop, a second track height, or timing Liberty?
-5. Should the spec's 263 rule-category figure be corrected by a decision record
-   to follow the pinned deck (272 today), or reworded so it does not name a
-   count that moves with every deck?
