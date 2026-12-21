@@ -60,8 +60,8 @@ class FakeKlt:
         self.placed.append((libs, rows, Path(out).name))
         Path(out).write_bytes(b"placed")
 
-    def grid(self, src, cell, mutate=None):
-        status = self.grid_status["control" if mutate else "clean"]
+    def grid(self, src, cell):
+        status = self.grid_status["control" if "ctl" in Path(src).name else "clean"]
         return {"status": status, "failed": [] if status == "pass" else ["GATE.X"], "checks": []}
 
     def redraw(self, script, out):
@@ -95,7 +95,10 @@ class FakeKlt:
             if self.bad_case and self.bad_case in json.dumps(request):
                 status = "violations"
             counts = {"M1.S.2": 1} if status == "violations" else {}
+            if "deck_vars" in request and status == "violations":
+                counts = {"GATE.GRID.1": 4}
             return {"status": status, "rule_counts": counts,
+                    "coverage_assertion": {"satisfied": True},
                     "coverage": {"layers_in_stream_without_rules": [], "rules_skipped": [], "deck_scope": []},
                     "provenance": {"deck": {"content_hash": "sha256:d"}}}, ""
         status = self.s["clvs" if is_control else "lvs"]
@@ -453,7 +456,7 @@ class RunRegressionTest(RegressionCheckout):
         self.assertEqual(self.go(self.old_klt(), cfg), 0)
         m = self.manifest()
         self.assertEqual(next(c["result"] for c in m["controls"] if c["id"] == "ctl-d-gap"), "KNOWN-GAP")
-        self.assertEqual(m["drawn_rules_fired_by_controls"], ["M1.S.2"])
+        self.assertEqual(m["drawn_rules_fired_by_controls"], ["GATE.GRID.1", "M1.S.2"])
         self.assertEqual(m["drawn_rules_exercised_incidentally"], [])
 
     def test_version_tuple_reads_the_release_triple(self):
@@ -671,7 +674,13 @@ class RunRegressionTest(RegressionCheckout):
         rec = rr.HERE / "records" / "r1" / "INVx1_D"
         self.assertTrue((rec / "cases" / "case1-row" / "drc.json").is_file())
         self.assertTrue((rec / "cases" / "case3-R180-self-below" / "drc.json").is_file())
-        self.assertTrue((rec / "cases" / "case5-grid" / "checks.json").is_file())
+        case5 = rec / "cases" / "case5-grid"
+        self.assertTrue((case5 / "checks.json").is_file() and (case5 / "drc.json").is_file())
+        standalone = json.loads((rec / "drc.request.json").read_text())
+        self.assertNotIn("deck_vars", standalone)
+        self.assertEqual(json.loads((case5 / "drc.request.json").read_text()), {
+            **standalone, "deck_vars": {"fin_y_origin_nm": "10", "gate_x_origin_nm": "17"},
+            "expect_rule_categories": standalone["expect_rule_categories"] + 2})
         self.assertTrue((rec / "drc.json").is_file() and (rec / "lvs.json").is_file())
         # the drawn cell is checked in place, never copied out of a library
         self.assertEqual(json.loads((rec / "drc.request.json").read_text())["file"], "layout/D.gds")
@@ -681,7 +690,7 @@ class RunRegressionTest(RegressionCheckout):
         self.assertEqual(m["overall"], "PASS")
         self.assertEqual({c["id"]: c["result"] for c in m["controls"]}["ctl-d-grid"], "CAUGHT")
         # rules no control fires on the drawn cell are listed, not omitted
-        self.assertEqual(m["drawn_rules_fired_by_controls"], ["M1.S.2"])
+        self.assertEqual(m["drawn_rules_fired_by_controls"], ["GATE.GRID.1", "M1.S.2"])
         self.assertEqual(m["drawn_rules_unexercised"], ["FIN.W.1", "M1.S.1"])
         self.assertEqual(m["drawn_rules_exercised_incidentally"], [])
         self.assertIn("unexercised", (rr.HERE / "records" / "r1" / "summary.md").read_text())
@@ -692,13 +701,13 @@ class RunRegressionTest(RegressionCheckout):
         def run(self, cmd, request):
             env, err = super().run(cmd, request)
             if cmd == "drc" and env and env.get("rule_counts"):
-                env = dict(env, rule_counts={"M1.S.2": 1, "FIN.W.1": 2})
+                env = dict(env, rule_counts={**env["rule_counts"], "FIN.W.1": 2})
             return env, err
 
     def test_incidental_rule_counts_are_reported_not_pinned(self):
         self.assertEqual(self.go(self.IncidentalFire(), self.drawn_cfg()), 0)
         m = self.manifest()
-        self.assertEqual(m["drawn_rules_fired_by_controls"], ["FIN.W.1", "M1.S.2"])
+        self.assertEqual(m["drawn_rules_fired_by_controls"], ["FIN.W.1", "GATE.GRID.1", "M1.S.2"])
         # FIN.W.1 rode along in ctl-d-drc's rule_counts but pins no control: reported as incidental
         self.assertEqual(m["drawn_rules_exercised_incidentally"], ["FIN.W.1"])
         self.assertNotIn("FIN.W.1", [c.get("expect_rule") for c in m["controls"] if c["result"] == "CAUGHT"])
@@ -787,11 +796,43 @@ class RunRegressionTest(RegressionCheckout):
         self.assertEqual(self.go(FakeKlt(grid="fail"), self.drawn_cfg()), 1)
         self.assertEqual({c["id"]: c["result"] for c in self.drawn_row()["cases"]}["case5-grid"], "FAIL")
 
+    def test_case5_checks_grid_rules_and_category_assertion(self):
+        class GridDeck(FakeKlt):
+            def run(self, cmd, request):
+                env, err = super().run(cmd, request)
+                if cmd == "drc" and "deck_vars" in request and request["file"] == "layout/D.gds":
+                    env = dict(env, status="violations", rule_counts=counts,
+                               coverage_assertion={"satisfied": satisfied})
+                return env, err
+
+        for i, (counts, satisfied, expected) in enumerate((
+                ({"GATE.GRID.1": 1}, True, "FAIL"), ({"FIN.GRID.1": 1}, True, "FAIL"),
+                ({"FIN.W.2": 10}, True, "PASS"), ({}, False, "ERROR"))):
+            with self.subTest(counts=counts, satisfied=satisfied):
+                record = f"deck{i}"
+                self.assertEqual(self.go(GridDeck(), self.drawn_cfg(), record), int(expected != "PASS"))
+                case = next(c for c in self.drawn_row(record)["cases"] if c["id"] == "case5-grid")
+                self.assertEqual(case["result"], expected)
+
     def test_missed_drawn_drc_control_fails_run(self):
         self.assertEqual(self.go(FakeKlt(control_drc="clean"), self.drawn_cfg()), 1)
 
     def test_missed_grid_control_fails_run(self):
         self.assertEqual(self.go(FakeKlt(control_grid="pass"), self.drawn_cfg()), 1)
+        ctl = next(c for c in self.manifest()["controls"] if c["id"] == "ctl-d-grid")
+        self.assertEqual(ctl["result"], "MISSED")
+
+    def test_grid_control_needs_the_matching_deck_rule(self):
+        class OtherRule(FakeKlt):
+            def run(self, cmd, request):
+                env, err = super().run(cmd, request)
+                if cmd == "drc" and "deck_vars" in request and "ctl-d-grid" in request["file"]:
+                    env = dict(env, status="violations", rule_counts={"FIN.GRID.1": 1})
+                return env, err
+
+        self.assertEqual(self.go(OtherRule(), self.drawn_cfg()), 1)
+        ctl = next(c for c in self.manifest()["controls"] if c["id"] == "ctl-d-grid")
+        self.assertEqual(ctl["result"], "MISSED")
 
     def test_control_firing_on_the_clean_cell_is_not_a_catch(self):
         class Noisy(FakeKlt):
@@ -959,6 +1000,8 @@ class VerifyTest(RegressionCheckout):
                 {"id": "ctl-abut", "kind": "drc_abutted", "base_cell": "SHIPPEDV", "layer": [1, 0],
                  "box_dbu": [0, 0, 1, 1], "expect_rule": "M1.S.2"},
                 {"id": "ctl-nfin", "kind": "lvs_nfin", "base_cell": "INV", "nfin_delta": 1},
+                {"id": "ctl-grid", "kind": "grid_offset", "base_cell": "INV", "layer": [7, 0],
+                 "dx_nm": 1, "dy_nm": 0, "expect_check": "GATE.X"},
                 {"id": "ctl-fault", "kind": "lvs_fault", "base_cell": "INV", "variant": "netswap"},
             ],
         }
@@ -1145,8 +1188,6 @@ class VerifyTest(RegressionCheckout):
 
     def test_run_and_replay_take_each_control_inputs_from_one_builder(self):
         """`run()` and `derived_plan` take a control's streams and their build operation from `control_inputs`: the run for every kind that derives one, the replay under every file."""
-        self.cfg["controls"].append({"id": "ctl-grid", "kind": "grid_offset", "base_cell": "SHIPPEDV", "layer": [7, 0],
-                                     "dx_nm": 1, "dy_nm": 0, "expect_check": "GATE.X"})
         klt = WiringFaultKlt(redrawn=(rr.REPO / "layout" / "INV.gds").read_bytes())
         seen = {}
         build = rc.control_inputs
@@ -1160,10 +1201,9 @@ class VerifyTest(RegressionCheckout):
             replayed = {cid: inputs for cid, (_h, _files, inputs) in seen.items()}
             seen.clear()
             self.assertEqual(self.live(klt, only=("INV", "SHIPPEDV")), 0)
-        deriving = [ctl for ctl in rc.expand_controls(self.cfg) if ctl["kind"] != "grid_offset"]
+        deriving = rc.expand_controls(self.cfg)
         self.assertEqual(sorted(seen), sorted(c["id"] for c in deriving))
         self.assertEqual(sorted(replayed), sorted(c["id"] for c in deriving))
-        self.assertFalse([path for path in plan if "ctl-grid" in path])
         paths = rr.pdk_paths(self.cfg, rr.HERE / ".pdk")
         by_name = {c["name"]: c for c in self.cfg["cells"]}
         for ctl in deriving:
@@ -1176,9 +1216,10 @@ class VerifyTest(RegressionCheckout):
                 self.assertIs(plan[rr.rel(path)], replay.build)
 
     def test_every_control_form_replays_from_an_empty_scratch_dir_to_the_run_recorded_hashes(self):
-        """`drc_inject_box`, `drc_abutted`, `lvs_fault` and `lvs_nfin`: from an empty scratch dir `--verify` rebuilds every derived input a `run()` named, to the same bytes; a replay built from a changed recipe drifts instead."""
+        """From an empty scratch dir, verify rebuilds every control's derived inputs to the recorded hashes."""
         requests = {
             "ctl-drc": ("verification/.work/INV.ctl-drc.gds",),
+            "ctl-grid": ("verification/.work/INV.ctl-grid.gds",),
             "ctl-abut": ("verification/.work/SHIPPEDV.ctl-abut.placed.gds",),
             "ctl-fault": ("layout/INV.gds", "verification/.work/ctl-fault.cdl"),
             "ctl-nfin": ("verification/.work/INV.ctl-nfin.gds", "verification/.work/ctl-nfin.cdl"),

@@ -184,15 +184,18 @@ def control_inputs(h, klt, ctl, base_gds, base_cdl):
     injected DRC control is one extraction carrying its box, placed in
     `self_row` only when it is abutted. An LVS control derives a CDL beside
     the base cell's own stream (`lvs_fault`) or beside an extracted copy (any
-    other kind). A `grid_offset` control derives no stream and never comes
-    here.
+    other LVS kind). A grid control shifts a layer in the extracted stream.
     """
     work, cell, cid, kind = h.HERE / ".work", ctl["base_cell"], ctl["id"], ctl["kind"]
-    if kind in ("drc_inject_box", "drc_abutted"):
+    if kind in ("drc_inject_box", "drc_abutted", "grid_offset"):
         gds, placed = work / f"{cell}.{cid}.gds", work / f"{cell}.{cid}.placed.gds"
 
         def build():
-            klt.extract(base_gds, cell, gds, h.inject_spec(ctl))
+            if kind == "grid_offset":
+                inject = {"layer": ctl["layer"], "offset_nm": [ctl["dx_nm"], ctl["dy_nm"]]}
+            else:
+                inject = h.inject_spec(ctl)
+            klt.extract(base_gds, cell, gds, inject)
             if kind == "drc_abutted":
                 klt.place({cell: gds}, self_row(cell), placed)
                 return placed, None

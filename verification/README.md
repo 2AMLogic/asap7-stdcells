@@ -125,12 +125,16 @@ one the run:
   streams together are the 484 ordered pairs; a violation is attributed to its
   pair from the marker box (`observed.violating_rows`). Case 4 (`case4-ends`):
   rows `TAP | cell | TAP`, `TAP | cell` and `cell | TAP` in one stream;
-- runs the scripted grid and boundary checks (case 5, `case5-grid/checks.json`,
-  klt does not check absolute grid origin on this path, klayout-tools#4082):
+- runs the scripted grid and boundary checks (case 5, `case5-grid/checks.json`):
   boundary is one rectangle at the origin, 270 nm tall, width a multiple of
   54 nm; fins 7 nm tall with centres on y = 13.5 + 27k; gates 20 nm wide with
   centres on x = 27 + 54k; labelled M1 pins 18 nm wide on the 36 nm track grid,
-  rails 18 nm centred on a cell edge.
+  rails 18 nm centred on a cell edge. On the same GDS, `case5-grid/drc.json`
+  records a separate deck run with `fin_y_origin_nm=10` (lower fin edge) and
+  `gate_x_origin_nm=17` (left gate edge). At the 0.10.0 pin this request
+  expects 274 categories. Case 5 passes when the scripted checks pass and
+  neither `FIN.GRID.1` nor `GATE.GRID.1` fires. The per-cell acceptance
+  request uses the 272 default categories.
 
 After the cells, a run with no `--only` builds one top cell `LIBRARY_CASES` that
 holds cases 1-4 of every drawn cell (924 cases on 2200 rows, each case set off
@@ -209,7 +213,10 @@ against a real record; the transcript is committed beside it
 Control kinds: `drc_inject_box` (a box added on a layer; the named
 `expect_rule` must fire and must not fire on the clean cell), `lvs_nfin` (CDL
 copy with the NMOS fin count changed), `grid_offset` (every shape of one layer
-moved; the named scripted check must fail). `cells.json` `spec_rule_families`
+moved in a scratch GDS). The gate and fin controls shift the respective layer
+by 1 nm. Each requires its scripted check (`GATE.X` or `FIN.Y`) and matching
+deck rule (`GATE.GRID.1` or `FIN.GRID.1`) to flag that same stream.
+`cells.json` `spec_rule_families`
 lists the rule-id families `spec/stdcells.md` requires a control for; a family
 in which no CAUGHT control fires any rule fails the run, and the summary table
 "Negative-control coverage per rule family" names it. `expect_rule` is the only

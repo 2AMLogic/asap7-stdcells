@@ -140,6 +140,7 @@
     {"id": "drawn-well-gate-extension", "kind": "drc_inject_box", "base_cell": "INVx1_A7S_75t_R", "layer": [7, 0], "box_dbu": [284, 1008, 364, 1060], "expect_rule": "WELL.GATE.EX.2", "note": "Same box as drawn-pselect-gate-extension, deliberately: WELL and PSELECT are the same rectangle in this cell, so one GATE extension violates both rules. expect_rule pins exactly one id, so each still needs its own control; do not clean up the apparent duplicate."},
     {"id": "drawn-lvs-wrong-nfin", "kind": "lvs_nfin", "base_cell": "INVx1_A7S_75t_R", "nfin_delta": 1, "note": "Reference CDL copy with the NMOS fin count changed by +1. Must mismatch."},
     {"id": "lvs", "kind": "lvs_each_drawn", "variants": ["nfin+1", "nfin-1", "netswap"], "note": "For every drawn cell with a CDL: a CDL copy with the first NMOS fin count +1, -1, or the gate and source nets of the first MOS card swapped. Each must mismatch; the fin controls on device.property nfin."},
-    {"id": "drawn-gate-off-grid", "kind": "grid_offset", "base_cell": "INVx1_A7S_75t_R", "layer": [7, 0], "dx_nm": 1, "dy_nm": 0, "expect_check": "GATE.X", "note": "Every GATE moved 1 nm in x: off the 54 nm gate grid. The scripted grid check must fail."}
+    {"id": "drawn-gate-off-grid", "kind": "grid_offset", "base_cell": "INVx1_A7S_75t_R", "layer": [7, 0], "dx_nm": 1, "dy_nm": 0, "expect_check": "GATE.X", "note": "Every GATE moved 1 nm in x; GATE.X and GATE.GRID.1 must fire."},
+    {"id": "drawn-fin-off-grid", "kind": "grid_offset", "base_cell": "INVx1_A7S_75t_R", "layer": [2, 0], "dx_nm": 0, "dy_nm": 1, "expect_check": "FIN.Y", "note": "Every FIN moved 1 nm in y; FIN.Y and FIN.GRID.1 must fire."}
   ]
 }
