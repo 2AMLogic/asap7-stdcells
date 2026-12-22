@@ -247,6 +247,34 @@ class RunRegressionTest(RegressionCheckout):
         cfg["controls"][-1]["box_dbu"] = [0, 0, 1, 1]
         self.assertEqual(self.go(FakeKlt(), cfg), 1)
 
+    def shape_group_cfg(self):
+        """The base config with its one DRC control replaced by a `shapes_dbu` one: boxes on two layers."""
+        shapes = [{"layer": [21, 0], "boxes": [[1, 1, 2, 2]]}, {"layer": [20, 0], "boxes": [[0, 0, 1, 1], [2, 2, 3, 3]]}]
+        cfg = copy.deepcopy(self.cfg)
+        cfg["controls"] = [c for c in cfg["controls"] if c["kind"] != "drc_inject_box"] + [
+            {"id": "ctl-drc-shapes", "kind": "drc_inject_box", "base_cell": "INVx1_X", "shapes_dbu": shapes, "expect_rule": "M1.S.2"},
+        ]
+        return cfg
+
+    def test_shape_group_control_is_caught_and_passes_every_group(self):
+        klt = FakeKlt()
+        self.assertEqual(self.go(klt, self.shape_group_cfg()), 0)
+        ctl = next(c for c in self.manifest()["controls"] if c["id"] == "ctl-drc-shapes")
+        self.assertEqual(ctl["result"], "CAUGHT")
+        self.assertFalse(ctl["fires_on_clean_cell"])
+        self.assertIn({"groups": [{"layer": [21, 0], "boxes": [[1, 1, 2, 2]]},
+                                  {"layer": [20, 0], "boxes": [[0, 0, 1, 1], [2, 2, 3, 3]]}]}, klt.injects)
+
+    def test_control_with_shapes_and_a_box_key_fails_the_run(self):
+        cfg = self.shape_group_cfg()
+        cfg["controls"][-1]["box_dbu"] = [0, 0, 1, 1]
+        self.assertEqual(self.go(FakeKlt(), cfg), 1)
+
+    def test_shape_group_without_boxes_fails_the_run(self):
+        cfg = self.shape_group_cfg()
+        cfg["controls"][-1]["shapes_dbu"] = [{"layer": [21, 0]}]
+        self.assertEqual(self.go(FakeKlt(), cfg), 1)
+
     def test_missed_lvs_control_fails_run(self):
         self.assertEqual(self.go(FakeKlt(control_lvs="match")), 1)
 
@@ -960,6 +988,9 @@ class VerifyTest(RegressionCheckout):
                  "box_dbu": [0, 0, 1, 1], "expect_rule": "M1.S.2"},
                 {"id": "ctl-nfin", "kind": "lvs_nfin", "base_cell": "INV", "nfin_delta": 1},
                 {"id": "ctl-fault", "kind": "lvs_fault", "base_cell": "INV", "variant": "netswap"},
+                {"id": "ctl-shapes", "kind": "drc_inject_box", "base_cell": "INV",
+                 "shapes_dbu": [{"layer": [21, 0], "boxes": [[1, 1, 2, 2]]}, {"layer": [20, 0], "boxes": [[0, 0, 1, 1], [2, 2, 3, 3]]}],
+                 "expect_rule": "M1.S.2"},
             ],
         }
         self.record = rr.HERE / "records" / "r1"
@@ -1176,12 +1207,13 @@ class VerifyTest(RegressionCheckout):
                 self.assertIs(plan[rr.rel(path)], replay.build)
 
     def test_every_control_form_replays_from_an_empty_scratch_dir_to_the_run_recorded_hashes(self):
-        """`drc_inject_box`, `drc_abutted`, `lvs_fault` and `lvs_nfin`: from an empty scratch dir `--verify` rebuilds every derived input a `run()` named, to the same bytes; a replay built from a changed recipe drifts instead."""
+        """`drc_inject_box` (one box, boxes on several layers), `drc_abutted`, `lvs_fault` and `lvs_nfin`: from an empty scratch dir `--verify` rebuilds every derived input a `run()` named, to the same bytes; a replay built from a changed recipe drifts instead."""
         requests = {
             "ctl-drc": ("verification/.work/INV.ctl-drc.gds",),
             "ctl-abut": ("verification/.work/SHIPPEDV.ctl-abut.placed.gds",),
             "ctl-fault": ("layout/INV.gds", "verification/.work/ctl-fault.cdl"),
             "ctl-nfin": ("verification/.work/INV.ctl-nfin.gds", "verification/.work/ctl-nfin.cdl"),
+            "ctl-shapes": ("verification/.work/INV.ctl-shapes.gds",),
         }
 
         def files_of(request):
@@ -1202,12 +1234,19 @@ class VerifyTest(RegressionCheckout):
         regen = {p for line in out.splitlines() if "[regen " in line for p in line.split("[regen ", 1)[1].rstrip("]").split(", ")}
         self.assertEqual(regen, set(recorded))
         self.assertEqual({path: self.pin(path) for path in recorded}, recorded)
-        next(c for c in self.cfg["controls"] if c["id"] == "ctl-drc")["box_dbu"] = [0, 0, 2, 2]
-        shutil.rmtree(rr.HERE / ".work")
-        code, out, _err = self.go(klt)
-        self.assertEqual(code, 1)
-        self.assertEqual(out.count("DRIFT"), 1)
-        self.assertIn("records/r1/controls/ctl-drc/drc.json", out)
+        for changed, envelope in (({"box_dbu": [0, 0, 2, 2]}, "ctl-drc"),
+                                  ({"shapes_dbu": [{"layer": [21, 0], "boxes": [[1, 1, 2, 2]]},
+                                                   {"layer": [20, 0], "boxes": [[0, 0, 1, 1], [2, 2, 3, 4]]}]}, "ctl-shapes")):
+            with self.subTest(envelope=envelope):
+                ctl = next(c for c in self.cfg["controls"] if c["id"] == envelope)
+                saved = {k: ctl[k] for k in changed}
+                ctl.update(changed)
+                shutil.rmtree(rr.HERE / ".work")
+                code, out, _err = self.go(klt)
+                self.assertEqual(code, 1)
+                self.assertEqual(out.count("DRIFT"), 1)
+                self.assertIn(f"records/r1/controls/{envelope}/drc.json", out)
+                ctl.update(saved)
 
     def test_requesting_either_nfin_input_builds_both_files(self):
         """The plan aliases a `lvs_nfin` control's stream and its CDL to one operation: asking for either writes both."""
@@ -1429,7 +1468,7 @@ class HelperScrubRealKltTest(unittest.TestCase):
 
 
 class InjectBoxTest(unittest.TestCase):
-    """`box_dbu` (one box) and `boxes_dbu` (several) on a drc_inject_box control."""
+    """`box_dbu` (one box), `boxes_dbu` (several) and `shapes_dbu` (several layers) on a drc_inject_box control."""
 
     def test_inject_spec_single_box(self):
         spec = rr.inject_spec({"id": "c", "layer": [11, 0], "box_dbu": [1, 2, 3, 4]})
@@ -1447,6 +1486,20 @@ class InjectBoxTest(unittest.TestCase):
     def test_inject_spec_rejects_neither_key(self):
         with self.assertRaises(rr.SetupError):
             rr.inject_spec({"id": "c", "layer": [11, 0]})
+
+    def test_inject_spec_shape_groups(self):
+        groups = [{"layer": [21, 0], "boxes": [[1, 2, 3, 4]]}, {"layer": [20, 0], "boxes": [[5, 6, 7, 8], [9, 10, 11, 12]]}]
+        self.assertEqual(rr.inject_spec({"id": "c", "shapes_dbu": groups}), {"groups": groups})
+
+    def test_inject_spec_rejects_shapes_with_a_box_key(self):
+        with self.assertRaises(rr.SetupError):
+            rr.inject_spec({"id": "c", "layer": [21, 0], "shapes_dbu": [{"layer": [21, 0], "boxes": [[1, 2, 3, 4]]}],
+                            "box_dbu": [1, 2, 3, 4]})
+
+    def test_inject_spec_rejects_a_group_without_layer_or_boxes(self):
+        for group in ({"layer": [21, 0]}, {"boxes": [[1, 2, 3, 4]]}, [[21, 0], [[1, 2, 3, 4]]]):
+            with self.subTest(group=group), self.assertRaises(rr.SetupError):
+                rr.inject_spec({"id": "c", "shapes_dbu": [group]})
 
     def run_helper_extract(self, inject):
         """Run klt_helper.py's `extract` branch against a stub `klayout.db`.
@@ -1473,6 +1526,12 @@ class InjectBoxTest(unittest.TestCase):
         self.assertEqual(self.run_helper_extract({"layer": [11, 0], "boxes": boxes}),
                          [("Box", *b) for b in boxes])
 
+    def test_helper_inserts_every_group_on_its_layer(self):
+        groups = [{"layer": [21, 0], "boxes": [[1, 2, 3, 4]]}, {"layer": [20, 0], "boxes": [[5, 6, 7, 8], [9, 10, 11, 12]]}]
+        result = run_klt_helper(place_db({"CELL": (100, 200)}), ["extract", "CELL.gds", "CELL", str(self.out), json.dumps({"groups": groups})])
+        self.assertEqual(result.boxes, [("Box", 1, 2, 3, 4), ("Box", 5, 6, 7, 8), ("Box", 9, 10, 11, 12)])
+        self.assertEqual(result.box_layers, [(21, 0), (20, 0), (20, 0)])
+
     def test_helper_inserts_nothing_without_an_inject(self):
         self.assertEqual(self.run_helper_extract(None), [])
         self.assertTrue(self.out.is_file())
@@ -1486,6 +1545,7 @@ class PlaceResult:
         self.texts = []       # [(layer, string, x, y), ...]
         self.created = []     # names passed to create_cell, in order
         self.boxes = []       # non-Text items inserted into a Shapes, in insert order
+        self.box_layers = []  # the (layer, datatype) each of those went to, same order
 
 
 def place_db(cells, *, dbu=0.00025, origin=(0, 0), missing=()):
@@ -1550,6 +1610,7 @@ def place_db(cells, *, dbu=0.00025, origin=(0, 0), missing=()):
                 result.texts.append((self.layer, item.string, item.x, item.y))
             else:
                 result.boxes.append(item)
+                result.box_layers.append(self.layer)
 
     class Cell:
         def __init__(self, name, index, boxes):

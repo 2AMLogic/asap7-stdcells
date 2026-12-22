@@ -1,0 +1,347 @@
+{
+  "body_verification": {
+    "device_classes": [],
+    "device_count": 0,
+    "finding_count": 0,
+    "findings": [],
+    "inspected_count": 6,
+    "reason": null,
+    "status": "verified"
+  },
+  "category_counts": {
+    "device.finfet_bulk_tied": 2,
+    "device.unmatched": 1,
+    "topology": 1
+  },
+  "category_error_counts": {
+    "device.unmatched": 1,
+    "topology": 1
+  },
+  "constant_nets_applied": null,
+  "counts": {
+    "devices": {
+      "layout": 6,
+      "matched": 5,
+      "reference": 6
+    },
+    "nets": {
+      "layout": 8,
+      "matched": 5,
+      "reference": 8
+    },
+    "pins": {
+      "layout": 6,
+      "matched": 6,
+      "reference": 6
+    }
+  },
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "resistor"
+  ],
+  "device_parameter_coverage": [
+    {
+      "class": "nmos_rvt",
+      "compared": [
+        "L",
+        "NFIN"
+      ],
+      "device_kind": "mos",
+      "layout_devices": 3,
+      "not_compared": [
+        {
+          "parameter": "W",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "FINGERS",
+          "reason": "secondary"
+        }
+      ],
+      "reference_devices": 3
+    },
+    {
+      "class": "pmos_rvt",
+      "compared": [
+        "L",
+        "NFIN"
+      ],
+      "device_kind": "mos",
+      "layout_devices": 3,
+      "not_compared": [
+        {
+          "parameter": "W",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "FINGERS",
+          "reason": "secondary"
+        }
+      ],
+      "reference_devices": 3
+    }
+  ],
+  "engine": "klayout",
+  "environment": {
+    "engine": "klayout",
+    "engine_version": "0.30.14",
+    "extracted_netlist": null,
+    "layout_sha256": "14c3a9d5e5863d0b0be4b8330a178c41f950feeb566e75a7f43af4fe5c2e7c0e",
+    "netgen_binary": null,
+    "reference_sha256": "fc721aeac33083fa4df6221a1a46f3f93225e8a726637f825cd36740d9c89e37"
+  },
+  "error_count": 2,
+  "hints_applied": null,
+  "ignored_layers": [
+    {
+      "datatype": 0,
+      "layer": 100,
+      "shapes": 1
+    }
+  ],
+  "layout": {
+    "path": "layout/AOI21x1_A7S_75t_R.gds",
+    "scope": "repo"
+  },
+  "mismatch_count": 4,
+  "mismatches": [
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the nmos bulk net 'vsubs' onto layout net 'VSS' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "vsubs",
+        "circuit": "AOI21x1_A7S_75t_R",
+        "device_classes": [
+          "nmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VSS",
+        "polarity": "nmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the pmos bulk net '$9' onto layout net 'VDD' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "$9",
+        "circuit": "AOI21x1_A7S_75t_R",
+        "device_classes": [
+          "pmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VDD",
+        "polarity": "pmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$1",
+        "reference": "M0"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "circuit": null,
+      "description": "nets were paired despite a name/identity conflict",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "VSS|vsubs",
+        "layout_id": 1,
+        "reference": "VSS",
+        "reference_id": 4
+      },
+      "property": null,
+      "severity": "error",
+      "side": "both",
+      "subcircuit": null
+    }
+  ],
+  "mismatches_omitted": false,
+  "net_correspondence": [
+    {
+      "layout": "A1",
+      "layout_id": 6,
+      "pin": true,
+      "reference": "A1",
+      "reference_id": 0
+    },
+    {
+      "layout": "A2",
+      "layout_id": 7,
+      "pin": true,
+      "reference": "A2",
+      "reference_id": 1
+    },
+    {
+      "layout": "\\$4",
+      "layout_id": 3,
+      "pin": false,
+      "reference": "N1",
+      "reference_id": 6
+    },
+    {
+      "layout": "\\$3",
+      "layout_id": 2,
+      "pin": false,
+      "reference": "P1",
+      "reference_id": 7
+    },
+    {
+      "layout": "VDD",
+      "layout_id": 4,
+      "pin": true,
+      "reference": "VDD",
+      "reference_id": 3
+    }
+  ],
+  "options": {
+    "anchor_top_level_pins": null,
+    "combine_devices": false,
+    "combine_devices_max_attempts": 5,
+    "combine_devices_per_circuit": null,
+    "compare_mos_flavour": false,
+    "compare_parameters": null,
+    "finfet_bulk": {
+      "nmos": "VSS",
+      "pmos": "VDD"
+    },
+    "flatten_layout": false,
+    "flatten_reference": false,
+    "ignore_mos_bulk": false,
+    "netgen_setup": null,
+    "normalize_stacks": false,
+    "parameter_tolerance": null,
+    "power_connectivity": null,
+    "strict_top_level_pin_count": false,
+    "supply_nets": [
+      "GND",
+      "VCC",
+      "VDD",
+      "VGND",
+      "VPWR",
+      "VSS"
+    ]
+  },
+  "parameter_tolerance": null,
+  "pin_set_difference": {
+    "deck_synthesized_layout_pins": [],
+    "layout_only_pins": [
+      "VSS,vsubs"
+    ],
+    "layout_only_pins_count": 1,
+    "layout_only_pins_truncated": false,
+    "reference_only_pins": [
+      "VSS"
+    ],
+    "reference_only_pins_count": 1,
+    "reference_only_pins_truncated": false
+  },
+  "power_connectivity": {
+    "excluded_pins": [],
+    "expected_nets": null,
+    "finding_count": 0,
+    "findings": [],
+    "instance_count": 0,
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "reason": "reference.form is 'plain-element', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
+    "status": "unchecked",
+    "substrate_pin_method": null,
+    "unchecked_expected_pins": [],
+    "well_pin_method": null
+  },
+  "provenance": {
+    "deck": {
+      "content_hash": "sha256:5c58a50e5f6a9099810b3fde37eaa8d93b0897653cb6597a831baac1f5ebee76",
+      "name": "asap7",
+      "released": true
+    },
+    "input": {
+      "content_hash": "sha256:14c3a9d5e5863d0b0be4b8330a178c41f950feeb566e75a7f43af4fe5c2e7c0e",
+      "role": "layout"
+    },
+    "klayout_version": "0.30.14",
+    "klayout_version_mismatch": true,
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klt_version": "0.10.0",
+    "pdk": null
+  },
+  "reference": {
+    "path": "verification/.work/lvs-netswap-AOI21x1.cdl",
+    "scope": "repo"
+  },
+  "reference_top": "AOI21X1_A7S_75T_R",
+  "schema_version": 3,
+  "status": "mismatch",
+  "top": "AOI21x1_A7S_75t_R",
+  "top_level_pin_anchoring": {
+    "anchored_pin_count": 0,
+    "enabled": false
+  },
+  "warnings": []
+}
