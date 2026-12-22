@@ -9,6 +9,11 @@ triage role. Newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-22
+
+- **PR #383**: feat(verification): negative controls for 33 routing-layer rule ids
+- **Issue #378** (closed): Negative controls for the 33 unexercised routing-layer rule ids the routed counter draws (M1 to M4, V1 to V3)
+
 ### 2026-12-21
 
 - **PR #375**: docs: refresh the roadmap to 2026-12-21
@@ -367,9 +372,4 @@ triage role. Newest first.
 - **Issue #26** (closed): Draw INVx1_A7S_75t_R with its CDL and the cell-edge decision record, and pass the regression harness
 - **PR #24**: build: back package.json test/check scripts with the harness self-test
 - **Issue #22** (closed): Replace vacuous package.json check/test stubs with the harness self-test
-
-### 2026-10-22
-
-- **PR #20**: chore(verification): drop stale pdk.provisional flag
-- **Issue #18** (closed): Remove stale pdk.provisional flag: pin ratified by decision 0001
 

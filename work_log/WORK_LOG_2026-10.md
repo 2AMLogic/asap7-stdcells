@@ -2,6 +2,11 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-22
+
+- **PR #20**: chore(verification): drop stale pdk.provisional flag
+- **Issue #18** (closed): Remove stale pdk.provisional flag: pin ratified by decision 0001
+
 ### 2026-10-21
 
 - **PR #19**: docs: classify FILLERxp5 DRC hits as isolation-context deck findings
