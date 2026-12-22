@@ -36,7 +36,7 @@ def is_derived_input(path):
     return path.startswith(("verification/.work/", "verification/library/"))
 
 
-def derived_plan(h, klt, cfg, paths):
+def derived_plan(h, klt, cfg, paths, needed=()):
     """Every derived stream the harness can write, keyed by repo-relative path.
 
     Each value is a zero-arg callable that (re)writes that path from the
@@ -59,15 +59,19 @@ def derived_plan(h, klt, cfg, paths):
 
     for cell in cfg["cells"]:
         name = cell["name"]
+        gds = h.cell_files(cell, paths)[0]
         extract = None
         if cell["source"] != "drawn":
-            src, out = paths[cell["gds"]], f"{work}/{name}.gds"
-            extract = (lambda src=src, name=name, out=out: klt.extract(src, name, h.REPO / out))
-            plan[out] = extract
+            # Older standalone envelopes name a one-cell copy. Their filler
+            # placements used that copy too. New records select from the pin.
+            out = f"{work}/{name}.gds"
+            plan[out] = lambda src=gds, name=name, out=out: klt.extract(src, name, h.REPO / out)
+            if out in needed:
+                extract = plan[out]
+                gds = h.REPO / out
         verdict = cell.get("abutment_verdict")
         if verdict:  # decision 0007: the verdict path runs the cases once, with the 3x self row
             nb = verdict["neighbour"]
-            gds = h.REPO / cell["gds"] if cell["source"] == "drawn" else f"{work}/{name}.gds"
             libs = {name: gds, nb: h.cell_files(by_name[nb], paths)[0]}
             for cid, rows in _rc.abutment_cases(name, nb, with_self_row=True):
                 out = f"{work}/{name}.{cid}.gds"
@@ -145,7 +149,7 @@ def verify(h, args, klt=None):
     derived = sorted(p for p in needed if is_derived_input(p))
     if derived:
         cfg = h.load_cells(Path(args.cells))
-        plan = h.derived_plan(klt, cfg, h.pdk_paths(cfg, h.HERE / ".pdk"))
+        plan = h.derived_plan(klt, cfg, h.pdk_paths(cfg, h.HERE / ".pdk"), needed)
         (h.HERE / ".work").mkdir(exist_ok=True)
         for p in derived:
             build = plan.get(p)

@@ -737,6 +737,17 @@ class RunRegressionTest(RegressionCheckout):
         self.assertEqual([c["drc"] for c in shipped], ["PASS", "PASS"])
         self.assertTrue(all("cases" not in c for c in shipped))
 
+    def test_shipped_requests_select_each_top_in_the_pinned_stream(self):
+        self.assertEqual(self.go(FakeKlt(), self.filler_cfg()), 0)
+        record = rr.HERE / "records" / "r1"
+        source = rr.rel(rr.pdk_paths(self.cfg, rr.HERE / ".pdk")["gds"])
+        for name in ("INVx1_X", "FILL_X"):
+            request = json.loads((record / name / "drc.request.json").read_text())
+            self.assertEqual((request["file"], request.get("top")), (source, name))
+            self.assertFalse((rr.HERE / ".work" / f"{name}.gds").exists())
+        layout = json.loads((record / "INVx1_X" / "lvs.request.json").read_text())["layout"]
+        self.assertEqual((layout["file"], layout["top"]), (source, "INVx1_X"))
+
     def test_failing_abutment_case_fails_run(self):
         self.assertEqual(self.go(FakeKlt(bad_case="case3-MX-self-above"), self.drawn_cfg()), 1)
         cases = {c["id"]: c["result"] for c in self.drawn_row()["cases"]}
@@ -759,7 +770,7 @@ class RunRegressionTest(RegressionCheckout):
         """Fails `drc` of the standalone filler only; placed cases and others use the base statuses."""
 
         def run(self, cmd, request):
-            if cmd == "drc" and request["file"].endswith("FILL_X.gds"):
+            if cmd == "drc" and request.get("top") == "FILL_X":
                 env, err = super().run(cmd, request)
                 return dict(env, status="violations", rule_counts={"FIN.W.2": 10, "GATE.S.3": 2}), err
             return super().run(cmd, request)
@@ -1017,7 +1028,6 @@ class VerifyTest(RegressionCheckout):
         plan = rr.derived_plan(klt, cfg, rr.pdk_paths(cfg, rr.HERE / ".pdk"))
         (rr.HERE / ".work").mkdir(exist_ok=True)
         for p in ("verification/.work/INV.case1-row.gds", "verification/.work/SHIPPED.gds",
-                  "verification/.work/SHIPPEDV.case1-self-row.gds",
                   "verification/.work/lvs-each-netswap-INV.cdl"):
             plan[p]()
 
@@ -1113,11 +1123,19 @@ class VerifyTest(RegressionCheckout):
         self.assertIn("records/r1/controls/lvs-each-netswap-INV/lvs.json", out)
 
     def test_shipped_cell_with_abutment_verdict_regenerates_its_cases(self):
-        """A decision-0007 shipped cell's cases abut its extracted stream: the plan rebuilds both."""
+        """A legacy record placed its self row from the extracted standalone cell."""
         klt = HashCheckingKlt()
-        self.build_derived(klt)
+        work = rr.HERE / ".work"
+        work.mkdir()
+        copy = work / "SHIPPEDV.gds"
+        klt.extract(rr.pdk_paths(self.cfg, rr.HERE / ".pdk")["gds"], "SHIPPEDV", copy)
+        rows = [[("SHIPPEDV", "R0")] * 3]
+        klt.place({"SHIPPEDV": copy, "INV": self.tmp / "layout" / "INV.gds"}, rows,
+                  work / "SHIPPEDV.case1-self-row.gds")
+        self.envelope("SHIPPEDV/drc.json", ["verification/.work/SHIPPEDV.gds"])
         self.envelope("SHIPPEDV/cases/case1-self-row/drc.json", ["verification/.work/SHIPPEDV.case1-self-row.gds"])
-        shutil.rmtree(rr.HERE / ".work")
+        shutil.rmtree(work)
+        klt.placed.clear()
         rc, out, _err = self.go(klt)
         self.assertEqual(rc, 0)
         self.assertIn("[regen verification/.work/SHIPPEDV.case1-self-row.gds]", out)
@@ -1161,6 +1179,7 @@ class VerifyTest(RegressionCheckout):
         klt.placed.clear()
         code, out, _err = self.go(klt)
         self.assertEqual(code, 0)
+        self.assertFalse((rr.HERE / ".work" / "SHIPPEDV.gds").exists())
         replayed = {n: r for _l, r, n in klt.placed}
         for s in streams:
             self.assertEqual(replayed[s], three_r0)

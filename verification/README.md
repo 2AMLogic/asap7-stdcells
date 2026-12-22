@@ -62,11 +62,13 @@ OpenROAD version and no errors. Tool results against a predictive PDK only.
 
 ## What a run does
 
-- Per cell: copies the one cell out of the library GDS into
-  `verification/.work/` (klt's KLayout-engine DRC takes one top cell per
-  stream, klayout-tools#3788), then runs `klt drc` with klt's packaged ASAP7
-  deck and `--expect-rule-categories` set to the deck's declared count, and
-  `klt lvs` with `layout.deck: asap7` against the pinned CDL.
+- For each shipped cell, the pinned klt 0.10.0 selects the named `top` from
+  the multi-top GDS for DRC. Where the cell has a CDL entry, `klt lvs` selects that name
+  in both the same GDS and the pinned CDL. The standalone envelopes record the
+  hash of the shipped GDS. The filler abutment cases also place their named
+  cells directly from that stream.
+- Per-cell DRC uses klt's packaged ASAP7 deck with `--expect-rule-categories`
+  set to the deck's declared count. LVS uses `layout.deck: asap7`.
 - LVS passes `options.finfet_bulk = {nmos: VSS, pmos: VDD}`. The shipped cells
   draw no taps, so this is a disclosed comparison-side assumption; klt echoes it
   as `device.finfet_bulk_tied` warnings, which the summary quotes under "LVS
@@ -190,6 +192,10 @@ off their sha256. A committed input (a `layout/*.gds`, a `design/*.cdl`) is
 never rewritten: its drift is the signal the re-check exists to catch. Each
 output line names the envelopes whose inputs were regenerated
 (`[regen ...]`), so a pass is never silent about what was rebuilt.
+
+Records from before the switch to named DRC tops still refer to per-cell GDS
+copies under `.work/`. For those records, `--verify` regenerates the copies
+and uses the extracted filler to rebuild its abutment inputs.
 
 Exit 0 means every envelope in the record re-checked `ok`. Exit 1 means at
 least one drifted — a changed cell, a moved deck, a mutated reference — and is
@@ -339,8 +345,6 @@ Filed or found by this harness (tool gaps, not design findings):
   documents unimplemented rules, so a clean cell reads as full coverage. The
   summary quotes the empty fields as they are; do not read them as complete
   coverage.
-- 2AMLogic/klayout-tools#3788 (existing): the KLayout engine has no `--top`,
-  hence the per-cell stream copies above.
 - 2AMLogic/klayout-tools#3789 (existing): no CLI way to locate the packaged
   deck; the runner asks klt's own interpreter for `DECK_PATH`.
 
