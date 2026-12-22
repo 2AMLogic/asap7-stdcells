@@ -472,8 +472,8 @@ def run_library(klt, cfg, out):
 
 
 # `--verify` lives in regression_verify.py.
-def derived_plan(klt, cfg, paths):
-    return _rv.derived_plan(_host(), klt, cfg, paths)
+def derived_plan(klt, cfg, paths, needed=()):
+    return _rv.derived_plan(_host(), klt, cfg, paths, needed)
 
 
 def verify(args, klt=None):
@@ -525,9 +525,9 @@ def run(args, klt=None):
         name, out = cell["name"], record / cell["name"]
         row = {"cell": name, "source": cell["source"], "drc": "ERROR", "lvs": "ERROR"}
         cell_ok = True
-        src_gds, src_cdl = cell_files(cell, paths)
+        gds, src_cdl = cell_files(cell, paths)
+        request = drc_request(gds, info)
         if cell["source"] == "drawn":
-            gds = src_gds  # a drawn cell is a stream of its own: check the committed file itself
             row["files_sha256"] = {k: sha256_file(REPO / cell[k]) for k in ("gds", "cdl", "script") if cell.get(k)}
             try:
                 again = work / f"{name}.redrawn.gds"
@@ -538,13 +538,8 @@ def run(args, klt=None):
                 row["error"] = str(e)
             cell_ok &= row["reproducible"] == "PASS"
         else:
-            gds = work / f"{name}.gds"
-            try:
-                klt.extract(src_gds, name, gds)
-            except SetupError as e:
-                row["error"] = str(e)
-                return row, False
-        env, err = run_one(klt, "drc", drc_request(gds, info), out, "drc")
+            request["top"] = name
+        env, err = run_one(klt, "drc", request, out, "drc")
         row["drc"] = verdict_drc(env)
         row["drc_envelope"] = env
         if env is None:
