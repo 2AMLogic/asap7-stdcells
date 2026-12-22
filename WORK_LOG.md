@@ -11,6 +11,9 @@ triage role. Newest first.
 
 ### 2026-12-22
 
+- **PR #387**: chore(loom): resync installed Loom to v0.20.164
+- **PR #386**: refactor(verification): select shipped cells from the pinned GDS
+- **Issue #381** (closed): Retire shipped per-cell scratch copies using klt 0.10.0 top selection
 - **PR #383**: feat(verification): negative controls for 33 routing-layer rule ids
 - **Issue #378** (closed): Negative controls for the 33 unexercised routing-layer rule ids the routed counter draws (M1 to M4, V1 to V3)
 
