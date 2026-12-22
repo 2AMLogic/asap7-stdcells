@@ -11,6 +11,7 @@ triage role. Newest first.
 
 ### 2026-12-22
 
+- **PR #389**: chore(loom): resync installed Loom to v0.20.165
 - **PR #387**: chore(loom): resync installed Loom to v0.20.164
 - **PR #386**: refactor(verification): select shipped cells from the pinned GDS
 - **Issue #381** (closed): Retire shipped per-cell scratch copies using klt 0.10.0 top selection
