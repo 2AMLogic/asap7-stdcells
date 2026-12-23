@@ -9,8 +9,23 @@ triage role. Newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-22
+
+- **PR #389**: chore(loom): resync installed Loom to v0.20.165
+- **PR #387**: chore(loom): resync installed Loom to v0.20.164
+- **PR #386**: refactor(verification): select shipped cells from the pinned GDS
+- **Issue #381** (closed): Retire shipped per-cell scratch copies using klt 0.10.0 top selection
+- **PR #383**: feat(verification): negative controls for 33 routing-layer rule ids
+- **Issue #378** (closed): Negative controls for the 33 unexercised routing-layer rule ids the routed counter draws (M1 to M4, V1 to V3)
+
+### 2026-12-21
+
+- **PR #375**: docs: refresh the roadmap to 2026-12-21
+
 ### 2026-12-20
 
+- **Issue #373** (closed): Use one exact klt requirement for CI and routed signoff
+- **PR #374**: refactor: pin klt in one requirements file shared by CI and signoff
 - **PR #371**: fix(integration): strap the counter8 PDN and guard pin-bar via ends
 - **Issue #368** (closed): Routed counter8 fails spec items 3 and 4 on its own geometry: an open VDD grid and one V1 landing
 - **PR #369**: feat(integration): stream out the routed counter8 and run klt drc/lvs
@@ -361,17 +376,4 @@ triage role. Newest first.
 - **Issue #26** (closed): Draw INVx1_A7S_75t_R with its CDL and the cell-edge decision record, and pass the regression harness
 - **PR #24**: build: back package.json test/check scripts with the harness self-test
 - **Issue #22** (closed): Replace vacuous package.json check/test stubs with the harness self-test
-
-### 2026-10-22
-
-- **PR #20**: chore(verification): drop stale pdk.provisional flag
-- **Issue #18** (closed): Remove stale pdk.provisional flag: pin ratified by decision 0001
-
-### 2026-10-21
-
-- **PR #19**: docs: classify FILLERxp5 DRC hits as isolation-context deck findings
-- **Issue #17** (closed): FILLERxp5 known_drc_gap in cells.json is stale: newer klt reports DRC violations instead of aborting
-- **PR #16**: fix(verification): re-record regression run with repo-relative paths, supersede old record
-- **PR #15**: Bump Repo Skills 0.24.3 -> 0.24.7
-- **Issue #14** (closed): main red: klt signoff lint-envelope flags absolute paths in verification/records
 

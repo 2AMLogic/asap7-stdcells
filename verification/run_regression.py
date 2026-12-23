@@ -395,9 +395,18 @@ def inject_spec(ctl):
 
     `box_dbu` is one box; `boxes_dbu` is several on the same layer, for a defect
     no single convex box can make (ACTIVE.A.1B's enclosed hole needs a frame).
+    `shapes_dbu` is several `{"layer", "boxes"}` groups, for a rule that needs
+    two layers at once (a via and the metal that encloses it); the control's
+    own `layer` is then not read.
     """
-    if ("box_dbu" in ctl) == ("boxes_dbu" in ctl):
-        raise SetupError(f"control {ctl['id']}: needs exactly one of `box_dbu`, `boxes_dbu`")
+    forms = [k for k in ("box_dbu", "boxes_dbu", "shapes_dbu") if k in ctl]
+    if len(forms) != 1:
+        raise SetupError(f"control {ctl['id']}: needs exactly one of `box_dbu`, `boxes_dbu`, `shapes_dbu`")
+    if "shapes_dbu" in ctl:
+        try:
+            return {"groups": [{"layer": g["layer"], "boxes": g["boxes"]} for g in ctl["shapes_dbu"]]}
+        except (KeyError, TypeError) as e:
+            raise SetupError(f"control {ctl['id']}: each `shapes_dbu` entry needs `layer` and `boxes`") from e
     if "boxes_dbu" in ctl:
         return {"layer": ctl["layer"], "boxes": ctl["boxes_dbu"]}
     return {"layer": ctl["layer"], "box": ctl["box_dbu"]}
@@ -536,8 +545,8 @@ def run_library(klt, cfg, out):
 
 
 # `--verify` lives in regression_verify.py.
-def derived_plan(klt, cfg, paths):
-    return _rv.derived_plan(_host(), klt, cfg, paths)
+def derived_plan(klt, cfg, paths, needed=()):
+    return _rv.derived_plan(_host(), klt, cfg, paths, needed)
 
 
 def verify(args, klt=None):
@@ -590,9 +599,9 @@ def run(args, klt=None):
         name, out = cell["name"], record / cell["name"]
         row = {"cell": name, "source": cell["source"], "drc": "ERROR", "lvs": "ERROR"}
         cell_ok = True
-        src_gds, src_cdl = cell_files(cell, paths)
+        gds, src_cdl = cell_files(cell, paths)
+        request = drc_request(gds, info)
         if cell["source"] == "drawn":
-            gds = src_gds  # a drawn cell is a stream of its own: check the committed file itself
             row["files_sha256"] = {k: sha256_file(REPO / cell[k]) for k in ("gds", "cdl", "script") if cell.get(k)}
             try:
                 again = work / f"{name}.redrawn.gds"
@@ -603,13 +612,8 @@ def run(args, klt=None):
                 row["error"] = str(e)
             cell_ok &= row["reproducible"] == "PASS"
         else:
-            gds = work / f"{name}.gds"
-            try:
-                klt.extract(src_gds, name, gds)
-            except SetupError as e:
-                row["error"] = str(e)
-                return row, False
-        env, err = run_one(klt, "drc", drc_request(gds, info), out, "drc")
+            request["top"] = name
+        env, err = run_one(klt, "drc", request, out, "drc")
         row["drc"] = verdict_drc(env)
         row["drc_envelope"] = env
         if env is None:

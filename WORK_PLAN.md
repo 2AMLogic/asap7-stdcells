@@ -4,12 +4,12 @@ Roadmap generated from GitHub label state by the Guide triage role. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-20T04:43:14Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T17:06:13Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#379**: fix(lvs): anchor per-cell pin names and check pin swaps *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -39,7 +39,8 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-_None._
+- **#376**: LVS: a per-cell match does not check pin names; anchor top-level pins and add a pin-swap control
+- **#377**: DRC case 5: run the deck opt-in FIN.GRID.1 and GATE.GRID.1 beside the scripted grid check, and add a fin control
 
 ## PRs Awaiting Review
 
@@ -51,7 +52,7 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#379**: fix(lvs): anchor per-cell pin names and check pin swaps — closes #376 *(held: champion ratification hold)*
 
 ## Proposed
 
@@ -71,14 +72,14 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
+| Operator merge-risk holds | 1 |
 | Very important | 0 |
 | Important | 0 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 0 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 2 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 0 |
+| Approved PRs awaiting merge | 1 |
 | Curated | 0 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
