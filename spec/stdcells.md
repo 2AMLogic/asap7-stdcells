@@ -211,6 +211,12 @@ The option is mandatory (cells draw no taps; see `spec/bringup.md`) and its
 disclosed `device.finfet_bulk_tied` warnings are part of the record, never
 suppressed.
 
+- Per-cell LVS also requires `options.anchor_top_level_pins: true`. The match
+  must report `top_level_pin_anchoring.enabled: true` and a positive
+  `anchored_pin_count`. For a drawn cell, `topology.top_level_pins_anchored`
+  must list every signal pin in the CDL's `.SUBCKT` declaration under
+  `details.pins`. This name check excludes `VDD` and `VSS`.
+  See [decision 0017](decisions/0017-per-cell-lvs-pin-anchoring.md).
 - Every device-bearing cell (cells 1–18) reports `status: match`. Fin count is
   part of the match because `NFIN` is compared exactly; a different count is a
   `device.property` error on `nfin`, a different VT class a `device.class`
@@ -225,6 +231,10 @@ suppressed.
 - **LVS negative controls.** For each device-bearing cell, one copy with a
   fin removed or added and one with two nets swapped; both must report a
   mismatch of the expected category, recorded next to the clean match.
+  A further CDL copy exchanges two declared pin names throughout the MOS
+  terminals and preserves the `.SUBCKT` declaration. Its mismatch must include
+  a `hints.rejected` error whose `details.anchored_top_level_pin` names one
+  of the two exchanged pins.
 - The same layout is also run through `klt extract --deck asap7` and the
   netlist kept as evidence; `NFIN` in the extracted SPICE is reconciled with
   the CDL by hand for the first cell of each kind.
