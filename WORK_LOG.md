@@ -9,6 +9,11 @@ triage role. Newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-23
+
+- **PR #379**: fix(lvs): anchor per-cell pin names and check pin swaps
+- **Issue #376** (closed): LVS: a per-cell match does not check pin names; anchor top-level pins and add a pin-swap control
+
 ### 2026-12-22
 
 - **PR #389**: chore(loom): resync installed Loom to v0.20.165
@@ -367,13 +372,4 @@ triage role. Newest first.
 
 - **PR #32**: ci: attest T1 items 9 and 10 with klt --attest envelopes (pin 0.8.0)
 - **Issue #27** (closed): Bind T1 items 9 and 10 to artifact-anchored evidence in the signoff manifest
-
-### 2026-10-23
-
-- **PR #30**: feat(verification): judge shipped filler by abutment cases, keep standalone result
-- **Issue #29** (closed): Give shipped FILLERxp5 a passing regression verdict via an abutment case (decision 0005 follow-up)
-- **PR #28**: feat(layout): draw INVx1_A7S_75t_R, drawn-cell regression and cell-edge decision 0006
-- **Issue #26** (closed): Draw INVx1_A7S_75t_R with its CDL and the cell-edge decision record, and pass the regression harness
-- **PR #24**: build: back package.json test/check scripts with the harness self-test
-- **Issue #22** (closed): Replace vacuous package.json check/test stubs with the harness self-test
 
