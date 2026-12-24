@@ -9,6 +9,10 @@ triage role. Newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-24
+
+- **PR #394**: chore(loom): resync installed Loom to v0.20.176
+
 ### 2026-12-23
 
 - **PR #379**: fix(lvs): anchor per-cell pin names and check pin swaps
@@ -367,9 +371,4 @@ triage role. Newest first.
 - **Issue #34** (closed): T1 item 1 (design sources): CDL netlists for device-bearing cells 2-18 and klt signoff --attest 1
 - **PR #41**: feat(evidence): record T1 item 6 as not_applicable over all spec rows
 - **Issue #39** (closed): T1 item 6 (statistical claims): hash-bound not_applicable statement covering every ratified spec row
-
-### 2026-10-24
-
-- **PR #32**: ci: attest T1 items 9 and 10 with klt --attest envelopes (pin 0.8.0)
-- **Issue #27** (closed): Bind T1 items 9 and 10 to artifact-anchored evidence in the signoff manifest
 
