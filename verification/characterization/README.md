@@ -13,7 +13,7 @@ python3 verification/characterization/test_characterization.py
 
 Inputs (all pinned by sha256 in `inputs.json`, stamped with the commit they were taken at):
 the GDS 100/0 cell boundaries (area), the combinational and sequential corner
-summaries (decisions 0011, 0012), the 18 klt pex `tied.json` records, and the
+summaries (decisions 0011, 0012), the 18 klt pex `tied.json` records (`verification/pex/records/2026-12-25/`), and the
 committed counter8 mapping histogram `sim/yosys_map_smoke.txt` (Fmax bound).
 
 The envelope is `fail` if a pinned record is missing, differs from its pin, or

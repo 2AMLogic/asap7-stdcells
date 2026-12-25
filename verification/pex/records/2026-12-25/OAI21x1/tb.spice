@@ -1,0 +1,7 @@
+.include dut.spice
+Vdd vdd 0 0.7
+Vin_A1 in_A1 0 PWL(0p 0 250p 0 260p 0.7 750p 0.7 760p 0 1250p 0 1260p 0.7 1750p 0.7 1760p 0 2250p 0 2260p 0.7 2500p 0.7 2510p 0)
+Vin_A2 in_A2 0 PWL(0p 0 500p 0 510p 0.7 1500p 0.7 1510p 0 3000p 0 3010p 0.7 3250p 0.7 3260p 0 3500p 0 3510p 0.7)
+Vin_B in_B 0 PWL(0p 0 1000p 0 1010p 0.7 3500p 0.7 3510p 0 3750p 0 3760p 0.7 4000p 0.7 4010p 0)
+Xdut in_A1 in_A2 in_B vdd 0 out 0 OAI21x1_A7S_75t_R
+Cl out 0 1f

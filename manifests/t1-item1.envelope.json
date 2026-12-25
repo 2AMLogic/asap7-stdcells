@@ -24,7 +24,7 @@
         "role": "source",
         "path": "design/a7s_logic.py",
         "passed": true,
-        "content_hash": "sha256:0201a2636c45a4ca52a02a812dd3611617ea6fd438eb782bd571ed9991c22497"
+        "content_hash": "sha256:c98258b6771228cab9d127896f70dd0f12504768e52c54fc80987a5539daa67d"
       },
       {
         "check": "present",
@@ -206,7 +206,7 @@
         "role": "source",
         "path": "spec/stdcells.md",
         "passed": true,
-        "content_hash": "sha256:e9bee53a8269b9c488c1697b73c669bd03387640d8a9f1fab4c7222351d3d85a"
+        "content_hash": "sha256:0a9a773c97811a0f3a8d0c77cf867a3bc40aef66623a5ed5560e806156bee117"
       },
       {
         "check": "present",
@@ -593,7 +593,7 @@
     "klt_version": "0.10.0",
     "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
     "klt_reinstall_spec": "klayout-tools==0.10.0",
-    "klayout_version": "0.30.14",
+    "klayout_version": "0.30.13",
     "pdk": null,
     "deck": null,
     "input": {
@@ -736,7 +736,7 @@
             "path": "design/a7s_logic.py",
             "scope": "repo"
           },
-          "content_hash": "sha256:0201a2636c45a4ca52a02a812dd3611617ea6fd438eb782bd571ed9991c22497"
+          "content_hash": "sha256:c98258b6771228cab9d127896f70dd0f12504768e52c54fc80987a5539daa67d"
         },
         {
           "path": {
@@ -925,10 +925,10 @@
             "path": "spec/stdcells.md",
             "scope": "repo"
           },
-          "content_hash": "sha256:e9bee53a8269b9c488c1697b73c669bd03387640d8a9f1fab4c7222351d3d85a"
+          "content_hash": "sha256:0a9a773c97811a0f3a8d0c77cf867a3bc40aef66623a5ed5560e806156bee117"
         }
       ],
-      "content_hash": "sha256:71e15dcbaea958d3cd587c83d1b064b6cfd7f2b6c414cfc93054c97aaf19fee2"
+      "content_hash": "sha256:df4d349e037eab494aad1aefc048d2af2f00a5f91de006d0a653cbfbdf79086a"
     }
   }
 }

@@ -38,7 +38,9 @@ class FakeKlt:
     install_dir = "/deck"  # the directory the fake klt is "installed" in: scrub tags it
 
     def __init__(self, drc="clean", lvs="match", control_drc="violations", control_lvs="mismatch", error=False,
-                 bad_case=None, grid="pass", control_grid="fail", redrawn=b"drawn-gds", lef="PASS"):
+                 bad_case=None, grid="pass", control_grid="fail", redrawn=b"drawn-gds", lef="PASS",
+                 anchored_pins=("A", "Y", "VDD")):
+        self.anchored_pins = anchored_pins
         self.lef = lef
         self.s = {"drc": drc, "lvs": lvs, "cdrc": control_drc, "clvs": control_lvs}
         self.error = error
@@ -102,7 +104,12 @@ class FakeKlt:
                     "coverage": {"layers_in_stream_without_rules": [], "rules_skipped": [], "deck_scope": []},
                     "provenance": {"deck": {"content_hash": "sha256:d"}}}, ""
         status = self.s["clvs" if is_control else "lvs"]
-        return {"status": status, "category_counts": {}, "power_connectivity": {"status": "unchecked"}}, ""
+        env = {"status": status, "category_counts": {}, "power_connectivity": {"status": "unchecked"}}
+        if status == "match" and request["options"].get("anchor_top_level_pins"):
+            env["top_level_pin_anchoring"] = {"enabled": True, "anchored_pin_count": len(self.anchored_pins)}
+            env["mismatches"] = [{"category": "topology.top_level_pins_anchored", "severity": "warning",
+                                  "details": {"pins": list(self.anchored_pins)}}]
+        return env, ""
 
 
 DRAWN = {"name": "INVx1_D", "source": "drawn", "gds": "layout/D.gds", "cdl": "design/D.cdl", "script": "design/draw_D.py"}
@@ -149,6 +156,7 @@ class RunRegressionTest(RegressionCheckout):
         self.cfg = {
             "pdk": self.pdk,
             "lvs_options": {},
+            "cell_lvs_options": {"anchor_top_level_pins": True},
             "cells": [
                 {"name": "INVx1_X", "source": "shipped", "gds": "gds", "cdl": "cdl"},
                 {"name": "TAP_X", "source": "shipped", "gds": "gds", "cdl": None, "lvs_na": "no devices"},
@@ -248,6 +256,34 @@ class RunRegressionTest(RegressionCheckout):
     def test_control_with_both_box_keys_fails_the_run(self):
         cfg = self.multi_box_cfg()
         cfg["controls"][-1]["box_dbu"] = [0, 0, 1, 1]
+        self.assertEqual(self.go(FakeKlt(), cfg), 1)
+
+    def shape_group_cfg(self):
+        """The base config with its one DRC control replaced by a `shapes_dbu` one: boxes on two layers."""
+        shapes = [{"layer": [21, 0], "boxes": [[1, 1, 2, 2]]}, {"layer": [20, 0], "boxes": [[0, 0, 1, 1], [2, 2, 3, 3]]}]
+        cfg = copy.deepcopy(self.cfg)
+        cfg["controls"] = [c for c in cfg["controls"] if c["kind"] != "drc_inject_box"] + [
+            {"id": "ctl-drc-shapes", "kind": "drc_inject_box", "base_cell": "INVx1_X", "shapes_dbu": shapes, "expect_rule": "M1.S.2"},
+        ]
+        return cfg
+
+    def test_shape_group_control_is_caught_and_passes_every_group(self):
+        klt = FakeKlt()
+        self.assertEqual(self.go(klt, self.shape_group_cfg()), 0)
+        ctl = next(c for c in self.manifest()["controls"] if c["id"] == "ctl-drc-shapes")
+        self.assertEqual(ctl["result"], "CAUGHT")
+        self.assertFalse(ctl["fires_on_clean_cell"])
+        self.assertIn({"groups": [{"layer": [21, 0], "boxes": [[1, 1, 2, 2]]},
+                                  {"layer": [20, 0], "boxes": [[0, 0, 1, 1], [2, 2, 3, 3]]}]}, klt.injects)
+
+    def test_control_with_shapes_and_a_box_key_fails_the_run(self):
+        cfg = self.shape_group_cfg()
+        cfg["controls"][-1]["box_dbu"] = [0, 0, 1, 1]
+        self.assertEqual(self.go(FakeKlt(), cfg), 1)
+
+    def test_shape_group_without_boxes_fails_the_run(self):
+        cfg = self.shape_group_cfg()
+        cfg["controls"][-1]["shapes_dbu"] = [{"layer": [21, 0]}]
         self.assertEqual(self.go(FakeKlt(), cfg), 1)
 
     def test_missed_lvs_control_fails_run(self):
@@ -479,8 +515,10 @@ class RunRegressionTest(RegressionCheckout):
     def test_fault_cdl_variants(self):
         p = self.tmp / "x.cdl"
         p.write_text(CDL)
-        self.assertIn("nfin=2", rr.fault_cdl(p, "INVx1_X", "nfin-1").splitlines()[1])
-        self.assertIn("MM0 Y VSS A VSS", rr.fault_cdl(p, "INVx1_X", "netswap"))
+        cdl, _ = rr.fault_cdl(p, "INVx1_X", "nfin-1")
+        self.assertIn("nfin=2", cdl.splitlines()[1])
+        cdl, _ = rr.fault_cdl(p, "INVx1_X", "netswap")
+        self.assertIn("MM0 Y VSS A VSS", cdl)
         with self.assertRaises(rr.SetupError):
             rr.fault_cdl(p, "INVx1_X", "bogus")
 
@@ -490,6 +528,89 @@ class RunRegressionTest(RegressionCheckout):
         self.assertFalse(rr.lvs_control_caught({"status": "mismatch", "mismatches": [mm("net.mismatch")]}, "nfin+1")[0])
         self.assertTrue(rr.lvs_control_caught({"status": "mismatch", "mismatches": [mm("net.mismatch")]}, "netswap")[0])
         self.assertFalse(rr.lvs_control_caught({"status": "match", "mismatches": []}, "netswap")[0])
+
+    def test_pinswap_relabels_only_mos_terminals_on_every_card(self):
+        path = self.tmp / "inv.cdl"
+        path.write_text(CDL.replace("MM1 Y", "MY Y").replace("w=81.0n", "w=81.0n tag=A"))
+        expected = path.read_text().replace("MM0 Y A VSS", "MM0 A Y VSS").replace("MY Y A VDD", "MY A Y VDD")
+        self.assertEqual(rr.fault_cdl(path, "INVx1_X", "pinswap"), (expected, ("A", "Y")))
+
+    def test_pinswap_tie_exchanges_gate_and_drain(self):
+        path = self.tmp / "tie.cdl"
+        tie = ".SUBCKT TIE H VDD VSS\nMM0 H VSS VDD VDD pmos_rvt nfin=3\n.ENDS\n"
+        path.write_text(tie)
+        self.assertEqual(rr.fault_cdl(path, "TIE", "pinswap"), (tie.replace("MM0 H VSS", "MM0 VSS H"), ("H", "VSS")))
+
+    def test_pinswap_requires_an_error_rejecting_a_named_anchor(self):
+        anchor = {"anchored_top_level_pin": "A"}
+        for category, severity, details, caught in (
+            ("hints.rejected", "error", anchor, True),
+            ("hints.rejected", "warning", anchor, False),
+            ("hints.rejected", "error", None, False),
+            ("device.unmatched", "error", anchor, False),
+        ):
+            with self.subTest(category=category, severity=severity, details=details):
+                entry = {"category": category, "severity": severity, "details": details}
+                self.assertEqual(
+                    rr.lvs_control_caught({"status": "mismatch", "mismatches": [entry]}, "pinswap", ("A", "Y"))[0], caught
+                )
+        self.assertFalse(rr.lvs_control_caught({"status": "match", "mismatches": []}, "pinswap")[0])
+
+    def test_unanchored_match_and_unrelated_pinswap_mismatch_fail_the_run(self):
+        cfg = self.drawn_cfg()
+        cfg["controls"] = [{"id": "lvs", "kind": "lvs_each_drawn", "variants": ["pinswap"]}]
+        klt = WiringFaultKlt(anchored_pins=())
+        self.assertEqual(self.go(klt, cfg), 1)
+        self.assertEqual(self.drawn_row()["lvs"], "FAIL")
+        (control,) = self.manifest()["controls"]
+        self.assertEqual(control["observed"]["error_categories"], ["net.mismatch"])
+        self.assertEqual(control["result"], "MISSED")
+        for cmd, request in klt.requests:
+            if cmd != "lvs":
+                continue
+            if request["layout"]["top"] == rc.LIBRARY_TOP:
+                self.assertNotIn("anchor_top_level_pins", request["options"])
+            else:
+                self.assertIs(request["options"]["anchor_top_level_pins"], True)
+
+    def test_drawn_lvs_checks_each_signal_and_attributes_the_swap(self):
+        cell = "DFFHQNx1_D"
+        cfg = self.drawn_cfg()
+        cfg["cells"][-1]["name"] = cell
+        (self.tmp / DRAWN["cdl"]).write_text(
+            f".SUBCKT {cell} CLK D VDD VSS\n+ QN\n"
+            "MM0 QN CLK D VSS nmos_rvt nfin=3\nMM1 QN CLK D VDD pmos_rvt nfin=3\n.ENDS\n"
+        )
+        cfg["controls"] = [{"id": "lvs", "kind": "lvs_each_drawn", "variants": ["pinswap"]}]
+
+        class DffKlt(FakeKlt):
+            def run(self, cmd, request):
+                env, err = super().run(cmd, request)
+                if cmd == "lvs" and "pinswap" in request["reference"]["netlist"]:
+                    env.update(status="mismatch", mismatches=[{
+                        "category": "hints.rejected", "severity": "error",
+                        "details": {"anchored_top_level_pin": self.rejected},
+                    }])
+                return env, err
+
+        signals = ("CLK", "D", "QN")
+        for label, enabled, anchors, rejected, lvs, control in (
+            ("pass", True, signals, "D", "PASS", "CAUGHT"),
+            ("missing-qn", True, ("CLK", "D", "VDD"), "CLK", "FAIL", "CAUGHT"),
+            ("unrelated", True, signals, "QN", "PASS", "MISSED"),
+            ("disabled", False, (), "CLK", "FAIL", "CAUGHT"),
+        ):
+            with self.subTest(label=label):
+                cfg["cell_lvs_options"]["anchor_top_level_pins"] = enabled
+                klt = DffKlt(anchored_pins=anchors)
+                klt.rejected = rejected
+                rc = self.go(klt, cfg, record_id=label, extra=("--only", cell))
+                manifest = self.manifest(label)
+                self.assertEqual(manifest["cells"][0]["lvs"], lvs)
+                if label == "missing-qn":
+                    self.assertIn("QN", manifest["cells"][0]["error"])
+                self.assertEqual(manifest["controls"][0]["result"], control)
+                self.assertEqual(rc, 0 if label == "pass" else 1)
 
     def test_lvs_each_drawn_expands_per_cell_and_variant(self):
         cfg = {"cells": [{"name": "INVx1_D", "source": "drawn", "cdl": "c"}, {"name": "TAP_D", "source": "drawn", "cdl": None},
@@ -718,6 +839,17 @@ class RunRegressionTest(RegressionCheckout):
         self.assertEqual([c["drc"] for c in shipped], ["PASS", "PASS"])
         self.assertTrue(all("cases" not in c for c in shipped))
 
+    def test_shipped_requests_select_each_top_in_the_pinned_stream(self):
+        self.assertEqual(self.go(FakeKlt(), self.filler_cfg()), 0)
+        record = rr.HERE / "records" / "r1"
+        source = rr.rel(rr.pdk_paths(self.cfg, rr.HERE / ".pdk")["gds"])
+        for name in ("INVx1_X", "FILL_X"):
+            request = json.loads((record / name / "drc.request.json").read_text())
+            self.assertEqual((request["file"], request.get("top")), (source, name))
+            self.assertFalse((rr.HERE / ".work" / f"{name}.gds").exists())
+        layout = json.loads((record / "INVx1_X" / "lvs.request.json").read_text())["layout"]
+        self.assertEqual((layout["file"], layout["top"]), (source, "INVx1_X"))
+
     def test_failing_abutment_case_fails_run(self):
         self.assertEqual(self.go(FakeKlt(bad_case="case3-MX-self-above"), self.drawn_cfg()), 1)
         cases = {c["id"]: c["result"] for c in self.drawn_row()["cases"]}
@@ -740,7 +872,7 @@ class RunRegressionTest(RegressionCheckout):
         """Fails `drc` of the standalone filler only; placed cases and others use the base statuses."""
 
         def run(self, cmd, request):
-            if cmd == "drc" and request["file"].endswith("FILL_X.gds"):
+            if cmd == "drc" and request.get("top") == "FILL_X":
                 env, err = super().run(cmd, request)
                 return dict(env, status="violations", rule_counts={"FIN.W.2": 10, "GATE.S.3": 2}), err
             return super().run(cmd, request)
@@ -955,12 +1087,7 @@ class HashCheckingKlt(FakeKlt):
 
 
 class WiringFaultKlt(HashCheckingKlt):
-    """An LVS request against a derived scratch CDL is a control's: it mismatches, with an error-severity category listed.
-
-    `lvs_control_caught` catches a wiring fault on that list and `verdict_lvs`
-    on the status, so every LVS control run against this fake is CAUGHT, as it
-    is against klt, whatever its id.
-    """
+    """Report a generic wiring error on a derived scratch CDL."""
 
     def run(self, cmd, request):
         env, err = super().run(cmd, request)
@@ -985,6 +1112,7 @@ class VerifyTest(RegressionCheckout):
             "pdk": self.pdk,
             "lvs_options": {},
             "library_neighbour": "INV", "library_tap": "TAPD",
+            "cell_lvs_options": {"anchor_top_level_pins": True},
             "cells": [
                 {"name": "INV", "source": "drawn", "gds": "layout/INV.gds", "cdl": "design/INV.cdl", "script": "design/draw_INV.py"},
                 {"name": "TAPD", "source": "drawn", "gds": "layout/TAPD.gds", "cdl": None, "lvs_na": "no devices",
@@ -1003,6 +1131,9 @@ class VerifyTest(RegressionCheckout):
                 {"id": "ctl-grid", "kind": "grid_offset", "base_cell": "INV", "layer": [7, 0],
                  "dx_nm": 1, "dy_nm": 0, "expect_check": "GATE.X"},
                 {"id": "ctl-fault", "kind": "lvs_fault", "base_cell": "INV", "variant": "netswap"},
+                {"id": "ctl-shapes", "kind": "drc_inject_box", "base_cell": "INV",
+                 "shapes_dbu": [{"layer": [21, 0], "boxes": [[1, 1, 2, 2]]}, {"layer": [20, 0], "boxes": [[0, 0, 1, 1], [2, 2, 3, 3]]}],
+                 "expect_rule": "M1.S.2"},
             ],
         }
         self.record = rr.HERE / "records" / "r1"
@@ -1029,7 +1160,6 @@ class VerifyTest(RegressionCheckout):
         plan = rr.derived_plan(klt, cfg, rr.pdk_paths(cfg, rr.HERE / ".pdk"))
         (rr.HERE / ".work").mkdir(exist_ok=True)
         for p in ("verification/.work/INV.case1-row.gds", "verification/.work/SHIPPED.gds",
-                  "verification/.work/SHIPPEDV.case1-self-row.gds",
                   "verification/.work/lvs-each-netswap-INV.cdl"):
             plan[p]()
 
@@ -1125,11 +1255,19 @@ class VerifyTest(RegressionCheckout):
         self.assertIn("records/r1/controls/lvs-each-netswap-INV/lvs.json", out)
 
     def test_shipped_cell_with_abutment_verdict_regenerates_its_cases(self):
-        """A decision-0007 shipped cell's cases abut its extracted stream: the plan rebuilds both."""
+        """A legacy record placed its self row from the extracted standalone cell."""
         klt = HashCheckingKlt()
-        self.build_derived(klt)
+        work = rr.HERE / ".work"
+        work.mkdir()
+        copy = work / "SHIPPEDV.gds"
+        klt.extract(rr.pdk_paths(self.cfg, rr.HERE / ".pdk")["gds"], "SHIPPEDV", copy)
+        rows = [[("SHIPPEDV", "R0")] * 3]
+        klt.place({"SHIPPEDV": copy, "INV": self.tmp / "layout" / "INV.gds"}, rows,
+                  work / "SHIPPEDV.case1-self-row.gds")
+        self.envelope("SHIPPEDV/drc.json", ["verification/.work/SHIPPEDV.gds"])
         self.envelope("SHIPPEDV/cases/case1-self-row/drc.json", ["verification/.work/SHIPPEDV.case1-self-row.gds"])
-        shutil.rmtree(rr.HERE / ".work")
+        shutil.rmtree(work)
+        klt.placed.clear()
         rc, out, _err = self.go(klt)
         self.assertEqual(rc, 0)
         self.assertIn("[regen verification/.work/SHIPPEDV.case1-self-row.gds]", out)
@@ -1173,6 +1311,7 @@ class VerifyTest(RegressionCheckout):
         klt.placed.clear()
         code, out, _err = self.go(klt)
         self.assertEqual(code, 0)
+        self.assertFalse((rr.HERE / ".work" / "SHIPPEDV.gds").exists())
         replayed = {n: r for _l, r, n in klt.placed}
         for s in streams:
             self.assertEqual(replayed[s], three_r0)
@@ -1216,13 +1355,14 @@ class VerifyTest(RegressionCheckout):
                 self.assertIs(plan[rr.rel(path)], replay.build)
 
     def test_every_control_form_replays_from_an_empty_scratch_dir_to_the_run_recorded_hashes(self):
-        """From an empty scratch dir, verify rebuilds every control's derived inputs to the recorded hashes."""
+        """`drc_inject_box` (one box, boxes on several layers), `drc_abutted`, `lvs_fault` and `lvs_nfin`: from an empty scratch dir `--verify` rebuilds every derived input a `run()` named, to the same bytes; a replay built from a changed recipe drifts instead."""
         requests = {
             "ctl-drc": ("verification/.work/INV.ctl-drc.gds",),
             "ctl-grid": ("verification/.work/INV.ctl-grid.gds",),
             "ctl-abut": ("verification/.work/SHIPPEDV.ctl-abut.placed.gds",),
             "ctl-fault": ("layout/INV.gds", "verification/.work/ctl-fault.cdl"),
             "ctl-nfin": ("verification/.work/INV.ctl-nfin.gds", "verification/.work/ctl-nfin.cdl"),
+            "ctl-shapes": ("verification/.work/INV.ctl-shapes.gds",),
         }
 
         def files_of(request):
@@ -1243,12 +1383,19 @@ class VerifyTest(RegressionCheckout):
         regen = {p for line in out.splitlines() if "[regen " in line for p in line.split("[regen ", 1)[1].rstrip("]").split(", ")}
         self.assertEqual(regen, set(recorded))
         self.assertEqual({path: self.pin(path) for path in recorded}, recorded)
-        next(c for c in self.cfg["controls"] if c["id"] == "ctl-drc")["box_dbu"] = [0, 0, 2, 2]
-        shutil.rmtree(rr.HERE / ".work")
-        code, out, _err = self.go(klt)
-        self.assertEqual(code, 1)
-        self.assertEqual(out.count("DRIFT"), 1)
-        self.assertIn("records/r1/controls/ctl-drc/drc.json", out)
+        for changed, envelope in (({"box_dbu": [0, 0, 2, 2]}, "ctl-drc"),
+                                  ({"shapes_dbu": [{"layer": [21, 0], "boxes": [[1, 1, 2, 2]]},
+                                                   {"layer": [20, 0], "boxes": [[0, 0, 1, 1], [2, 2, 3, 4]]}]}, "ctl-shapes")):
+            with self.subTest(envelope=envelope):
+                ctl = next(c for c in self.cfg["controls"] if c["id"] == envelope)
+                saved = {k: ctl[k] for k in changed}
+                ctl.update(changed)
+                shutil.rmtree(rr.HERE / ".work")
+                code, out, _err = self.go(klt)
+                self.assertEqual(code, 1)
+                self.assertEqual(out.count("DRIFT"), 1)
+                self.assertIn(f"records/r1/controls/{envelope}/drc.json", out)
+                ctl.update(saved)
 
     def test_requesting_either_nfin_input_builds_both_files(self):
         """The plan aliases a `lvs_nfin` control's stream and its CDL to one operation: asking for either writes both."""
@@ -1470,7 +1617,7 @@ class HelperScrubRealKltTest(unittest.TestCase):
 
 
 class InjectBoxTest(unittest.TestCase):
-    """`box_dbu` (one box) and `boxes_dbu` (several) on a drc_inject_box control."""
+    """`box_dbu` (one box), `boxes_dbu` (several) and `shapes_dbu` (several layers) on a drc_inject_box control."""
 
     def test_inject_spec_single_box(self):
         spec = rr.inject_spec({"id": "c", "layer": [11, 0], "box_dbu": [1, 2, 3, 4]})
@@ -1488,6 +1635,20 @@ class InjectBoxTest(unittest.TestCase):
     def test_inject_spec_rejects_neither_key(self):
         with self.assertRaises(rr.SetupError):
             rr.inject_spec({"id": "c", "layer": [11, 0]})
+
+    def test_inject_spec_shape_groups(self):
+        groups = [{"layer": [21, 0], "boxes": [[1, 2, 3, 4]]}, {"layer": [20, 0], "boxes": [[5, 6, 7, 8], [9, 10, 11, 12]]}]
+        self.assertEqual(rr.inject_spec({"id": "c", "shapes_dbu": groups}), {"groups": groups})
+
+    def test_inject_spec_rejects_shapes_with_a_box_key(self):
+        with self.assertRaises(rr.SetupError):
+            rr.inject_spec({"id": "c", "layer": [21, 0], "shapes_dbu": [{"layer": [21, 0], "boxes": [[1, 2, 3, 4]]}],
+                            "box_dbu": [1, 2, 3, 4]})
+
+    def test_inject_spec_rejects_a_group_without_layer_or_boxes(self):
+        for group in ({"layer": [21, 0]}, {"boxes": [[1, 2, 3, 4]]}, [[21, 0], [[1, 2, 3, 4]]]):
+            with self.subTest(group=group), self.assertRaises(rr.SetupError):
+                rr.inject_spec({"id": "c", "shapes_dbu": [group]})
 
     def run_helper_extract(self, inject):
         """Run klt_helper.py's `extract` branch against a stub `klayout.db`.
@@ -1514,6 +1675,12 @@ class InjectBoxTest(unittest.TestCase):
         self.assertEqual(self.run_helper_extract({"layer": [11, 0], "boxes": boxes}),
                          [("Box", *b) for b in boxes])
 
+    def test_helper_inserts_every_group_on_its_layer(self):
+        groups = [{"layer": [21, 0], "boxes": [[1, 2, 3, 4]]}, {"layer": [20, 0], "boxes": [[5, 6, 7, 8], [9, 10, 11, 12]]}]
+        result = run_klt_helper(place_db({"CELL": (100, 200)}), ["extract", "CELL.gds", "CELL", str(self.out), json.dumps({"groups": groups})])
+        self.assertEqual(result.boxes, [("Box", 1, 2, 3, 4), ("Box", 5, 6, 7, 8), ("Box", 9, 10, 11, 12)])
+        self.assertEqual(result.box_layers, [(21, 0), (20, 0), (20, 0)])
+
     def test_helper_inserts_nothing_without_an_inject(self):
         self.assertEqual(self.run_helper_extract(None), [])
         self.assertTrue(self.out.is_file())
@@ -1527,6 +1694,7 @@ class PlaceResult:
         self.texts = []       # [(layer, string, x, y), ...]
         self.created = []     # names passed to create_cell, in order
         self.boxes = []       # non-Text items inserted into a Shapes, in insert order
+        self.box_layers = []  # the (layer, datatype) each of those went to, same order
 
 
 def place_db(cells, *, dbu=0.00025, origin=(0, 0), missing=()):
@@ -1591,6 +1759,7 @@ def place_db(cells, *, dbu=0.00025, origin=(0, 0), missing=()):
                 result.texts.append((self.layer, item.string, item.x, item.y))
             else:
                 result.boxes.append(item)
+                result.box_layers.append(self.layer)
 
     class Cell:
         def __init__(self, name, index, boxes):

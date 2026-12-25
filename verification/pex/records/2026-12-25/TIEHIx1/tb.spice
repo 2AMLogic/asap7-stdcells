@@ -1,0 +1,4 @@
+.include dut.spice
+Vdd vdd 0 0.7
+Xdut out vdd 0 TIEHIx1_A7S_75t_R
+Cl out 0 1f

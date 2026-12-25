@@ -6,7 +6,7 @@ against the CDL schematic, one corner (TT, 0.70 V, 25 C, local backend), for the
 predictive ASAP7 BSIM-CMG model; nothing is a measured part. TAP and FILLER
 cells draw no devices and are not run.
 
-## Result (records/2026-11-07)
+## Result (records/2026-12-25)
 
 Every cell's tied run is `status: pass`; `klt signoff` (klayout-tools 0.10.0, the
 CI pin) grades item 7 `met` citing the 18 reports. That grade says only that
@@ -15,31 +15,47 @@ limits the harness declared. It is not an SDF-annotated gate-level result, and
 **it is not a claim that the layout is post-layout verified beyond what the
 rows below show.**
 
-Records date from 2026-11-07. `AOI21x1`, `OAI21x1`, `NOR2x1`, `DHLx1` and
-`DFFHQNx1` changed on 2026-12-05 (#333, decision 0014: a 2 nm M1 end-cap on 17
-stripe ends; no device, via or net moved). Their reports and the manifest's pins
-name the earlier bytes and were not re-run.
-
 | cell | `body_bias` drawn layout | unbiased devices | `body_bias` of the run of record | worst tpd delta | untied run |
 |---|---|---|---|---|---|
 | INVx1 | unbiased | 1 | tied | 0.344% | pass |
 | BUFx1 | unbiased | 2 | tied | 0.757% | error |
 | NAND2x1 | unbiased | 2 | tied | 0.491% | pass |
-| NOR2x1 | unbiased | 2 | tied | 0.502% | error |
+| NOR2x1 | unbiased | 2 | tied | 0.506% | error |
 | AND2x1 | unbiased | 3 | tied | 1.082% | error |
 | OR2x1 | unbiased | 3 | tied | 1.156% | error |
 | XOR2x1 | unbiased | 6 | tied | 1.241% | error |
 | XNOR2x1 | unbiased | 6 | tied | 0.747% | error |
 | NAND3x1 | unbiased | 3 | tied | 0.770% | error |
 | NOR3x1 | unbiased | 3 | tied | 0.750% | error |
-| AOI21x1 | unbiased | 3 | tied | 0.907% | pass |
-| OAI21x1 | unbiased | 3 | tied | 0.771% | error |
+| AOI21x1 | unbiased | 3 | tied | 0.909% | error |
+| OAI21x1 | unbiased | 3 | tied | 0.773% | error |
 | AOI22x1 | unbiased | 4 | tied | 1.191% | pass |
 | OAI22x1 | unbiased | 4 | tied | 1.245% | error |
 | TIEHIx1 | unbiased | 1 | tied | no arc | fail |
 | TIELOx1 | biased | 0 | biased | no arc | pass |
-| DHLx1 | unbiased | 5 | tied | 1.702% | error |
-| DFFHQNx1 | unbiased | 9 | tied | 1.724% | error |
+| DHLx1 | unbiased | 5 | tied | 1.707% | error |
+| DFFHQNx1 | unbiased | 9 | tied | 1.727% | error |
+
+### What moved since records/2026-11-07
+
+`AOI21x1`, `OAI21x1`, `NOR2x1`, `DHLx1` and `DFFHQNx1` changed on 2026-12-05
+(#333, decision 0014: a 2 nm M1 end-cap on 17 stripe ends; no device, via or net
+moved) and the 2026-11-07 records describe the earlier bytes. Those records are
+kept as they were; the checker reports exactly these five as stale.
+
+| cell | worst tpd delta, 2026-11-07 | 2026-12-25 |
+|---|---|---|
+| NOR2x1 | 0.502% | 0.506% |
+| AOI21x1 | 0.907% | 0.909% |
+| OAI21x1 | 0.771% | 0.773% |
+| DHLx1 | 1.702% | 1.707% |
+| DFFHQNx1 | 1.724% | 1.727% |
+
+In these five the schematic delays are identical and the extracted delays that
+changed did so by less than 0.1 fs. The other 13 cells reproduce every
+propagation-delay value of 2026-11-07 exactly, although the method (testbench
+mode instead of a measure command) and ngspice (46 to 47) both changed. The one
+status change: the **untied** run of `AOI21x1` was `pass` and is now `error`.
 
 - **Body bias, stated per cell.** The drawn cells carry no in-cell tap, so
   `klt extract` leaves each pmos body on an anonymous net: `body_bias.status` is
@@ -51,9 +67,9 @@ name the earlier bytes and were not re-run.
   it is a klt option, not an edit to the testbench or the netlist by this repo.
   `klt signoff` surfaces `body_bias` on the citation without grading on it.
 - **Untied runs** (`<cell>/untied.json`) are kept because the floating well is
-  the case the item asks about. They do not converge on 12 cells (`error`: the
-  50% threshold is never crossed, klt's per-row error is in the report);
-  INVx1, NAND2x1, AOI21x1, AOI22x1 and TIELOx1 return `pass` and TIEHIx1 returns
+  the case the item asks about. They end in `error` on 13 cells (klt's per-row
+  result is in the report);
+  INVx1, NAND2x1, AOI22x1 and TIELOx1 return `pass` and TIEHIx1 returns
   `fail`. A `pass` on a floating well is not evidence the numbers are right.
 - **Delta.** The extracted leg is `klt extract --parasitics` (lumped RC per net,
   vertical coupling only). Worst per-cell propagation-delay delta is 0.34% to
@@ -65,34 +81,51 @@ name the earlier bytes and were not re-run.
   per vector). DHLx1 and DFFHQNx1 run a clocked sequence; the ties have no arc
   and are checked for the constant level only. Not every arc, no slew or load
   sweep, no other corner.
+- **Rows.** `chk_<i>` is a sampled output voltage with a `.meas` limit (high:
+  at least 0.7 VDD; low: at most 0.3 VDD); its `delta_pct` compares two settled
+  levels (or `null` where the schematic level is exactly 0) and is not a timing
+  figure. `tpd_<pin>_<e>_<t>` rows are the delays quoted above.
 - **Non-converging cells.** In the runs of record every cell converges and
   passes. The only non-convergence is the untied runs above.
 
 ## Negative controls
 
-`records/2026-11-07/negative-controls/`: copies of NAND2x1 with one V0 via
+`records/2026-12-25/negative-controls/`: copies of NAND2x1 with one V0 via
 deleted (`run_pex.py` asserts the extracted netlist changes), compared against
 the intact CDL. Both must not come back `pass`:
 
 | control | what is broken | tied status | rows |
 |---|---|---|---|
-| nand2-open-input-A | input A disconnected from both gates | fail | `checks_ok` fails; delays move by thousands of percent |
-| nand2-open-output-Y | one pull-up drain split off Y | error | `checks_ok` fails; every delay row errors |
+| nand2-open-input-A | input A disconnected from both gates | fail | two level checks fail (the output floats near 42 mV); A-arc delays move by thousands of percent |
+| nand2-open-output-Y | one pull-up drain split off Y | error | five level checks fail; every delay row errors |
 
-`check_pex_records.py` also rejects a record set in which a control is not
-flagged, and `test_pex.py` mutates the records to confirm the checker does so.
+The broken layout may emit its pins in another order (with input A open, `A`
+moves to the end), and testbench mode binds by position: keeping the intact
+order gives `pin_order_mismatch`, an `error` with nothing simulated. So the DUT
+of each run is written in that layout's own extracted order, and
+`check_pex_records.py` requires a failed level check on a simulated leg.
+`test_pex.py` mutates the records to confirm the checker rejects a set where
+this does not hold.
 
-## How it runs, and why a measure command
+## How it runs
 
-`klt pex` testbench mode re-points a testbench `.include` at the raw extracted
-netlist, whose FinFETs are `M` cards; ngspice only runs BSIM-CMG as OSDI `N`
-cards, so that leg is refused (`ngspice_fatal`, model type mismatch). Gap filed
-generically at 2AMLogic/klayout-tools#5128. `pex_measure.py` is therefore the
-`--measure-command`: klt still extracts, ties and diffs; the command adapts both
-netlists with `klayout_tools.asap7_bsimcmg`, builds the deck by pin name
-(substrate pin `vsubs` to ground) and runs one `klt sim` per side. Its own limits
-are the status it reports (`checks_ok` must equal the sample count). klt reports
-`measurement.mode: "command"` in each report.
+`klt pex` **testbench mode**, which since klayout-tools#5128 adapts the
+extracted netlist to BSIM-CMG `N` cards itself (klt 0.10.0 `pex.md`). The
+schematic leg is not adapted, so `pex_testbench.py` writes, per cell, into
+`records/<date>/<cell>/`:
+
+- `dut.spice`: `design/<cell>.cdl` adapted with `klayout_tools.asap7_bsimcmg`,
+  with the `.SUBCKT` pins in the extracted netlist's order, including the
+  substrate pin `vsubs` (grounded in the testbench, unused by the devices);
+- `tb.spice`: the stimulus, one `.include "dut.spice"` which klt re-points;
+- `req.json`: the `klt sim` request (corner, models, `.meas` cards and limits).
+  It names the model library and OSDI module by bare file name; `run_pex.py`
+  copies them beside it for the run and removes them, so the three committed
+  files are byte for byte the ones that ran (`klt signoff` re-hashes them).
+
+All 18 cells, clocked ones included, run this way (`measurement.mode:
+"testbench"`); no cell needs a measure command. The 2026-11-07 records used one
+(`pex_measure.py`, in git history).
 
 ## Reproduce
 
@@ -105,13 +138,16 @@ python3 -I verification/pex/test_pex.py
 All self-tests at once (no klt or PDK needed for the offline suites):
 `python3 verification/run_selftests.py` (`pnpm run check:ci`).
 
-`run.sh` fetches the pinned lambdapdk 0.2.17 (sha256 checked) and builds the
-OSDI module into the scratch dir. Tool versions: `records/2026-11-07/versions.txt`
-(klt 0.9.2.dev247+g6c8de4e4f36a, ngspice-46, bsimcmg.osdi sha256 `4e755d14...`).
-The reports were produced with that klt; the manifest is graded with 0.10.0 (the
-CI pin), which accepts them. Path normalisation as in
-`verification/probes/characterize-tt`: scratch prefix, repo root, interpreter and
-ngspice paths are replaced by text substitution in `run_pex.py`, nothing else.
+The checker also compares every report's input hash with the current file in
+`layout/`, so a layout edit without a re-run fails CI (`test_pex.py`).
+
+`run.sh` calls the `klt` on `PATH` (use the pinned one), fetches the pinned
+lambdapdk 0.2.17 (sha256 checked) and builds the OSDI module into the scratch
+dir. Tool versions: `records/2026-12-25/versions.txt` (klt 0.10.0, ngspice-47,
+bsimcmg.osdi sha256 `4e755d14...`; klayout engine 0.30.13). Path normalisation
+as in `verification/probes/characterize-tt`: scratch prefix, repo root,
+interpreter and ngspice paths are replaced by text substitution in
+`run_pex.py`, nothing else.
 
 Model caveat (decision 0002): the TT cards declare `version = 107` while the
 compiled module is BSIM-CMG 111.0.0; absolute figures carry uncertainty this repo

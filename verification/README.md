@@ -62,15 +62,21 @@ OpenROAD version and no errors. Tool results against a predictive PDK only.
 
 ## What a run does
 
-- Per cell: copies the one cell out of the library GDS into
-  `verification/.work/` (klt's KLayout-engine DRC takes one top cell per
-  stream, klayout-tools#3788), then runs `klt drc` with klt's packaged ASAP7
-  deck and `--expect-rule-categories` set to the deck's declared count, and
-  `klt lvs` with `layout.deck: asap7` against the pinned CDL.
+- For each shipped cell, the pinned klt 0.10.0 selects the named `top` from
+  the multi-top GDS for DRC. Where the cell has a CDL entry, `klt lvs` selects that name
+  in both the same GDS and the pinned CDL. The standalone envelopes record the
+  hash of the shipped GDS. The filler abutment cases also place their named
+  cells directly from that stream.
+- Per-cell DRC uses klt's packaged ASAP7 deck with `--expect-rule-categories`
+  set to the deck's declared count. LVS uses `layout.deck: asap7`.
 - LVS passes `options.finfet_bulk = {nmos: VSS, pmos: VDD}`. The shipped cells
   draw no taps, so this is a disclosed comparison-side assumption; klt echoes it
   as `device.finfet_bulk_tied` warnings, which the summary quotes under "LVS
   category_counts".
+- Per-cell LVS adds `options.anchor_top_level_pins = true` on clean references
+  and controls. Each clean match must report anchoring enabled and a positive
+  anchored-pin count. For a drawn cell the harness checks that the reported
+  anchor list contains every CDL port except the supply pins `VDD` and `VSS`.
 - Negative controls (`cells.json` `controls`), both made at run time:
   - `drc-m1-spacing`: an M1 bar 1 nm from an existing stripe on a copy of INVx1.
     Must report `violations` with `M1.S.2` among `rule_counts`.
@@ -145,7 +151,7 @@ carry its `coverage.layers_in_stream_without_rules`, `coverage.rules_skipped` an
 `coverage.deck_scope` verbatim, and the rows of any violation.
 
 LVS controls and library LVS (T1 item 4). For every drawn cell that has a CDL,
-the `lvs_each_drawn` control expands to three `lvs_fault` controls, each a CDL
+the `lvs_each_drawn` control expands to four `lvs_fault` controls, each a CDL
 copy derived from the cell's own CDL (never hand-edited), compared against the
 committed GDS:
 
@@ -153,10 +159,15 @@ committed GDS:
   `TIEHIx1`, which has no NMOS) changed by one. Caught only if klt reports a
   `device.property` error on `nfin`; the layout and reference values are
   recorded.
-- `netswap`: the gate and source nets of the first MOS card exchanged. Caught on
-  any error-severity category, listed in the record. Gate and drain are not
-  used: klt pairs top-level pins by topology, not by name, so in a one-device
-  cell that swap still matches (2AMLogic/klayout-tools#4513).
+- `netswap` exchanges gate and source on the first MOS card where they differ.
+  Any error-severity mismatch catches this wiring fault.
+- `pinswap` exchanges the first two signal pins in declaration order on every
+  MOS card. For a one-device tie cell it exchanges drain and gate. The
+  `.SUBCKT` line keeps the original ports. Only a `mismatch` with a
+  `hints.rejected` error naming one of the exchanged pins in
+  `details.anchored_top_level_pin` counts as CAUGHT.
+  The record lists the rejected pins. See
+  [decision 0017](../spec/decisions/0017-per-cell-lvs-pin-anchoring.md).
 
 A control that matches fails the run. Beside them, per drawn cell with a CDL the
 run keeps the `klt extract --deck asap7` netlist (`<cell>/extract.spice`,
@@ -195,6 +206,10 @@ never rewritten: its drift is the signal the re-check exists to catch. Each
 output line names the envelopes whose inputs were regenerated
 (`[regen ...]`), so a pass is never silent about what was rebuilt.
 
+Records from before the switch to named DRC tops still refer to per-cell GDS
+copies under `.work/`. For those records, `--verify` regenerates the copies
+and uses the extracted filler to rebuild its abutment inputs.
+
 Exit 0 means every envelope in the record re-checked `ok`. Exit 1 means at
 least one drifted — a changed cell, a moved deck, a mutated reference — and is
 the expected result on records committed before the deterministic library GDS
@@ -216,7 +231,11 @@ copy with the NMOS fin count changed), `grid_offset` (every shape of one layer
 moved in a scratch GDS). The gate and fin controls shift the respective layer
 by 1 nm. Each requires its scripted check (`GATE.X` or `FIN.Y`) and matching
 deck rule (`GATE.GRID.1` or `FIN.GRID.1`) to flag that same stream.
-`cells.json` `spec_rule_families`
+A `drc_inject_box` control names
+its boxes as `box_dbu` (one), `boxes_dbu` (several on `layer`) or `shapes_dbu`
+(several `{"layer", "boxes"}` groups, for a rule that needs two layers at
+once: a via and the metal that encloses it, which no drawn cell has above
+M1). `cells.json` `spec_rule_families`
 lists the rule-id families `spec/stdcells.md` requires a control for; a family
 in which no CAUGHT control fires any rule fails the run, and the summary table
 "Negative-control coverage per rule family" names it. `expect_rule` is the only
@@ -342,8 +361,6 @@ Filed or found by this harness (tool gaps, not design findings):
   documents unimplemented rules, so a clean cell reads as full coverage. The
   summary quotes the empty fields as they are; do not read them as complete
   coverage.
-- 2AMLogic/klayout-tools#3788 (existing): the KLayout engine has no `--top`,
-  hence the per-cell stream copies above.
 - 2AMLogic/klayout-tools#3789 (existing): no CLI way to locate the packaged
   deck; the runner asks klt's own interpreter for `DECK_PATH`.
 

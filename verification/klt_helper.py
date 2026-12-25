@@ -75,9 +75,12 @@ def main(argv=None):
         elif inject:
             # One box ("box") or several on the same layer ("boxes"): a rule that
             # needs a non-convex defect (an enclosed hole) cannot be reached by one.
-            sh = n.shapes(o.layer(*inject["layer"]))
-            for b in inject["boxes"] if "boxes" in inject else [inject["box"]]:
-                sh.insert(db.Box(*b))
+            # "groups" is boxes on several layers: a via rule needs the via and
+            # the metal that encloses it, which no drawn cell has above M1.
+            for g in inject["groups"] if "groups" in inject else [inject]:
+                sh = n.shapes(o.layer(*g["layer"]))
+                for b in g["boxes"] if "boxes" in g else [g["box"]]:
+                    sh.insert(db.Box(*b))
         o.write(out, save_opts())
     elif a[0] == "place":
         # Build a top cell of abutted rows: spec = {top, libs: {cell: gds}, rows: [[[cell, orient], ...], ...]}

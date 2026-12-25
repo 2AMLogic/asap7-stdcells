@@ -240,26 +240,68 @@ def wrong_nfin_cdl(src: Path, cell, delta):
     return block.replace(m.group(0), f"{m.group(1)}{int(m.group(2)) + delta}", 1) + "\n"
 
 
+def cdl_ports(block):
+    """Port names in declaration order, with CDL's case-insensitive spelling."""
+    lines = iter(block.upper().splitlines())
+    ports = next(lines).split()[2:]
+    for line in lines:
+        line = line.lstrip()
+        if not line or line.startswith("*"):
+            continue
+        if not line.startswith("+"):
+            break
+        ports.extend(line[1:].split())
+    return ports
+
+
+def signal_pins(ports):
+    return [pin for pin in ports if pin not in ("VDD", "VSS")]
+
+
+def pinswap_cdl(block, cell):
+    """Return the rewritten CDL and the two pins exchanged on its MOS terminals."""
+    lines = block.splitlines()
+    pins = cdl_ports(block)
+    cards = {}
+    for index, line in enumerate(lines):
+        fields = line.split()
+        if len(fields) >= 6 and fields[0].upper().startswith("M"):
+            cards[index] = fields
+
+    pair = signal_pins(pins)[:2]
+    if len(cards) == 1:  # On a tie cell both drain and gate are ports.
+        pair = [net.upper() for net in next(iter(cards.values()))[1:3]]
+    if not cards or len(set(pair)) != 2 or not set(pair).issubset(pins):
+        raise SetupError(f"no distinct top-level pin pair for pinswap in {cell}")
+
+    first, second = pair
+    swap = {first: second, second: first}
+    for index, fields in cards.items():
+        fields[1:5] = [swap.get(net.upper(), net) for net in fields[1:5]]
+        lines[index] = " ".join(fields)
+    return "\n".join(lines) + "\n", (first, second)
+
+
 def fault_cdl(src: Path, cell, variant):
-    """A CDL copy of one cell with a single seeded fault (LVS negative control).
+    """A CDL copy with a single seeded fault, and the swapped pins for `pinswap`.
 
     `nfin+1` / `nfin-1` change the fin count of the first NMOS card (first PMOS
     card in a cell with no NMOS). `netswap` swaps the gate and source nets of the
-    first MOS card whose two differ; gate and drain would not do, because in a
-    one-device cell klt pairs pins by topology and not by name, so any relabelling
-    of its pins still matches. The copy is derived from the cell's own CDL, never
-    hand-edited.
+    first MOS card whose two differ. `pinswap` renames a pair of ports on every
+    MOS card while preserving their names and order on the .SUBCKT line.
     """
     if variant in ("nfin+1", "nfin-1"):
         delta = 1 if variant == "nfin+1" else -1
         try:
-            return wrong_nfin_cdl(src, cell, delta)
+            return wrong_nfin_cdl(src, cell, delta), ()
         except SetupError:  # no NMOS (a tie-high cell): change the first PMOS card instead
             block = cdl_subckt(src.read_text(), cell)
             m = re.search(r"(pmos\w*\s.*?nfin=)(\d+)", block, re.I)
             if not m:
                 raise
-            return block.replace(m.group(0), f"{m.group(1)}{int(m.group(2)) + delta}", 1) + "\n"
+            return block.replace(m.group(0), f"{m.group(1)}{int(m.group(2)) + delta}", 1) + "\n", ()
+    if variant == "pinswap":
+        return pinswap_cdl(cdl_subckt(src.read_text(), cell), cell)
     if variant != "netswap":
         raise SetupError(f"unknown LVS control variant {variant}")
     block = cdl_subckt(src.read_text(), cell)
@@ -267,16 +309,30 @@ def fault_cdl(src: Path, cell, variant):
         f = line.split()
         if len(f) > 5 and f[0].upper().startswith("M") and f[2] != f[3]:
             f[2], f[3] = f[3], f[2]  # card: name drain gate source bulk model ...
-            return block.replace(line, " ".join(f), 1) + "\n"
+            return block.replace(line, " ".join(f), 1) + "\n", ()
     raise SetupError(f"no MOS card with distinct gate and source in {cell}")
 
 
-def lvs_control_caught(env, variant):
+def lvs_control_caught(env, variant, swapped_pins=()):
     """(caught, observed) for an LVS control: it must mismatch in the expected category."""
     if env is None or env.get("status") != "mismatch":
         return False, {"status": (env or {}).get("status")}
     errs = [m for m in env.get("mismatches", []) if m.get("severity") == "error"]
     seen = sorted({m["category"] for m in errs})
+    if variant == "pinswap":
+        rejected = sorted(
+            {
+                m["details"]["anchored_top_level_pin"]
+                for m in errs
+                if m["category"] == "hints.rejected" and (m.get("details") or {}).get("anchored_top_level_pin")
+            }
+        )
+        return bool(set(swapped_pins).intersection(rejected)), {
+            "status": env["status"],
+            "error_categories": seen,
+            "rejected_pins": rejected,
+            "category_counts": env.get("category_counts"),
+        }
     if variant.startswith("nfin"):
         props = [m["property"] for m in errs if m["category"] == "device.property" and (m.get("property") or {}).get("name") == "nfin"]
         hit = bool(props)
@@ -338,9 +394,18 @@ def inject_spec(ctl):
 
     `box_dbu` is one box; `boxes_dbu` is several on the same layer, for a defect
     no single convex box can make (ACTIVE.A.1B's enclosed hole needs a frame).
+    `shapes_dbu` is several `{"layer", "boxes"}` groups, for a rule that needs
+    two layers at once (a via and the metal that encloses it); the control's
+    own `layer` is then not read.
     """
-    if ("box_dbu" in ctl) == ("boxes_dbu" in ctl):
-        raise SetupError(f"control {ctl['id']}: needs exactly one of `box_dbu`, `boxes_dbu`")
+    forms = [k for k in ("box_dbu", "boxes_dbu", "shapes_dbu") if k in ctl]
+    if len(forms) != 1:
+        raise SetupError(f"control {ctl['id']}: needs exactly one of `box_dbu`, `boxes_dbu`, `shapes_dbu`")
+    if "shapes_dbu" in ctl:
+        try:
+            return {"groups": [{"layer": g["layer"], "boxes": g["boxes"]} for g in ctl["shapes_dbu"]]}
+        except (KeyError, TypeError) as e:
+            raise SetupError(f"control {ctl['id']}: each `shapes_dbu` entry needs `layer` and `boxes`") from e
     if "boxes_dbu" in ctl:
         return {"layer": ctl["layer"], "boxes": ctl["boxes_dbu"]}
     return {"layer": ctl["layer"], "box": ctl["box_dbu"]}
@@ -385,6 +450,23 @@ def verdict_lvs(env):
     if env is None:
         return "ERROR"
     return {"match": "PASS", "mismatch": "FAIL"}.get(env.get("status"), "ERROR")
+
+
+def pin_anchor_error(env, cell, cdl):
+    """Explain why a per-cell match lacks the pin-name evidence of decision 0017."""
+    anchoring = env.get("top_level_pin_anchoring") or {}
+    if anchoring.get("enabled") is not True or anchoring.get("anchored_pin_count", 0) < 1:
+        return "klt lvs matched without anchoring any top-level pins"
+    if cell["source"] == "drawn":
+        declared = cdl_ports(cdl_subckt(cdl.read_text(), cell["name"]))
+        anchored = set()
+        for entry in env.get("mismatches", []):
+            if entry.get("category") == "topology.top_level_pins_anchored":
+                anchored.update((entry.get("details") or {}).get("pins") or [])
+        missing = sorted(set(signal_pins(declared)) - anchored)
+        if missing:
+            return f"klt lvs matched without anchoring declared signal pins: {', '.join(missing)}"
+    return None
 
 
 def save(path: Path, obj):
@@ -481,8 +563,8 @@ def run_library(klt, cfg, out):
 
 
 # `--verify` lives in regression_verify.py.
-def derived_plan(klt, cfg, paths):
-    return _rv.derived_plan(_host(), klt, cfg, paths)
+def derived_plan(klt, cfg, paths, needed=()):
+    return _rv.derived_plan(_host(), klt, cfg, paths, needed)
 
 
 def verify(args, klt=None):
@@ -508,6 +590,7 @@ def run(args, klt=None):
     klt = klt or Klt(args.klt)
     info = klt.info()
     klt_version = klt.version()
+    cell_lvs_options = {**cfg["lvs_options"], **cfg.get("cell_lvs_options", {})}
     by_name = {c["name"]: c for c in cfg["cells"]}
     drawn_names = [c["name"] for c in cfg["cells"] if c["source"] == "drawn"]
     drawn_libs = {n: REPO / by_name[n]["gds"] for n in drawn_names}
@@ -534,9 +617,9 @@ def run(args, klt=None):
         name, out = cell["name"], record / cell["name"]
         row = {"cell": name, "source": cell["source"], "drc": "ERROR", "lvs": "ERROR"}
         cell_ok = True
-        src_gds, src_cdl = cell_files(cell, paths)
+        gds, src_cdl = cell_files(cell, paths)
+        request = drc_request(gds, info)
         if cell["source"] == "drawn":
-            gds = src_gds  # a drawn cell is a stream of its own: check the committed file itself
             row["files_sha256"] = {k: sha256_file(REPO / cell[k]) for k in ("gds", "cdl", "script") if cell.get(k)}
             try:
                 again = work / f"{name}.redrawn.gds"
@@ -547,13 +630,8 @@ def run(args, klt=None):
                 row["error"] = str(e)
             cell_ok &= row["reproducible"] == "PASS"
         else:
-            gds = work / f"{name}.gds"
-            try:
-                klt.extract(src_gds, name, gds)
-            except SetupError as e:
-                row["error"] = str(e)
-                return row, False
-        env, err = run_one(klt, "drc", drc_request(gds, info), out, "drc")
+            request["top"] = name
+        env, err = run_one(klt, "drc", request, out, "drc")
         row["drc"] = verdict_drc(env)
         row["drc_envelope"] = env
         if env is None:
@@ -572,8 +650,13 @@ def run(args, klt=None):
                 row["structure"] = st
                 cell_ok &= st["result"] == "PASS"
         else:
-            env, err = run_one(klt, "lvs", lvs_request(gds, src_cdl, name, cfg["lvs_options"]), out, "lvs")
+            env, err = run_one(klt, "lvs", lvs_request(gds, src_cdl, name, cell_lvs_options), out, "lvs")
             row["lvs"] = verdict_lvs(env)
+            if row["lvs"] == "PASS":
+                anchor_error = pin_anchor_error(env, cell, src_cdl)
+                if anchor_error:
+                    row["lvs"] = "FAIL"
+                    row["error"] = anchor_error
             row["lvs_envelope"] = env
             if env is None:
                 row["error"] = f"klt lvs: {err}"
@@ -641,7 +724,7 @@ def run(args, klt=None):
                 name = ctl["base_cell"]
                 expect_rule = ctl["expect_rule"]
                 gap = _rc.control_known_gap(ctl, info.get("rules"), klt_version)
-                drc_gds, _ = control_inputs(klt, ctl, base_gds, base_cdl).build()
+                drc_gds, _, _ = control_inputs(klt, ctl, base_gds, base_cdl).build()
                 clean_row = rows_by_name.get(name, {})
                 if ctl["kind"] == "drc_abutted":
                     clean_case = next((c for c in clean_row.get("cases", []) if c["id"] == "case1-self-row"), {})
@@ -666,21 +749,21 @@ def run(args, klt=None):
                 if check not in GRID_RULES:
                     raise SetupError(f"no grid-origin deck rule for {check}")
                 rule = GRID_RULES[check]
-                gds, _ = control_inputs(klt, ctl, base_gds, base_cdl).build()
+                gds, _, _ = control_inputs(klt, ctl, base_gds, base_cdl).build()
                 obs = run_grid_checks(klt, info, gds, ctl["base_cell"], out)
                 res.update(observed=obs, expect_check=check, expect_rule=rule)
                 caught = (check in obs["failed"] and obs["drc_status"] == "violations"
                           and obs["rule_counts"].get(rule, 0) > 0)
                 res["result"] = "CAUGHT" if caught else "MISSED"
             elif ctl["kind"] == "lvs_fault":
-                layout, cdl = control_inputs(klt, ctl, base_gds, base_cdl).build()
-                env, err = run_one(klt, "lvs", lvs_request(layout, cdl, ctl["base_cell"], cfg["lvs_options"]), out, "lvs")
-                caught, res["observed"] = lvs_control_caught(env, ctl["variant"])
+                layout, cdl, swapped_pins = control_inputs(klt, ctl, base_gds, base_cdl).build()
+                env, _ = run_one(klt, "lvs", lvs_request(layout, cdl, ctl["base_cell"], cell_lvs_options), out, "lvs")
+                caught, res["observed"] = lvs_control_caught(env, ctl["variant"], swapped_pins)
                 res["variant"] = ctl["variant"]
                 res["result"] = "CAUGHT" if caught else "MISSED"
             else:
-                gds, cdl = control_inputs(klt, ctl, base_gds, base_cdl).build()
-                env, err = run_one(klt, "lvs", lvs_request(gds, cdl, ctl["base_cell"], cfg["lvs_options"]), out, "lvs")
+                gds, cdl, _ = control_inputs(klt, ctl, base_gds, base_cdl).build()
+                env, _ = run_one(klt, "lvs", lvs_request(gds, cdl, ctl["base_cell"], cell_lvs_options), out, "lvs")
                 res["observed"] = {"status": (env or {}).get("status"), "category_counts": (env or {}).get("category_counts")}
                 res["result"] = "CAUGHT" if verdict_lvs(env) == "FAIL" else "MISSED"
         except SetupError as e:

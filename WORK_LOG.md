@@ -9,8 +9,37 @@ triage role. Newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-25
+
+- **PR #400**: Re-take T1 item 7 post-layout records on the current layouts, in klt pex testbench mode
+- **Issue #397** (closed): Re-take the T1 item 7 post-layout records: five of the 18 describe layouts that changed on 2026-12-05
+
+### 2026-12-24
+
+- **PR #394**: chore(loom): resync installed Loom to v0.20.176
+
+### 2026-12-23
+
+- **PR #379**: fix(lvs): anchor per-cell pin names and check pin swaps
+- **Issue #376** (closed): LVS: a per-cell match does not check pin names; anchor top-level pins and add a pin-swap control
+
+### 2026-12-22
+
+- **PR #389**: chore(loom): resync installed Loom to v0.20.165
+- **PR #387**: chore(loom): resync installed Loom to v0.20.164
+- **PR #386**: refactor(verification): select shipped cells from the pinned GDS
+- **Issue #381** (closed): Retire shipped per-cell scratch copies using klt 0.10.0 top selection
+- **PR #383**: feat(verification): negative controls for 33 routing-layer rule ids
+- **Issue #378** (closed): Negative controls for the 33 unexercised routing-layer rule ids the routed counter draws (M1 to M4, V1 to V3)
+
+### 2026-12-21
+
+- **PR #375**: docs: refresh the roadmap to 2026-12-21
+
 ### 2026-12-20
 
+- **Issue #373** (closed): Use one exact klt requirement for CI and routed signoff
+- **PR #374**: refactor: pin klt in one requirements file shared by CI and signoff
 - **PR #371**: fix(integration): strap the counter8 PDN and guard pin-bar via ends
 - **Issue #368** (closed): Routed counter8 fails spec items 3 and 4 on its own geometry: an open VDD grid and one V1 landing
 - **PR #369**: feat(integration): stream out the routed counter8 and run klt drc/lvs
@@ -347,31 +376,4 @@ triage role. Newest first.
 - **Issue #34** (closed): T1 item 1 (design sources): CDL netlists for device-bearing cells 2-18 and klt signoff --attest 1
 - **PR #41**: feat(evidence): record T1 item 6 as not_applicable over all spec rows
 - **Issue #39** (closed): T1 item 6 (statistical claims): hash-bound not_applicable statement covering every ratified spec row
-
-### 2026-10-24
-
-- **PR #32**: ci: attest T1 items 9 and 10 with klt --attest envelopes (pin 0.8.0)
-- **Issue #27** (closed): Bind T1 items 9 and 10 to artifact-anchored evidence in the signoff manifest
-
-### 2026-10-23
-
-- **PR #30**: feat(verification): judge shipped filler by abutment cases, keep standalone result
-- **Issue #29** (closed): Give shipped FILLERxp5 a passing regression verdict via an abutment case (decision 0005 follow-up)
-- **PR #28**: feat(layout): draw INVx1_A7S_75t_R, drawn-cell regression and cell-edge decision 0006
-- **Issue #26** (closed): Draw INVx1_A7S_75t_R with its CDL and the cell-edge decision record, and pass the regression harness
-- **PR #24**: build: back package.json test/check scripts with the harness self-test
-- **Issue #22** (closed): Replace vacuous package.json check/test stubs with the harness self-test
-
-### 2026-10-22
-
-- **PR #20**: chore(verification): drop stale pdk.provisional flag
-- **Issue #18** (closed): Remove stale pdk.provisional flag: pin ratified by decision 0001
-
-### 2026-10-21
-
-- **PR #19**: docs: classify FILLERxp5 DRC hits as isolation-context deck findings
-- **Issue #17** (closed): FILLERxp5 known_drc_gap in cells.json is stale: newer klt reports DRC violations instead of aborting
-- **PR #16**: fix(verification): re-record regression run with repo-relative paths, supersede old record
-- **PR #15**: Bump Repo Skills 0.24.3 -> 0.24.7
-- **Issue #14** (closed): main red: klt signoff lint-envelope flags absolute paths in verification/records
 
