@@ -116,9 +116,8 @@ class Klt:
             spec["rail_labels"] = True
         self._helper("place", json.dumps(spec), str(out))
 
-    def grid(self, src, cell, mutate=None):
-        args = ["grid", str(src), cell] + ([json.dumps(mutate)] if mutate else [])
-        return json.loads(self._helper(*args))
+    def grid(self, src, cell):
+        return json.loads(self._helper("grid", str(src), cell))
 
     def layers(self, src):
         return json.loads(self._helper("layers", str(src)))
@@ -417,6 +416,25 @@ def drc_request(gds, info):
             "expect_rule_categories": info["rule_count"]}
 
 
+GRID_RULES = {"FIN.Y": "FIN.GRID.1", "GATE.X": "GATE.GRID.1"}
+
+
+def run_grid_checks(klt, info, gds, cell, out):
+    """Record the scripted checks and origin-enabled deck run on the same GDS."""
+    chk = klt.grid(gds, cell)
+    save(out / "checks.json", chk)
+    request = drc_request(gds, info)
+    request["deck_vars"] = {"fin_y_origin_nm": "10", "gate_x_origin_nm": "17"}
+    request["expect_rule_categories"] += len(GRID_RULES)
+    env, err = run_one(klt, "drc", request, out, "drc")
+    if verdict_drc(env) == "ERROR":
+        raise SetupError(f"grid DRC: {err or (env or {}).get('status')}")
+    if (env.get("coverage_assertion") or {}).get("satisfied") is not True:
+        raise SetupError(f"grid DRC did not confirm {request['expect_rule_categories']} rule categories")
+    return {"status": chk["status"], "failed": chk["failed"],
+            "drc_status": env["status"], "rule_counts": env["rule_counts"]}
+
+
 def lvs_request(gds, cdl, cell, options):
     return {"layout": {"file": rel(gds), "deck": "asap7", "top": cell},
             "reference": {"netlist": rel(cdl), "top": cell}, "options": options}
@@ -677,10 +695,10 @@ def run(args, klt=None):
             res = {"id": "case5-grid", "kind": "grid_check", "result": "ERROR"}
             row["cases"].append(res)
             try:
-                chk = klt.grid(gds, name)
-                save(out / "cases" / "case5-grid" / "checks.json", chk)
-                res["result"] = "PASS" if chk["status"] == "pass" else "FAIL"
-                res["observed"] = {"status": chk["status"], "failed": chk["failed"]}
+                obs = run_grid_checks(klt, info, gds, name, out / "cases" / "case5-grid")
+                res["observed"] = obs
+                on_grid = not any(obs["rule_counts"].get(rule, 0) for rule in GRID_RULES.values())
+                res["result"] = "PASS" if obs["status"] == "pass" and on_grid else "FAIL"
             except SetupError as e:
                 res["error"] = str(e)
             cell_ok &= res["result"] == "PASS"
@@ -727,11 +745,16 @@ def run(args, klt=None):
                     # implement its rule. It stays in the set for a deck that does.
                     res["result"], res["known_drc_gap"] = "KNOWN-GAP", gap
             elif ctl["kind"] == "grid_offset":
-                chk = klt.grid(base_gds, ctl["base_cell"], {"layer": ctl["layer"], "dx_nm": ctl["dx_nm"], "dy_nm": ctl["dy_nm"]})
-                save(out / "checks.json", chk)
-                res["observed"] = {"status": chk["status"], "failed": chk["failed"]}
-                res["expect_check"] = ctl["expect_check"]
-                res["result"] = "CAUGHT" if ctl["expect_check"] in chk["failed"] else "MISSED"
+                check = ctl["expect_check"]
+                if check not in GRID_RULES:
+                    raise SetupError(f"no grid-origin deck rule for {check}")
+                rule = GRID_RULES[check]
+                gds, _, _ = control_inputs(klt, ctl, base_gds, base_cdl).build()
+                obs = run_grid_checks(klt, info, gds, ctl["base_cell"], out)
+                res.update(observed=obs, expect_check=check, expect_rule=rule)
+                caught = (check in obs["failed"] and obs["drc_status"] == "violations"
+                          and obs["rule_counts"].get(rule, 0) > 0)
+                res["result"] = "CAUGHT" if caught else "MISSED"
             elif ctl["kind"] == "lvs_fault":
                 layout, cdl, swapped_pins = control_inputs(klt, ctl, base_gds, base_cdl).build()
                 env, _ = run_one(klt, "lvs", lvs_request(layout, cdl, ctl["base_cell"], cell_lvs_options), out, "lvs")

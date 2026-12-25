@@ -65,7 +65,14 @@ def main(argv=None):
         o.dbu = lay.dbu
         n = o.create_cell(cell)
         n.copy_tree(top)
-        if inject:
+        if inject and "offset_nm" in inject:
+            # Translate in top-cell coordinates, including shapes in child instances.
+            n.flatten(-1, True)
+            dx, dy = (round(v * 0.001 / o.dbu) for v in inject["offset_nm"])
+            shift = db.Trans(dx, dy)
+            for shape in list(n.shapes(o.layer(*inject["layer"])).each()):
+                shape.transform(shift)
+        elif inject:
             # One box ("box") or several on the same layer ("boxes"): a rule that
             # needs a non-convex defect (an enclosed hole) cannot be reached by one.
             # "groups" is boxes on several layers: a via rule needs the via and
@@ -134,7 +141,6 @@ def main(argv=None):
     elif a[0] == "grid":
         # Scripted grid and boundary checks (spec/stdcells.md DRC acceptance case 5).
         src, cell = a[1:3]
-        mut = json.loads(a[3]) if len(a) > 3 else None
         lay = db.Layout()
         lay.read(src)
         top = lay.cell(cell)
@@ -143,10 +149,7 @@ def main(argv=None):
         nm = int(round(0.001 / lay.dbu))
 
         def region(layer, dt=0):
-            r = db.Region(top.begin_shapes_rec(lay.layer(layer, dt)))
-            if mut and list(mut["layer"]) == [layer, dt]:
-                r.move(mut["dx_nm"] * nm, mut["dy_nm"] * nm)
-            return r.merged()
+            return db.Region(top.begin_shapes_rec(lay.layer(layer, dt))).merged()
 
         def at(p):
             b = p.bbox()

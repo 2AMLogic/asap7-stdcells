@@ -314,3 +314,21 @@ carries klayout-tools#5709 and take the record under it) and that of
   (`input_verified: true`). `20261029T012553Z-klt0.8.1.dev670_g680c6f4a7518` and
   `20261116T064348Z-klt0.9.3.dev27_g37fcbce0e52c` are listed in
   `verification/records/SUPERSEDED.txt` and stay in the tree byte for byte.
+
+## 2026-12-21 grid-origin cross-check (issue #377)
+
+The ASAP7 deck in `klt 0.10.0` supports two opt-in grid rules on the KLayout
+engine. Case 5 sets `fin_y_origin_nm=10` for the lower fin edge on a 27 nm pitch
+and `gate_x_origin_nm=17` for the left gate edge on a 54 nm pitch. The
+grid request declares 274 categories and runs beside the four scripted checks.
+The standalone acceptance request declares 272 categories.
+
+The [regression record](../verification/records/20261221T202548Z-klt0.10.0/summary.md)
+shows all 22 drawn cells passing the scripted checks with zero grid-rule
+markers. The `FILLER1` grid envelope also records its three standalone rules
+from decision 0007. Shifting every gate of `INVx1` by 1 nm in x fails
+`GATE.X` and fires `GATE.GRID.1` four times. Shifting every fin by 1 nm in y
+fails `FIN.Y` and fires `FIN.GRID.1` eight times. The standalone KLayout
+executable was 0.30.12 and the Python module was 0.30.14. Twelve of the 531
+DRC envelopes have a null executable version. All 531 record the same
+executable SHA-256.

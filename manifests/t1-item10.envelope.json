@@ -80,7 +80,7 @@
         "role": "hygiene",
         "path": "spec/bringup.md",
         "passed": true,
-        "content_hash": "sha256:bc90117f65d2a748ad6ffe036ad4f7ea05911551e5b93a77e834ba07d901ea3a"
+        "content_hash": "sha256:c7e80c7b8e66ef5c469229d8548b56624342c1555dbe11b9391045260b364d10"
       },
       {
         "check": "present",
