@@ -9,6 +9,14 @@ triage role. Newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-25
+
+- **PR #380**: feat: cross-check fin and gate origins in DRC case 5
+- **Issue #377** (closed): DRC case 5: run the deck opt-in FIN.GRID.1 and GATE.GRID.1 beside the scripted grid check, and add a fin control
+- **Issue #138** (closed): [title redacted]
+- **PR #400**: Re-take T1 item 7 post-layout records on the current layouts, in klt pex testbench mode
+- **Issue #397** (closed): Re-take the T1 item 7 post-layout records: five of the 18 describe layouts that changed on 2026-12-05
+
 ### 2026-12-24
 
 - **PR #394**: chore(loom): resync installed Loom to v0.20.176

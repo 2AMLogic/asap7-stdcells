@@ -204,6 +204,7 @@
     {"id": "drawn-v0-m1-enclosure", "kind": "drc_inject_box", "base_cell": "INVx1_A7S_75t_R", "shapes_dbu": [{"layer": [17, 0], "boxes": [[800, 0, 896, 160]]}, {"layer": [18, 0], "boxes": [[812, 40, 884, 112]]}, {"layer": [19, 0], "boxes": [[800, 40, 896, 112]]}], "expect_rule": "V0.M1.EN.1", "note": "V0.M1.EN.1: an 18 x 18 nm V0 in LISD with M1 3 nm past it left and right and flush above and below: no side has the 5 nm end-cap."},
     {"id": "drawn-lvs-wrong-nfin", "kind": "lvs_nfin", "base_cell": "INVx1_A7S_75t_R", "nfin_delta": 1, "note": "Reference CDL copy with the NMOS fin count changed by +1. Must mismatch."},
     {"id": "lvs", "kind": "lvs_each_drawn", "variants": ["nfin+1", "nfin-1", "netswap", "pinswap"], "note": "For each drawn CDL, perturb the fin count, swap gate and source on one MOS, or exchange two port names on every MOS card. The fin controls require device.property on nfin. The pin swap requires a hints.rejected error naming one of the two exchanged pins."},
-    {"id": "drawn-gate-off-grid", "kind": "grid_offset", "base_cell": "INVx1_A7S_75t_R", "layer": [7, 0], "dx_nm": 1, "dy_nm": 0, "expect_check": "GATE.X", "note": "Every GATE moved 1 nm in x: off the 54 nm gate grid. The scripted grid check must fail."}
+    {"id": "drawn-gate-off-grid", "kind": "grid_offset", "base_cell": "INVx1_A7S_75t_R", "layer": [7, 0], "dx_nm": 1, "dy_nm": 0, "expect_check": "GATE.X", "note": "Every GATE moved 1 nm in x; GATE.X and GATE.GRID.1 must fire."},
+    {"id": "drawn-fin-off-grid", "kind": "grid_offset", "base_cell": "INVx1_A7S_75t_R", "layer": [2, 0], "dx_nm": 0, "dy_nm": 1, "expect_check": "FIN.Y", "note": "Every FIN moved 1 nm in y; FIN.Y and FIN.GRID.1 must fire."}
   ]
 }

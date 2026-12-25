@@ -97,8 +97,6 @@ def derived_plan(h, klt, cfg, paths, needed=()):
         for member in (f"verification/library/{_rc.LIBRARY_TOP}.gds", f"verification/library/{_rc.LIBRARY_TOP}.cdl"):
             plan[member] = (lambda: h.write_library_streams(klt, cfg))
     for ctl in _rc.expand_controls(cfg):
-        if ctl["kind"] == "grid_offset":
-            continue  # writes checks.json only: no drc/lvs envelope names a stream of it
         base = by_name[ctl["base_cell"]]
         inputs = _rc.control_inputs(h, klt, ctl, *h.cell_files(base, paths))
         for path in inputs.files:
