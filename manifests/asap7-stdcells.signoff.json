@@ -289,13 +289,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:16e0d546f898baacf14fcc6c9a703b52c437dda1ff00cb25b5aa5d0cd0ec4004",
+        "content_hash": "sha256:df4d349e037eab494aad1aefc048d2af2f00a5f91de006d0a653cbfbdf79086a",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:16e0d546f898baacf14fcc6c9a703b52c437dda1ff00cb25b5aa5d0cd0ec4004",
+          "content_hash": "sha256:df4d349e037eab494aad1aefc048d2af2f00a5f91de006d0a653cbfbdf79086a",
           "input_verified": true,
           "members": [
             {
@@ -455,7 +455,7 @@
                 "path": "design/a7s_logic.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:0201a2636c45a4ca52a02a812dd3611617ea6fd438eb782bd571ed9991c22497",
+              "content_hash": "sha256:c98258b6771228cab9d127896f70dd0f12504768e52c54fc80987a5539daa67d",
               "status": "verified"
             },
             {
@@ -923,7 +923,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/pex/records/2026-11-07/AND2x1/tied.json",
+        "file": "verification/pex/records/2026-12-25/AND2x1/tied.json",
         "command": null,
         "kind": "pex",
         "check_status": "pass",
@@ -932,9 +932,27 @@
         "exit_status": 0,
         "pex_inputs": [
           {
+            "role": "testbenches[0].request",
+            "path": "verification/pex/records/2026-12-25/AND2x1/req.json",
+            "sha256": "sha256:b531e82d4553ecae839f4ad02afaa11e5ccc1c02d727d73f10d402515f77f25e",
+            "status": "verified"
+          },
+          {
+            "role": "testbenches[0].netlist",
+            "path": "verification/pex/records/2026-12-25/AND2x1/tb.spice",
+            "sha256": "sha256:6abbe6e078ae65956e077bb02e71d60cddeed9f05730cd21637563d0edb96dcc",
+            "status": "verified"
+          },
+          {
+            "role": "testbenches[0].schematic_netlist",
+            "path": "verification/pex/records/2026-12-25/AND2x1/dut.spice",
+            "sha256": "sha256:8d6c878737c45feeaad3707984d16960c6ee42ade6ecad4a2d5a408fbe683be1",
+            "status": "verified"
+          },
+          {
             "role": "reference_netlist",
-            "path": "design/AND2x1_A7S_75t_R.cdl",
-            "sha256": "sha256:c29e9c0418c3ea9a1514d8a5f8abcd662d8adda46b468b0ce8cae7fd910bdebc",
+            "path": "verification/pex/records/2026-12-25/AND2x1/dut.spice",
+            "sha256": "sha256:8d6c878737c45feeaad3707984d16960c6ee42ade6ecad4a2d5a408fbe683be1",
             "status": "verified"
           }
         ],
@@ -948,126 +966,126 @@
       },
       "citations_graded": [
         {
-          "citation": "verification/pex/records/2026-11-07/AND2x1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/AND2x1/tied.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:980f1b52b1f6be933f8e0d079adc93c5ebcd3b897b83e6bc50d6b9534163c700",
           "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/AOI21x1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/AOI21x1/tied.json",
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:048cafe06e1fc3bf269ad8a7a57621fc7f3af86a70436816e60f440509e322cc",
-          "input_verified": false
+          "content_hash": "sha256:14c3a9d5e5863d0b0be4b8330a178c41f950feeb566e75a7f43af4fe5c2e7c0e",
+          "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/AOI22x1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/AOI22x1/tied.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:9e1f48a4332104c04f6973d387f4460edefd1fce7e420ac75bb566d6609ddb9d",
           "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/BUFx1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/BUFx1/tied.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:444555a2953ab1ba89c52c4821ea1276d1bb7ab86c67826e6d47977d3152a57c",
           "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/DFFHQNx1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/DFFHQNx1/tied.json",
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:322d0bacae8f6ff78bdd79ac22f49f0e53c854ebdd565d25e0c5bf7c11261442",
-          "input_verified": false
+          "content_hash": "sha256:a4c841fa1a8383297d6af4fc7ae64a6935c39c108898a12e9f4fdbc72a9cf0d6",
+          "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/DHLx1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/DHLx1/tied.json",
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:30c2e805061faf607d45d81d057122ef8f7c9ff2ec0b09cdc4507a8718e23d3a",
-          "input_verified": false
+          "content_hash": "sha256:723fd1a69122487a5e648636a4cb4dc67b63b25e6c580fdf11fae15ef2971759",
+          "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/INVx1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/INVx1/tied.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:be3a49ca6bd1bed2bbfb1c764f0c132a21296fa60dd620e3fd38dbe4217149dd",
           "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/NAND2x1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/NAND2x1/tied.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:ca225773ada0018220aafb6c433194ea111e2e1e0ba37a26eccd2f5c979dcf37",
           "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/NAND3x1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/NAND3x1/tied.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:4e234bfe8632f1846730b260f4427afafe3a8becb79f752d85802ac0aabbac63",
           "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/NOR2x1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/NOR2x1/tied.json",
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:291158a4b51bcdf8a39fbf18ab7318ffb0a312551517e47520801596efa2b053",
-          "input_verified": false
+          "content_hash": "sha256:2479a6e3e93b8b9b28656b5461bae1303913bb4c7b32c6dbc100e1fe67984476",
+          "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/NOR3x1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/NOR3x1/tied.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:ed4fd6acf8eb30f141519ec0b03176e34c069fe3092d7dceeba6461950cbdbae",
           "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/OAI21x1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/OAI21x1/tied.json",
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:91ab784c7b7edce299cf34c5e786cf31a95c119871c0db76292713e6ea5dbc2a",
-          "input_verified": false
+          "content_hash": "sha256:3025891fcea5ba53006a0e73adf1ced74f7ab05e20cbd9fe50555d648002eafc",
+          "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/OAI22x1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/OAI22x1/tied.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:e7697b823a1c28ff1d42f19cfc11761aa398405cf8390d6a51adcc3bb1bad155",
           "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/OR2x1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/OR2x1/tied.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:2f99fc7ce6a28446aeebfdba6f6c9f341da95701e3d971511ce85218fad39835",
           "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/TIEHIx1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/TIEHIx1/tied.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:90b631717968a96fa5a19b55a856f7a54888ea79e0ae345b7970c08df516dba7",
           "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/TIELOx1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/TIELOx1/tied.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:8aea407bb2ba6591f9edc3f62966646c50f97fdaaa287e16584329f62481c60b",
           "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/XNOR2x1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/XNOR2x1/tied.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:291b6a49e9fab3bfae799bb056ecb71ca6c2c0adc28de449db6f18e130ed8976",
           "input_verified": true
         },
         {
-          "citation": "verification/pex/records/2026-11-07/XOR2x1/tied.json",
+          "citation": "verification/pex/records/2026-12-25/XOR2x1/tied.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:2f993a86c7fc67ed58be9324a128a1d22e10f96a668542f24fcf3e7560da8491",
@@ -1076,7 +1094,7 @@
       ],
       "citations": [
         {
-          "file": "verification/pex/records/2026-11-07/AND2x1/tied.json",
+          "file": "verification/pex/records/2026-12-25/AND2x1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
@@ -1085,9 +1103,27 @@
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/AND2x1/req.json",
+              "sha256": "sha256:b531e82d4553ecae839f4ad02afaa11e5ccc1c02d727d73f10d402515f77f25e",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/AND2x1/tb.spice",
+              "sha256": "sha256:6abbe6e078ae65956e077bb02e71d60cddeed9f05730cd21637563d0edb96dcc",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/AND2x1/dut.spice",
+              "sha256": "sha256:8d6c878737c45feeaad3707984d16960c6ee42ade6ecad4a2d5a408fbe683be1",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/AND2x1_A7S_75t_R.cdl",
-              "sha256": "sha256:c29e9c0418c3ea9a1514d8a5f8abcd662d8adda46b468b0ce8cae7fd910bdebc",
+              "path": "verification/pex/records/2026-12-25/AND2x1/dut.spice",
+              "sha256": "sha256:8d6c878737c45feeaad3707984d16960c6ee42ade6ecad4a2d5a408fbe683be1",
               "status": "verified"
             }
           ],
@@ -1100,18 +1136,36 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/AOI21x1/tied.json",
+          "file": "verification/pex/records/2026-12-25/AOI21x1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
-          "content_hash": "sha256:048cafe06e1fc3bf269ad8a7a57621fc7f3af86a70436816e60f440509e322cc",
-          "input_verified": false,
+          "content_hash": "sha256:14c3a9d5e5863d0b0be4b8330a178c41f950feeb566e75a7f43af4fe5c2e7c0e",
+          "input_verified": true,
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/AOI21x1/req.json",
+              "sha256": "sha256:a684aeaabf1409bedbab18db30bde67626ae62117de72bdd63aa8b144f10b2f7",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/AOI21x1/tb.spice",
+              "sha256": "sha256:48b4f93c875cd1ac9ff20f335e2f333c1d763a9240917d4b2b18d892f4176ddc",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/AOI21x1/dut.spice",
+              "sha256": "sha256:3521b1cf4213b8baf48a9d0410532d6e8cd76ea1c6c0e36b5ded91d7dacc69b2",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/AOI21x1_A7S_75t_R.cdl",
-              "sha256": "sha256:ee48104737393c1c05940eba8b44ad187b3b2562f55b99844fc1538af8bc2644",
+              "path": "verification/pex/records/2026-12-25/AOI21x1/dut.spice",
+              "sha256": "sha256:3521b1cf4213b8baf48a9d0410532d6e8cd76ea1c6c0e36b5ded91d7dacc69b2",
               "status": "verified"
             }
           ],
@@ -1124,7 +1178,7 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/AOI22x1/tied.json",
+          "file": "verification/pex/records/2026-12-25/AOI22x1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
@@ -1133,9 +1187,27 @@
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/AOI22x1/req.json",
+              "sha256": "sha256:4cd247be19feab40012c7dd3cdeec49e91249a52f2023d34ad310cb5eed2f543",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/AOI22x1/tb.spice",
+              "sha256": "sha256:cdf5eff70db40874b244f3181379f7293812e48e45698d0dd822602f3307ed86",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/AOI22x1/dut.spice",
+              "sha256": "sha256:99d7a94e4807f492726f82182fe3dc1801d793e5a8aeaa20995e1eff209793ac",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/AOI22x1_A7S_75t_R.cdl",
-              "sha256": "sha256:00078a7f7e91045b748902202138adfc59c28c9c674ba186e910901a44aa66f4",
+              "path": "verification/pex/records/2026-12-25/AOI22x1/dut.spice",
+              "sha256": "sha256:99d7a94e4807f492726f82182fe3dc1801d793e5a8aeaa20995e1eff209793ac",
               "status": "verified"
             }
           ],
@@ -1148,7 +1220,7 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/BUFx1/tied.json",
+          "file": "verification/pex/records/2026-12-25/BUFx1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
@@ -1157,9 +1229,27 @@
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/BUFx1/req.json",
+              "sha256": "sha256:66f08df8d261ebc9e54eed046bd3fea5aa5992c8eb86a02d573b7a1ec7ed4764",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/BUFx1/tb.spice",
+              "sha256": "sha256:cd13c7e3f128b4849ebbc53c1ca1372ec9d33c19923f34e2f1647caa866accae",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/BUFx1/dut.spice",
+              "sha256": "sha256:5601df4a77a92d13e71bfa1b49f4b2367c78e6409ce25b25b81b881b85d60640",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/BUFx1_A7S_75t_R.cdl",
-              "sha256": "sha256:44d6c5874ed69c18c1d1df77541ddd4abc2fc7068c3df3ad19a10c75c391e308",
+              "path": "verification/pex/records/2026-12-25/BUFx1/dut.spice",
+              "sha256": "sha256:5601df4a77a92d13e71bfa1b49f4b2367c78e6409ce25b25b81b881b85d60640",
               "status": "verified"
             }
           ],
@@ -1172,18 +1262,36 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/DFFHQNx1/tied.json",
+          "file": "verification/pex/records/2026-12-25/DFFHQNx1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
-          "content_hash": "sha256:322d0bacae8f6ff78bdd79ac22f49f0e53c854ebdd565d25e0c5bf7c11261442",
-          "input_verified": false,
+          "content_hash": "sha256:a4c841fa1a8383297d6af4fc7ae64a6935c39c108898a12e9f4fdbc72a9cf0d6",
+          "input_verified": true,
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/DFFHQNx1/req.json",
+              "sha256": "sha256:6f2d7b1b3075aefe5a059c4955cf045f870dbc38d02b4bbd2de309f017642c03",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/DFFHQNx1/tb.spice",
+              "sha256": "sha256:bc11e770edcd473a4bbb5239a535f6d007dc1cf9e55921fea784281fe2391795",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/DFFHQNx1/dut.spice",
+              "sha256": "sha256:d05ad6f2b93958e8635dd013c0f3b0e8eec302414c0fc8535114a6e6e9070ca6",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/DFFHQNx1_A7S_75t_R.cdl",
-              "sha256": "sha256:a9d8421bf25cb074303a90cb46e9a530f2ccde4df0ee410ca7597b8c6079ddb7",
+              "path": "verification/pex/records/2026-12-25/DFFHQNx1/dut.spice",
+              "sha256": "sha256:d05ad6f2b93958e8635dd013c0f3b0e8eec302414c0fc8535114a6e6e9070ca6",
               "status": "verified"
             }
           ],
@@ -1196,18 +1304,36 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/DHLx1/tied.json",
+          "file": "verification/pex/records/2026-12-25/DHLx1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
-          "content_hash": "sha256:30c2e805061faf607d45d81d057122ef8f7c9ff2ec0b09cdc4507a8718e23d3a",
-          "input_verified": false,
+          "content_hash": "sha256:723fd1a69122487a5e648636a4cb4dc67b63b25e6c580fdf11fae15ef2971759",
+          "input_verified": true,
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/DHLx1/req.json",
+              "sha256": "sha256:48010d736d30d62c4c3760773464b46cd5c18a0ebbe08b032ee0ca06240c880c",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/DHLx1/tb.spice",
+              "sha256": "sha256:3bdaaf8de40c2b00d88ef74a4ec29813338cb078bc7951876e217fd8ab10490e",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/DHLx1/dut.spice",
+              "sha256": "sha256:621a89f923e4d45229d627d8267888354cc38209cfb8f0ff1c0b7dd13695b768",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/DHLx1_A7S_75t_R.cdl",
-              "sha256": "sha256:7916f18b28164978f3714e731a6bf609c83ce1faedff454cd1ea7038221f1364",
+              "path": "verification/pex/records/2026-12-25/DHLx1/dut.spice",
+              "sha256": "sha256:621a89f923e4d45229d627d8267888354cc38209cfb8f0ff1c0b7dd13695b768",
               "status": "verified"
             }
           ],
@@ -1220,7 +1346,7 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/INVx1/tied.json",
+          "file": "verification/pex/records/2026-12-25/INVx1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
@@ -1229,9 +1355,27 @@
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/INVx1/req.json",
+              "sha256": "sha256:a03d120240db8640875c830dc8d9a778fc400da979bcb64c662afdd93d7f5a13",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/INVx1/tb.spice",
+              "sha256": "sha256:ecf1108ef25a9af5d4252135ecc07e8d39d1dbe6b3299df398f388c215add32a",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/INVx1/dut.spice",
+              "sha256": "sha256:552cd0c5339e7f87301ac59ba7571370bf97df3496ca475718643df0e425446f",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/INVx1_A7S_75t_R.cdl",
-              "sha256": "sha256:7f04577a450b9197cf2f1a639f5b480a23130693d7704ddc47f171f1a1a00fa7",
+              "path": "verification/pex/records/2026-12-25/INVx1/dut.spice",
+              "sha256": "sha256:552cd0c5339e7f87301ac59ba7571370bf97df3496ca475718643df0e425446f",
               "status": "verified"
             }
           ],
@@ -1244,7 +1388,7 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/NAND2x1/tied.json",
+          "file": "verification/pex/records/2026-12-25/NAND2x1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
@@ -1253,9 +1397,27 @@
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/NAND2x1/req.json",
+              "sha256": "sha256:a1e131c1a9d6516fbaf667c54d5d56f16ab9d47dbfacfd132c4b4c97d6dc5624",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/NAND2x1/tb.spice",
+              "sha256": "sha256:97adbd2b05b1237938d181348ae87fd6bee9777a37d963da6b429b30fbcedb61",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/NAND2x1/dut.spice",
+              "sha256": "sha256:fbd5256aac69517a0229606687617179c76b4e0181cac7e6f4146893da16016a",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/NAND2x1_A7S_75t_R.cdl",
-              "sha256": "sha256:d6741c767fd57879f0ba0f15adae920795d94c1f94a487f1ad7b7673af07151c",
+              "path": "verification/pex/records/2026-12-25/NAND2x1/dut.spice",
+              "sha256": "sha256:fbd5256aac69517a0229606687617179c76b4e0181cac7e6f4146893da16016a",
               "status": "verified"
             }
           ],
@@ -1268,7 +1430,7 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/NAND3x1/tied.json",
+          "file": "verification/pex/records/2026-12-25/NAND3x1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
@@ -1277,9 +1439,27 @@
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/NAND3x1/req.json",
+              "sha256": "sha256:f4bf36dab86d7c1dc929fdf9f49c5ce82f6cba62117d17e3b21abe5e71551c40",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/NAND3x1/tb.spice",
+              "sha256": "sha256:9a4ba7d35c0d3fc8bcbd5ad543d185a79f176de4a3fcd9a16eb1856b3f0741cb",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/NAND3x1/dut.spice",
+              "sha256": "sha256:6a4a6478d0f8dbde06a819efaac2d0cb6dd3bd80e5009860245cc81c7ea1ef71",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/NAND3x1_A7S_75t_R.cdl",
-              "sha256": "sha256:252eb323cf45942e76a021861da5773c9a9bb8e06bc58f0c40bc2740794b5814",
+              "path": "verification/pex/records/2026-12-25/NAND3x1/dut.spice",
+              "sha256": "sha256:6a4a6478d0f8dbde06a819efaac2d0cb6dd3bd80e5009860245cc81c7ea1ef71",
               "status": "verified"
             }
           ],
@@ -1292,18 +1472,36 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/NOR2x1/tied.json",
+          "file": "verification/pex/records/2026-12-25/NOR2x1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
-          "content_hash": "sha256:291158a4b51bcdf8a39fbf18ab7318ffb0a312551517e47520801596efa2b053",
-          "input_verified": false,
+          "content_hash": "sha256:2479a6e3e93b8b9b28656b5461bae1303913bb4c7b32c6dbc100e1fe67984476",
+          "input_verified": true,
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/NOR2x1/req.json",
+              "sha256": "sha256:42cb577d5b58fee92501c514af59ebc43f155e646a228682695d3cea5d66f822",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/NOR2x1/tb.spice",
+              "sha256": "sha256:51a15ea97305a77a1ccc5348a9a9a47903405ae8593a731a1ab295aa8a1024c4",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/NOR2x1/dut.spice",
+              "sha256": "sha256:e9488d9a5a4bb470a4ad9533da1f9b244524c13de55d816b8d85a15be97cd252",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/NOR2x1_A7S_75t_R.cdl",
-              "sha256": "sha256:3446e0767e29458055653788cc51c8f15d262bf662bc764760fce42518df36c5",
+              "path": "verification/pex/records/2026-12-25/NOR2x1/dut.spice",
+              "sha256": "sha256:e9488d9a5a4bb470a4ad9533da1f9b244524c13de55d816b8d85a15be97cd252",
               "status": "verified"
             }
           ],
@@ -1316,7 +1514,7 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/NOR3x1/tied.json",
+          "file": "verification/pex/records/2026-12-25/NOR3x1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
@@ -1325,9 +1523,27 @@
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/NOR3x1/req.json",
+              "sha256": "sha256:198cfafbe7cd6ece85db4682c2f49b9556b767c25bb46a9089f5dea059aa81d9",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/NOR3x1/tb.spice",
+              "sha256": "sha256:0483b2787b82d79d7c696738bba0e1bc548d5949e8fd72a437580f5adc34c8f8",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/NOR3x1/dut.spice",
+              "sha256": "sha256:7207ac9a7f19173936f54fba89f8b4cfb6240ec80d788bf57ee146973ae8a2f6",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/NOR3x1_A7S_75t_R.cdl",
-              "sha256": "sha256:887521358d2dbfce1b48e6c856e5bf65468be72a4b2cfe8351e3da752db0f660",
+              "path": "verification/pex/records/2026-12-25/NOR3x1/dut.spice",
+              "sha256": "sha256:7207ac9a7f19173936f54fba89f8b4cfb6240ec80d788bf57ee146973ae8a2f6",
               "status": "verified"
             }
           ],
@@ -1340,18 +1556,36 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/OAI21x1/tied.json",
+          "file": "verification/pex/records/2026-12-25/OAI21x1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
-          "content_hash": "sha256:91ab784c7b7edce299cf34c5e786cf31a95c119871c0db76292713e6ea5dbc2a",
-          "input_verified": false,
+          "content_hash": "sha256:3025891fcea5ba53006a0e73adf1ced74f7ab05e20cbd9fe50555d648002eafc",
+          "input_verified": true,
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/OAI21x1/req.json",
+              "sha256": "sha256:ca949ca9487ec5bf36797bd1c0dfe8f2b0c20a5ae100287c80dbb0ec7388b40f",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/OAI21x1/tb.spice",
+              "sha256": "sha256:9a4827837641ccaeb00271d6867c01d2511ba946316581caa3c6cebc9d19209f",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/OAI21x1/dut.spice",
+              "sha256": "sha256:bc37e774fed82e103652035a8803a1636c2405430274ca9a91c6cbe5fd78ddad",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/OAI21x1_A7S_75t_R.cdl",
-              "sha256": "sha256:81778ccb8638c57b212afb88b4bfc0d42ad616b5e1328fc1a65c2b410b7dcbbf",
+              "path": "verification/pex/records/2026-12-25/OAI21x1/dut.spice",
+              "sha256": "sha256:bc37e774fed82e103652035a8803a1636c2405430274ca9a91c6cbe5fd78ddad",
               "status": "verified"
             }
           ],
@@ -1364,7 +1598,7 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/OAI22x1/tied.json",
+          "file": "verification/pex/records/2026-12-25/OAI22x1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
@@ -1373,9 +1607,27 @@
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/OAI22x1/req.json",
+              "sha256": "sha256:8779533a49678d87f555d0cb24898d996ea5a7968372333c8e63ca861f29409b",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/OAI22x1/tb.spice",
+              "sha256": "sha256:d8253c3e344d9585d3ae46bd9ef1d6d7377faf658137710df9a49ad6c8c67908",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/OAI22x1/dut.spice",
+              "sha256": "sha256:93f7b8cd06f88fdfc2bf3ad6fdf0ef7062b3925a6b026b80087f55225533dd56",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/OAI22x1_A7S_75t_R.cdl",
-              "sha256": "sha256:ea77fb56ae7ccb1f334e72c0e3703f44d233f3d14536e4c5d1ba4b7fc20e38fb",
+              "path": "verification/pex/records/2026-12-25/OAI22x1/dut.spice",
+              "sha256": "sha256:93f7b8cd06f88fdfc2bf3ad6fdf0ef7062b3925a6b026b80087f55225533dd56",
               "status": "verified"
             }
           ],
@@ -1388,7 +1640,7 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/OR2x1/tied.json",
+          "file": "verification/pex/records/2026-12-25/OR2x1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
@@ -1397,9 +1649,27 @@
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/OR2x1/req.json",
+              "sha256": "sha256:fe404a527c3a034efc644b538bd25e929a105be2bf7bcb7ed5f20326defde473",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/OR2x1/tb.spice",
+              "sha256": "sha256:b9951ac624b2a785e0ad05754ca862db41b820adddab8f8f4cc06dc0cea3efe2",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/OR2x1/dut.spice",
+              "sha256": "sha256:c8be23dac64b7e81d4f37bf5e3dfbbfc27397f98426fa0487f7c4c262359cb91",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/OR2x1_A7S_75t_R.cdl",
-              "sha256": "sha256:e3ac2a19c3587288db6387ba04d8a191e42ecd9ecdfae2852f68599d5f40e056",
+              "path": "verification/pex/records/2026-12-25/OR2x1/dut.spice",
+              "sha256": "sha256:c8be23dac64b7e81d4f37bf5e3dfbbfc27397f98426fa0487f7c4c262359cb91",
               "status": "verified"
             }
           ],
@@ -1412,7 +1682,7 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/TIEHIx1/tied.json",
+          "file": "verification/pex/records/2026-12-25/TIEHIx1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
@@ -1421,9 +1691,27 @@
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/TIEHIx1/req.json",
+              "sha256": "sha256:6b5d73ab9725764a4e4fad1cde51c5ce2451607fe09d42a1fb9344d5e76bcb82",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/TIEHIx1/tb.spice",
+              "sha256": "sha256:8a2d723cfcf992c8f03b38889112ebda201bd06751497a3b91c2691cbe43cc57",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/TIEHIx1/dut.spice",
+              "sha256": "sha256:8754b468be6e70d1e6c93e8c204fe98351563c951b2ac678f77769ec4630e4bd",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/TIEHIx1_A7S_75t_R.cdl",
-              "sha256": "sha256:bbefc3cb943d5e928d3e6c2655d5d0c8ec78bec6523d958572ef463fd69bfc45",
+              "path": "verification/pex/records/2026-12-25/TIEHIx1/dut.spice",
+              "sha256": "sha256:8754b468be6e70d1e6c93e8c204fe98351563c951b2ac678f77769ec4630e4bd",
               "status": "verified"
             }
           ],
@@ -1436,7 +1724,7 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/TIELOx1/tied.json",
+          "file": "verification/pex/records/2026-12-25/TIELOx1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
@@ -1445,9 +1733,27 @@
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/TIELOx1/req.json",
+              "sha256": "sha256:e8fa2551cee947964d4ac7d6dc24c5498e6c22e09eb0879f75244002e0af7da5",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/TIELOx1/tb.spice",
+              "sha256": "sha256:1067b93478997b020b6eaee15ccd036e0812822e8221a405e962e93a907a2114",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/TIELOx1/dut.spice",
+              "sha256": "sha256:193c62c949a1aa552f03cbc470b7f227ecd76b04f4814ddda875a667b1bdb0db",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/TIELOx1_A7S_75t_R.cdl",
-              "sha256": "sha256:b31af09267fe55917755444d61589f78144ebd0794fc0f2ed0f4ab7d384e4f9f",
+              "path": "verification/pex/records/2026-12-25/TIELOx1/dut.spice",
+              "sha256": "sha256:193c62c949a1aa552f03cbc470b7f227ecd76b04f4814ddda875a667b1bdb0db",
               "status": "verified"
             }
           ],
@@ -1458,7 +1764,7 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/XNOR2x1/tied.json",
+          "file": "verification/pex/records/2026-12-25/XNOR2x1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
@@ -1467,9 +1773,27 @@
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/XNOR2x1/req.json",
+              "sha256": "sha256:f76df9b7b681807f45b2616d66e9542a68711923570ef898ef76766edbe0b46d",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/XNOR2x1/tb.spice",
+              "sha256": "sha256:168ecaed23bddc1a2a480447a4033d3d34d214d0f11b756616f26176680ca447",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/XNOR2x1/dut.spice",
+              "sha256": "sha256:f91d4adab2f6e1094c0884c86d26d7e74ee2c2ec67ebd61017149eb8d1997c47",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/XNOR2x1_A7S_75t_R.cdl",
-              "sha256": "sha256:8af9e840597cd051650f58035415414a875f1df35fe1cc4feed25c8b6b099218",
+              "path": "verification/pex/records/2026-12-25/XNOR2x1/dut.spice",
+              "sha256": "sha256:f91d4adab2f6e1094c0884c86d26d7e74ee2c2ec67ebd61017149eb8d1997c47",
               "status": "verified"
             }
           ],
@@ -1482,7 +1806,7 @@
           }
         },
         {
-          "file": "verification/pex/records/2026-11-07/XOR2x1/tied.json",
+          "file": "verification/pex/records/2026-12-25/XOR2x1/tied.json",
           "command": null,
           "kind": "pex",
           "check_status": "pass",
@@ -1491,9 +1815,27 @@
           "exit_status": 0,
           "pex_inputs": [
             {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-25/XOR2x1/req.json",
+              "sha256": "sha256:568f32c703fa0bf14372f7c6b375544536a6ff5266d08b6b7d842a358dc6ee4f",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-25/XOR2x1/tb.spice",
+              "sha256": "sha256:1d7a969c7064be01a1db97ee8130cf7e6ff829b0875308ee6c3f5d0198c2157a",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-25/XOR2x1/dut.spice",
+              "sha256": "sha256:640b4ebbd9c772cd208c1dc8663b82dffffcc8703bac054db8a9633924c196fd",
+              "status": "verified"
+            },
+            {
               "role": "reference_netlist",
-              "path": "design/XOR2x1_A7S_75t_R.cdl",
-              "sha256": "sha256:d8189dec20f0bf7baa0cbafacae2ce121d6ca1c721d6cf927660ae64745faa46",
+              "path": "verification/pex/records/2026-12-25/XOR2x1/dut.spice",
+              "sha256": "sha256:640b4ebbd9c772cd208c1dc8663b82dffffcc8703bac054db8a9633924c196fd",
               "status": "verified"
             }
           ],
@@ -1522,7 +1864,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:afcaf98c74595e5d948e843bcf32b2a9ac61f81f304060036d641acc53b2937a",
+        "content_hash": "sha256:ce19e1de08030ba26653cae62ae504a814f49bdfbeb6bdb7be4005925e37cbda",
         "input_verified": true,
         "exit_status": 0,
         "attestation": {

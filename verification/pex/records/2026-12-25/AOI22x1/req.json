@@ -1,0 +1,230 @@
+{
+ "netlist": "tb.spice",
+ "models": {
+  "lib": "asap7_bsimcmg.lib"
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "1p 7010p"
+ },
+ "corners": {
+  "process": [
+   "tt"
+  ],
+  "supply_v": {
+   "vdd": [
+    0.7
+   ]
+  },
+  "temperature_c": [
+   25
+  ]
+ },
+ "measurements": [
+  {
+   "name": "chk_0",
+   "spice": ".meas tran chk_0 FIND v(out) AT=240p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "chk_1",
+   "spice": ".meas tran chk_1 FIND v(out) AT=490p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "chk_2",
+   "spice": ".meas tran chk_2 FIND v(out) AT=740p",
+   "limits": {
+    "max": 0.21
+   }
+  },
+  {
+   "name": "chk_3",
+   "spice": ".meas tran chk_3 FIND v(out) AT=990p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "chk_4",
+   "spice": ".meas tran chk_4 FIND v(out) AT=1240p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "chk_5",
+   "spice": ".meas tran chk_5 FIND v(out) AT=1490p",
+   "limits": {
+    "max": 0.21
+   }
+  },
+  {
+   "name": "chk_6",
+   "spice": ".meas tran chk_6 FIND v(out) AT=1740p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "chk_7",
+   "spice": ".meas tran chk_7 FIND v(out) AT=1990p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "chk_8",
+   "spice": ".meas tran chk_8 FIND v(out) AT=2240p",
+   "limits": {
+    "max": 0.21
+   }
+  },
+  {
+   "name": "chk_9",
+   "spice": ".meas tran chk_9 FIND v(out) AT=2490p",
+   "limits": {
+    "max": 0.21
+   }
+  },
+  {
+   "name": "chk_10",
+   "spice": ".meas tran chk_10 FIND v(out) AT=2740p",
+   "limits": {
+    "max": 0.21
+   }
+  },
+  {
+   "name": "chk_11",
+   "spice": ".meas tran chk_11 FIND v(out) AT=2990p",
+   "limits": {
+    "max": 0.21
+   }
+  },
+  {
+   "name": "chk_12",
+   "spice": ".meas tran chk_12 FIND v(out) AT=3240p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "chk_13",
+   "spice": ".meas tran chk_13 FIND v(out) AT=3490p",
+   "limits": {
+    "max": 0.21
+   }
+  },
+  {
+   "name": "chk_14",
+   "spice": ".meas tran chk_14 FIND v(out) AT=3740p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "chk_15",
+   "spice": ".meas tran chk_15 FIND v(out) AT=3990p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "chk_16",
+   "spice": ".meas tran chk_16 FIND v(out) AT=4490p",
+   "limits": {
+    "max": 0.21
+   }
+  },
+  {
+   "name": "chk_17",
+   "spice": ".meas tran chk_17 FIND v(out) AT=4740p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "chk_18",
+   "spice": ".meas tran chk_18 FIND v(out) AT=5240p",
+   "limits": {
+    "max": 0.21
+   }
+  },
+  {
+   "name": "chk_19",
+   "spice": ".meas tran chk_19 FIND v(out) AT=5490p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "chk_20",
+   "spice": ".meas tran chk_20 FIND v(out) AT=5990p",
+   "limits": {
+    "max": 0.21
+   }
+  },
+  {
+   "name": "chk_21",
+   "spice": ".meas tran chk_21 FIND v(out) AT=6240p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "chk_22",
+   "spice": ".meas tran chk_22 FIND v(out) AT=6740p",
+   "limits": {
+    "max": 0.21
+   }
+  },
+  {
+   "name": "chk_23",
+   "spice": ".meas tran chk_23 FIND v(out) AT=6990p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "tpd_A1_r2f_4250",
+   "spice": ".meas tran tpd_A1_r2f_4250 TRIG v(in_A1) VAL=0.35 RISE=1 TD=4250p TARG v(out) VAL=0.35 FALL=1 TD=4250p"
+  },
+  {
+   "name": "tpd_A1_f2r_4500",
+   "spice": ".meas tran tpd_A1_f2r_4500 TRIG v(in_A1) VAL=0.35 FALL=1 TD=4500p TARG v(out) VAL=0.35 RISE=1 TD=4500p"
+  },
+  {
+   "name": "tpd_A2_r2f_5000",
+   "spice": ".meas tran tpd_A2_r2f_5000 TRIG v(in_A2) VAL=0.35 RISE=1 TD=5000p TARG v(out) VAL=0.35 FALL=1 TD=5000p"
+  },
+  {
+   "name": "tpd_A2_f2r_5250",
+   "spice": ".meas tran tpd_A2_f2r_5250 TRIG v(in_A2) VAL=0.35 FALL=1 TD=5250p TARG v(out) VAL=0.35 RISE=1 TD=5250p"
+  },
+  {
+   "name": "tpd_B1_r2f_5750",
+   "spice": ".meas tran tpd_B1_r2f_5750 TRIG v(in_B1) VAL=0.35 RISE=1 TD=5750p TARG v(out) VAL=0.35 FALL=1 TD=5750p"
+  },
+  {
+   "name": "tpd_B1_f2r_6000",
+   "spice": ".meas tran tpd_B1_f2r_6000 TRIG v(in_B1) VAL=0.35 FALL=1 TD=6000p TARG v(out) VAL=0.35 RISE=1 TD=6000p"
+  },
+  {
+   "name": "tpd_B2_r2f_6500",
+   "spice": ".meas tran tpd_B2_r2f_6500 TRIG v(in_B2) VAL=0.35 RISE=1 TD=6500p TARG v(out) VAL=0.35 FALL=1 TD=6500p"
+  },
+  {
+   "name": "tpd_B2_f2r_6750",
+   "spice": ".meas tran tpd_B2_f2r_6750 TRIG v(in_B2) VAL=0.35 FALL=1 TD=6750p TARG v(out) VAL=0.35 RISE=1 TD=6750p"
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   "bsimcmg.osdi"
+  ]
+ }
+}

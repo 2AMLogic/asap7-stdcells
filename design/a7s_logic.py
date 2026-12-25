@@ -1,7 +1,7 @@
 """Shared boolean-function table of the combinational and tie cells.
 
 One table for the two SPICE-request generators (verification/corners/
-make_requests.py and verification/pex/pex_measure.py): per cell, the input pins
+make_requests.py and verification/pex/pex_testbench.py): per cell, the input pins
 in declaration order, the output pin and the function of a pin dict, returning
 0 or 1. Pure Python (no klayout), so the self-tests run without the klt tool.
 

@@ -23,9 +23,9 @@ five SPICE generators delegate to and their dispatch through it:
   records, and its main() regenerating every committed ``*.request.json``
   byte for byte (the corner sweeps' main()s are re-run the same way by
   verification/corners/test_corners.py);
-- pex_measure's named lookup, its clean exit on a missing subcircuit, its
-  adaptation of the netlist klt pex hands it, and --make-lib; the bring-up
-  smoke leaving the shipped cell's well untied;
+- pex_testbench's schematic DUT: the CDL adapted, its pins reordered to the
+  extracted netlist's by name, and a missing or different interface refused;
+  the bring-up smoke leaving the shipped cell's well untied;
 - no generator but bsimcmg_env.py calling klayout_tools or keeping a copy of
   the well tie, so the drift cannot creep back.
 
@@ -52,7 +52,7 @@ sys.path.insert(0, str(HERE / "corners"))
 sys.path.insert(0, str(HERE))
 import bsimcmg_env as env  # noqa: E402
 import make_requests as mr  # noqa: E402
-import pex_measure as pm  # noqa: E402
+import pex_testbench as pm  # noqa: E402
 from stub_klt import StubKlt  # noqa: E402
 
 CHAR_TT = HERE / "probes" / "characterize-tt"
@@ -63,7 +63,7 @@ GENERATORS = (
     "verification/corners/make_requests.py",
     "verification/corners/make_seq_requests.py",
     "verification/probes/characterize-tt/make_requests.py",
-    "verification/pex/pex_measure.py",
+    "verification/pex/pex_testbench.py",
     "verification/bringup/bsimcmg_smoke.py",
 )
 
@@ -387,54 +387,22 @@ class CharTtMain(TmpDir):
 
 
 class Pex(unittest.TestCase):
-    def test_subckt_pins_finds_the_cell_by_name(self):
-        self.assertEqual(pm.subckt_pins(EXTRACTED, "NAND2x1"),
-                         ["A", "B", "VDD", "VSS", "Y", "vsubs"])
-        self.assertEqual(pm.subckt_pins(".SUBCKT OTHER A\n" + EXTRACTED, "NAND2x1"),
-                         ["A", "B", "VDD", "VSS", "Y", "vsubs"])
+    CDL = ".SUBCKT NAND2x1_A7S_75t_R A B VDD VSS Y\nMM0 n1 A VSS VSS nmos_rvt\n.ENDS\n"
+    PINS = ["B", "VDD", "VSS", "Y", "vsubs", "A"]
 
-    def test_subckt_pins_missing_cell_exits_cleanly(self):
-        with self.assertRaises(SystemExit) as caught:
-            pm.subckt_pins(EXTRACTED, "INVx1")
-        self.assertEqual(str(caught.exception),
-                         "pex_measure: no .SUBCKT INVx1_A7S_75t_R in the netlist")
-
-    def test_measure_adapts_the_netlist_klt_pex_hands_it(self):
-        # measure() used to reach klayout_tools through a name main() injected
-        # into globals(): undefined unless main() had run (ruff F821).
-        tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, tmp, True)
+    def test_schematic_dut_is_adapted_and_bound_by_name(self):
         StubKlt(None, adapt=lambda text: "[adapted]\n" + text).install(self)
-        netlist = tmp / "tied.spice"
-        netlist.write_text(EXTRACTED)
-        seen = {}
+        self.assertEqual(
+            pm.schematic_dut(self.CDL, "NAND2x1", self.PINS),
+            "[adapted]\n.SUBCKT NAND2x1_A7S_75t_R B VDD VSS Y vsubs A\n"
+            "MM0 n1 A VSS VSS nmos_rvt\n.ENDS\n")
 
-        def fake_sim(workdir, cell, plan, dut_file, pins, lib, osdi, backend):
-            seen["dut"] = Path(dut_file).read_text()
-            shutil.rmtree(workdir)  # measure()'s own mkdtemp
-            return None, "stubbed klt sim"
-
-        saved = pm.run_sim
-        pm.run_sim = fake_sim
-        self.addCleanup(setattr, pm, "run_sim", saved)
-        doc = pm.measure("NAND2x1", str(netlist), "lib", "osdi", "local")
-        self.assertEqual(seen["dut"], "[adapted]\n" + EXTRACTED)
-        self.assertEqual(doc["corners"][0]["corner_id"], pm.CORNER_ID)
-
-    def test_make_lib_writes_the_tt_library(self):
-        tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, tmp, True)
-        card = tmp / "7nm_TT_160803.pm"
-        card.write_text("* tt cards\n")
-        out = tmp / "asap7_bsimcmg.lib"
-        StubKlt(None).install(self)
-        self.assertEqual(pm.main(["--make-lib", str(card), str(out)]), 0)
-        self.assertEqual(out.read_text(), TT_LIB)
-
-    def test_list_still_works(self):
-        with contextlib.redirect_stdout(io.StringIO()) as buf:
-            self.assertEqual(pm.main(["--list"]), 0)
-        self.assertEqual(buf.getvalue().split(), pm.CELLS)
+    def test_schematic_dut_refuses_a_different_interface(self):
+        StubKlt(None, adapt=lambda text: text).install(self)
+        with self.assertRaises(ValueError):
+            pm.schematic_dut(self.CDL, "NAND2x1", ["A", "VDD", "VSS", "Y", "vsubs"])
+        with self.assertRaises(LookupError):
+            pm.schematic_dut(self.CDL, "INVx1", self.PINS)
 
 
 class Smoke(unittest.TestCase):

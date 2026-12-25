@@ -1,0 +1,73 @@
+{
+ "netlist": "tb.spice",
+ "models": {
+  "lib": "asap7_bsimcmg.lib"
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "1p 2010p"
+ },
+ "corners": {
+  "process": [
+   "tt"
+  ],
+  "supply_v": {
+   "vdd": [
+    0.7
+   ]
+  },
+  "temperature_c": [
+   25
+  ]
+ },
+ "measurements": [
+  {
+   "name": "chk_0",
+   "spice": ".meas tran chk_0 FIND v(out) AT=490p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "chk_1",
+   "spice": ".meas tran chk_1 FIND v(out) AT=990p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "chk_2",
+   "spice": ".meas tran chk_2 FIND v(out) AT=1240p",
+   "limits": {
+    "max": 0.21
+   }
+  },
+  {
+   "name": "chk_3",
+   "spice": ".meas tran chk_3 FIND v(out) AT=1740p",
+   "limits": {
+    "max": 0.21
+   }
+  },
+  {
+   "name": "chk_4",
+   "spice": ".meas tran chk_4 FIND v(out) AT=1990p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "tpd_CLK_r2f_1000",
+   "spice": ".meas tran tpd_CLK_r2f_1000 TRIG v(in_CLK) VAL=0.35 RISE=1 TD=1000p TARG v(out) VAL=0.35 FALL=1 TD=1000p"
+  },
+  {
+   "name": "tpd_CLK_r2r_1750",
+   "spice": ".meas tran tpd_CLK_r2r_1750 TRIG v(in_CLK) VAL=0.35 RISE=1 TD=1750p TARG v(out) VAL=0.35 RISE=1 TD=1750p"
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   "bsimcmg.osdi"
+  ]
+ }
+}

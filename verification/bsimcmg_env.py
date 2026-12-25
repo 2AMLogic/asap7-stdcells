@@ -3,7 +3,7 @@
 One module for the five Python generators that prepare a `klt sim` deck from
 a GDS and the pinned hspice cards -- verification/corners/make_requests.py
 and make_seq_requests.py, verification/probes/characterize-tt/make_requests.py,
-verification/pex/pex_measure.py and verification/bringup/bsimcmg_smoke.py --
+verification/pex/pex_testbench.py and verification/bringup/bsimcmg_smoke.py --
 the way verification/sim_env.sh is the one home of the shell drivers' shared
 scaffolding (#240, #245). Each generator used to carry its own copy of the
 same steps, and the copies had drifted: two `tie_pmos_well` patterns, one of

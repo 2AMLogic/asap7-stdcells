@@ -1,0 +1,44 @@
+{
+ "netlist": "tb.spice",
+ "models": {
+  "lib": "asap7_bsimcmg.lib"
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "1p 520p"
+ },
+ "corners": {
+  "process": [
+   "tt"
+  ],
+  "supply_v": {
+   "vdd": [
+    0.7
+   ]
+  },
+  "temperature_c": [
+   25
+  ]
+ },
+ "measurements": [
+  {
+   "name": "chk_0",
+   "spice": ".meas tran chk_0 FIND v(out) AT=250p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  },
+  {
+   "name": "chk_1",
+   "spice": ".meas tran chk_1 FIND v(out) AT=500p",
+   "limits": {
+    "min": 0.48999999999999994
+   }
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   "bsimcmg.osdi"
+  ]
+ }
+}
