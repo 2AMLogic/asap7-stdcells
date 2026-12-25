@@ -45,7 +45,7 @@
         "role": "testbench",
         "path": "verification/cells.json",
         "passed": true,
-        "content_hash": "sha256:686843ad15c4301bfd2c6c8e8dc7af6e0d369d5eec61750cea73fc027bb595a6"
+        "content_hash": "sha256:cd4afaace14b4d6a65c22965999d45872264893d7b5ffffc7619f0a0a9e79843"
       },
       {
         "check": "present",
