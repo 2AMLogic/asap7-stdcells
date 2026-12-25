@@ -33,10 +33,9 @@ PM="$PDKROOT/asap7/base/spice/hspice/7nm_TT_160803.pm"
 #    scratch dir from the pinned source.
 sim_env_osdi
 
-# 3. Adapted TT model library, then every cell (run_pex.py does the klt pex runs).
-"$KLT_PY" -I "$HERE/pex_measure.py" --make-lib "$PM" "$SCRATCH/asap7_bsimcmg.lib"
+# 3. Every cell (run_pex.py adapts the TT cards and does the klt pex runs).
 cd "$REPO"
-"$KLT_PY" -I "$HERE/run_pex.py" "$SCRATCH" "$SCRATCH/asap7_bsimcmg.lib" "$OSDI" "$RECORDS" \
+"$KLT_PY" -I "$HERE/run_pex.py" "$SCRATCH" "$PM" "$OSDI" "$RECORDS" \
   || echo "run_pex.py: a negative control was NOT flagged (exit $?)" >&2
 
 # 4. Tool versions.

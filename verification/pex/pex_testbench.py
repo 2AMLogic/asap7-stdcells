@@ -1,43 +1,37 @@
 #!/usr/bin/env python3
-"""`klt pex --measure-command` harness for the drawn ASAP7 cells.
+"""`klt pex` testbench-mode requests for the drawn ASAP7 cells.
 
-Why a measure command and not `klt pex` testbench requests: the extracted
-netlist `klt pex` simulates is the raw `klt extract --deck asap7` output, whose
-FinFETs are `M` cards. ngspice runs BSIM-CMG only as an OSDI module, which needs
-`N` cards (`klayout_tools.asap7_bsimcmg`), so a testbench-mode extracted leg is
-refused by ngspice ("model type mismatch"). This command receives each side's
-netlist path from `klt pex`, applies that same adaptation to BOTH sides, builds
-the deck, and runs one `klt sim` per side. klt still extracts, picks both
-netlists, ties the well (`--tie-net`) and computes every delta itself.
+Writes, per cell, the three files `klt pex` testbench mode needs: a schematic
+DUT (`dut.spice`: the CDL with its `M` cards adapted to OSDI `N` cards, as
+klt leaves the schematic leg to the caller), a testbench body (`tb.spice`,
+one `.include` of that DUT) and a `klt sim` request (`req.json`). klt swaps the
+`.include` for the extracted netlist (which it adapts itself), runs both sides
+and computes every delta.
+
+The DUT's `.SUBCKT` header is rewritten to the pin order of the extracted
+netlist (pins are bound by NAME here; `klt pex` binds them by position). The
+extracted substrate pin `vsubs` is added to the header and tied to ground in
+the testbench; the schematic devices do not use it.
 
 Per cell the deck drives the cell with every input vector in Gray-code order
-(a functional check: the output is sampled at the end of each vector and must be
-a clean logic level equal to the cell's function), then measures one 50% to 50%
-propagation delay per input and direction through a sensitising assignment of
-the other inputs. DHLx1 and DFFHQNx1 use a short clocked sequence; the two tie
-cells have no arc and are checked for the correct constant output level only.
+(a functional check: the output is sampled at the end of each vector and the
+`.meas` limits require a clean logic level equal to the cell's function), then
+measures one 50% to 50% propagation delay per input and direction through a
+sensitising assignment of the other inputs. DHLx1 and DFFHQNx1 use a short
+clocked sequence; the two tie cells have no arc and are checked for the correct
+constant output level only.
 
-Measurements reported, per side, at TT 0.70 V 25 C (single corner):
-  checks_ok        number of sampled output levels equal to the expected logic
-                   value (status `fail` unless every sample is correct)
-  tpd_<pin>_<e>    propagation delay in seconds; `<e>` is `r2r`, `r2f`, `f2r`
-                   or `f2f` (input edge to output edge). A threshold never
-                   crossed is reported null (klt pex renders an `error` row).
-
-Usage (invoked by klt pex, which appends the netlist path):
-  klt-python -I pex_measure.py --cell INVx1 --lib asap7_bsimcmg.lib \
-      --osdi bsimcmg.osdi <netlist.spice>
-Also:
-  pex_measure.py --list                 print the cell names
-  pex_measure.py --make-lib <7nm_TT.pm> <out.lib>
+Rows reported per side, at TT 0.70 V 25 C (single corner):
+  chk_<i>              sampled output voltage, limited to the expected level
+  tpd_<pin>_<e>_<t>    propagation delay in seconds; `<e>` is `r2r`, `r2f`,
+                       `f2r` or `f2f` (input edge to output edge), `<t>` the
+                       stimulus edge in ps. A threshold never crossed gives an
+                       `error` row.
 """
-import argparse
 import itertools
 import json
-import os
-import subprocess
+import re
 import sys
-import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -51,12 +45,11 @@ LOW_MAX, HIGH_MIN = 0.3 * VDD, 0.7 * VDD
 STEP = 250  # ps between stimulus events
 RAMP = 10  # ps input transition time
 LOAD_FF = 1
-CORNER_ID = "tt/0.700V/25C"
 SUFFIX = "_A7S_75t_R"
 
 # cell -> (input pins in declaration order, output pin, function of a pin dict);
 # the table is shared with make_requests.py (design/a7s_logic.py). The order
-# below is this script's own (--list order), not the shared table's.
+# below is this script's own run order, not the shared table's.
 COMB_ORDER = ("INVx1", "BUFx1", "NAND2x1", "NOR2x1", "AND2x1", "OR2x1", "XOR2x1",
               "XNOR2x1", "NAND3x1", "NOR3x1", "AOI21x1", "OAI21x1", "AOI22x1", "OAI22x1")
 COMB = {c: logic.CELLS[c] for c in COMB_ORDER}
@@ -204,12 +197,15 @@ def pwl(plan, pin):
     return " ".join(f"{t}p {l * VDD:g}" for t, l in pts)
 
 
-def subckt_pins(netlist_text, cell):
+def schematic_dut(cdl_text, cell, pins):
+    """The adapted CDL with its `.SUBCKT` header in the order of `pins`."""
     name = cell + SUFFIX
-    try:
-        return env.subckt_pins(netlist_text, name)[1]
-    except env.SubcktNotFound:
-        raise SystemExit(f"pex_measure: no .SUBCKT {name} in the netlist") from None
+    text = env.adapt_netlist(cdl_text)
+    own = env.subckt_pins(text, name)[1]
+    if sorted(own) != sorted(p for p in pins if p != "vsubs"):
+        raise ValueError(f"{name}: CDL pins {own} do not match extracted pins {pins}")
+    return re.sub(rf"^(\.SUBCKT[ \t]+{name}\b).*$", lambda m: f"{m[1]} {' '.join(pins)}",
+                  text, count=1, flags=re.M | re.I)
 
 
 def build_deck(cell, plan, dut_file, pins):
@@ -224,7 +220,7 @@ def build_deck(cell, plan, dut_file, pins):
         elif p in plan.inputs:
             node[p] = f"in_{p}"
         else:
-            raise SystemExit(f"pex_measure: unexpected pin {p} on {cell}{SUFFIX}")
+            raise ValueError(f"unexpected pin {p} on {cell}{SUFFIX}")
     lines = [f".include {dut_file}", "Vdd vdd 0 0.7"]
     for p in plan.inputs:
         lines.append(f"Vin_{p} in_{p} 0 PWL({pwl(plan, p)})")
@@ -235,8 +231,9 @@ def build_deck(cell, plan, dut_file, pins):
 
 def meas_cards(plan):
     cards = [
-        {"name": f"chk_{i}", "spice": f".meas tran chk_{i} FIND v(out) AT={t}p"}
-        for i, (t, _e) in enumerate(plan.checks)
+        {"name": f"chk_{i}", "spice": f".meas tran chk_{i} FIND v(out) AT={t}p",
+         "limits": {"min": HIGH_MIN} if expected else {"max": LOW_MAX}}
+        for i, (t, expected) in enumerate(plan.checks)
     ]
     edge = {"r": "RISE", "f": "FALL"}
     for name, pin, in_edge, t, out_edge in plan.delays:
@@ -249,82 +246,29 @@ def meas_cards(plan):
     return cards
 
 
-def run_sim(workdir, cell, plan, dut_file, pins, lib, osdi, backend):
-    (workdir / "tb.spice").write_text(build_deck(cell, plan, dut_file, pins))
-    req = {
+# The request names its models by bare file name, resolved beside req.json, so
+# the committed file is byte for byte the one that ran; the runner copies the two
+# files there for the duration of the run.
+LIB_NAME, OSDI_NAME = "asap7_bsimcmg.lib", "bsimcmg.osdi"
+
+
+def build_request(plan):
+    return {
         "netlist": "tb.spice",
-        "models": {"lib": str(lib)},
+        "models": {"lib": LIB_NAME},
         "analysis": {"kind": "tran", "args": f"1p {plan.t_end}p"},
         "corners": {"process": ["tt"], "supply_v": {"vdd": [VDD]}, "temperature_c": [25]},
         "measurements": meas_cards(plan),
-        "options": {"osdi_preload": [str(osdi)]},
+        "options": {"osdi_preload": [OSDI_NAME]},
     }
-    (workdir / "req.json").write_text(json.dumps(req, indent=1) + "\n")
-    proc = subprocess.run(
-        ["klt", "sim", str(workdir / "req.json"), "--backend", backend,
-         "--format", "json", "-o", str(workdir / "sim-out")],
-        capture_output=True, text=True, check=False,
-    )
-    try:
-        report = json.loads(proc.stdout)
-        corner = report["corners"][0]
-    except (ValueError, KeyError, IndexError):
-        return None, f"klt sim produced no report (exit {proc.returncode}): {proc.stderr[-300:]}"
-    (workdir / "sim-report.json").write_text(proc.stdout)
-    vals = {m["name"]: m.get("value") for m in corner.get("measurements", [])}
-    diag = "; ".join(d.get("message", "") for d in corner.get("diagnostics", []))[:300]
-    return vals, diag or f"corner status {corner.get('status')}"
 
 
-def measure(cell, netlist, lib, osdi, backend):
+def write_testbench(outdir, cell, cdl_text, pins):
+    """Write dut.spice, tb.spice and req.json into `outdir`; return the request."""
     plan = make_plan(cell)
-    text = Path(netlist).read_text()
-    pins = subckt_pins(text, cell)
-    work = Path(tempfile.mkdtemp(prefix="pex-measure-"))
-    dut = work / "dut.osdi.spice"
-    dut.write_text(env.adapt_netlist(text))
-    vals, why = run_sim(work, cell, plan, dut, pins, lib, osdi, backend)
-    rows = []
-    ok = 0
-    for i, (_t, expected) in enumerate(plan.checks):
-        v = (vals or {}).get(f"chk_{i}")
-        ok += v is not None and (v >= HIGH_MIN if expected else v <= LOW_MAX)
-    rows.append({
-        "name": "checks_ok", "value": ok if vals is not None else None,
-        "status": "pass" if ok == len(plan.checks) else "fail",
-        **({} if vals is not None else {"message": why}),
-    })
-    for name, _pin, _ie, t, _oe in plan.delays:
-        v = (vals or {}).get(f"{name}_{t}")
-        row = {"name": f"{name}@{t}p", "value": v}
-        if v is None:
-            row["message"] = f"50% threshold not crossed after the edge at {t} ps ({why})"
-        rows.append(row)
-    return {"corners": [{"corner_id": CORNER_ID, "measurements": rows}]}
-
-
-def main(argv):
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--list", action="store_true")
-    ap.add_argument("--make-lib", nargs=2, metavar=("PM", "OUT"))
-    ap.add_argument("--cell")
-    ap.add_argument("--lib")
-    ap.add_argument("--osdi")
-    ap.add_argument("netlist", nargs="?")
-    args = ap.parse_args(argv)
-    if args.list:
-        print("\n".join(CELLS))
-        return 0
-    if args.make_lib:
-        env.write_corner_lib({"tt": args.make_lib[0]}, args.make_lib[1])
-        return 0
-    if not (args.cell in CELLS and args.lib and args.osdi and args.netlist):
-        ap.error("--cell (one of --list), --lib, --osdi and the netlist are required")
-    backend = os.environ.get("KLT_PEX_BACKEND", "local")
-    doc = measure(args.cell, args.netlist, args.lib, args.osdi, backend)
-    json.dump(doc, sys.stdout)
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    outdir.mkdir(parents=True, exist_ok=True)
+    (outdir / "dut.spice").write_text(schematic_dut(cdl_text, cell, pins))
+    (outdir / "tb.spice").write_text(build_deck(cell, plan, "dut.spice", pins))
+    req = outdir / "req.json"
+    req.write_text(json.dumps(build_request(plan), indent=1) + "\n")
+    return req

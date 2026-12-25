@@ -29,7 +29,7 @@ same record grades T2 "signoff-validated" unmet; T3 and T4 are silicon tiers.
 | 3 DRC clean | met | [Merged DRC record](verification/records/20261207T125736Z-klt0.10.0/merged/drc.json) reports zero violations under deck `82a03bff…dd9f`, with 272 rule categories expected and observed (#110). |
 | 4 LVS clean | met | [Library LVS record](verification/records/20261207T125736Z-klt0.10.0/library/lvs.json) matches all 120 devices, 98 nets and 2 pins. |
 | 5 Corner verification, 8 Report | met | `manifests/t1-item5.envelope.json`, `manifests/t1-item8.envelope.json` (decisions 0011, 0012) |
-| 7 Post-layout | met | `verification/pex/records/2026-11-07/` |
+| 7 Post-layout | met | `verification/pex/records/2026-12-25/` (`klt pex` testbench mode) |
 | 9 Testbenches, 10 Hygiene | met | attestation envelopes in `manifests/` |
 | 11 Power delivery | met | `verification/erc/erc.json` |
 | 6 Statistical claims | not applicable | `manifests/item6-na-statement.json` |
@@ -94,9 +94,6 @@ check that the pinned `klt` includes the corresponding upstream fix.
   `flatten_layout` / `flatten_reference`, or the remaining reason is recorded.
 - **Tool-side grid-origin check** beside the scripted one (klayout-tools#4082).
   Done when both agree on every drawn cell and on the `grid_offset` controls.
-- **Post-layout timing through `klt pex` testbench mode**, not `pex_measure.py`
-  (klayout-tools#5128, `verification/pex/README.md`). Done when the 18 records
-  reproduce with `measurement.mode` no longer `command`.
 - **Drop the per-cell copy step** (klayout-tools#3788) and the probe's own unit
   conversion (klayout-tools#5063). Done when a regression record and a probe
   record exist without either workaround.

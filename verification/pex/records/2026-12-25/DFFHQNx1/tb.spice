@@ -1,0 +1,6 @@
+.include dut.spice
+Vdd vdd 0 0.7
+Vin_CLK in_CLK 0 PWL(0p 0 250p 0 260p 0.7 500p 0.7 510p 0 1000p 0 1010p 0.7 1250p 0.7 1260p 0 1750p 0 1760p 0.7)
+Vin_D in_D 0 PWL(0p 0 750p 0 760p 0.7 1500p 0.7 1510p 0)
+Xdut in_CLK in_D out vdd 0 0 DFFHQNx1_A7S_75t_R
+Cl out 0 1f

@@ -71,7 +71,7 @@ class EnvelopeLogic(unittest.TestCase):
 
     def test_edited_record_fails_on_hash_drift(self):
         d = scratch(self)
-        p = d / "verification/pex/records/2026-11-07/INVx1/tied.json"
+        p = d / "verification/pex/records/2026-12-25/INVx1/tied.json"
         p.write_text(p.read_text() + "\n")
         st, problems = status(d)
         self.assertEqual(st, "fail")
