@@ -9,8 +9,16 @@ triage role. Newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-26
+
+- **PR #406**: chore(loom): resync installed Loom to v0.20.187
+- **PR #405**: chore(loom): resync installed Loom to v0.20.186
+
 ### 2026-12-25
 
+- **PR #402**: verification: DRC controls for 30 unexercised LIG/LISD/select/SDT/V0 rules
+- **PR #404**: chore(loom): resync installed Loom to v0.20.184
+- **Issue #398** (closed): Add DRC controls for the 30 unexercised LIG, LISD, NSELECT, PSELECT, SDT and V0 rules
 - **PR #380**: feat: cross-check fin and gate origins in DRC case 5
 - **Issue #377** (closed): DRC case 5: run the deck opt-in FIN.GRID.1 and GATE.GRID.1 beside the scripted grid check, and add a fin control
 - **Issue #138** (closed): [title redacted]
@@ -369,14 +377,4 @@ triage role. Newest first.
 - **PR #49**: feat: draw XOR2x1 and XNOR2x1 with DRC/LVS record
 - **PR #48**: feat: draw TIEHIx1 and TIELOx1 with DRC/LVS record
 - **Issue #36** (closed): T1 item 2 (layout): scripted GDS for the remaining target cells (NAND3, NOR3, AOI22, OAI22, XOR/XNOR, DFF, latch, ties)
-
-### 2026-10-27
-
-- **PR #46**: feat: draw NAND3x1, NOR3x1, AOI22x1 and OAI22x1 layouts with DRC/LVS record
-- **PR #43**: feat(layout): draw the 11 remaining fallback cells and attest T1 item 2
-- **PR #42**: feat: add CDLs for cells 2-18 with function and freshness checks, attest T1 item 1
-- **Issue #35** (closed): T1 item 2 (layout): scripted GDS for the 11 remaining fallback-set cells (BUF..OAI21, FILLER1/2/4, TAP)
-- **Issue #34** (closed): T1 item 1 (design sources): CDL netlists for device-bearing cells 2-18 and klt signoff --attest 1
-- **PR #41**: feat(evidence): record T1 item 6 as not_applicable over all spec rows
-- **Issue #39** (closed): T1 item 6 (statistical claims): hash-bound not_applicable statement covering every ratified spec row
 
