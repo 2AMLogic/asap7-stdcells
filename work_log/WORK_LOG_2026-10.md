@@ -2,6 +2,16 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-27
+
+- **PR #46**: feat: draw NAND3x1, NOR3x1, AOI22x1 and OAI22x1 layouts with DRC/LVS record
+- **PR #43**: feat(layout): draw the 11 remaining fallback cells and attest T1 item 2
+- **PR #42**: feat: add CDLs for cells 2-18 with function and freshness checks, attest T1 item 1
+- **Issue #35** (closed): T1 item 2 (layout): scripted GDS for the 11 remaining fallback-set cells (BUF..OAI21, FILLER1/2/4, TAP)
+- **Issue #34** (closed): T1 item 1 (design sources): CDL netlists for device-bearing cells 2-18 and klt signoff --attest 1
+- **PR #41**: feat(evidence): record T1 item 6 as not_applicable over all spec rows
+- **Issue #39** (closed): T1 item 6 (statistical claims): hash-bound not_applicable statement covering every ratified spec row
+
 ### 2026-10-24
 
 - **PR #32**: ci: attest T1 items 9 and 10 with klt --attest envelopes (pin 0.8.0)
