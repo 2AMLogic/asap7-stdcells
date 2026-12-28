@@ -634,3 +634,57 @@ design that is placed but not routed because routing is not achievable; what
 the unreachable pins are avoided.
 The question to settle is whether the fallback needs a decision record to
 invoke, not whether this run invokes it.
+
+## Scan counter (issue #411)
+
+A second integration design, the counter8 with its eight `DFFHQNx1` registers
+replaced by `SDFHQNx1` in one scan chain; the plain counter above is untouched.
+
+- **How the registers were replaced.** `scan_replace.py` takes the Yosys-mapped
+  counter8 netlist (the plain mapping of `sim/yosys_map_lib.sh`, cells 1-18,
+  byte-identical to the plain counter's: sha256 `f4f29cfd...ac5f`) and replaces
+  every `DFFHQNx1_A7S_75t_R` one for one by `SDFHQNx1_A7S_75t_R` with the same
+  CLK, D and QN nets. It reads each register's bit index from the netlist (the
+  inverter whose A is its QN and whose Y is `q[i]`) and wires the chain in bit
+  order: stage k's SI is stage k-1's QN net (the chain inverts at every stage,
+  Q being QN), stage 0's SI is the new input `si`, every SE is the new input
+  `se`, and the new output `so` is stage 7's QN net. With SE = 0 the netlist is
+  the plain counter. `run_scan_par.sh` builds it and places and routes it with
+  `run_par.sh` through `A7S_NETLIST` / `A7S_EXTRA_CELLS=SDFHQNx1`: the flow is
+  `par_counter8.tcl`, unchanged, and the cell-name assertion is widened by that
+  one name and nothing else.
+- **Netlist.** `sim/scan_shift.sh` (record `sim/scan_shift.txt`): at SE = 0 the
+  scan netlist equals the RTL over the 1500-cycle `counter8_tb` stimulus; at
+  SE = 1 the pattern `1010_0110` shifted in through `si` comes back from `so`
+  (eight inversions cancel), checked every cycle against a reference chain; a
+  copy with the chain cut at stage 4 (`--break-stage 4`) fails the shift.
+- **Place and route.** `counter8_scan_par.txt`: 41 instances linked,
+  `PAR_VERDICT routed-clean`, **zero unrouted nets and zero routing-DRC
+  violations** (OpenROAD 26Q3-1510-g6cb3f2b704, the same inputs as the plain
+  counter's run; CTS refuses as documented above and the clock is routed as a
+  signal). DEF `counter8_scan_mapped_routed.def` (deterministic: the same
+  sha256 on a re-run), `counter8_scan_mapped_route_drc.rpt` (empty).
+- **Streamout, DRC, LVS.** `counter8_scan_drc_lvs.txt` (`run_drc_lvs.py` with
+  `A7S_DEF` / `A7S_STEM`, klt 0.10.0 the CI pin, record
+  `records/20261228T040956Z-klt0.10.0/`): the stream is byte-identical over two
+  builds and reads back; `klt drc` **clean** (0 violations, 272 rule categories
+  observed); `klt lvs` **match**, 382 devices, 182 nets, 15 pins, against the
+  post-route reference composed from the DEF; the per-rail-VDD reference
+  mismatches as in the plain counter's record, which shows the check is live;
+  one isolated grid per supply reaching all 275 placed instances. 275 instances
+  on 10 masters (8 `SDFHQNx1`). `SIGNOFF_VERDICT clean`, `SIGNOFF_EXIT 0`.
+
+**Changed inputs.** Regenerating the LEF, the Liberty and the library stream
+for the new cell changes the input hashes the plain counter's records cite
+(`layout/A7S_75t_R.lef`, `layout/A7S_75t_R_structural.lib`,
+`verification/library/A7S_75t_R_LIBRARY.cdl`). The plain counter's routed DEF
+was not re-taken: its mapped netlist is byte-identical with the new Liberty
+(sha256 `f4f29cfd...ac5f`), so the committed `counter8_routed.def` and the
+`klt drc` / `klt lvs` envelopes of `records/20261220T035722Z-klt0.10.0/` stand
+as the record of that run; `klt --check` on them exits 4 as it always does
+outside the run (the streamed `.work` GDS and CDL they cite are derived and
+never committed), and the LEF and library-CDL hashes they record are those of
+the run, not of this tree. The per-cell regression record
+of the new cell is `verification/records/20261228T0410Z-klt0.10.15.dev36/`
+(host klt 0.10.15.dev36, 272 rule categories, the same deck content hash
+`82a03bff...dd9f` as the 0.10.0 records).

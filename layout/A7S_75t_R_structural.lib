@@ -230,6 +230,30 @@ library (A7S_75t_R_structural) {
       function : "(A|B)";
     }
   }
+  cell (SDFHQNx1_A7S_75t_R) {
+    area : 0.597780;
+    ff (IQN, IQ) {
+      clocked_on : "CLK";
+      next_state : "(!D&!SE)|(!SI&SE)";
+    }
+    pin (CLK) {
+      direction : input;
+      clock : true;
+    }
+    pin (D) {
+      direction : input;
+    }
+    pin (SE) {
+      direction : input;
+    }
+    pin (SI) {
+      direction : input;
+    }
+    pin (QN) {
+      direction : output;
+      function : "IQN";
+    }
+  }
   cell (TAP_A7S_75t_R) {
     area : 0.029160;
     dont_use : true;

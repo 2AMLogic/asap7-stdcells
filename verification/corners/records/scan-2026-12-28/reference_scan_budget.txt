@@ -1,0 +1,4 @@
+SDFHQNx1  shipped SDFHx1    worst SS CLK-to-QN delay  82.10 ps; 2x rounded up to 5 ps = 165 ps
+SDFHQNx1  shipped SDFHx1    pin D  worst SS setup  36.36 ps  hold   2.69 ps; 2x rounded up to 5 ps = 75 ps / 10 ps
+SDFHQNx1  shipped SDFHx1    pin SI worst SS setup  28.73 ps  hold   7.37 ps; 2x rounded up to 5 ps = 60 ps / 15 ps
+SDFHQNx1  shipped SDFHx1    pin SE worst SS setup  61.31 ps  hold  10.25 ps; 2x rounded up to 5 ps = 125 ps / 25 ps

@@ -1,0 +1,1736 @@
+{
+  "body_verification": {
+    "device_classes": [],
+    "device_count": 0,
+    "finding_count": 0,
+    "findings": [],
+    "inspected_count": 28,
+    "reason": null,
+    "status": "verified"
+  },
+  "category_counts": {
+    "device.finfet_bulk_tied": 2,
+    "device.unmatched": 1,
+    "hints.rejected": 1,
+    "topology": 2,
+    "topology.top_level_pins_anchored": 1
+  },
+  "category_error_counts": {
+    "device.unmatched": 1,
+    "hints.rejected": 1,
+    "topology": 2
+  },
+  "constant_nets_applied": null,
+  "counts": {
+    "devices": {
+      "layout": 28,
+      "matched": 27,
+      "reference": 28
+    },
+    "nets": {
+      "layout": 18,
+      "matched": 15,
+      "reference": 18
+    },
+    "pins": {
+      "layout": 7,
+      "matched": 7,
+      "reference": 7
+    }
+  },
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "resistor"
+  ],
+  "device_correspondence": [
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "$15",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$15",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$15"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "M1",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M1",
+              "instance": "MM1"
+            }
+          }
+        ],
+        "name": "M1"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "$6",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$6",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$6"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "M10",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M10",
+              "instance": "MM10"
+            }
+          }
+        ],
+        "name": "M10"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "$20",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$20",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$20"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "M11",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M11",
+              "instance": "MM11"
+            }
+          }
+        ],
+        "name": "M11"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "$7",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$7",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$7"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "M12",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M12",
+              "instance": "MM12"
+            }
+          }
+        ],
+        "name": "M12"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "$22",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$22",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$22"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "M13",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M13",
+              "instance": "MM13"
+            }
+          }
+        ],
+        "name": "M13"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "$10",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$10",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$10"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "M14",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M14",
+              "instance": "MM14"
+            }
+          }
+        ],
+        "name": "M14"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "$24",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$24",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$24"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "M15",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M15",
+              "instance": "MM15"
+            }
+          }
+        ],
+        "name": "M15"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "$9",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$9",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$9"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "M16",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M16",
+              "instance": "MM16"
+            }
+          }
+        ],
+        "name": "M16"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "$23",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$23",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$23"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "M17",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M17",
+              "instance": "MM17"
+            }
+          }
+        ],
+        "name": "M17"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "$8",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$8",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$8"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "M18",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M18",
+              "instance": "MM18"
+            }
+          }
+        ],
+        "name": "M18"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "$21",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$21",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$21"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "M19",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M19",
+              "instance": "MM19"
+            }
+          }
+        ],
+        "name": "M19"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "$2",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$2",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$2"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "M2",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M2",
+              "instance": "MM2"
+            }
+          }
+        ],
+        "name": "M2"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "$12",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$12",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$12"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "M20",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M20",
+              "instance": "MM20"
+            }
+          }
+        ],
+        "name": "M20"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "$25",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$25",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$25"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "M21",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M21",
+              "instance": "MM21"
+            }
+          }
+        ],
+        "name": "M21"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "$13",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$13",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$13"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "M22",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M22",
+              "instance": "MM22"
+            }
+          }
+        ],
+        "name": "M22"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "$27",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$27",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$27"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "M23",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M23",
+              "instance": "MM23"
+            }
+          }
+        ],
+        "name": "M23"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "$14",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$14",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$14"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "M24",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M24",
+              "instance": "MM24"
+            }
+          }
+        ],
+        "name": "M24"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "$28",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$28",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$28"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "M25",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M25",
+              "instance": "MM25"
+            }
+          }
+        ],
+        "name": "M25"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "$11",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$11",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$11"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "M26",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M26",
+              "instance": "MM26"
+            }
+          }
+        ],
+        "name": "M26"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "$26",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$26",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$26"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "M27",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M27",
+              "instance": "MM27"
+            }
+          }
+        ],
+        "name": "M27"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "$3",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$3",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$3"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "M3",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M3",
+              "instance": "MM3"
+            }
+          }
+        ],
+        "name": "M3"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "$5",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$5",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$5"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "M4",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M4",
+              "instance": "MM4"
+            }
+          }
+        ],
+        "name": "M4"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "$4",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$4",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$4"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "nmos_rvt",
+        "members": [
+          {
+            "class": "nmos_rvt",
+            "name": "M5",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M5",
+              "instance": "MM5"
+            }
+          }
+        ],
+        "name": "M5"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "$16",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$16",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$16"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "M6",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M6",
+              "instance": "MM6"
+            }
+          }
+        ],
+        "name": "M6"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "$17",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$17",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$17"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "M7",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M7",
+              "instance": "MM7"
+            }
+          }
+        ],
+        "name": "M7"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "$19",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$19",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$19"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "M8",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M8",
+              "instance": "MM8"
+            }
+          }
+        ],
+        "name": "M8"
+      }
+    },
+    {
+      "layout": {
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "$18",
+            "placement": {
+              "cell": "SDFHQNx1_A7S_75t_R",
+              "instance_path": [],
+              "x_um": 0.0,
+              "y_um": 0.018
+            },
+            "source": {
+              "circuit": "SDFHQNx1_A7S_75t_R",
+              "device": "$18",
+              "instance": null
+            }
+          }
+        ],
+        "name": "$18"
+      },
+      "reference": {
+        "circuit": "SDFHQNX1_A7S_75T_R",
+        "class": "pmos_rvt",
+        "members": [
+          {
+            "class": "pmos_rvt",
+            "name": "M9",
+            "placement": null,
+            "source": {
+              "circuit": "SDFHQNX1_A7S_75T_R",
+              "device": "M9",
+              "instance": "MM9"
+            }
+          }
+        ],
+        "name": "M9"
+      }
+    }
+  ],
+  "device_parameter_coverage": [
+    {
+      "class": "nmos_rvt",
+      "compared": [
+        "L",
+        "NFIN"
+      ],
+      "device_kind": "mos",
+      "layout_devices": 14,
+      "not_compared": [
+        {
+          "parameter": "W",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "FINGERS",
+          "reason": "secondary"
+        }
+      ],
+      "reference_devices": 14,
+      "warning_absent_reason": "The ['AD', 'AS', 'FINGERS', 'PD', 'PS', 'W'] parameter(s) of this mos class are *secondary* -- KLayout declares them non-primary and kdb.NetlistComparer compares primary parameters only -- so none of them took part in this compare and each is NOT verified: they could differ between the two sides by any amount and this run would still report 'match'. No device.geometry_not_compared entry is raised for them. That warning is reserved for resistor and capacitor classes, whose whole geometry sits outside a default compare; a MOS class's L/W are primary and compared by default, so a warning here would land on essentially every klt lvs run. The compared parameter(s) in this run were ['L', 'NFIN']. Only this block names these secondary parameters: mismatches[] and category_counts carry nothing about them, so a gate that must reject an unverified parameter has to read not_compared (see docs/cli/lvs.md, 'device.geometry_not_compared')."
+    },
+    {
+      "class": "pmos_rvt",
+      "compared": [
+        "L",
+        "NFIN"
+      ],
+      "device_kind": "mos",
+      "layout_devices": 14,
+      "not_compared": [
+        {
+          "parameter": "W",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "FINGERS",
+          "reason": "secondary"
+        }
+      ],
+      "reference_devices": 14,
+      "warning_absent_reason": "The ['AD', 'AS', 'FINGERS', 'PD', 'PS', 'W'] parameter(s) of this mos class are *secondary* -- KLayout declares them non-primary and kdb.NetlistComparer compares primary parameters only -- so none of them took part in this compare and each is NOT verified: they could differ between the two sides by any amount and this run would still report 'match'. No device.geometry_not_compared entry is raised for them. That warning is reserved for resistor and capacitor classes, whose whole geometry sits outside a default compare; a MOS class's L/W are primary and compared by default, so a warning here would land on essentially every klt lvs run. The compared parameter(s) in this run were ['L', 'NFIN']. Only this block names these secondary parameters: mismatches[] and category_counts carry nothing about them, so a gate that must reject an unverified parameter has to read not_compared (see docs/cli/lvs.md, 'device.geometry_not_compared')."
+    }
+  ],
+  "engine": "klayout",
+  "environment": {
+    "engine": "klayout",
+    "engine_version": "0.30.14",
+    "extracted_netlist": null,
+    "layout_sha256": "019ae0ed7e318d6e7617d3d3d63e4a03e8cdf6fbd270b4e6e7f29103fcfa1842",
+    "netgen_binary": null,
+    "reference_netlist_closure": [
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "9130741b76b9e897397b6e1668911e799f07a840cbaecb43cb4ec8451da9b4e3"
+      }
+    ],
+    "reference_sha256": "9130741b76b9e897397b6e1668911e799f07a840cbaecb43cb4ec8451da9b4e3"
+  },
+  "error_count": 4,
+  "hints_applied": null,
+  "ignored_layers": [
+    {
+      "datatype": 0,
+      "layer": 100,
+      "shapes": 1
+    }
+  ],
+  "layout": {
+    "path": "layout/SDFHQNx1_A7S_75t_R.gds",
+    "scope": "repo"
+  },
+  "mismatch_count": 7,
+  "mismatches": [
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the nmos bulk net 'vsubs' onto layout net 'VSS' on 14 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "vsubs",
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "device_classes": [
+          "nmos_rvt"
+        ],
+        "device_count": 14,
+        "net": "VSS",
+        "polarity": "nmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the pmos bulk net '$48' onto layout net 'VDD' on 14 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "$48",
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "device_classes": [
+          "pmos_rvt"
+        ],
+        "device_count": 14,
+        "net": "VDD",
+        "polarity": "pmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "circuit": null,
+      "description": "device has no counterpart on the other side",
+      "details": null,
+      "device": {
+        "class": "nmos_rvt",
+        "layout": "\\$1",
+        "reference": "M0"
+      },
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "error",
+      "side": "reference",
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "circuit": null,
+      "description": "top-level pin 'SE' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "details": {
+        "anchored_top_level_pin": "SE"
+      },
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "SE",
+        "layout_anchor": null,
+        "layout_circuit": null,
+        "layout_id": 6,
+        "layout_structural_id": null,
+        "reference": "SE",
+        "reference_anchor": null,
+        "reference_circuit": null,
+        "reference_id": 2,
+        "reference_structural_id": null
+      },
+      "property": null,
+      "severity": "error",
+      "side": "both",
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "circuit": null,
+      "description": "nets were paired despite a name/identity conflict",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "VSS|vsubs",
+        "layout_anchor": null,
+        "layout_circuit": "SDFHQNx1_A7S_75t_R",
+        "layout_id": 0,
+        "layout_structural_id": "$1.b,$1.d,$10.b,$10.s,$11.b,$12.b,$13.b,$13.d,$14.b,$14.s,$2.b,$3.b,$3.d,$4.b,$4.s,$5.b,$6.b,$6.d,$7.b,$8.b,$9.b,$9.d",
+        "reference": "VSS",
+        "reference_anchor": null,
+        "reference_circuit": "SDFHQNX1_A7S_75T_R",
+        "reference_id": 5,
+        "reference_structural_id": "M0.b,M0.g,M10.b,M10.s,M12.b,M14.b,M14.s,M16.b,M16.s,M18.b,M2.b,M20.b,M22.b,M22.s,M24.b,M24.s,M26.b,M3.b,M3.s,M4.b,M5.b,M5.s"
+      },
+      "property": null,
+      "severity": "error",
+      "side": "both",
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "circuit": null,
+      "description": "nets were paired despite a name/identity conflict",
+      "details": null,
+      "device": null,
+      "instance": null,
+      "net": {
+        "layout": "\\$6",
+        "layout_anchor": null,
+        "layout_circuit": "SDFHQNx1_A7S_75t_R",
+        "layout_id": 5,
+        "layout_structural_id": "$1.s,$15.s,$17.g,$3.g",
+        "reference": "SEB",
+        "reference_anchor": null,
+        "reference_circuit": "SDFHQNX1_A7S_75T_R",
+        "reference_id": 7,
+        "reference_structural_id": "M0.d,M1.d,M3.g,M7.g"
+      },
+      "property": null,
+      "severity": "error",
+      "side": "both",
+      "subcircuit": null
+    },
+    {
+      "category": "topology.top_level_pins_anchored",
+      "circuit": null,
+      "description": "6 top-level pin name(s) declared on both sides were anchored by name before comparing (options.anchor_top_level_pins): each one's layout net is asserted to match the reference net of the same-named pin, which the comparer's own topology-only net pairing does not otherwise require. Without it, two boundary nets with identical topology (e.g. two bits of a black-box macro's bus) are interchangeable and a swap between them compares clean -- see docs/cli/lvs.md, \"Top-level pin anchoring\"",
+      "details": {
+        "layout_only_pin_count": 1,
+        "layout_only_pins": [
+          "VSS,VSUBS"
+        ],
+        "layout_only_pins_truncated": false,
+        "pin_count": 6,
+        "pins": [
+          "CLK",
+          "D",
+          "QN",
+          "SE",
+          "SI",
+          "VDD"
+        ],
+        "pins_truncated": false
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "both",
+      "subcircuit": null
+    }
+  ],
+  "mismatches_omitted": false,
+  "net_correspondence": [
+    {
+      "layout": "CLK",
+      "layout_anchor": null,
+      "layout_circuit": "SDFHQNx1_A7S_75t_R",
+      "layout_id": 11,
+      "layout_structural_id": "$12.g,$20.g,$22.g,$26.g,$6.g,$8.g",
+      "pin": true,
+      "reference": "CLK",
+      "reference_anchor": null,
+      "reference_circuit": "SDFHQNX1_A7S_75T_R",
+      "reference_id": 0,
+      "reference_structural_id": "M10.g,M11.g,M13.g,M18.g,M20.g,M27.g"
+    },
+    {
+      "layout": "\\$11",
+      "layout_anchor": null,
+      "layout_circuit": "SDFHQNx1_A7S_75t_R",
+      "layout_id": 10,
+      "layout_structural_id": "$11.g,$20.s,$21.g,$25.g,$6.s,$7.g",
+      "pin": false,
+      "reference": "CLKB",
+      "reference_anchor": null,
+      "reference_circuit": "SDFHQNX1_A7S_75T_R",
+      "reference_id": 12,
+      "reference_structural_id": "M10.d,M11.d,M12.g,M19.g,M21.g,M26.g"
+    },
+    {
+      "layout": "D",
+      "layout_anchor": null,
+      "layout_circuit": "SDFHQNx1_A7S_75t_R",
+      "layout_id": 8,
+      "layout_structural_id": "$16.g,$2.g",
+      "pin": true,
+      "reference": "D",
+      "reference_anchor": null,
+      "reference_circuit": "SDFHQNX1_A7S_75T_R",
+      "reference_id": 1,
+      "reference_structural_id": "M2.g,M6.g"
+    },
+    {
+      "layout": "\\$2",
+      "layout_anchor": null,
+      "layout_circuit": "SDFHQNx1_A7S_75t_R",
+      "layout_id": 1,
+      "layout_structural_id": "$10.g,$21.d,$22.s,$24.g,$7.d,$8.s",
+      "pin": false,
+      "reference": "M1",
+      "reference_anchor": null,
+      "reference_circuit": "SDFHQNX1_A7S_75T_R",
+      "reference_id": 13,
+      "reference_structural_id": "M12.s,M13.s,M14.g,M15.g,M18.s,M19.s"
+    },
+    {
+      "layout": "\\$4",
+      "layout_anchor": null,
+      "layout_circuit": "SDFHQNx1_A7S_75t_R",
+      "layout_id": 3,
+      "layout_structural_id": "$10.d,$23.g,$24.d,$9.g",
+      "pin": false,
+      "reference": "M2",
+      "reference_anchor": null,
+      "reference_circuit": "SDFHQNX1_A7S_75T_R",
+      "reference_id": 14,
+      "reference_structural_id": "M14.d,M15.d,M16.g,M17.g"
+    },
+    {
+      "layout": "\\$3",
+      "layout_anchor": null,
+      "layout_circuit": "SDFHQNx1_A7S_75t_R",
+      "layout_id": 2,
+      "layout_structural_id": "$12.d,$21.s,$23.s,$25.s,$8.d,$9.s",
+      "pin": false,
+      "reference": "M3",
+      "reference_anchor": null,
+      "reference_circuit": "SDFHQNX1_A7S_75T_R",
+      "reference_id": 15,
+      "reference_structural_id": "M16.d,M17.d,M18.d,M19.d,M20.d,M21.d"
+    },
+    {
+      "layout": "\\$8",
+      "layout_anchor": null,
+      "layout_circuit": "SDFHQNx1_A7S_75t_R",
+      "layout_id": 7,
+      "layout_structural_id": "$18.d,$19.s,$2.s,$22.d,$5.d,$7.s",
+      "pin": false,
+      "reference": "MXN",
+      "reference_anchor": null,
+      "reference_circuit": "SDFHQNX1_A7S_75T_R",
+      "reference_id": 8,
+      "reference_structural_id": "M12.d,M13.d,M2.d,M4.d,M8.s,M9.s"
+    },
+    {
+      "layout": "QN",
+      "layout_anchor": null,
+      "layout_circuit": "SDFHQNx1_A7S_75t_R",
+      "layout_id": 12,
+      "layout_structural_id": "$11.s,$14.d,$26.d,$28.d",
+      "pin": true,
+      "reference": "QN",
+      "reference_anchor": null,
+      "reference_circuit": "SDFHQNX1_A7S_75T_R",
+      "reference_id": 6,
+      "reference_structural_id": "M24.d,M25.d,M26.d,M27.d"
+    },
+    {
+      "layout": "\\$5",
+      "layout_anchor": null,
+      "layout_circuit": "SDFHQNx1_A7S_75t_R",
+      "layout_id": 4,
+      "layout_structural_id": "$11.d,$12.s,$13.g,$25.d,$26.s,$27.g",
+      "pin": false,
+      "reference": "S1",
+      "reference_anchor": null,
+      "reference_circuit": "SDFHQNX1_A7S_75T_R",
+      "reference_id": 16,
+      "reference_structural_id": "M20.s,M21.s,M22.g,M23.g,M26.s,M27.s"
+    },
+    {
+      "layout": "\\$14",
+      "layout_anchor": null,
+      "layout_circuit": "SDFHQNx1_A7S_75t_R",
+      "layout_id": 13,
+      "layout_structural_id": "$13.s,$14.g,$27.s,$28.g",
+      "pin": false,
+      "reference": "S2",
+      "reference_anchor": null,
+      "reference_circuit": "SDFHQNX1_A7S_75T_R",
+      "reference_id": 17,
+      "reference_structural_id": "M22.d,M23.d,M24.g,M25.g"
+    },
+    {
+      "layout": "SI",
+      "layout_anchor": null,
+      "layout_circuit": "SDFHQNx1_A7S_75t_R",
+      "layout_id": 9,
+      "layout_structural_id": "$18.g,$4.g",
+      "pin": true,
+      "reference": "SI",
+      "reference_anchor": null,
+      "reference_circuit": "SDFHQNX1_A7S_75T_R",
+      "reference_id": 3,
+      "reference_structural_id": "M5.g,M9.g"
+    },
+    {
+      "layout": "VDD",
+      "layout_anchor": null,
+      "layout_circuit": "SDFHQNx1_A7S_75t_R",
+      "layout_id": 16,
+      "layout_structural_id": "$15.b,$15.d,$16.b,$16.d,$17.b,$17.s,$18.b,$19.b,$20.b,$20.d,$21.b,$22.b,$23.b,$23.d,$24.b,$24.s,$25.b,$26.b,$27.b,$27.d,$28.b,$28.s",
+      "pin": true,
+      "reference": "VDD",
+      "reference_anchor": null,
+      "reference_circuit": "SDFHQNX1_A7S_75T_R",
+      "reference_id": 4,
+      "reference_structural_id": "M1.b,M1.s,M11.b,M11.s,M13.b,M15.b,M15.s,M17.b,M17.s,M19.b,M21.b,M23.b,M23.s,M25.b,M25.s,M27.b,M6.b,M6.d,M7.b,M7.d,M8.b,M9.b"
+    },
+    {
+      "layout": "\\$15",
+      "layout_anchor": null,
+      "layout_circuit": "SDFHQNx1_A7S_75t_R",
+      "layout_id": 14,
+      "layout_structural_id": "$2.d,$3.s",
+      "pin": false,
+      "reference": "X_N1",
+      "reference_anchor": null,
+      "reference_circuit": "SDFHQNX1_A7S_75T_R",
+      "reference_id": 9,
+      "reference_structural_id": "M2.s,M3.d"
+    },
+    {
+      "layout": "\\$16",
+      "layout_anchor": null,
+      "layout_circuit": "SDFHQNx1_A7S_75t_R",
+      "layout_id": 15,
+      "layout_structural_id": "$4.d,$5.s",
+      "pin": false,
+      "reference": "X_N2",
+      "reference_anchor": null,
+      "reference_circuit": "SDFHQNX1_A7S_75T_R",
+      "reference_id": 10,
+      "reference_structural_id": "M4.s,M5.d"
+    },
+    {
+      "layout": "\\$33",
+      "layout_anchor": null,
+      "layout_circuit": "SDFHQNx1_A7S_75t_R",
+      "layout_id": 17,
+      "layout_structural_id": "$16.s,$17.d,$18.s,$19.d",
+      "pin": false,
+      "reference": "X_P1",
+      "reference_anchor": null,
+      "reference_circuit": "SDFHQNX1_A7S_75T_R",
+      "reference_id": 11,
+      "reference_structural_id": "M6.s,M7.s,M8.d,M9.d"
+    }
+  ],
+  "options": {
+    "anchor_top_level_pins": true,
+    "combine_devices": false,
+    "combine_devices_max_attempts": 25,
+    "combine_devices_per_circuit": null,
+    "compare_mos_flavour": false,
+    "compare_parameters": null,
+    "finfet_bulk": {
+      "nmos": "VSS",
+      "pmos": "VDD"
+    },
+    "flatten_layout": false,
+    "flatten_reference": false,
+    "ignore_mos_bulk": false,
+    "netgen_setup": null,
+    "normalize_stacks": false,
+    "parameter_tolerance": null,
+    "power_connectivity": null,
+    "strict_top_level_pin_count": false,
+    "supply_nets": [
+      "GND",
+      "VCC",
+      "VDD",
+      "VGND",
+      "VPWR",
+      "VSS"
+    ]
+  },
+  "parameter_tolerance": null,
+  "pin_set_difference": {
+    "deck_synthesized_layout_pins": [],
+    "layout_only_pins": [
+      "VSS,vsubs"
+    ],
+    "layout_only_pins_count": 1,
+    "layout_only_pins_truncated": false,
+    "reference_only_pins": [
+      "VSS"
+    ],
+    "reference_only_pins_count": 1,
+    "reference_only_pins_truncated": false
+  },
+  "power_connectivity": {
+    "excluded_pins": [],
+    "expected_nets": null,
+    "finding_count": 0,
+    "findings": [],
+    "instance_count": 0,
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "reason": "reference.form is 'plain-element', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
+    "status": "unchecked",
+    "substrate_pin_method": null,
+    "unchecked_expected_pins": [],
+    "well_pin_method": null
+  },
+  "provenance": {
+    "deck": {
+      "content_hash": "sha256:5c58a50e5f6a9099810b3fde37eaa8d93b0897653cb6597a831baac1f5ebee76",
+      "name": "asap7",
+      "released": true
+    },
+    "input": {
+      "content_hash": "sha256:019ae0ed7e318d6e7617d3d3d63e4a03e8cdf6fbd270b4e6e7f29103fcfa1842",
+      "role": "layout"
+    },
+    "klayout_version": "0.30.14",
+    "klayout_version_mismatch": false,
+    "klt_git_commit": "d15afcccff048e2e3112c437dcb05ec964571cf3",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@d15afcccff048e2e3112c437dcb05ec964571cf3",
+    "klt_version": "0.10.15.dev36+gd15afcccff04",
+    "pdk": null
+  },
+  "reference": {
+    "path": null,
+    "scope": "external"
+  },
+  "reference_top": "SDFHQNX1_A7S_75T_R",
+  "schema_version": 3,
+  "status": "mismatch",
+  "timing": {
+    "extract_layout": {
+      "stages": {
+        "device_extraction": 0.031,
+        "diagnostics": 0.0,
+        "extract_layout": 0.001,
+        "l2n_extract_netlist": 0.003,
+        "read_layout": 0.002,
+        "unmodeled_marker_diagnostic": 0.0,
+        "unsupported_devices": 0.0
+      },
+      "total_seconds": 0.039,
+      "unattributed_seconds": 0.001
+    },
+    "stages": {
+      "compare": 0.015,
+      "extract_layout": 0.039,
+      "netlist_preparation": 0.002,
+      "reference_preparation": 0.006
+    },
+    "total_seconds": 0.101,
+    "unattributed_seconds": 0.04
+  },
+  "top": "SDFHQNx1_A7S_75t_R",
+  "top_level_pin_anchoring": {
+    "anchored_pin_count": 6,
+    "enabled": true
+  },
+  "warnings": []
+}

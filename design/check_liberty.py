@@ -4,9 +4,9 @@
 For every cell: the pin set and directions equal the CDL .SUBCKT; each output
 `function` is evaluated over the full input truth table and compared with the
 `FN` table of design/check_cdl_function.py (one truth table, not a copy); the
-`area` equals the GDS BOUNDARY box; DFFHQNx1 / DHLx1 carry the ff / latch
-semantics the CDL sequence checks establish (QN = !D captured on CLK rising,
-Q = D while CLK high). The file must contain no timing, power or capacitance
+`area` equals the GDS BOUNDARY box; DFFHQNx1 / SDFHQNx1 / DHLx1 carry the ff /
+latch semantics the CDL sequence checks establish (QN = !D captured on CLK
+rising; QN = !(SE ? SI : D) likewise; Q = D while CLK high). The file must contain no timing, power or capacitance
 content, and must be byte-identical to a fresh run of write_liberty.py.
 
 Negative controls: a wrong function, a wrong area and a timing group are each
@@ -108,6 +108,19 @@ def check(text):
             ok = ff and ff[2] == {"clocked_on": "CLK", "next_state": "!D"} and ff[0] == "IQN"
             if not ok or c["pins"]["QN"].get("function") != "IQN" or c["pins"]["CLK"].get("clock") != "true":
                 bad.append("DFFHQNx1: ff/QN/CLK do not state QN = !D captured on rising CLK")
+        elif cell == "SDFHQNx1":
+            ff = c.get("ff")
+            ok = ff and ff[2] == {"clocked_on": "CLK", "next_state": "(!D&!SE)|(!SI&SE)"} and ff[0] == "IQN"
+            # the next_state must be the scan function itself, over SE / D / SI
+            try:
+                ok = ok and all(lc.evaluate(ff[2]["next_state"], {"SE": se, "D": d, "SI": si})
+                                == 1 - (si if se else d)
+                                for se in (0, 1) for d in (0, 1) for si in (0, 1))
+            except (ValueError, KeyError, TypeError) as e:
+                bad.append("SDFHQNx1: next_state unparsable (%s)" % e)
+                ok = False
+            if not ok or c["pins"]["QN"].get("function") != "IQN" or c["pins"]["CLK"].get("clock") != "true":
+                bad.append("SDFHQNx1: ff/QN/CLK do not state QN = !(SE ? SI : D) captured on rising CLK")
         elif cell == "DHLx1":
             la = c.get("latch")
             ok = la and la[2] == {"enable": "CLK", "data_in": "D"} and la[0] == "IQ"
@@ -121,12 +134,15 @@ def mutate(text, kind):
         return text.replace('"!(A&B)"', '"(A&B)"', 1)
     if kind == "wrong area (INVx1 +1%)":
         return re.sub(r"(cell \(INVx1_A7S_75t_R\) \{\n    area : )[0-9.]+", r"\g<1>0.044177", text)
+    if kind == "wrong scan select (SDFHQNx1 next_state made !D)":
+        return text.replace('"(!D&!SE)|(!SI&SE)"', '"!D"', 1)
     if kind == "timing group added":
         return text.replace("      direction : output;", "      direction : output;\n      timing () { cell_rise (x) { values (\"1\"); } }", 1)
     raise KeyError(kind)
 
 
-CONTROLS = ["wrong function (NAND2x1 made AND)", "wrong area (INVx1 +1%)", "timing group added"]
+CONTROLS = ["wrong function (NAND2x1 made AND)", "wrong area (INVx1 +1%)", "timing group added",
+            "wrong scan select (SDFHQNx1 next_state made !D)"]
 
 
 def main():

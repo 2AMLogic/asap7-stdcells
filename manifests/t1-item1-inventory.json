@@ -31,7 +31,8 @@
     "design/draw_TIELOx1_A7S_75t_R.py",
     "design/draw_XNOR2x1_A7S_75t_R.py",
     "design/draw_XOR2x1_A7S_75t_R.py",
-    "spec/stdcells.md"
+    "spec/stdcells.md",
+    "design/draw_SDFHQNx1_A7S_75t_R.py"
   ],
   "derived": [
     {
@@ -179,6 +180,17 @@
     },
     {
       "path": "design/OR2x1_A7S_75t_R.cdl",
+      "generator": "hand-written CDL, hash-bound to draw script",
+      "check": {
+        "argv": [
+          "sh",
+          "-c",
+          "python3 -I design/check_cdl_fresh.py && python3 -I design/check_cdl_function.py"
+        ]
+      }
+    },
+    {
+      "path": "design/SDFHQNx1_A7S_75t_R.cdl",
       "generator": "hand-written CDL, hash-bound to draw script",
       "check": {
         "argv": [

@@ -148,7 +148,9 @@ to `NAND2x1` and does not ratify a drive convention for those nine cells.
 
 Fallback set: 12 cells (1, 2, 3, 5, 7, 8, 9, 10, 19, 20, 21, 22). Stretch adds
 a scan flip-flop, `x2`/`x4` drives, and LVT/SLVT variants; none starts before
-cells 1–22 are DRC/LVS-clean.
+cells 1–22 are DRC/LVS-clean. The scan flip-flop is drawn as
+`SDFHQNx1_A7S_75t_R` (issue #411, decision 0018): a stretch cell beside the
+22, not a 23rd row of this table; the cell list above is unchanged.
 
 The names follow the shipped convention but carry the `A7S` tag so a mixed
 design can never confuse this library's cell with the shipped cell of the same

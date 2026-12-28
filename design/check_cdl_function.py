@@ -7,7 +7,9 @@ function in the spec/stdcells.md cell table. A net joined to VDD/VSS or to a
 driven input takes that value; an undriven net keeps its previous value, which
 is how the latch and flip-flop hold state. Combinational cells are checked
 over the full truth table with no floating or contested output; DHL and DFFHQN
-are checked over a clocked sequence. Exit 0 only if every cell passes.
+are checked over a clocked sequence, and SDFHQN over every SE/D/SI combination
+with the unselected input held at the complement, plus a shift through SI. Exit
+0 only if every cell passes and the scan cell's mux-select swap control fails.
 """
 import itertools
 import pathlib
@@ -143,6 +145,47 @@ def seq_dff(devs):
     return n
 
 
+def seq_scan(devs):
+    """SDFHQNx1: each rising edge captures QN = !(SE ? SI : D) for every SE, D, SI,
+    with the unselected input at the complement of the selected one so a stuck
+    select or a stuck input is seen; then a pattern shifted in through SI."""
+    s = Sim(devs)
+    n = 0
+    for se, d, si in itertools.product((0, 1), repeat=3):
+        want = 1 - (si if se else d)
+        a = {"CLK": 0, "SE": se, "D": d, "SI": si}
+        s.rest(a)
+        s.rest({**a, "CLK": 1})                         # rising edge captures
+        if s.v.get("QN") != want:
+            return "edge: SE=%d D=%d SI=%d QN=%r" % (se, d, si, s.v.get("QN"))
+        s.rest({"CLK": 1, "SE": 1 - se, "D": 1 - d, "SI": 1 - si})   # nothing may pass while high
+        if s.v.get("QN") != want:
+            return "high: SE=%d D=%d SI=%d flipped, QN=%r" % (se, d, si, s.v.get("QN"))
+        s.rest({"CLK": 0, "SE": 1 - se, "D": 1 - d, "SI": 1 - si})   # nor on the fall
+        if s.v.get("QN") != want:
+            return "fall: SE=%d D=%d SI=%d QN=%r" % (se, d, si, s.v.get("QN"))
+        n += 1
+    for b in (1, 0, 1, 1, 0, 1, 0, 0):
+        s.rest({"CLK": 0, "SE": 1, "D": 0, "SI": b})
+        s.rest({"CLK": 1, "SE": 1, "D": 0, "SI": b})
+        if s.v.get("QN") != 1 - b:
+            return "shift: SI=%d QN=%r" % (b, s.v.get("QN"))
+        n += 1
+    return n
+
+
+def swap_select(devs):
+    """The scan cell's negative control: the AOI22's SE and SEb gates exchanged
+    (the SE inverter itself untouched), so the mux selects D when SE is 1 and SI
+    when SE is 0. The clocked check must fail on it."""
+    out = []
+    for model, d, g, s_ in devs:
+        if g in ("SE", "SEb") and "SEb" not in (d, s_):
+            g = "SEb" if g == "SE" else "SE"
+        out.append((model, d, g, s_))
+    return out
+
+
 FN = {
     "INVx1": {"Y": lambda A: 1 - A},
     "BUFx1": {"Y": lambda A: A},
@@ -165,7 +208,7 @@ FN = {
 
 def main():
     bad = 0
-    for cell in list(FN) + ["DHLx1", "DFFHQNx1"]:
+    for cell in list(FN) + ["DHLx1", "DFFHQNx1", "SDFHQNx1"]:
         path = HERE / (cell + SUFFIX + ".cdl")
         if not path.is_file():
             print("FAIL %s: missing %s" % (cell, path.name))
@@ -176,8 +219,16 @@ def main():
             r = comb(pins, devs, FN[cell])
         elif cell == "DHLx1":
             r = seq_latch(devs)
-        else:
+        elif cell == "DFFHQNx1":
             r = seq_dff(devs)
+        else:
+            r = seq_scan(devs)
+            ctl = seq_scan(swap_select(devs))
+            if isinstance(ctl, int):
+                print("FAIL SDFHQNx1: mux-select swap control was NOT caught")
+                bad += 1
+            else:
+                print("PASS SDFHQNx1 negative control (mux select swapped) rejected: %s" % ctl)
         if isinstance(r, int):
             print("PASS %-9s %d devices, %d vectors" % (cell, len(devs), r))
         else:

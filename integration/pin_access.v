@@ -2,7 +2,7 @@
 // coverage independent of ABC's cell choices for the counter and adder.
 module pin_access(input a, b, c, clk, output q);
   wire hi, lo, inv, buf_y, and_y, or_y, nand2_y, nand3_y, nor2_y, nor3_y;
-  wire aoi21_y, aoi22_y, oai21_y, oai22_y, xor_y, xnor_y, latch_q;
+  wire aoi21_y, aoi22_y, oai21_y, oai22_y, xor_y, xnor_y, latch_q, scan_qn;
 
   TIEHIx1_A7S_75t_R  u_hi    (.H(hi));
   TIELOx1_A7S_75t_R  u_lo    (.L(lo));
@@ -22,4 +22,5 @@ module pin_access(input a, b, c, clk, output q);
   XNOR2x1_A7S_75t_R  u_xnor  (.A(xor_y), .B(c), .Y(xnor_y));
   DHLx1_A7S_75t_R    u_latch (.CLK(clk), .D(xnor_y), .Q(latch_q));
   DFFHQNx1_A7S_75t_R u_flop  (.CLK(clk), .D(latch_q), .QN(q));
+  SDFHQNx1_A7S_75t_R u_scan  (.CLK(clk), .D(xor_y), .SE(b), .SI(xnor_y), .QN(scan_qn));
 endmodule

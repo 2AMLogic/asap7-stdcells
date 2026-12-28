@@ -56,7 +56,8 @@ def timing_control(cells):
 
 
 def cell_name(report_dir):
-    return report_dir.name[: -len(".request")]
+    name = report_dir.name
+    return name[: -len(".request")] if name.endswith(".request") else name
 
 
 def report_header(report):
@@ -83,7 +84,11 @@ def reduce_delays(ms, budget):
 def load_reports(out_dir, rec_dir):
     """Yield (cell, klt report) for every `<cell>.request/report.json` under out_dir,
     copying each report to `<rec_dir>/<cell>.report.json` first."""
-    for d in sorted(out_dir.glob("*.request")):
+    # klt wrote `<cell>.request/report.json` under -o up to 0.9.x and writes
+    # `<cell>/report.json` from 0.10 on; both layouts are read, the name taken
+    # from the directory either way.
+    dirs = sorted(p for p in out_dir.iterdir() if p.is_dir()) if out_dir.is_dir() else []
+    for d in dirs:
         rp = d / "report.json"
         if rp.is_file():
             report = json.loads(rp.read_text())
