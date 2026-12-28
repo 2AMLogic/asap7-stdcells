@@ -194,6 +194,18 @@ def control_inputs(h, klt, ctl, base_gds, base_cdl, reference_cdl=None, row=None
     work, cell, cid, kind = h.HERE / ".work", ctl["base_cell"], ctl["id"], ctl["kind"]
     if kind in ("drc_inject_box", "drc_cut_box", "drc_abutted", "drc_row_cut_box", "grid_offset"):
         gds, placed = work / f"{cell}.{cid}.gds", work / f"{cell}.{cid}.placed.gds"
+        if kind == "drc_row_cut_box":
+            libs, intact = row
+            position = ctl.get("position")
+            if type(position) is not int or not 0 <= position < len(intact):
+                raise h.SetupError(f"control {cid}: position {position!r} is not a valid index of row {ctl['row']!r}")
+            target, orientation = intact[position]
+            if target != cell:
+                raise h.SetupError(f"control {cid}: position {position} of row {ctl['row']!r} names {target!r}, "
+                                   f"expected base_cell {cell!r}")
+            entries = list(intact)
+            entries[position] = (cut_name(cell), orientation)
+            cut_libs = {**libs, cut_name(cell): gds}
 
         def build():
             if kind == "grid_offset":
@@ -207,10 +219,7 @@ def control_inputs(h, klt, ctl, base_gds, base_cdl, reference_cdl=None, row=None
                 klt.place({cell: gds}, self_row(cell), placed)
                 return placed, None, ()
             if kind == "drc_row_cut_box":
-                libs, entries = row
-                entries = list(entries)
-                entries[ctl["position"]] = (cut_name(cell), entries[ctl["position"]][1])
-                klt.place({**libs, cut_name(cell): gds}, [entries], placed)
+                klt.place(cut_libs, [entries], placed)
                 return placed, None, ()
             return gds, None, ()
 
@@ -288,6 +297,25 @@ def run_merged(h, klt, info, work, record, libs, names, neighbour, tap):
     except h.SetupError as e:
         res["error"] = str(e)
     return res
+
+
+def cell_failures(row):
+    """Failed per-cell checks, shared by the live regression and family-gate grader.
+
+    Under decision 0007 a standalone DRC violation is accepted if all abutment
+    cases pass. A standalone error is still a failure. Other cells need a
+    clean DRC or a documented gap, and all applicable checks must pass.
+    """
+    checks = [("lvs", row["lvs"], ("PASS", "n/a"))]
+    if "abutment_verdict" in row:
+        checks.append(("drc_standalone", row["drc_standalone"], ("PASS", "FAIL")))
+    else:
+        checks.append(("drc", row["drc"], ("PASS", "KNOWN-GAP")))
+    if row["source"] == "drawn":
+        checks.append(("reproducible", row["reproducible"], ("PASS",)))
+    checks.extend((key, row[key]["result"], ("PASS",)) for key in ("structure", "nfin_reconcile") if key in row)
+    checks.extend((case["id"], case["result"], ("PASS",)) for case in row.get("cases", []))
+    return [f"{row['cell']}/{name}: {status}" for name, status, accepted in checks if status not in accepted]
 
 
 def family_coverage(cfg, fired):

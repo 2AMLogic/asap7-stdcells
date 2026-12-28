@@ -26,6 +26,9 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))  # -I does not add the script dir
+from regression_cases import cell_failures  # noqa: E402
+
 KEEP_DRAWN = {"INVx1_A7S_75t_R", "TAP_A7S_75t_R"}
 DROPPED_FAMILY = "V3"
 RECORD_ID = ".negctl-family-gate"
@@ -54,29 +57,15 @@ def broken_config(cfg):
 def unrelated_failures(manifest):
     """What failed in the broken-config pass besides the family gate, as readable strings.
 
-    The pass is meant to FAIL for one reason only. Any ERROR, any control that did
-    not fire and any failing row or stream would make it FAIL whether or not the
-    gate works, so each is reported.
+    The pass is meant to FAIL for one reason only. Every cell, control, row
+    and stream must satisfy the same acceptance criteria as run_regression.
     """
-    found = []
-
-    def errors(node, where):
-        if isinstance(node, dict):
-            where = node.get("cell") or node.get("id") or where
-            for value in node.values():
-                errors(value, where)
-        elif isinstance(node, list):
-            for value in node:
-                errors(value, where)
-        elif node == "ERROR":
-            found.append(f"{where}: ERROR")
-
-    errors(manifest, "manifest")
+    found = [failure for row in manifest.get("cells", []) for failure in cell_failures(row)]
     found += [f"control {c['id']}: {c['result']}" for c in manifest.get("controls", [])
-              if c["result"] not in ("CAUGHT", "KNOWN-GAP", "ERROR")]
+              if c["result"] not in ("CAUGHT", "KNOWN-GAP")]
     parts = list(manifest.get("threshold_rows", []))
     parts += [manifest[key] for key in ("merged_stream", "library", "lef") if manifest.get(key)]
-    found += [f"{p.get('id') or p.get('lef')}: {p['result']}" for p in parts if p["result"] not in ("PASS", "ERROR")]
+    found += [f"{p.get('id') or p.get('lef')}: {p['result']}" for p in parts if p["result"] != "PASS"]
     return found
 
 

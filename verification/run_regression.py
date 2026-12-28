@@ -665,7 +665,6 @@ def run(args, klt=None):
     def _run_cell(cell):
         name, out = cell["name"], record / cell["name"]
         row = {"cell": name, "source": cell["source"], "drc": "ERROR", "lvs": "ERROR"}
-        cell_ok = True
         gds, src_cdl = cell_files(cell, paths)
         request = drc_request(gds, info)
         if cell["source"] == "drawn":
@@ -677,7 +676,6 @@ def run(args, klt=None):
             except SetupError as e:
                 row["reproducible"] = "ERROR"
                 row["error"] = str(e)
-            cell_ok &= row["reproducible"] == "PASS"
         else:
             request["top"] = name
         env, err = run_one(klt, "drc", request, out, "drc")
@@ -697,7 +695,6 @@ def run(args, klt=None):
             if cell.get("structure"):
                 st = structural_check(klt, gds, name, sorted(cell["structure"]["layers"]), out)
                 row["structure"] = st
-                cell_ok &= st["result"] == "PASS"
         else:
             env, err = run_one(klt, "lvs", lvs_request(gds, src_cdl, name, cell_lvs_options), out, "lvs")
             row["lvs"] = verdict_lvs(env)
@@ -714,7 +711,6 @@ def run(args, klt=None):
                 nf = reconcile_nfin(klt, gds, src_cdl, name, out,
                                     expect_classes=[f"nmos_{_rc.VT_CLASS[vt]}", f"pmos_{_rc.VT_CLASS[vt]}"] if vt else None)
                 row["nfin_reconcile"] = nf
-                cell_ok &= nf["result"] == "PASS"
         verdict = cell.get("abutment_verdict")
         if verdict:
             # Decision 0007: the standalone result stays recorded (row["drc"]); the cell's
@@ -727,10 +723,6 @@ def run(args, klt=None):
             passed = all(c["result"] == "PASS" for c in row["cases"])
             row["drc_standalone"] = row["drc"]
             row["drc"] = f"{row['drc_standalone']} standalone / {'PASS' if passed else 'FAIL'} abutted"
-            cell_ok &= passed and row["drc_standalone"] in ("PASS", "FAIL")
-            cell_ok &= row["lvs"] in ("PASS", "n/a")
-        else:
-            cell_ok &= row["drc"] in ("PASS", "KNOWN-GAP") and row["lvs"] in ("PASS", "n/a")
 
         if cell["source"] == "drawn":
             if not verdict:  # a cell with an abutment verdict (decision 0007) has just run its cases
@@ -738,11 +730,9 @@ def run(args, klt=None):
                 neighbour = cell.get("neighbour", name)
                 libs = {name: gds, neighbour: cell_files(by_name[neighbour], paths)[0]}
                 row["cases"] += run_abutment_cases(klt, info, work, out, name, libs, neighbour)
-                cell_ok &= all(c["result"] == "PASS" for c in row["cases"])
             if not _rc.is_variant(cell) and inv in drawn_libs and tap in drawn_libs:
                 lib_cases = run_library_cases(klt, info, work, out, name, drawn_libs, drawn_names, inv, tap)
                 row["cases"] += lib_cases
-                cell_ok &= all(c["result"] == "PASS" for c in lib_cases)
             res = {"id": "case5-grid", "kind": "grid_check", "result": "ERROR"}
             row["cases"].append(res)
             try:
@@ -752,17 +742,15 @@ def run(args, klt=None):
                 res["result"] = "PASS" if obs["status"] == "pass" and on_grid else "FAIL"
             except SetupError as e:
                 res["error"] = str(e)
-            cell_ok &= res["result"] == "PASS"
-        return row, cell_ok
+        return row
 
     selected_cells = [c for c in cfg["cells"] if not args.only or c["name"] in args.only]
     if jobs > 1 and len(selected_cells) > 1:
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(jobs, len(selected_cells))) as pool:
-            cell_results = list(pool.map(_run_cell, selected_cells))
+            rows = list(pool.map(_run_cell, selected_cells))
     else:
-        cell_results = [_run_cell(c) for c in selected_cells]
-    rows = [row for row, _ in cell_results]
-    ok = all(cell_ok for _, cell_ok in cell_results)
+        rows = [_run_cell(c) for c in selected_cells]
+    ok = all(not _rc.cell_failures(row) for row in rows)
     rows_by_name = {r["cell"]: r for r in rows}
     # The threshold rows (issue #410) run before the controls: a row control's clean
     # counterpart is the recorded clean row.

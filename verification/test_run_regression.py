@@ -22,6 +22,7 @@ import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_family_gate_negctl as negctl  # noqa: E402
 import regression_cases as rc  # noqa: E402
 import regression_summary as rs  # noqa: E402
 import regression_verify as rv  # noqa: E402
@@ -759,6 +760,32 @@ class RunRegressionTest(RegressionCheckout):
         self.assertTrue((rr.HERE / "records" / "r1" / "merged" / "drc.json").is_file())
         self.assertEqual(m["family_coverage"]["families_without_control"], ["FIN"])
         self.assertIn("NO CONTROL FIRES", (rr.HERE / "records" / "r1" / "summary.md").read_text())
+
+    def test_family_gate_grader_rejects_unrelated_cell_failures(self):
+        cfg = self.library_cfg()
+        cfg["spec_rule_families"] = ["M1", "V3"]
+        for i, (klt, failures) in enumerate((
+                (FakeKlt(), []),
+                (FakeKlt(bad_case="case1-row"), ["INVx1_D/case1-row: FAIL"]),
+                (FakeKlt(redrawn=b"changed"), ["INVx1_D/reproducible: FAIL"]),
+                (FakeKlt(grid="fail"), ["INVx1_D/case5-grid: FAIL"]))):
+            with self.subTest(failures=failures):
+                record = f"family{i}"
+                self.assertEqual(self.go(klt, cfg, record), 1)
+                manifest = self.manifest(record)
+                self.assertEqual(manifest["overall"], "FAIL")
+                self.assertEqual(manifest["family_coverage"]["families_without_control"], ["V3"])
+                self.assertEqual(negctl.unrelated_failures(manifest), failures)
+
+    def test_family_gate_grader_accepts_filler_with_passing_abutments(self):
+        cfg = self.library_cfg()
+        cfg["spec_rule_families"] = ["M1", "V3"]
+        cfg["cells"][1] = self.filler_cfg()["cells"][1]
+        self.assertEqual(self.go(self.StandaloneFail(), cfg), 1)
+        manifest = self.manifest()
+        self.assertEqual(manifest["family_coverage"]["families_without_control"], ["V3"])
+        self.assertEqual(self.filler_row()["drc"], "FAIL standalone / PASS abutted")
+        self.assertEqual(negctl.unrelated_failures(manifest), [])
 
     def test_recorded_observed_key_order_is_pinned_per_case_kind(self):
         """`summary.md` renders `observed` with `q()`, which does not sort keys, so the order is recorded evidence."""
@@ -2349,6 +2376,23 @@ class ThresholdVariantTest(RegressionCheckout):
         self.assertIn({"layer": [98, 0], "cut_box": [1, 1, 2, 2], "as": "D_LVT_CUT"}, klt.injects)
         request = json.loads((rr.HERE / "records/r1/controls/ctl-row/drc.request.json").read_text())
         self.assertEqual(request["file"], "verification/.work/D_LVT.ctl-row.placed.gds")
+
+    def test_invalid_row_cut_positions_are_setup_errors_in_run_and_replay(self):
+        for i, position in enumerate((0, 3, -1, "2", True, None)):
+            with self.subTest(position=position):
+                cfg = copy.deepcopy(self.cfg)
+                cfg["controls"][2]["position"] = position
+                klt = ThresholdKlt()
+                record = f"invalid{i}"
+                self.assertEqual(self.go(klt, cfg, record)[0], 1)
+                ctl = self.row("D_LVT", record)[1]["ctl-row"]
+                self.assertEqual(ctl["result"], "ERROR")
+                self.assertIn("position", ctl["error"])
+                self.assertFalse(any(inject and inject.get("as") == "D_LVT_CUT" for inject in klt.injects))
+                self.assertFalse(any(p[2] == "D_LVT.ctl-row.placed.gds" for p in klt.placed))
+                paths = rr.pdk_paths(cfg, rr.HERE / ".pdk")
+                with self.assertRaisesRegex(rr.SetupError, "control ctl-row:.*position"):
+                    rr.derived_plan(klt, cfg, paths)
 
     def test_row_cut_control_is_missed_when_the_intact_row_already_fires_its_rule(self):
         """The same placement intact is the control's clean counterpart: a rule it already fires is no catch."""

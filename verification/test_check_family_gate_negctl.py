@@ -49,12 +49,13 @@ class UnrelatedFailuresTest(unittest.TestCase):
         self.assertEqual(negctl.unrelated_failures(manifest), [])
 
     def test_errors_misses_and_failing_streams_are_named(self):
-        manifest = {"cells": [{"cell": "D", "cases": [{"id": "case1", "result": "ERROR"}]}],
+        manifest = {"cells": [{"cell": "D", "source": "drawn", "drc": "PASS", "lvs": "PASS", "reproducible": "PASS",
+                               "cases": [{"id": "case1", "result": "ERROR"}]}],
                     "controls": [{"id": "a", "result": "MISSED"}],
                     "threshold_rows": [{"id": "mixed", "result": "FAIL"}],
                     "lef": {"lef": "x.lef", "result": "FAIL"}}
         self.assertEqual(negctl.unrelated_failures(manifest),
-                         ["case1: ERROR", "control a: MISSED", "mixed: FAIL", "x.lef: FAIL"])
+                         ["D/case1: ERROR", "control a: MISSED", "mixed: FAIL", "x.lef: FAIL"])
 
 
 if __name__ == "__main__":
