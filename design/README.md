@@ -24,6 +24,19 @@ master stores the inverted selection and the slave samples `m3` instead of `m2`.
 (2268 nm); the shipped `SDFHx1_ASAP7_75t_R` is 25 sites (1350 nm). Its corner
 budgets are decision 0018.
 
+**Threshold variants (issue #410).** `draw_<CELL>_A7S_75t_{LVT,SLVT}.py` for
+`INVx1`, `NAND2x1`, `NOR2x1`, `DFFHQNx1` and `TAP` draws the RVT cell's own
+`build` and adds one shape: the threshold marker (`a7s_common.vt_marker`, LVT
+98/0 or SLVT 97/0, `spec/stdcells.md` "Threshold flavours") over the whole
+boundary rectangle. Nothing else differs from the RVT geometry, labels
+included; the base scripts are untouched and still reproduce their GDS byte
+for byte. The variant CDLs are the RVT CDLs with every device class
+`nmos_lvt`/`pmos_lvt` or `nmos_slvt`/`pmos_slvt`, the class klt's extractor
+reads off the marker; `check_cdl_function.py` grades them with their cell's
+check, and `cdl-freshness.json` pairs each with its script (the two `TAP`
+variants device-less). The LEF carries one MACRO per variant, as for any
+`layout/*.gds`; the structural Liberty and the library streams do not, since
+no synthesis maps to a variant yet.
 **Freshness rule.** `cdl-freshness.json` records, per drawn cell, the sha256 of
 the CDL and of its draw script as last reviewed together. A recorded null hash
 asserts that the file does not exist and is not expected to: `cdl_sha256` is

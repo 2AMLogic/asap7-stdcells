@@ -11,7 +11,13 @@ is repo-relative.
 Cells with `source: drawn` live in this repo (`layout/`, `design/`); they are
 also checked in abutment cases (in a row, flipped row stacks, grid and boundary
 checks) and re-drawn from their script to prove the GDS reproduces byte for
-byte. It also runs the negative controls: seeded DRC violations (standalone and in an abutted row), a wrong-fin-
+byte. A drawn cell with a `threshold` (issue #410) is an LVT or SLVT twin of
+another cell: it takes every per-cell check and the abutment cases beside the
+RVT inverter, its extracted device classes must be its threshold's, and it
+stays out of the library's pair cases, merged stream and library streams. The
+`threshold_rows` entries are rows mixing RVT, LVT and SLVT cells that must be
+clean; a `drc_row_cut_box` control places a copy of one cell with its marker
+cut in the same row and must fire its rule there and only there. It also runs the negative controls: seeded DRC violations (standalone and in an abutted row), a wrong-fin-
 count CDL and a grid offset, each of which must be reported as a failure. A DRC box control
 that carries `known_drc_gap` is recorded KNOWN-GAP, not MISSED, on a klt older than the
 release whose deck declares its rule (regression_cases.control_known_gap).
@@ -122,6 +128,10 @@ class Klt:
 
     def layers(self, src):
         return json.loads(self._helper("layers", str(src)))
+
+    def vt_markers(self, src):
+        """`klt_helper.py vt` summary of a placed stream: merged threshold markers and their pairwise overlaps."""
+        return json.loads(self._helper("vt", str(src)))
 
     def extract_report(self, gds, cell, netlist=None):
         """`klt extract --deck asap7` summary of one cell; the netlist is kept at `netlist` if given."""
@@ -344,6 +354,24 @@ def lvs_control_caught(env, variant, swapped_pins=()):
                  "category_counts": env.get("category_counts")}
 
 
+def threshold_control_caught(env):
+    """(caught, observed) for an `lvs_threshold` control: a variant's layout against the same cell's
+    CDL at another threshold must mismatch with an error-severity `device.class` entry -- the
+    extractor's class is the threshold, not a parameter (klayout-tools FinFETFlavour)."""
+    if env is None or env.get("status") != "mismatch":
+        return False, {"status": (env or {}).get("status")}
+    errs = [m for m in env.get("mismatches", []) if m.get("severity") == "error"]
+    classes = []
+    for m in errs:
+        if m["category"] == "device.class":
+            got = re.search(r"layout: (\S+?), reference: (\S+?)\)", m.get("description") or "")
+            classes.append({"layout": (m.get("device") or {}).get("layout"), "reference": (m.get("device") or {}).get("reference"),
+                            "layout_class": got[1] if got else None, "reference_class": got[2] if got else None})
+    observed = {"status": env["status"], "error_categories": sorted({m["category"] for m in errs}),
+                "device_class": classes, "category_counts": env.get("category_counts")}
+    return bool(classes), observed
+
+
 def cdl_nfins(cdl: Path, cell):
     """{'nmos': [nfin, ...], 'pmos': [...]} (sorted) over the MOS cards of one CDL cell."""
     out = {"nmos": [], "pmos": []}
@@ -355,8 +383,12 @@ def cdl_nfins(cdl: Path, cell):
     return {k: sorted(v) for k, v in out.items()}
 
 
-def reconcile_nfin(klt, gds, cdl, cell, outdir):
-    """Keep the `klt extract` netlist of a cell and compare its per-device NFIN with the CDL, exactly."""
+def reconcile_nfin(klt, gds, cdl, cell, outdir, expect_classes=None):
+    """Keep the `klt extract` netlist of a cell and compare its per-device NFIN with the CDL, exactly.
+
+    The device classes the extractor reports are recorded; a threshold variant
+    (`expect_classes`) must extract under exactly its threshold's NMOS and PMOS
+    classes and no other."""
     netlist = outdir / "extract.spice"
     outdir.mkdir(parents=True, exist_ok=True)
     env, err = klt.extract_report(gds, cell, netlist)
@@ -370,9 +402,16 @@ def reconcile_nfin(klt, gds, cdl, cell, outdir):
         got["nmos" if d["class"].lower().startswith("nmos") else "pmos"].append(int(d["params"]["nfin"]))
     got = {k: sorted(v) for k, v in got.items()}
     want = cdl_nfins(cdl, cell)
-    res["observed"] = {"extract": got, "cdl": want}
-    res["result"] = "PASS" if got == want and (got["nmos"] or got["pmos"]) else "FAIL"
+    classes = sorted({d["class"] for d in env.get("devices", [])})
+    res["observed"] = {"extract": got, "cdl": want, "classes": classes}
+    res["expected_classes"] = sorted(expect_classes) if expect_classes else None
+    res["result"] = "PASS" if got == want and (got["nmos"] or got["pmos"]) and classes_ok(classes, expect_classes) else "FAIL"
     return res
+
+
+def classes_ok(classes, expect_classes):
+    """The extracted classes are exactly the expected ones (any classes when none are expected)."""
+    return expect_classes is None or classes == sorted(expect_classes)
 
 
 def structural_check(klt, gds, cell, expect_layers, outdir):
@@ -391,17 +430,20 @@ def structural_check(klt, gds, cell, expect_layers, outdir):
 
 
 def inject_spec(ctl):
-    """The `klt_helper.py` `extract` inject argument of a box-injecting control.
+    """The `klt_helper.py` `extract` inject argument of a box-injecting or box-cutting control.
 
     `box_dbu` is one box; `boxes_dbu` is several on the same layer, for a defect
     no single convex box can make (ACTIVE.A.1B's enclosed hole needs a frame).
     `shapes_dbu` is several `{"layer", "boxes"}` groups, for a rule that needs
     two layers at once (a via and the metal that encloses it); the control's
-    own `layer` is then not read.
+    own `layer` is then not read. `cut_box_dbu` removes one box from the layer
+    instead of adding any: a threshold rule's clean case is a marker that must
+    enclose ACTIVE or pass a gate, and the broken case is that marker trimmed,
+    which no added shape makes without tripping the rules of other layers.
     """
-    forms = [k for k in ("box_dbu", "boxes_dbu", "shapes_dbu") if k in ctl]
+    forms = [k for k in ("box_dbu", "boxes_dbu", "shapes_dbu", "cut_box_dbu") if k in ctl]
     if len(forms) != 1:
-        raise SetupError(f"control {ctl['id']}: needs exactly one of `box_dbu`, `boxes_dbu`, `shapes_dbu`")
+        raise SetupError(f"control {ctl['id']}: needs exactly one of `box_dbu`, `boxes_dbu`, `shapes_dbu`, `cut_box_dbu`")
     if "shapes_dbu" in ctl:
         try:
             return {"groups": [{"layer": g["layer"], "boxes": g["boxes"]} for g in ctl["shapes_dbu"]]}
@@ -409,6 +451,8 @@ def inject_spec(ctl):
             raise SetupError(f"control {ctl['id']}: each `shapes_dbu` entry needs `layer` and `boxes`") from e
     if "boxes_dbu" in ctl:
         return {"layer": ctl["layer"], "boxes": ctl["boxes_dbu"]}
+    if "cut_box_dbu" in ctl:
+        return {"layer": ctl["layer"], "cut_box": ctl["cut_box_dbu"]}
     return {"layer": ctl["layer"], "box": ctl["box_dbu"]}
 
 
@@ -436,9 +480,11 @@ def run_grid_checks(klt, info, gds, cell, out):
             "drc_status": env["status"], "rule_counts": env["rule_counts"]}
 
 
-def lvs_request(gds, cdl, cell, options):
+def lvs_request(gds, cdl, cell, options, reference_top=None):
+    """`klt lvs` request of one cell against a CDL; `reference_top` names another subcircuit
+    when the reference is not this cell's own (an `lvs_threshold` control's CDL)."""
     return {"layout": {"file": rel(gds), "deck": "asap7", "top": cell},
-            "reference": {"netlist": rel(cdl), "top": cell}, "options": options}
+            "reference": {"netlist": rel(cdl), "top": reference_top or cell}, "options": options}
 
 
 def verdict_drc(env):
@@ -539,8 +585,8 @@ def cell_files(cell, paths):
     return _rc.cell_files(_host(), cell, paths)
 
 
-def control_inputs(klt, ctl, base_gds, base_cdl):
-    return _rc.control_inputs(_host(), klt, ctl, base_gds, base_cdl)
+def control_inputs(klt, ctl, base_gds, base_cdl, reference_cdl=None, row=None):
+    return _rc.control_inputs(_host(), klt, ctl, base_gds, base_cdl, reference_cdl=reference_cdl, row=row)
 
 
 def run_abutment_cases(klt, info, work, out, name, libs, neighbour, with_self_row=False):
@@ -593,7 +639,10 @@ def run(args, klt=None):
     klt_version = klt.version()
     cell_lvs_options = {**cfg["lvs_options"], **cfg.get("cell_lvs_options", {})}
     by_name = {c["name"]: c for c in cfg["cells"]}
-    drawn_names = [c["name"] for c in cfg["cells"] if c["source"] == "drawn"]
+    # The library roster is the RVT drawn cells; a threshold variant (issue #410) is drawn
+    # and checked like any of them, but is not a library cell: no pair case, merged stream,
+    # library stream or library LVS row carries one.
+    drawn_names = [c["name"] for c in _rc.library_cells(cfg)]
     drawn_libs = {n: REPO / by_name[n]["gds"] for n in drawn_names}
     inv, tap = cfg.get("library_neighbour"), cfg.get("library_tap")
     for c in cfg["cells"]:
@@ -617,7 +666,6 @@ def run(args, klt=None):
     def _run_cell(cell):
         name, out = cell["name"], record / cell["name"]
         row = {"cell": name, "source": cell["source"], "drc": "ERROR", "lvs": "ERROR"}
-        cell_ok = True
         gds, src_cdl = cell_files(cell, paths)
         request = drc_request(gds, info)
         if cell["source"] == "drawn":
@@ -629,7 +677,6 @@ def run(args, klt=None):
             except SetupError as e:
                 row["reproducible"] = "ERROR"
                 row["error"] = str(e)
-            cell_ok &= row["reproducible"] == "PASS"
         else:
             request["top"] = name
         env, err = run_one(klt, "drc", request, out, "drc")
@@ -649,7 +696,6 @@ def run(args, klt=None):
             if cell.get("structure"):
                 st = structural_check(klt, gds, name, sorted(cell["structure"]["layers"]), out)
                 row["structure"] = st
-                cell_ok &= st["result"] == "PASS"
         else:
             env, err = run_one(klt, "lvs", lvs_request(gds, src_cdl, name, cell_lvs_options), out, "lvs")
             row["lvs"] = verdict_lvs(env)
@@ -662,9 +708,10 @@ def run(args, klt=None):
             if env is None:
                 row["error"] = f"klt lvs: {err}"
             if cell["source"] == "drawn":
-                nf = reconcile_nfin(klt, gds, src_cdl, name, out)
+                vt = cell.get("threshold")
+                nf = reconcile_nfin(klt, gds, src_cdl, name, out,
+                                    expect_classes=[f"nmos_{_rc.VT_CLASS[vt]}", f"pmos_{_rc.VT_CLASS[vt]}"] if vt else None)
                 row["nfin_reconcile"] = nf
-                cell_ok &= nf["result"] == "PASS"
         verdict = cell.get("abutment_verdict")
         if verdict:
             # Decision 0007: the standalone result stays recorded (row["drc"]); the cell's
@@ -677,10 +724,6 @@ def run(args, klt=None):
             passed = all(c["result"] == "PASS" for c in row["cases"])
             row["drc_standalone"] = row["drc"]
             row["drc"] = f"{row['drc_standalone']} standalone / {'PASS' if passed else 'FAIL'} abutted"
-            cell_ok &= passed and row["drc_standalone"] in ("PASS", "FAIL")
-            cell_ok &= row["lvs"] in ("PASS", "n/a")
-        else:
-            cell_ok &= row["drc"] in ("PASS", "KNOWN-GAP") and row["lvs"] in ("PASS", "n/a")
 
         if cell["source"] == "drawn":
             if not verdict:  # a cell with an abutment verdict (decision 0007) has just run its cases
@@ -688,11 +731,9 @@ def run(args, klt=None):
                 neighbour = cell.get("neighbour", name)
                 libs = {name: gds, neighbour: cell_files(by_name[neighbour], paths)[0]}
                 row["cases"] += run_abutment_cases(klt, info, work, out, name, libs, neighbour)
-                cell_ok &= all(c["result"] == "PASS" for c in row["cases"])
-            if inv in drawn_libs and tap in drawn_libs:
+            if not _rc.is_variant(cell) and inv in drawn_libs and tap in drawn_libs:
                 lib_cases = run_library_cases(klt, info, work, out, name, drawn_libs, drawn_names, inv, tap)
                 row["cases"] += lib_cases
-                cell_ok &= all(c["result"] == "PASS" for c in lib_cases)
             res = {"id": "case5-grid", "kind": "grid_check", "result": "ERROR"}
             row["cases"].append(res)
             try:
@@ -702,34 +743,54 @@ def run(args, klt=None):
                 res["result"] = "PASS" if obs["status"] == "pass" and on_grid else "FAIL"
             except SetupError as e:
                 res["error"] = str(e)
-            cell_ok &= res["result"] == "PASS"
-        return row, cell_ok
+        return row
 
     selected_cells = [c for c in cfg["cells"] if not args.only or c["name"] in args.only]
     if jobs > 1 and len(selected_cells) > 1:
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(jobs, len(selected_cells))) as pool:
-            cell_results = list(pool.map(_run_cell, selected_cells))
+            rows = list(pool.map(_run_cell, selected_cells))
     else:
-        cell_results = [_run_cell(c) for c in selected_cells]
-    rows = [row for row, _ in cell_results]
-    ok = all(cell_ok for _, cell_ok in cell_results)
+        rows = [_run_cell(c) for c in selected_cells]
+    ok = all(not _rc.cell_failures(row) for row in rows)
     rows_by_name = {r["cell"]: r for r in rows}
+    # The threshold rows (issue #410) run before the controls: a row control's clean
+    # counterpart is the recorded clean row.
+    rows_by_id = {r["id"]: r for r in _rc.run_threshold_rows(
+        _host(), klt, info, work, record, cfg, paths, selected=set(args.only) if args.only else None)}
+    threshold_rows = list(rows_by_id.values())
+    ok &= all(r["result"] == "PASS" for r in threshold_rows)
+    row_defs = {r["id"]: r for r in cfg.get("threshold_rows", [])}  # the cells.json entries the results were run from
+
+    def control_files(ctl, base_gds, base_cdl):
+        """`control_inputs` with the context a threshold control reads from cells.json:
+        the reference cell's CDL (`lvs_threshold`) or the row a cut copy is placed in."""
+        reference = _rc.reference_cdl(_host(), cfg, paths, ctl) if ctl["kind"] == "lvs_threshold" else None
+        if ctl["kind"] == "drc_row_cut_box" and ctl["row"] not in rows_by_id:
+            raise SetupError(f"control {ctl['id']}: threshold row {ctl['row']!r} is not a `threshold_rows` entry "
+                             f"of cells.json, or was not run")
+        row = _rc.threshold_row_libs(_host(), cfg, paths, row_defs[ctl["row"]]) if ctl["kind"] == "drc_row_cut_box" else None
+        return control_inputs(klt, ctl, base_gds, base_cdl, reference_cdl=reference, row=row)
 
     def _run_control(ctl):
-        base = by_name[ctl["base_cell"]]
-        base_gds, base_cdl = cell_files(base, paths)
         out = record / "controls" / ctl["id"]
         res = {"id": ctl["id"], "kind": ctl["kind"], "base_cell": ctl["base_cell"], "result": "ERROR"}
         try:
-            if ctl["kind"] in ("drc_inject_box", "drc_abutted"):
+            if ctl["base_cell"] not in by_name:
+                raise SetupError(f"control {ctl['id']}: base_cell {ctl['base_cell']!r} is not a cell of cells.json")
+            base_gds, base_cdl = cell_files(by_name[ctl["base_cell"]], paths)
+            if ctl["kind"] in ("drc_inject_box", "drc_cut_box", "drc_abutted", "drc_row_cut_box"):
                 name = ctl["base_cell"]
                 expect_rule = ctl["expect_rule"]
                 gap = _rc.control_known_gap(ctl, info.get("rules"), klt_version)
-                drc_gds, _, _ = control_inputs(klt, ctl, base_gds, base_cdl).build()
+                drc_gds, _, _ = control_files(ctl, base_gds, base_cdl).build()
                 clean_row = rows_by_name.get(name, {})
                 if ctl["kind"] == "drc_abutted":
                     clean_case = next((c for c in clean_row.get("cases", []) if c["id"] == "case1-self-row"), {})
                     fires_on_clean_cell = clean_case.get("result") != "PASS"
+                elif ctl["kind"] == "drc_row_cut_box":
+                    # The same placement, intact: the rule must be absent from the clean row's counts.
+                    clean = (rows_by_id[ctl["row"]].get("observed") or {}).get("rule_counts") or {}
+                    fires_on_clean_cell = expect_rule in clean
                 else:
                     clean = clean_row.get("drc_envelope") or {}
                     fires_on_clean_cell = expect_rule in clean.get("rule_counts", {})
@@ -739,8 +800,10 @@ def run(args, klt=None):
                 res["observed"] = {"status": (env or {}).get("status"), "rule_counts": rules}
                 res["expect_rule"] = expect_rule
                 res["fires_on_clean_cell"] = fires_on_clean_cell
+                if ctl["kind"] == "drc_row_cut_box":
+                    res["row"] = ctl["row"]
                 res["result"] = ("CAUGHT" if verdict_drc(env) == "FAIL" and expect_rule in rules
-                                 and not fires_on_clean_cell else "MISSED")
+                                  and not fires_on_clean_cell else "MISSED")
                 if gap and env is not None and expect_rule not in rules and not fires_on_clean_cell:
                     # A documented deck gap, not a catch: the control ran, and this deck does not
                     # implement its rule. It stays in the set for a deck that does.
@@ -762,6 +825,15 @@ def run(args, klt=None):
                 caught, res["observed"] = lvs_control_caught(env, ctl["variant"], swapped_pins)
                 res["variant"] = ctl["variant"]
                 res["result"] = "CAUGHT" if caught else "MISSED"
+            elif ctl["kind"] == "lvs_threshold":
+                layout, cdl, _ = control_files(ctl, base_gds, base_cdl).build()
+                env, err = run_one(klt, "lvs", lvs_request(layout, cdl, ctl["base_cell"], cell_lvs_options, ctl["reference_cell"]), out, "lvs")
+                if env is None:
+                    res["error"] = f"klt lvs: {err}"
+                else:
+                    caught, res["observed"] = threshold_control_caught(env)
+                    res["reference_cell"] = ctl["reference_cell"]
+                    res["result"] = "CAUGHT" if caught else "MISSED"
             else:
                 gds, cdl, _ = control_inputs(klt, ctl, base_gds, base_cdl).build()
                 env, _ = run_one(klt, "lvs", lvs_request(gds, cdl, ctl["base_cell"], cell_lvs_options), out, "lvs")
@@ -815,6 +887,7 @@ def run(args, klt=None):
         "overall": "PASS" if ok else "FAIL",
         "cells": [{k: v for k, v in r.items() if not k.endswith("_envelope")} for r in rows],
         "controls": controls,
+        "threshold_rows": threshold_rows,
         "merged_stream": merged,
         "family_coverage": families,
         "library": library,

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Switch-level functional check of every design/*_A7S_75t_R.cdl.
+"""Switch-level functional check of every design/*_A7S_75t_R.cdl and of the
+LVT/SLVT variant CDLs of issue #410.
 
 Each CDL is read as a transistor graph (NMOS conducts when its gate is 1, PMOS
 when 0; no threshold drop, no drive-strength fights) and evaluated against the
@@ -17,6 +18,11 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 SUFFIX = "_A7S_75t_R"
+# The LVT and SLVT variants (issue #410) repeat four cells' cards with another
+# device class; the switch level reads only nmos/pmos, so each is graded by its
+# cell's own check. A missing variant CDL is a FAIL, never a skip.
+VT_SUFFIXES = ("_A7S_75t_LVT", "_A7S_75t_SLVT")
+VT_CELLS = ("INVx1", "NAND2x1", "NOR2x1", "DFFHQNx1")
 
 
 def parse(path):
@@ -209,31 +215,33 @@ FN = {
 def main():
     bad = 0
     for cell in list(FN) + ["DHLx1", "DFFHQNx1", "SDFHQNx1"]:
-        path = HERE / (cell + SUFFIX + ".cdl")
-        if not path.is_file():
-            print("FAIL %s: missing %s" % (cell, path.name))
-            bad += 1
-            continue
-        pins, devs = parse(path)
-        if cell in FN:
-            r = comb(pins, devs, FN[cell])
-        elif cell == "DHLx1":
-            r = seq_latch(devs)
-        elif cell == "DFFHQNx1":
-            r = seq_dff(devs)
-        else:
-            r = seq_scan(devs)
-            ctl = seq_scan(swap_select(devs))
-            if isinstance(ctl, int):
-                print("FAIL SDFHQNx1: mux-select swap control was NOT caught")
+        for suffix in (SUFFIX,) + (VT_SUFFIXES if cell in VT_CELLS else ()):
+            path = HERE / (cell + suffix + ".cdl")
+            name = cell + suffix[len("_A7S_75t"):]
+            if not path.is_file():
+                print("FAIL %s: missing %s" % (name, path.name))
                 bad += 1
+                continue
+            pins, devs = parse(path)
+            if cell in FN:
+                r = comb(pins, devs, FN[cell])
+            elif cell == "DHLx1":
+                r = seq_latch(devs)
+            elif cell == "DFFHQNx1":
+                r = seq_dff(devs)
             else:
-                print("PASS SDFHQNx1 negative control (mux select swapped) rejected: %s" % ctl)
-        if isinstance(r, int):
-            print("PASS %-9s %d devices, %d vectors" % (cell, len(devs), r))
-        else:
-            print("FAIL %-9s %s" % (cell, r))
-            bad += 1
+                r = seq_scan(devs)
+                ctl = seq_scan(swap_select(devs))
+                if isinstance(ctl, int):
+                    print("FAIL %s: mux-select swap control was NOT caught" % name)
+                    bad += 1
+                else:
+                    print("PASS %s negative control (mux select swapped) rejected: %s" % (name, ctl))
+            if isinstance(r, int):
+                print("PASS %-9s %d devices, %d vectors" % (name, len(devs), r))
+            else:
+                print("FAIL %-9s %s" % (name, r))
+                bad += 1
     return 1 if bad else 0
 
 

@@ -21,6 +21,12 @@
   "cell_lvs_options": {"anchor_top_level_pins": true},
   "library_neighbour": "INVx1_A7S_75t_R",
   "library_tap": "TAP_A7S_75t_R",
+  "threshold_rows": [
+    {"id": "mixed-threshold-row",
+     "row": [["INVx1_A7S_75t_R", "R0"], ["TAP_A7S_75t_LVT", "R0"], ["INVx1_A7S_75t_LVT", "R0"], ["INVx1_A7S_75t_LVT", "R0"],
+            ["INVx1_A7S_75t_SLVT", "R0"], ["TAP_A7S_75t_SLVT", "R0"], ["INVx1_A7S_75t_R", "R0"]],
+     "note": "One R0 row, 1026 nm: RVT INV | LVT TAP | LVT INV | LVT INV | SLVT INV | SLVT TAP | RVT INV (issue #410). Same-threshold seams at x 270 and 432 nm (LVT) and 756 nm (SLVT), where two markers abut and merge into one polygon; different-threshold boundaries at x 162, 594 and 864 nm, where a marker meets no marker (RVT) or the other threshold's marker edge to edge with no shared area (VT.AUX.2). Must be clean."}
+  ],
   "spec_rule_families": ["WELL", "FIN", "GATE", "ACTIVE", "GCUT", "NSELECT", "PSELECT", "SLVT", "LVT", "SDT", "LISD", "LIG", "V0", "M1", "M2", "M3", "V1", "V2", "V3"],
   "cells": [
     {"name": "INVx1_ASAP7_75t_R", "source": "shipped", "gds": "gds", "cdl": "cdl"},
@@ -82,7 +88,37 @@
      "script": "design/draw_FILLER4_A7S_75t_R.py", "structure": {"layers": ["1/0","10/0","100/0","12/0","13/0","19/0","19/251","2/0","7/0"]}, "neighbour": "INVx1_A7S_75t_R"},
     {"name": "TAP_A7S_75t_R", "source": "drawn", "gds": "layout/TAP_A7S_75t_R.gds", "cdl": null,
      "lvs_na": "draws no devices; docs/cli/lvs.md: inline extraction yields no circuit and klt lvs exits 1",
-     "script": "design/draw_TAP_A7S_75t_R.py", "structure": {"layers": ["1/0","10/0","100/0","11/0","12/0","13/0","17/0","18/0","19/0","19/251","2/0","7/0","88/0"]}, "neighbour": "INVx1_A7S_75t_R"}
+     "script": "design/draw_TAP_A7S_75t_R.py", "structure": {"layers": ["1/0","10/0","100/0","11/0","12/0","13/0","17/0","18/0","19/0","19/251","2/0","7/0","88/0"]}, "neighbour": "INVx1_A7S_75t_R"},
+    {"name": "INVx1_A7S_75t_LVT", "source": "drawn", "gds": "layout/INVx1_A7S_75t_LVT.gds",
+     "cdl": "design/INVx1_A7S_75t_LVT.cdl", "script": "design/draw_INVx1_A7S_75t_LVT.py",
+     "threshold": "LVT", "variant_of": "INVx1_A7S_75t_R", "neighbour": "INVx1_A7S_75t_R"},
+    {"name": "INVx1_A7S_75t_SLVT", "source": "drawn", "gds": "layout/INVx1_A7S_75t_SLVT.gds",
+     "cdl": "design/INVx1_A7S_75t_SLVT.cdl", "script": "design/draw_INVx1_A7S_75t_SLVT.py",
+     "threshold": "SLVT", "variant_of": "INVx1_A7S_75t_R", "neighbour": "INVx1_A7S_75t_R"},
+    {"name": "NAND2x1_A7S_75t_LVT", "source": "drawn", "gds": "layout/NAND2x1_A7S_75t_LVT.gds",
+     "cdl": "design/NAND2x1_A7S_75t_LVT.cdl", "script": "design/draw_NAND2x1_A7S_75t_LVT.py",
+     "threshold": "LVT", "variant_of": "NAND2x1_A7S_75t_R", "neighbour": "INVx1_A7S_75t_R"},
+    {"name": "NAND2x1_A7S_75t_SLVT", "source": "drawn", "gds": "layout/NAND2x1_A7S_75t_SLVT.gds",
+     "cdl": "design/NAND2x1_A7S_75t_SLVT.cdl", "script": "design/draw_NAND2x1_A7S_75t_SLVT.py",
+     "threshold": "SLVT", "variant_of": "NAND2x1_A7S_75t_R", "neighbour": "INVx1_A7S_75t_R"},
+    {"name": "NOR2x1_A7S_75t_LVT", "source": "drawn", "gds": "layout/NOR2x1_A7S_75t_LVT.gds",
+     "cdl": "design/NOR2x1_A7S_75t_LVT.cdl", "script": "design/draw_NOR2x1_A7S_75t_LVT.py",
+     "threshold": "LVT", "variant_of": "NOR2x1_A7S_75t_R", "neighbour": "INVx1_A7S_75t_R"},
+    {"name": "NOR2x1_A7S_75t_SLVT", "source": "drawn", "gds": "layout/NOR2x1_A7S_75t_SLVT.gds",
+     "cdl": "design/NOR2x1_A7S_75t_SLVT.cdl", "script": "design/draw_NOR2x1_A7S_75t_SLVT.py",
+     "threshold": "SLVT", "variant_of": "NOR2x1_A7S_75t_R", "neighbour": "INVx1_A7S_75t_R"},
+    {"name": "DFFHQNx1_A7S_75t_LVT", "source": "drawn", "gds": "layout/DFFHQNx1_A7S_75t_LVT.gds",
+     "cdl": "design/DFFHQNx1_A7S_75t_LVT.cdl", "script": "design/draw_DFFHQNx1_A7S_75t_LVT.py",
+     "threshold": "LVT", "variant_of": "DFFHQNx1_A7S_75t_R", "neighbour": "INVx1_A7S_75t_R"},
+    {"name": "DFFHQNx1_A7S_75t_SLVT", "source": "drawn", "gds": "layout/DFFHQNx1_A7S_75t_SLVT.gds",
+     "cdl": "design/DFFHQNx1_A7S_75t_SLVT.cdl", "script": "design/draw_DFFHQNx1_A7S_75t_SLVT.py",
+     "threshold": "SLVT", "variant_of": "DFFHQNx1_A7S_75t_R", "neighbour": "INVx1_A7S_75t_R"},
+    {"name": "TAP_A7S_75t_LVT", "source": "drawn", "gds": "layout/TAP_A7S_75t_LVT.gds", "cdl": null,
+     "lvs_na": "draws no devices; docs/cli/lvs.md: inline extraction yields no circuit and klt lvs exits 1",
+     "script": "design/draw_TAP_A7S_75t_LVT.py", "structure": {"layers": ["1/0", "10/0", "100/0", "11/0", "12/0", "13/0", "17/0", "18/0", "19/0", "19/251", "2/0", "7/0", "88/0", "98/0"]}, "threshold": "LVT", "variant_of": "TAP_A7S_75t_R", "neighbour": "INVx1_A7S_75t_R"},
+    {"name": "TAP_A7S_75t_SLVT", "source": "drawn", "gds": "layout/TAP_A7S_75t_SLVT.gds", "cdl": null,
+     "lvs_na": "draws no devices; docs/cli/lvs.md: inline extraction yields no circuit and klt lvs exits 1",
+     "script": "design/draw_TAP_A7S_75t_SLVT.py", "structure": {"layers": ["1/0", "10/0", "100/0", "11/0", "12/0", "13/0", "17/0", "18/0", "19/0", "19/251", "2/0", "7/0", "88/0", "97/0"]}, "threshold": "SLVT", "variant_of": "TAP_A7S_75t_R", "neighbour": "INVx1_A7S_75t_R"}
   ],
   "controls": [
     {
@@ -207,6 +243,20 @@
     {"id": "drawn-lvs-wrong-nfin", "kind": "lvs_nfin", "base_cell": "INVx1_A7S_75t_R", "nfin_delta": 1, "note": "Reference CDL copy with the NMOS fin count changed by +1. Must mismatch."},
     {"id": "lvs", "kind": "lvs_each_drawn", "variants": ["nfin+1", "nfin-1", "netswap", "pinswap"], "note": "For each drawn CDL, perturb the fin count, swap gate and source on one MOS, or exchange two port names on every MOS card. The fin controls require device.property on nfin. The pin swap requires a hints.rejected error naming one of the two exchanged pins."},
     {"id": "drawn-gate-off-grid", "kind": "grid_offset", "base_cell": "INVx1_A7S_75t_R", "layer": [7, 0], "dx_nm": 1, "dy_nm": 0, "expect_check": "GATE.X", "note": "Every GATE moved 1 nm in x; GATE.X and GATE.GRID.1 must fire."},
-    {"id": "drawn-fin-off-grid", "kind": "grid_offset", "base_cell": "INVx1_A7S_75t_R", "layer": [2, 0], "dx_nm": 0, "dy_nm": 1, "expect_check": "FIN.Y", "note": "Every FIN moved 1 nm in y; FIN.Y and FIN.GRID.1 must fire."}
+    {"id": "drawn-fin-off-grid", "kind": "grid_offset", "base_cell": "INVx1_A7S_75t_R", "layer": [2, 0], "dx_nm": 0, "dy_nm": 1, "expect_check": "FIN.Y", "note": "Every FIN moved 1 nm in y; FIN.Y and FIN.GRID.1 must fire."},
+    {"id": "lvt-active-side-enclosure", "kind": "drc_cut_box", "base_cell": "INVx1_A7S_75t_LVT", "layer": [98, 0], "cut_box_dbu": [616, 0, 648, 1080], "expect_rule": "LVT.ACTIVE.EN.1", "note": "The LVT marker trimmed 8 nm from its right edge (x 154 nm instead of 162): 38 nm of LVT right of the ACTIVE (x 116 nm) instead of the 46 nm minimum (LVT.ACTIVE.EN.1). 9 nm of it remain left of the right dummy gate (x 145 nm; LVT.GATE.EX.1 needs 7), so no other rule of the layer fires. The clean cell is drawn at exactly 46 nm, so this rule is on its limit there."},
+    {"id": "lvt-active-end-enclosure", "kind": "drc_cut_box", "base_cell": "INVx1_A7S_75t_LVT", "layer": [98, 0], "cut_box_dbu": [0, 1048, 648, 1080], "expect_rule": "LVT.ACTIVE.EN.2", "note": "The LVT marker trimmed 8 nm from its top edge (y 262 nm instead of 270): 19 nm of LVT above the PMOS ACTIVE (y 243 nm) instead of the 27 nm minimum (LVT.ACTIVE.EN.2). 10 nm of it remain above the gate tops (y 252 nm; LVT.GATE.EX.2 needs 7). The clean cell is drawn at exactly 27 nm."},
+    {"id": "lvt-gate-side-extension", "kind": "drc_inject_box", "base_cell": "INVx1_A7S_75t_LVT", "layer": [7, 0], "box_dbu": [12, 160, 92, 360], "expect_rule": "LVT.GATE.EX.1", "note": "A GATE box merging with the left dummy gate and widening it to x 3 nm, leaving 3 nm of LVT (left edge x 0) past GATE instead of 7 (LVT.GATE.EX.1). The same box as drawn-nselect-gate-side-extension, on the LVT twin: NSELECT.GATE.EX.1 fires with it, and GATE.W.1 and GATE.AUX.1 on the widened gate."},
+    {"id": "lvt-gate-end-extension", "kind": "drc_inject_box", "base_cell": "INVx1_A7S_75t_LVT", "layer": [7, 0], "box_dbu": [284, 20, 364, 120], "expect_rule": "LVT.GATE.EX.2", "note": "A GATE box carrying the middle gate's bottom edge (y 18 nm) down to y 5 nm, leaving 5 nm of LVT (bottom y 0) past GATE instead of 7 (LVT.GATE.EX.2). The same box as drawn-nselect-gate-end-extension; NSELECT.GATE.EX.2 fires with it."},
+    {"id": "lvt-height", "kind": "drc_inject_box", "base_cell": "INVx1_A7S_75t_LVT", "layer": [98, 0], "box_dbu": [800, 0, 1280, 160], "expect_rule": "LVT.W.2", "note": "A 120 x 40 nm LVT island right of the cell, under the 54 nm minimum vertical width (LVT.W.2); 120 nm wide, so LVT.W.1 stays silent."},
+    {"id": "slvt-active-side-enclosure", "kind": "drc_cut_box", "base_cell": "INVx1_A7S_75t_SLVT", "layer": [97, 0], "cut_box_dbu": [616, 0, 648, 1080], "expect_rule": "SLVT.ACTIVE.EN.1", "note": "The SLVT marker trimmed 8 nm from its right edge (x 154 nm instead of 162): 38 nm of SLVT right of the ACTIVE (x 116 nm) instead of the 46 nm minimum (SLVT.ACTIVE.EN.1). 9 nm of it remain left of the right dummy gate (x 145 nm; SLVT.GATE.EX.1 needs 7), so no other rule of the layer fires. The clean cell is drawn at exactly 46 nm, so this rule is on its limit there."},
+    {"id": "slvt-active-end-enclosure", "kind": "drc_cut_box", "base_cell": "INVx1_A7S_75t_SLVT", "layer": [97, 0], "cut_box_dbu": [0, 1048, 648, 1080], "expect_rule": "SLVT.ACTIVE.EN.2", "note": "The SLVT marker trimmed 8 nm from its top edge (y 262 nm instead of 270): 19 nm of SLVT above the PMOS ACTIVE (y 243 nm) instead of the 27 nm minimum (SLVT.ACTIVE.EN.2). 10 nm of it remain above the gate tops (y 252 nm; SLVT.GATE.EX.2 needs 7). The clean cell is drawn at exactly 27 nm."},
+    {"id": "slvt-gate-side-extension", "kind": "drc_inject_box", "base_cell": "INVx1_A7S_75t_SLVT", "layer": [7, 0], "box_dbu": [12, 160, 92, 360], "expect_rule": "SLVT.GATE.EX.1", "note": "A GATE box merging with the left dummy gate and widening it to x 3 nm, leaving 3 nm of SLVT (left edge x 0) past GATE instead of 7 (SLVT.GATE.EX.1). The same box as drawn-nselect-gate-side-extension, on the SLVT twin: NSELECT.GATE.EX.1 fires with it, and GATE.W.1 and GATE.AUX.1 on the widened gate."},
+    {"id": "slvt-gate-end-extension", "kind": "drc_inject_box", "base_cell": "INVx1_A7S_75t_SLVT", "layer": [7, 0], "box_dbu": [284, 20, 364, 120], "expect_rule": "SLVT.GATE.EX.2", "note": "A GATE box carrying the middle gate's bottom edge (y 18 nm) down to y 5 nm, leaving 5 nm of SLVT (bottom y 0) past GATE instead of 7 (SLVT.GATE.EX.2). The same box as drawn-nselect-gate-end-extension; NSELECT.GATE.EX.2 fires with it."},
+    {"id": "slvt-height", "kind": "drc_inject_box", "base_cell": "INVx1_A7S_75t_SLVT", "layer": [97, 0], "box_dbu": [800, 0, 1280, 160], "expect_rule": "SLVT.W.2", "note": "A 120 x 40 nm SLVT island right of the cell, under the 54 nm minimum vertical width (SLVT.W.2); 120 nm wide, so SLVT.W.1 stays silent."},
+    {"id": "vt-overlap", "kind": "drc_inject_box", "base_cell": "INVx1_A7S_75t_LVT", "layer": [97, 0], "box_dbu": [0, 0, 648, 1080], "expect_rule": "VT.AUX.2", "note": "An SLVT marker over the whole LVT inverter, coincident with its LVT marker: the two threshold layers overlap (VT.AUX.2). The SLVT copy encloses the same ACTIVE and passes the same gates exactly as the LVT marker does, so every SLVT.* rule stays silent and only the overlap fires."},
+    {"id": "lvs-lvt-vs-rvt-cdl", "kind": "lvs_threshold", "base_cell": "INVx1_A7S_75t_LVT", "reference_cell": "INVx1_A7S_75t_R", "note": "The RVT inverter's CDL against the LVT layout: the same cards with nmos_rvt/pmos_rvt. The extractor classes the layout devices nmos_lvt/pmos_lvt (the marker is the threshold), so the comparison must mismatch with an error-severity device.class entry."},
+    {"id": "lvs-slvt-vs-rvt-cdl", "kind": "lvs_threshold", "base_cell": "INVx1_A7S_75t_SLVT", "reference_cell": "INVx1_A7S_75t_R", "note": "The RVT inverter's CDL against the SLVT layout: the same cards with nmos_rvt/pmos_rvt. The extractor classes the layout devices nmos_slvt/pmos_slvt (the marker is the threshold), so the comparison must mismatch with an error-severity device.class entry."},
+    {"id": "mixed-row-cut-lvt-marker", "kind": "drc_row_cut_box", "base_cell": "INVx1_A7S_75t_LVT", "row": "mixed-threshold-row", "position": 3, "layer": [98, 0], "cut_box_dbu": [616, 0, 648, 1080], "expect_rule": "LVT.ACTIVE.EN.1", "note": "The mixed-threshold row with its second LVT inverter (fourth cell) replaced by a copy whose LVT marker is trimmed 8 nm from its right edge, the cut of lvt-active-side-enclosure at the LVT/SLVT boundary: 38 nm of LVT right of that cell's ACTIVE instead of 46 (LVT.ACTIVE.EN.1). The intact row is the clean counterpart and must not fire it."}
   ]
 }

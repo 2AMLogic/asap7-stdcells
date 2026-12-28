@@ -123,6 +123,7 @@ class DocstringFlags(unittest.TestCase):
         "verification/test_sim_env.py": ["-I"],
         "verification/test_bsimcmg_env.py": ["-I"],
         "verification/test_characterize_seq.py": ["-I"],
+        "verification/test_check_family_gate_negctl.py": [],
         "verification/test_counter8_streamout.py": ["-I"],
         "verification/characterization/test_characterization.py": [],
         "verification/corners/test_corners.py": [],

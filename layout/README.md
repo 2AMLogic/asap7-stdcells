@@ -8,7 +8,10 @@ The harness checks that re-running the script gives the same bytes.
 Cells so far: `INVx1`, `BUFx1`, `NAND2x1`, `NOR2x1`, `AND2x1`, `OR2x1`,
 `AOI21x1`, `OAI21x1`, `FILLER1`, `FILLER2`, `FILLER4`, `TAP` (all
 `_A7S_75t_R`), the 12-cell fallback set, plus `NAND3x1`, `NOR3x1`, `AOI22x1`,
-`OAI22x1`, `TIEHIx1`, `TIELOx1`, `XOR2x1`, `XNOR2x1`, `DHLx1` and `DFFHQNx1` (#36, all 22 target cells). Predictive-PDK layout only; never
+`OAI22x1`, `TIEHIx1`, `TIELOx1`, `XOR2x1`, `XNOR2x1`, `DHLx1` and `DFFHQNx1` (#36, all 22 target cells), plus the ten
+threshold variants of issue #410 (`INVx1`, `NAND2x1`, `NOR2x1`, `DFFHQNx1` and
+`TAP` as `_A7S_75t_LVT` and `_A7S_75t_SLVT`: the RVT cell under an LVT 98/0 or
+SLVT 97/0 marker, nothing else changed). Predictive-PDK layout only; never
 fabricated.
 
 ## DRC record (T1 item 3)

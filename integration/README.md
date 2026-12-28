@@ -113,31 +113,42 @@ verdict driver (issue #122; the routed DEF is byte-identical). Single
 local runs. On 2026-12-03 the counter reproduced the committed DEF byte for
 byte. The counter and LEF-read transcripts use relative labels for the checkout,
 PDK and scratch paths. `negctl_par.txt` records the 2026-12-20 control run.
-`pin_access.txt` was reproduced byte for byte by a single 2026-12-10 coverage
-run using the regenerated library LEF (#167), pinned lambdapdk v0.2.17, and
-the #351 driver that emits the five `PIN_NET` rows. The run used OpenROAD
-from `openroad/orfs:26Q3-383-g205191eb2`.
+`pin_access.txt` was re-recorded by a single 2026-12-28 local run (#411) with
+the scan flip-flop in the fixture, pinned lambdapdk v0.2.17, OpenROAD
+26Q3-1510-g6cb3f2b704 and Yosys 0.67+post (git b8e7da6f). The driver widens the
+18-cell assertion by `SDFHQNx1` alone.
 
 **`flowctl_par.txt` is archived evidence of commit `782f1e11` and is not
 re-recorded.** Recorded 2026-11-14 and added by that commit, it is kept as
-written. Its `== inputs (sha256) ==` block names that commit's inputs, and two
+written. Its `== inputs (sha256) ==` block names that commit's inputs, and three
 of them differ from the current tree: `layout/A7S_75t_R.lef` (`0652f7a4…`)
-predates the #122 pin-access fix and `integration/par_counter8.tcl`
-(`a6720032…`) predates #149's refusal split. `layout/A7S_75t_R_structural.lib`
-(`e50e150e…`) and `integration/comb8.v` (`3ccae839…`) are unchanged (all four
+predates the #122 pin-access fix, `integration/par_counter8.tcl`
+(`a6720032…`) predates #149's refusal split and
+`layout/A7S_75t_R_structural.lib` (`e50e150e…`) predates the scan flip-flop
+(#411). `integration/comb8.v` (`3ccae839…`) is unchanged (all four
 checked with `git show 782f1e11:<path> | sha256sum`). The record's closing
 verdict — the counter8 refusal is about the cells it instantiates — therefore
 describes that earlier library: a run on the repaired one would answer a
 different question.
 
+**The plain counter's records cite the LEF before the threshold variants.** Their
+`signoff.json` inputs name `layout/A7S_75t_R.lef` as
+`a2ecfddb17d161880f531471467538c62644f46cbebc6117cbc72c1af82d2148`. Issue #410
+regenerated the LEF with one MACRO per LVT/SLVT variant; the 22 MACROs the
+counter instantiates are byte-identical in it (the variants sit in name order
+among them), and the SITE header and the closing `END LIBRARY` are unchanged.
+The counter was not re-routed: it maps to no variant, so its record stands on
+the cells it names.
+
 To reproduce it, check out `782f1e11` and run the `flowctl_par.sh | tee` line
 from the re-run block above, with the tools and PDK the record names: OpenROAD
 26Q3-1510-g6cb3f2b704, Yosys 0.67+post (git b8e7da6f), and the pinned
 lambdapdk v0.2.17 PDK (its `asap7_tech.lef` and `tracks.tcl`). For evidence of
-the flow on the current tree read `counter8_par.txt` and `pin_access.txt`
-instead: every in-tree input hash they cite matches the current tree (measured
-2026-12-10), and both record `PAR_VERDICT routed-clean`. On 2026-12-20 both were
-re-recorded onto the strapped PDN of issue #368 (`par_counter8.tcl` `50f71564…`),
+the flow on the current tree read `pin_access.txt`: every in-tree input hash it
+cites matches the current tree (measured 2026-12-28). `counter8_par.txt` cites
+the LEF and structural Liberty from before the variants and the scan flip-flop
+(see "Changed inputs" below). Both record `PAR_VERDICT routed-clean`. On
+2026-12-20 both were re-recorded onto the strapped PDN of issue #368 (`par_counter8.tcl` `50f71564…`),
 and `counter8_routed.def` and `counter8_par.txt` with them.
 
 ## Result: routing completed clean (2026-11-15, issue #122)
@@ -149,13 +160,16 @@ OpenROAD's own checker, DEF written (`counter8_routed.def`,
 repaired pins, `DFFHQNx1/D`, on eight instances. CTS records the expected
 refusal described below.
 
-The separate `pin_access.v` fixture instantiates each signal-bearing master
+The separate `pin_access.v` fixture instantiates each signal-bearing RVT master
 once and connects every signal pin. `pin_access.sh` maps it with the structural
 Liberty and routes it with the same tech LEF, tracks and flow. The driver
 reopens the routed DEF, checks connectivity with OpenROAD's
 `design_is_routed` and verifies that each non-supply terminal in the library
-LEF appears on a routed net. `pin_access.txt` lists all 56 signal pins on
-18 masters, including the six from #122. It also records a `PIN_NET` row (master, DEF instance, pin, routed net) for
+LEF appears on a routed net. The LVT and SLVT masters have no Liberty entry and
+cannot be mapped; the driver exempts each only after checking that its LEF MACRO
+equals its RVT sibling's in everything but the name (a `PIN_VARIANT` row), and
+exits 1 otherwise. `pin_access.txt` lists all 61 signal pins on
+19 masters, including the six from #122. It also records a `PIN_NET` row (master, DEF instance, pin, routed net) for
 the five #122 terminals counter8 does not exercise. The route has zero unrouted nets and
 zero routing-DRC violations. The tap and three fillers have only supply pins.
 
@@ -684,7 +698,9 @@ was not re-taken: its mapped netlist is byte-identical with the new Liberty
 as the record of that run; `klt --check` on them exits 4 as it always does
 outside the run (the streamed `.work` GDS and CDL they cite are derived and
 never committed), and the LEF and library-CDL hashes they record are those of
-the run, not of this tree. The per-cell regression record
+the run, not of this tree. The scan counter's records cite the LEF as this cell's branch first wrote it
+(`95d88a7f…`), before it was merged with the threshold variants of #410; the
+merge added variant MACROs only, and the counter maps to none. The per-cell regression record
 of the new cell is `verification/records/20261228T0410Z-klt0.10.15.dev36/`
 (host klt 0.10.15.dev36, 272 rule categories, the same deck content hash
 `82a03bff...dd9f` as the 0.10.0 records).

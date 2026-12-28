@@ -173,7 +173,7 @@ class ControlInputs:
         self.build = build
 
 
-def control_inputs(h, klt, ctl, base_gds, base_cdl):
+def control_inputs(h, klt, ctl, base_gds, base_cdl, reference_cdl=None, row=None):
     """The `ControlInputs` of one negative control from its base cell's (gds, cdl) files.
 
     The one definition of those paths and of their build order for both entry
@@ -182,26 +182,53 @@ def control_inputs(h, klt, ctl, base_gds, base_cdl):
     stream is byte-for-byte the stream that produced the record. Nothing is
     read or written before `build()` runs, which keeps a replay lazy. An
     injected DRC control is one extraction carrying its box, placed in
-    `self_row` only when it is abutted. An LVS control derives a CDL beside
-    the base cell's own stream (`lvs_fault`) or beside an extracted copy (any
-    other LVS kind). A grid control shifts a layer in the extracted stream.
+    `self_row` only when it is abutted. `drc_cut_box` is the same extraction
+    with a box removed from the cell instead. `drc_row_cut_box` cuts a copy
+    of the cell under another name and places it at `position` of the threshold
+    row `row` (the `(libs, entries)` of `threshold_row_libs`) in place of the
+    intact cell. `lvs_threshold` derives nothing: the base cell's own layout
+    against another cell's CDL (`reference_cdl`). An LVS control derives a CDL
+    beside the base cell's own stream (`lvs_fault`) or beside an extracted copy
+    (any other LVS kind). A grid control shifts a layer in the extracted stream.
     """
     work, cell, cid, kind = h.HERE / ".work", ctl["base_cell"], ctl["id"], ctl["kind"]
-    if kind in ("drc_inject_box", "drc_abutted", "grid_offset"):
+    if kind in ("drc_inject_box", "drc_cut_box", "drc_abutted", "drc_row_cut_box", "grid_offset"):
         gds, placed = work / f"{cell}.{cid}.gds", work / f"{cell}.{cid}.placed.gds"
+        if kind == "drc_row_cut_box":
+            libs, intact = row
+            position = ctl.get("position")
+            if type(position) is not int or not 0 <= position < len(intact):
+                raise h.SetupError(f"control {cid}: position {position!r} is not a valid index of row {ctl['row']!r}")
+            target, orientation = intact[position]
+            if target != cell:
+                raise h.SetupError(f"control {cid}: position {position} of row {ctl['row']!r} names {target!r}, "
+                                   f"expected base_cell {cell!r}")
+            entries = list(intact)
+            entries[position] = (cut_name(cell), orientation)
+            cut_libs = {**libs, cut_name(cell): gds}
 
         def build():
             if kind == "grid_offset":
                 inject = {"layer": ctl["layer"], "offset_nm": [ctl["dx_nm"], ctl["dy_nm"]]}
+            elif kind == "drc_row_cut_box":
+                inject = {"layer": ctl["layer"], "cut_box": ctl["cut_box_dbu"], "as": cut_name(cell)}
             else:
                 inject = h.inject_spec(ctl)
             klt.extract(base_gds, cell, gds, inject)
             if kind == "drc_abutted":
                 klt.place({cell: gds}, self_row(cell), placed)
                 return placed, None, ()
+            if kind == "drc_row_cut_box":
+                klt.place(cut_libs, [entries], placed)
+                return placed, None, ()
             return gds, None, ()
 
-        return ControlInputs((gds, placed) if kind == "drc_abutted" else (gds,), build)
+        files = (gds, placed) if kind in ("drc_abutted", "drc_row_cut_box") else (gds,)
+        return ControlInputs(files, build)
+    if kind == "lvs_threshold":
+        if reference_cdl is None:
+            raise h.SetupError(f"control {cid}: the CDL of reference cell {ctl.get('reference_cell')!r} was not resolved")
+        return ControlInputs((), lambda: (base_gds, reference_cdl, ()))
     if kind == "lvs_fault":
         cdl = work / f"{cid}.cdl"
 
@@ -272,11 +299,101 @@ def run_merged(h, klt, info, work, record, libs, names, neighbour, tap):
     return res
 
 
+def cell_failures(row):
+    """Failed per-cell checks, shared by the live regression and family-gate grader.
+
+    Under decision 0007 a standalone DRC violation is accepted if all abutment
+    cases pass. A standalone error is still a failure. Other cells need a
+    clean DRC or a documented gap, and all applicable checks must pass.
+    """
+    checks = [("lvs", row["lvs"], ("PASS", "n/a"))]
+    if "abutment_verdict" in row:
+        checks.append(("drc_standalone", row["drc_standalone"], ("PASS", "FAIL")))
+    else:
+        checks.append(("drc", row["drc"], ("PASS", "KNOWN-GAP")))
+    if row["source"] == "drawn":
+        checks.append(("reproducible", row["reproducible"], ("PASS",)))
+    checks.extend((key, row[key]["result"], ("PASS",)) for key in ("structure", "nfin_reconcile") if key in row)
+    checks.extend((case["id"], case["result"], ("PASS",)) for case in row.get("cases", []))
+    return [f"{row['cell']}/{name}: {status}" for name, status, accepted in checks if status not in accepted]
+
+
 def family_coverage(cfg, fired):
     """Per rule-id family named in the spec's negative-control list: rules fired by a CAUGHT control."""
     fams = cfg.get("spec_rule_families", [])
     per = {f: sorted(r for r in fired if r.split(".")[0] == f) for f in fams}
     return {"families": per, "families_without_control": [f for f, rules in per.items() if not rules]}
+
+
+# ---- threshold variants (issue #410) -----------------------------------------
+
+VT_LAYERS = {"LVT": [98, 0], "SLVT": [97, 0]}  # spec/stdcells.md: the PDK's threshold markers
+VT_CLASS = {"LVT": "lvt", "SLVT": "slvt"}      # the device class each marker selects
+
+
+def is_variant(cell):
+    """A threshold variant: a drawn cell with a `threshold`, i.e. an LVT or SLVT twin of another cell."""
+    return cell["source"] == "drawn" and "threshold" in cell
+
+
+def cut_name(cell):
+    """The cell name a `drc_row_cut_box` copy is extracted under."""
+    return cell + "_CUT"
+
+
+def reference_cdl(h, cfg, paths, ctl):
+    """The CDL of an `lvs_threshold` control's `reference_cell`: the same cell at another threshold."""
+    by_name = {c["name"]: c for c in cfg["cells"]}
+    ref = ctl.get("reference_cell")
+    if ref not in by_name:
+        raise h.SetupError(f"control {ctl['id']}: reference_cell {ref!r} is not a cell of cells.json")
+    cdl = h.cell_files(by_name[ref], paths)[1]
+    if cdl is None:
+        raise h.SetupError(f"control {ctl['id']}: reference cell {ref} has no CDL")
+    return cdl
+
+
+def threshold_row_libs(h, cfg, paths, row):
+    """(libs, entries) of a `threshold_rows` entry: every cell in the row resolved to its stream.
+
+    `entries` is the row as `place` takes it, [(cell, orientation), ...]; `libs`
+    maps each cell name in it to that cell's GDS.
+    """
+    by_name = {c["name"]: c for c in cfg["cells"]}
+    libs = {}
+    for name, _orient in row["row"]:
+        if name not in libs:
+            if name not in by_name:
+                raise h.SetupError(f"threshold row {row['id']}: {name} is not a cell of cells.json")
+            libs[name] = h.cell_files(by_name[name], paths)[0]
+    return libs, [(name, orient) for name, orient in row["row"]]
+
+
+def run_threshold_rows(h, klt, info, work, record, cfg, paths, selected=None):
+    """One `klt drc` per `threshold_rows` entry: a row mixing thresholds must be clean.
+
+    The marker geometry the verdict rests on is recorded beside it
+    (`klt_helper.py vt`): the merged marker polygons of each VT layer and the
+    area each pair of VT layers shares, which is what VT.AUX.2 forbids. With
+    `selected` (the `--only` names) a row none of whose cells was selected is
+    skipped.
+    """
+    results = []
+    for row in cfg.get("threshold_rows", []):
+        names = [name for name, _orient in row["row"]]
+        if selected is not None and not set(names) & selected:
+            continue
+        res = {"id": row["id"], "kind": "drc_threshold_row", "result": "ERROR", "cells": names}
+        results.append(res)
+        try:
+            libs, entries = threshold_row_libs(h, cfg, paths, row)
+            rgds = work / f"{row['id']}.gds"
+            klt.place(libs, [entries], rgds)
+            run_drc_case(h, klt, info, rgds, record / "threshold-rows" / row["id"], res,
+                         observed=lambda env: drc_observed(env, markers=klt.vt_markers(rgds)))
+        except h.SetupError as e:
+            res["error"] = str(e)
+    return results
 
 
 def version_tuple(text):
@@ -331,6 +448,12 @@ def library_cdl(h, cells):
     return "\n".join(blocks) + f"\n.SUBCKT {LIBRARY_TOP} VDD VSS\n" + "\n".join(insts) + "\n.ENDS\n"
 
 
+def library_cells(cfg):
+    """The library roster: the RVT drawn cells (`library_cells` is what the library streams and
+    the merged stream hold). A threshold variant (issue #410) is drawn but is no library cell."""
+    return [c for c in cfg["cells"] if c["source"] == "drawn" and not is_variant(c)]
+
+
 def write_library_streams(h, klt, cfg):
     """Write the derived library stream and CDL from the committed cells.
 
@@ -339,7 +462,7 @@ def write_library_streams(h, klt, cfg):
     klt_helper.py writes the GDS with timestamps suppressed, so the bytes are
     stable across runs and the files can be committed and re-hashed (issue #156).
     """
-    cells = [c for c in cfg["cells"] if c["source"] == "drawn"]
+    cells = library_cells(cfg)
     libdir = h.HERE / "library"
     libdir.mkdir(exist_ok=True)
     gds, cdl = libdir / f"{LIBRARY_TOP}.gds", libdir / f"{LIBRARY_TOP}.cdl"
@@ -356,7 +479,7 @@ def run_library(h, klt, cfg, out):
     `flatten_reference`, disclosed by klt as `topology.flattened`), because klt names sub-cell
     nets only inside the sub-cell and finfet_bulk needs VDD/VSS on the top circuit.
     """
-    cells = [c for c in cfg["cells"] if c["source"] == "drawn"]
+    cells = library_cells(cfg)
     gds, cdl = write_library_streams(h, klt, cfg)
     request = h.lvs_request(gds, cdl, LIBRARY_TOP, {**cfg["lvs_options"], **LIBRARY_OPTIONS})
     env, err = h.run_one(klt, "lvs", request, out, "lvs")
@@ -371,7 +494,10 @@ def run_library(h, klt, cfg, out):
 
 
 def expand_controls(cfg):
-    """`lvs_each_drawn` stands for one `lvs_fault` control per variant per drawn cell with a CDL."""
+    """`lvs_each_drawn` stands for one `lvs_fault` control per variant per drawn cell with a CDL.
+
+    A threshold variant (issue #410) takes them too; its control ids carry the
+    threshold, so `lvs-nfin+1-INVx1_LVT` never collides with the RVT cell's."""
     out = []
     for ctl in cfg["controls"]:
         if ctl["kind"] != "lvs_each_drawn":
@@ -379,7 +505,8 @@ def expand_controls(cfg):
             continue
         for c in cfg["cells"]:
             if c["source"] == "drawn" and c.get("cdl"):
+                short = c["name"].split("_")[0] + ("_" + c["threshold"] if is_variant(c) else "")
                 for v in ctl["variants"]:
-                    out.append({"id": f"{ctl['id']}-{v}-{c['name'].split('_')[0]}", "kind": "lvs_fault",
+                    out.append({"id": f"{ctl['id']}-{v}-{short}", "kind": "lvs_fault",
                                 "base_cell": c["name"], "variant": v})
     return out

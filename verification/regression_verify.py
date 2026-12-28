@@ -49,7 +49,7 @@ def derived_plan(h, klt, cfg, paths, needed=()):
     """
     plan = {}
     by_name = {c["name"]: c for c in cfg["cells"]}
-    drawn_names = [c["name"] for c in cfg["cells"] if c["source"] == "drawn"]
+    drawn_names = [c["name"] for c in _rc.library_cells(cfg)]
     drawn_libs = {n: h.REPO / by_name[n]["gds"] for n in drawn_names}
     inv, tap = cfg.get("library_neighbour"), cfg.get("library_tap")
     work = "verification/.work"
@@ -96,9 +96,20 @@ def derived_plan(h, klt, cfg, paths, needed=()):
         plan[f"{work}/LIBRARY_CASES.gds"] = place_into(f"{work}/LIBRARY_CASES.gds", drawn_libs, rows, top="LIBRARY_CASES")
         for member in (f"verification/library/{_rc.LIBRARY_TOP}.gds", f"verification/library/{_rc.LIBRARY_TOP}.cdl"):
             plan[member] = (lambda: h.write_library_streams(klt, cfg))
+    for row in cfg.get("threshold_rows", []):
+        libs, entries = _rc.threshold_row_libs(h, cfg, paths, row)
+        out = f"{work}/{row['id']}.gds"
+        plan[out] = place_into(out, libs, [entries])
+    rows_by_id = {r["id"]: r for r in cfg.get("threshold_rows", [])}
     for ctl in _rc.expand_controls(cfg):
+        if ctl["base_cell"] not in by_name:
+            raise h.SetupError(f"control {ctl['id']}: base_cell {ctl['base_cell']!r} is not a cell of cells.json")
         base = by_name[ctl["base_cell"]]
-        inputs = _rc.control_inputs(h, klt, ctl, *h.cell_files(base, paths))
+        reference = _rc.reference_cdl(h, cfg, paths, ctl) if ctl["kind"] == "lvs_threshold" else None
+        if ctl["kind"] == "drc_row_cut_box" and ctl["row"] not in rows_by_id:
+            raise h.SetupError(f"control {ctl['id']}: threshold row {ctl['row']!r} is not a `threshold_rows` entry of cells.json")
+        row = _rc.threshold_row_libs(h, cfg, paths, rows_by_id[ctl["row"]]) if ctl["kind"] == "drc_row_cut_box" else None
+        inputs = _rc.control_inputs(h, klt, ctl, *h.cell_files(base, paths), reference_cdl=reference, row=row)
         for path in inputs.files:
             plan[h.rel(path)] = inputs.build
     return plan

@@ -22,6 +22,27 @@ def scrub_subs(payload, package_dir):
     return sorted(subs, key=lambda s: len(s[0]), reverse=True)
 
 
+def least_enclosure(pairs, nm):
+    """The least enclosure in `pairs` (EdgePairs of the deck's enclosing metric, `projection`),
+    the enclosed horizontal and vertical edges apart, in nm: {"horizontal": d|None, "vertical": d|None}.
+
+    With `sel.enclosing_check(other)` pairs, each `second` is an edge of `other`
+    and `distance` how far `sel`'s edge stands from it. A vertical ACTIVE edge
+    measures the enclosure sideways (<VT>.ACTIVE.EN.1), a horizontal one at the
+    ends (EN.2); the same split gives a gate's extension past the marker
+    (<VT>.GATE.EX.1 sideways, EX.2 at the ends), which is how the deck's
+    `vert(sel).enclosing(...)` and `horz(sel).enclosing(...)` divide them.
+    """
+    least = {"horizontal": None, "vertical": None}
+    for p in pairs:
+        edge = p.second
+        way = "horizontal" if edge.dy() == 0 else "vertical" if edge.dx() == 0 else None
+        d = p.distance() // nm
+        if way and (least[way] is None or d < least[way]):
+            least[way] = d
+    return least
+
+
 def save_opts():
     """GDS2 write options with timestamps suppressed, mirroring design/a7s_common.py.
 
@@ -63,7 +84,9 @@ def main(argv=None):
             sys.exit("cell not found in stream: " + cell)
         o = db.Layout()
         o.dbu = lay.dbu
-        n = o.create_cell(cell)
+        # `as` renames the copy, so a stream can hold a broken instance of a cell
+        # beside intact ones of the same name (a threshold row with one cut marker).
+        n = o.create_cell(inject.get("as") or cell if inject else cell)
         n.copy_tree(top)
         if inject and "offset_nm" in inject:
             # Translate in top-cell coordinates, including shapes in child instances.
@@ -75,12 +98,24 @@ def main(argv=None):
         elif inject:
             # One box ("box") or several on the same layer ("boxes"): a rule that
             # needs a non-convex defect (an enclosed hole) cannot be reached by one.
+            # "cut_box" / "cut_boxes" remove boxes instead: a rule whose clean case
+            # is a marker that must enclose or pass something is broken by trimming
+            # the marker, which no added shape does without tripping other rules.
             # "groups" is boxes on several layers: a via rule needs the via and
             # the metal that encloses it, which no drawn cell has above M1.
             for g in inject["groups"] if "groups" in inject else [inject]:
                 sh = n.shapes(o.layer(*g["layer"]))
-                for b in g["boxes"] if "boxes" in g else [g["box"]]:
+                added = g["boxes"] if "boxes" in g else ([g["box"]] if "box" in g else [])
+                for b in added:
                     sh.insert(db.Box(*b))
+                cuts = g.get("cut_boxes") or ([g["cut_box"]] if "cut_box" in g else [])
+                if cuts:
+                    reg = db.Region(sh)
+                    for b in cuts:
+                        reg = reg - db.Region(db.Box(*b))
+                    sh.clear()
+                    for p in reg.each():  # a box-shaped polygon goes back in as a box
+                        sh.insert(p.bbox() if p.is_box() else p)
         o.write(out, save_opts())
     elif a[0] == "place":
         # Build a top cell of abutted rows: spec = {top, libs: {cell: gds}, rows: [[[cell, orient], ...], ...]}
@@ -141,6 +176,52 @@ def main(argv=None):
         top = lay.top_cell()
         print(json.dumps(sorted("%d/%d" % (lay.get_info(i).layer, lay.get_info(i).datatype)
                                 for i in lay.layer_indexes() if not top.bbox_per_layer(i).empty())))
+    elif a[0] == "vt":
+        # Threshold markers in a placed stream (97/0 SLVT, 98/0 LVT, 110/0 SRAMVT),
+        # flat: per layer the merged polygons (bbox in nm, area in nm^2, whether a
+        # rectangle) and the least enclosure the deck's own metric finds between the
+        # marker and the ACTIVE it covers (<VT>.ACTIVE.EN.1/.2) and the gates it passes
+        # (<VT>.GATE.EX.1/.2, GATE not cut by GCUT); then the area each pair of layers
+        # shares, which is what VT.AUX.2 forbids. Same-threshold neighbours merge into
+        # one polygon here, so a seam shows as one polygon spanning both cells.
+        lay = db.Layout()
+        lay.read(a[1])
+        top = lay.top_cell()
+        nm = int(round(0.001 / lay.dbu))
+
+        def flat(num):
+            idx = lay.find_layer(num, 0)
+            return db.Region(top.begin_shapes_rec(idx)).merged() if idx is not None else db.Region()
+
+        def least(sel, other):
+            return least_enclosure(sel.enclosing_check(other, 10**9, False, db.Region.Projection).each(), nm)
+
+        # 99/0 is the deck's SRAMDRC marker: ACTIVE touching it is left out.
+        active_ns = flat(11).not_interacting(flat(99))
+        gate_nc = flat(7) - flat(10)
+        regs = {}
+        for num in (97, 98, 110):
+            reg = flat(num)
+            if not reg.is_empty():
+                regs["%d/0" % num] = reg
+        out = {"markers": {}, "least_enclosure": {}, "overlaps": []}
+        for key in sorted(regs):
+            polys = []
+            for p in regs[key].each():
+                b = p.bbox()
+                polys.append({"bbox_nm": [b.left // nm, b.bottom // nm, b.right // nm, b.top // nm],
+                              "area_nm2": p.area() // (nm * nm), "is_box": p.is_box()})
+            out["markers"][key] = polys
+            covered, passed = active_ns.inside(regs[key]), gate_nc.inside(regs[key])
+            side, end = least(regs[key], covered), least(regs[key], passed)
+            out["least_enclosure"][key] = {"active_covered": covered.count(), "gate_passed": passed.count(),
+                                           "active_side_nm": side["vertical"], "active_end_nm": side["horizontal"],
+                                           "gate_side_nm": end["vertical"], "gate_end_nm": end["horizontal"]}
+        keys = sorted(regs)
+        for i, a1 in enumerate(keys):
+            for a2 in keys[i + 1:]:
+                out["overlaps"].append({"layers": [a1, a2], "area_nm2": (regs[a1] & regs[a2]).area() // (nm * nm)})
+        print(json.dumps(out))
     elif a[0] == "grid":
         # Scripted grid and boundary checks (spec/stdcells.md DRC acceptance case 5).
         src, cell = a[1:3]
