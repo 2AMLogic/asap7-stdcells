@@ -16,16 +16,17 @@ Rows (declared under `spec_rows."5"` in the manifest):
   pvt-corners    per cell: klt's verdict is pass at all three corners (TT, FF, SS)
   timing-margin  per cell with a timing arc: minimum margin over the cell's
                  measured delay/setup/hold against its decision budget is >= 0
-The negative controls are not graded rows; the envelope is `fail` unless every
-control is flagged at every corner.
+Level and capture controls must flag at every corner. The timing control must
+exceed the delay budget at one or more corners with all logic levels intact.
 
-usage: make_item5_envelope.py <comb-summary.json> [<comb-summary.json> ...] <seq-summary.json> <envelope-out> <sources-out>
+usage: make_item5_envelope.py [--inventory cells.json] <comb-summary.json> [<comb-summary.json> ...] <seq-summary.json> <envelope-out> <sources-out>
 
 Every combinational summary is one recorded sweep at decision 0011's corners (the
 2026-11-07 sweep of the x1 cells; later sweeps add cells, issue #409). A sweep that
 carries the level control must have it flagged at every corner, and at least one must
-carry it; the first sweep's control is the one the envelope reports.
+carry it. Sweeps from before the timing control was introduced have no timing verdict.
 """
+import argparse
 import hashlib
 import json
 import sys
@@ -38,7 +39,7 @@ def sha(p):
 
 def comb_rows(summary):
     for name, v in summary["cells"].items():
-        if name.endswith("_negctl"):
+        if name.endswith("_negctl") or name == "INVx1_slow":
             continue
         for r in v["corners"]:
             margin = r["margin_s"] * 1e12 if r["margin_s"] is not None else None
@@ -67,19 +68,43 @@ def seq_rows(summary):
 
 
 def main(argv):
-    *comb_ps, seq_p, env_p, src_p = argv
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--inventory", type=Path, default=Path("verification/cells.json"),
+                        help="device-bearing drawn inventory for the library being graded")
+    parser.add_argument("comb", type=Path, nargs="+")
+    parser.add_argument("sequential", type=Path)
+    parser.add_argument("envelope", type=Path)
+    parser.add_argument("sources", type=Path)
+    args = parser.parse_args([str(a) for a in argv])
+    comb_ps, seq_p, env_p, src_p = args.comb, args.sequential, args.envelope, args.sources
+    inventory = json.loads(args.inventory.read_text())
+    expected = {c["name"].removesuffix("_A7S_75t_R") for c in inventory["cells"]
+                if c["source"] == "drawn" and c.get("cdl")}
     combs = [json.loads(Path(p).read_text()) for p in comb_ps]
     seq = json.loads(Path(seq_p).read_text())
     rows = {}  # (cell, corner) -> dict
     for comb in combs:
         for name, corner, d in comb_rows(comb):
-            if (name, corner) in rows and rows[(name, corner)] != d:
-                raise SystemExit(f"{name}/{corner}: two sweeps disagree")
-            rows[(name, corner)] = d
+            key = (name, corner)
+            if key in rows:
+                previous = rows[key]
+                # A repeated nominal run must also pass. Keep its worst margin.
+                if (previous["margin_ps"] is None) != (d["margin_ps"] is None):
+                    raise SystemExit(f"{name}/{corner}: nominal runs disagree on timing arc coverage")
+                if d["margin_ps"] is not None:
+                    d["margin_ps"] = min(d["margin_ps"], previous["margin_ps"])
+                d["function"] &= previous["function"]
+                d["verdict"] &= previous["verdict"]
+            rows[key] = d
     for name, corner, d in seq_rows(seq):
         rows[(name, corner)] = d
     cells = sorted({c for c, _ in rows})
-    corners = sorted({k for _, k in rows}, key=lambda x: ("tt", "ff", "ss").index(x.split("/")[0]))
+    corners = ("tt/0.700V/25C", "ff/0.770V/0C", "ss/0.630V/100C")
+    missing = sorted(expected - set(cells))
+    unexpected = sorted(set(cells) - expected)
+    for cell in cells:
+        if {k for c, k in rows if c == cell} != set(corners):
+            raise SystemExit(f"{cell}: expected TT, FF and SS nominal records")
     meas, per_corner = [], {k: [] for k in corners}
 
     def add(cell, row, suffix, limits, value_of, ok_of):
@@ -102,17 +127,25 @@ def main(argv):
         if all(rows[(c, k)]["margin_ps"] is not None for k in corners):
             add(c, "timing-margin", "min_margin_ps", {"min": 0.0},
                 lambda d: round(d["margin_ps"], 3), lambda d: d["margin_ps"] >= 0)
-    controls = {"combinational": combs[0]["negative_control"],
+    level_controls = [comb["negative_control"] for comb in combs]
+    timing_controls = [comb["timing_control"] for comb in combs if "timing_control" in comb]
+    timing_present = all("timing_control" in comb for comb in combs if "INVx1_slow" in comb["cells"])
+    controls = {"combinational": next((c for c in level_controls if c["present"]), level_controls[0]),
                 "sequential": seq["negative_controls"]}
-    comb_controls = [c["negative_control"] for c in combs]
-    flagged = (any(c["present"] for c in comb_controls)
-               and all(c["flagged_at_all_corners"] for c in comb_controls if c["present"])
+    if len(level_controls) > 1:
+        controls["combinational_runs"] = level_controls
+    if timing_controls:
+        controls["timing"] = timing_controls
+    flagged = (any(c["present"] for c in level_controls)
+               and all(c["flagged_at_all_corners"] for c in level_controls if c["present"])
+               and timing_present and all(c["present"] and c["flagged"] for c in timing_controls)
                and all(v["flagged_at_all_corners"] for v in seq["negative_controls"].values()))
     all_pass = all(m["status"] == "pass" for m in meas)
     env = {
         "schema_version": 1,
         "kind": "model-run",
-        "status": "pass" if (all_pass and flagged) else "fail",
+        "status": "pass" if all_pass and flagged and not (missing or unexpected) else "fail",
+        "coverage": {"missing_cells": missing, "unexpected_cells": unexpected},
         "method": ("TT 0.70 V 25 C / FF 0.77 V 0 C / SS 0.63 V 100 C ngspice transient runs of "
                    "the extracted, pre-layout BSIM-CMG netlists of the drawn cells (klt sim batch "
                    "reports, decisions 0011 and 0012). A predictive-model run on a predictive "
@@ -127,6 +160,7 @@ def main(argv):
     }
     sources = {
         "note": "inputs of the item-5 model-run envelope; regenerate with make_item5_envelope.py",
+        "inventory": {"path": str(args.inventory), "content_hash": sha(args.inventory)},
         "sources": [{"path": str(Path(p)), "content_hash": sha(p)} for p in (*comb_ps, seq_p)],
     }
     Path(src_p).write_text(json.dumps(sources, indent=1) + "\n")

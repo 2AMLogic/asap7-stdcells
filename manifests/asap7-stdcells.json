@@ -149,7 +149,7 @@
     "5": [
       {
         "file": "manifests/t1-item5.envelope.json",
-        "content_hash": "sha256:44d2cbe00211e55013dc4fe4ccb591ce68f732fb1c057eecf94a768cab83cdb6",
+        "content_hash": "sha256:3e0ea6f86adc8b36b757465b15089bbd1bd59835b32faa6bed4c4ff47c82402b",
         "rows": [
           "cell-set",
           "pvt-corners",
@@ -159,7 +159,7 @@
     ],
     "8": {
       "file": "manifests/t1-item8.envelope.json",
-      "content_hash": "sha256:d7972e2cb5be653ec1e5cc99629bbaf3c34cd169dad7ab5298290489b13ddbea"
+      "content_hash": "sha256:03598d6f37cbfb5dc58592fa064b77aaa3765f4a033ec11946193f5ee7e1e789"
     }
   },
   "spec_rows": {

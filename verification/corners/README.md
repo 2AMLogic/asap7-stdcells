@@ -164,9 +164,8 @@ Tool notes: the OSDI module was the one built for decision 0011 (sha256 checked 
 ### Item 5 wiring
 
 `manifests/t1-item5.envelope.json` is a `model-run` envelope assembled by
-`make_item5_envelope.py` from the two `summary.json` files (combinational #83 and
-sequential #86), because the batch reports carry no `spec_row` tags. `klt` does not
-re-execute it (`executed_by_klt: false`); `item5-sources.json` pins the two summaries
+`make_item5_envelope.py` from the nominal combinational and sequential summaries, because the batch reports carry no `spec_row` tags. `klt` does not
+re-execute it (`executed_by_klt: false`); `item5-sources.json` pins the inventory and summaries
 by hash. It declares three rows, `cell-set` (all functional checks pass),
 `pvt-corners` (klt's verdict pass at TT, FF and SS) and `timing-margin` (minimum
 margin >= 0 against the decision budgets), per cell. The other rows of
@@ -174,27 +173,59 @@ margin >= 0 against the decision budgets), per cell. The other rows of
 Reproduce the sequential record with
 `OSDI_PREBUILT=<osdi> KLT_SRC=<klayout-tools checkout> verification/corners/run_seq.sh <empty-dir>`.
 
-## x2/x4 drive cells (issue #409): sweep submitted, no record yet
+## Drive variants at nominal load
 
-`CELLS="INVx1 INVx2 INVx4 BUFx2 BUFx4 NAND2x2 NOR2x2" run.sh <empty-dir>`
-generates the decision-0011 sweep of the six drive cells with the `INVx1`
-family (so the level and timing controls ride along), and
-`A7S_LOAD_F=2.88e-15 CELLS="INVx1 INVx2 INVx4 BUFx1 BUFx2 BUFx4 NAND2x1 NAND2x2 NOR2x1 NOR2x2" run.sh <empty-dir>`
-the matched higher-load comparison of the six cells and their `x1`
-counterparts (2.88 fF, twice the 1.44 fF of decision 0011; same 10 ps input
-transition, 0.10/0.90 levels, 90 ps budget, corners and model setup).
-`A7S_LOAD_F` is the generator's only load override; unset, it writes the
-1.44 fF every committed record ran at, and the self-test regenerates a
-load-comparison record under the load its own testbenches carry.
+The six new cells still need passing TT, FF and SS reports at 1.44 fF.
+The first batch run returned only one nominal cell within its capacity window.
+The [December 28 submission](records/drive-2026-12-28/attempt1/batch-set.json)
+records a second attempt with klt 0.10.0. The submitting host lacked the
+`batch-runner-submit` profile. All nine requests were refused before launch.
+Their [decks, requests and tool versions](records/drive-2026-12-28/attempt1/)
+are available for inspection. Run the following on a configured batch host:
 
-Both sweeps were submitted on 2026-12-28 with
-`klt sim --batch-set --wait-for-capacity 600`. The fleet accepted every job
-but launched almost none within the wait (`not_launched`, jobs still
-`pending` after 600 s and 40 capacity retries; only `BUFx4` of the first
-sweep and three of the comparison came back), so no complete record exists
-and nothing is committed under `records/` for these cells. The run is not
-repeated locally (the grid goes to the fleet). When the fleet has capacity,
-the two commands above regenerate the requests byte for byte and the
-summariser writes the record; until then the x2/x4 cells have no item-5
-corner evidence and `manifests/t1-item5.envelope.json` covers the 22 cells
-of the two earlier records only.
+```sh
+KLT_SRC=<klayout-tools-checkout> \
+CELLS="INVx1 INVx2 INVx4 BUFx2 BUFx4 NAND2x2 NOR2x2" \
+verification/corners/run.sh <empty-scratch-dir>
+```
+
+Item 5 compares its nominal records with the drawn CDL inventory in
+`verification/cells.json`. It currently lists six missing cells. Item 8
+lists the 18 missing cell/corner results and includes area and TT PEX for all
+24 device-bearing cells. A completed batch run belongs in a fresh dated
+record directory. Include its summary when rebuilding the item-5 envelope
+and in the item-8 corner source list.
+
+## Matched drive comparison at 2.88 fF
+
+[The TT record](records/drive-tt-2026-12-28/summary.md) compares the drawn
+devices with the same 10 ps input ramp at 0.70 V and 25 °C. Each entry is
+the largest 50%-to-50% propagation delay for that output edge across all
+sensitized input transitions. All ten cells passed every functional level.
+The cut-gate control failed its low level. The slow chain passed its levels
+and exceeded the 90 ps delay budget.
+
+| Drawn cell | Worst output rise (ps) | Worst output fall (ps) |
+|---|---:|---:|
+| INVx1 | 15.25 | 13.24 |
+| INVx2 | 9.36 | 8.30 |
+| INVx4 | 6.38 | 5.79 |
+| BUFx1 | 17.77 | 16.45 |
+| BUFx2 | 13.58 | 13.51 |
+| BUFx4 | 10.54 | 10.88 |
+| NAND2x1 | 15.99 | 21.59 |
+| NAND2x2 | 10.14 | 12.89 |
+| NOR2x1 | 27.98 | 13.87 |
+| NOR2x2 | 16.43 | 8.93 |
+
+Both edges improve for each variant relative to its x1 counterpart at this
+load. These are pre-layout results on decision 0002's adapted predictive
+models. To reproduce the single-corner comparison locally with klt 0.10.0:
+
+```sh
+KLT_SRC=<klayout-tools-checkout> verification/corners/run_drive_tt.sh <empty-scratch-dir>
+```
+
+The driver saves the requests, decks, per-cell reports, summary and versions
+under `run/records`. The regression tests verify each deck's load against
+its experiment and the TT reports' input hashes against the committed decks.

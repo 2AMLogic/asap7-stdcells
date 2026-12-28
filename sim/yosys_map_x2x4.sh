@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Map sim/counter8.v onto the structural Liberty with the x1 drives of INV, BUF, NAND2
-# and NOR2 withheld from abc (issue #409), so the mapping must use the x2/x4 cells.
+# Map sim/counter8.v onto the structural Liberty with the x1 drives of INV and BUF
+# withheld from abc (issue #409), so the mapping must use the x2/x4 cells.
 # The withheld list is an explicit structural selection: with no timing in the
 # Liberty, abc cannot prefer a drive by delay, and its ordinary mapping
 # (sim/yosys_map_smoke.sh) picks none of the x2/x4 cells. Assert the mapped netlist

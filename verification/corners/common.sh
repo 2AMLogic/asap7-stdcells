@@ -39,12 +39,12 @@ corners_versions_and_dry_run() {
 # 5. Submit to the batch fleet. Exit codes 3/4 are sweep verdicts (the negative
 #    control is expected to fail), so they do not stop the driver.
 corners_submit() {
-  set +e
+  local rc=0
   klt sim --batch-set "${REQS[@]}" --wait-for-capacity 600 --capacity-retries 3 \
     --max-in-flight 4 -o "$SCRATCH/run/out" --format json \
-    > "$SCRATCH/run/batch-set.json" 2> "$SCRATCH/run/batch-set.err"
-  echo "klt sim --batch-set exit $?" | tee "$SCRATCH/run/batch-set.rc"
-  set -e
+    > "$SCRATCH/run/batch-set.json" 2> "$SCRATCH/run/batch-set.err" || rc=$?
+  echo "klt sim --batch-set exit $rc" | tee "$SCRATCH/run/batch-set.rc"
+  case "$rc" in 0|3|4) ;; *) return "$rc" ;; esac
 }
 
 # 7. Evidence copies: requests, the aggregate envelope and the versions, with
@@ -55,7 +55,7 @@ corners_evidence() {
   local extra=()
   local f
   for f in "$@"; do extra+=("$SCRATCH/run/"$f); done
-  cp "$SCRATCH"/run/*.request.json ${extra[@]+"${extra[@]}"} "$SCRATCH"/run/batch-set.json \
+  cp "$SCRATCH"/run/*.tb.spice "$SCRATCH"/run/*.request.json ${extra[@]+"${extra[@]}"} "$SCRATCH"/run/batch-set.json \
      "$SCRATCH"/run/batch-set.rc "$SCRATCH"/run/versions.txt \
      "$SCRATCH/run/$budget" "$SCRATCH/run/records/"
   python3 -I "$HERE/../normalize_paths.py" "$SCRATCH" \

@@ -1,0 +1,19 @@
+* extracted by klt extract --deck asap7
+
+* cell NOR2x2_A7S_75t_R
+* pin A
+* pin B
+* pin VDD
+* pin VSS
+* pin Y
+* pin vsubs
+.SUBCKT NOR2x2_A7S_75t_R A B VDD VSS Y vsubs
+* device instance $1 r0 *1 0,0.018 nmos_rvt
+N_1 VSS B Y vsubs nmos_rvt L=0.02U NFIN=6
+* device instance $2 r0 *1 0,0.018 nmos_rvt
+N_2 Y A VSS vsubs nmos_rvt L=0.02U NFIN=6
+* device instance $3 r0 *1 0,0.018 pmos_rvt
+N_3 _5 B Y VDD pmos_rvt L=0.02U NFIN=6
+* device instance $4 r0 *1 0,0.018 pmos_rvt
+N_4 VDD A _5 VDD pmos_rvt L=0.02U NFIN=6
+.ENDS NOR2x2_A7S_75t_R

@@ -42,7 +42,7 @@ pull-up or pull-down path sees is that multiple of its `x1` counterpart.
 
 Both networks retain the drawn `x1` ratio of pull-up to pull-down fins.
 The shipped library uses a different stack-sizing convention (0015).
-Rise and fall delays at matched slew and load are still open for all six cells.
+The matched TT comparison below records both output edges for all six cells.
 
 `BUFx2` and `BUFx1` each use one three-fin finger per input device. That
 sizing suggests similar input capacitance. Pin capacitance has yet to be
@@ -121,19 +121,21 @@ pass with their negative controls, including a via-able access point for
 every new signal pin. `integration/pin_access.txt`: 70 signal pins over 24
 masters routed clean. `sim/yosys_map_x2x4.txt`: with `INVx1` and `BUFx1`
 withheld from abc (`-dont_use`, an explicit structural selection, since the
-structural Liberty carries no timing), the counter maps to 10 `INVx2` among
+structural Liberty carries no timing), the counter maps to 9 `INVx2` among
 44 instances and simulates equal to the RTL; the ordinary mapping
 (`sim/yosys_map_smoke.txt`) is unchanged and picks no `x2`/`x4` cell.
 
-**Corner checks are not yet recorded.** The decision-0011 sweep of the six cells
-(with the `INVx1` controls) and the matched higher-load comparison at 2.88 fF
-against the `x1` counterparts were generated and submitted to the batch fleet on
-2026-12-28 with `klt sim --batch-set --wait-for-capacity 600`; the fleet accepted
-the jobs but left them pending (`not_launched`) through the capacity wait and 40
-retries, so no complete record exists and none is committed
-(`verification/corners/README.md`). This is open work on this decision, not a
-result; the drive ordering under load is therefore unmeasured. Decision 0002's
-model-adaptation caveat will apply to every delay once recorded.
+**Drive at matched load.** At TT, 0.70 V, 25 °C, 2.88 fF and a 10 ps input
+ramp, every added cell passes its level checks and improves both worst
+output-edge delays over its drawn x1 counterpart. For example, the worst arc
+of INVx1 is 15.25 ps, INVx2 is 9.36 ps and INVx4 is 6.38 ps. The
+[rise and fall results](../../verification/corners/README.md#matched-drive-comparison-at-288-ff)
+come from pre-layout ngspice runs under decision 0002's model adaptation.
+
+**Nominal corner coverage.** The six variants still need complete TT/FF/SS
+batch reports at 1.44 fF. The December 28 submissions encountered fleet
+capacity and submit-profile failures. The item-5 envelope and item-8 report
+record the missing coverage.
 
 Post-layout (`klt pex`, TT, testbench mode): every new cell's tied run is `pass`
 with the controls flagged; `verification/pex/records/2026-12-28/` and
@@ -146,5 +148,4 @@ with the controls flagged; `verification/pex/records/2026-12-28/` and
   gate straps, both outside decision 0008; not attempted here.
 - `V0.LISD.EN.2/.3` (0006, 0008) is still not implemented by the deck; the
   multifinger contacts inherit the same 1-6 nm V0 overhang.
-- Timing Liberty stays stretch (0002). The loaded-drive comparison awaits
-  a complete batch result.
+- Timing Liberty stays stretch (0002). Nominal corner coverage awaits a complete batch result.

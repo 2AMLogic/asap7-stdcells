@@ -15,15 +15,12 @@ set -euo pipefail
 SCRATCH="${1:?usage: run.sh <scratch-dir> <records-dir>}"
 RECORDS="${2:?usage: run.sh <scratch-dir> <records-dir>}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO="$(cd "$HERE/../.." && pwd)"
 KLT_SRC="${KLT_SRC:-}"
 source "$HERE/../sim_env.sh"
 
 sim_env_klt_py
 sim_env_require_osdi_source
-mkdir -p "$RECORDS"
 sim_env_init_scratch "$SCRATCH"
-RECORDS="$(cd "$RECORDS" && pwd)"
 
 # 1. Fetch and verify the pinned PDK archive (pin in verification/cells.json).
 sim_env_fetch_pdk
@@ -36,9 +33,8 @@ sim_env_osdi
 # 3. Every cell (run_pex.py adapts the TT cards and does the klt pex runs).
 #    PEX_CELLS="INVx2 ..." narrows the sweep to those cells (the controls always
 #    run); PEX_TIMEOUT_S raises the per-corner simulation timeout on a loaded host.
-cd "$REPO"
-"$KLT_PY" -I "$HERE/run_pex.py" "$SCRATCH" "$PM" "$OSDI" "$RECORDS" ${PEX_CELLS:-} \
-  || echo "run_pex.py: a negative control was NOT flagged (exit $?)" >&2
+read -r -a cells <<< "${PEX_CELLS:-}"
+"$KLT_PY" -I "$HERE/run_pex.py" "$SCRATCH" "$PM" "$OSDI" "$RECORDS" "${cells[@]}"
 
 # 4. Tool versions.
 sim_env_write_versions "$RECORDS/versions.txt"

@@ -26,8 +26,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import klayout.db as db
-
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 sys.path.insert(0, str(REPO / "verification"))
@@ -145,6 +143,8 @@ def run_cell(scratch, lib, osdi, base, gds, rec):
 
 
 def make_broken(src, dst, index):
+    import klayout.db as db
+
     ly = db.Layout()
     ly.read(str(src))
     top = ly.top_cell()
@@ -164,14 +164,14 @@ def extracted_devices(gds, base, scratch):
 
 def main(argv):
     scratch, pm, osdi, rec = (Path(a).resolve() for a in argv[:4])
+    requested = set(argv[4:])
+    unknown = requested.difference(tb.CELLS)
+    if unknown:
+        print(f"unknown PEX cells: {', '.join(sorted(unknown))}", file=sys.stderr)
+        return 2
+    bases = [base for base in tb.CELLS if not requested or base in requested]
     lib = scratch / "asap7_bsimcmg.lib"
     env.write_corner_lib({"tt": pm}, lib)
-    results = []
-    # Optional cell names (argv[5:]) narrow the sweep to those cells; the two
-    # NAND2x1 controls always run. Used for the dated record of cells added later
-    # (#409), whose unchanged neighbours keep their earlier dated record.
-    only = set(argv[4:]) or None
-    bases = [b for b in tb.CELLS if not only or b in only]
 
     def one(base):
         r = run_cell(scratch, lib, osdi, base, REPO / "layout" / f"{base}{SUFFIX}.gds", rec)

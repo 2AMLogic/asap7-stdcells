@@ -1,6 +1,9 @@
 {
  "note": "pins of every record characterization/generate.py reads; regenerate with --pin",
- "records_taken_at_commit": "60d3e048",
+ "corner_record_commits": {
+  "verification/corners/records/2026-11-07/run/summary.json": "196cf40b",
+  "verification/corners/records/seq-2026-11-08/summary.json": "ecb84fd5"
+ },
  "pins": {
   "verification/corners/records/2026-11-07/run/summary.json": "sha256:4169495d274746598d557f44431749e186985b44e811d51c8832e16cf5d1503b",
   "verification/corners/records/seq-2026-11-08/summary.json": "sha256:d88c91c0aa2d351eb870fcf9a5d846538c8bba132e01a9085a7ea4462f5adf69",
@@ -23,6 +26,12 @@
   "layout/DFFHQNx1_A7S_75t_R.gds": "sha256:a4c841fa1a8383297d6af4fc7ae64a6935c39c108898a12e9f4fdbc72a9cf0d6",
   "layout/TIEHIx1_A7S_75t_R.gds": "sha256:90b631717968a96fa5a19b55a856f7a54888ea79e0ae345b7970c08df516dba7",
   "layout/TIELOx1_A7S_75t_R.gds": "sha256:8aea407bb2ba6591f9edc3f62966646c50f97fdaaa287e16584329f62481c60b",
+  "layout/INVx2_A7S_75t_R.gds": "sha256:4b49e4cc9c7a060fab91aefd25895a42c0bc2907afa6c0e2009295c6e1029bac",
+  "layout/INVx4_A7S_75t_R.gds": "sha256:f9ce8e93c7f7e3324cbe9c9a33574a108eb2cdec8d0fbef9bc85c56f1d89e581",
+  "layout/BUFx2_A7S_75t_R.gds": "sha256:842d755f8ada4949d01ae70cec9be658b8b856dbb9263297127898b09615a5bf",
+  "layout/BUFx4_A7S_75t_R.gds": "sha256:b8c20a51195c8916c0c2b8ba2ef9d72e132ac8057cf1da8685da42eb973eaf89",
+  "layout/NAND2x2_A7S_75t_R.gds": "sha256:d6e8294aea31ddff714679929142dc4afb246fc2ac3e505dc931a927d065a38c",
+  "layout/NOR2x2_A7S_75t_R.gds": "sha256:36b946b4ef7ab2f40da84520d92d471cefad32b11cf843087d4d9ea5c937c54d",
   "layout/FILLER1_A7S_75t_R.gds": "sha256:b77b213c4a884faf770d382fed8c1af326467878f9d15428d61ad925d92cc729",
   "layout/FILLER2_A7S_75t_R.gds": "sha256:c9513bc3890f1d24f2bf036ad4d5c7f0f3b03fb738129387d89ec6be397761dd",
   "layout/FILLER4_A7S_75t_R.gds": "sha256:0b5455c4902ada06894dfc67f306e3a0e92143da87f22f44fa3ac706fbe01ea5",
@@ -44,6 +53,12 @@
   "verification/pex/records/2026-12-25/DHLx1/tied.json": "sha256:2cb8aa1a4fc3aa442e790500bc57e59f49945e8bba4a71ac5026682a9c3846e6",
   "verification/pex/records/2026-12-25/DFFHQNx1/tied.json": "sha256:c31b38296c03b74db69dd8b40c1153cfbb85d043dce9862143c18f0e84b88264",
   "verification/pex/records/2026-12-25/TIEHIx1/tied.json": "sha256:7eb8b66d48de6469dbfeb9f4817e9276320020ba3d85a3bdb9a4c471e31cd08b",
-  "verification/pex/records/2026-12-25/TIELOx1/tied.json": "sha256:4a604d42f8d9dce9ea949a50b6a42b2e4414b2a0d8417fa6a35da2cf0b2bb8cc"
+  "verification/pex/records/2026-12-25/TIELOx1/tied.json": "sha256:4a604d42f8d9dce9ea949a50b6a42b2e4414b2a0d8417fa6a35da2cf0b2bb8cc",
+  "verification/pex/records/2026-12-28/INVx2/tied.json": "sha256:c76cc41b68297806af4e78b304b1f12ee4b71dfe0abde078fccf73c6892021d3",
+  "verification/pex/records/2026-12-28/INVx4/tied.json": "sha256:711ea17f59cc14030b34034a64a156be893a5feb5482848255de6b9e0aa8a089",
+  "verification/pex/records/2026-12-28/BUFx2/tied.json": "sha256:e3ad1e56c7cbe78516a5988b40d83288866d7459c6e0ada3a92365ea7e74f793",
+  "verification/pex/records/2026-12-28/BUFx4/tied.json": "sha256:755a0012c35aad1a39ca954179a6e98d11aba132dd0f3eef2cc474cb66ab79bb",
+  "verification/pex/records/2026-12-28/NAND2x2/tied.json": "sha256:682b53f0a7892168c4e3e5b225a867ffcc690485311072dd68a1d74e8d2c31b5",
+  "verification/pex/records/2026-12-28/NOR2x2/tied.json": "sha256:3ba256066240d74e4f94c46f2b9436c5b1ce4717f19069eb003f92c125cbb77d"
  }
 }

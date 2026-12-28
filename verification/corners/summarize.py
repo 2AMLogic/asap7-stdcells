@@ -1,6 +1,6 @@
 """Reduce the per-cell `klt sim` reports of the corner sweep to per-cell, per-corner records.
 
-Reads `<out>/<cell>.request/report.json` for every request of the sweep (the
+Reads the per-cell reports listed by the batch-set manifest (the
 `-o` directory of `klt sim --batch-set`) and writes, under <records-dir>:
 
   summary.json   schema asap7-stdcells.corners/1: per cell and corner the klt
@@ -55,10 +55,6 @@ def timing_control(cells):
             "corners_over_budget": over, "levels_intact": intact, "finding": why}
 
 
-def cell_name(report_dir):
-    return report_dir.name[: -len(".request")]
-
-
 def report_header(report):
     """(job_id, delay budget) of one klt report: the batch job it ran as, and the
     `limits.max` its request put on every `tpd_*` measurement (decision 0011)."""
@@ -81,15 +77,21 @@ def reduce_delays(ms, budget):
 
 
 def load_reports(out_dir, rec_dir):
-    """Yield (cell, klt report) for every `<cell>.request/report.json` under out_dir,
-    copying each report to `<rec_dir>/<cell>.report.json` first."""
-    for d in sorted(out_dir.glob("*.request")):
-        rp = d / "report.json"
-        if rp.is_file():
-            report = json.loads(rp.read_text())
-            name = cell_name(d)
-            (rec_dir / f"{name}.report.json").write_text(json.dumps(report, indent=1) + "\n")
-            yield name, report
+    """Read every requested member, including the older <cell>.request layout."""
+    manifest = out_dir / "set-manifest.json"
+    if manifest.exists():
+        members = [(Path(m["request"]).name.removesuffix(".request.json"),
+                    out_dir / Path(m["dir"]).name / "report.json")
+                   for m in json.loads(manifest.read_text())["requests"]]
+    else:
+        members = [(p.parent.name.removesuffix(".request"), p)
+                   for p in out_dir.glob("*/report.json")]
+    if not members:
+        raise ValueError(f"no corner reports in {out_dir}")
+    for name, path in sorted(members):
+        report = json.loads(path.read_text())
+        (rec_dir / f"{name}.report.json").write_text(json.dumps(report, indent=1) + "\n")
+        yield name, report
 
 
 def fmt_ps(seconds):

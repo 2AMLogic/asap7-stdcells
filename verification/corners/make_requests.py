@@ -62,7 +62,7 @@ CORNERS = [  # (process section, VDD volts, temperature C)
 # A7S_LOAD_F override (farads) for a recorded matched-load comparison
 # (issue #409: the x2/x4 drive cells against their x1 counterparts). The
 # drivers never set it; the 2026-11-07 and seq-2026-11-08 records ran at 1.44 fF.
-LOAD_F = float(os.environ.get("A7S_LOAD_F", "1.44e-15"))
+LOAD_F = 1.44e-15
 SLEW_S = 10e-12  # input transition, 0 -> 100% of the ramp
 STEP_S = 250e-12  # one input vector held this long
 SETTLE_S = 500e-12  # initial settle before the first transition
@@ -138,7 +138,7 @@ def fmt(x):
     return f"{x:.6e}"
 
 
-def build(base, inputs, out, func, ours, subckt_ports, suffix=""):
+def build(base, inputs, out, func, ours, subckt_ports, suffix="", load_f=LOAD_F):
     """Return (testbench text, stimulus block, measurements list)."""
     n = len(inputs)
     walk = euler_walk(n) if n else [0]
@@ -152,7 +152,7 @@ def build(base, inputs, out, func, ours, subckt_ports, suffix=""):
         f".include {base}{suffix}.osdi.spice",
         f"{SUPPLY_KEY} vdd 0 DC 0.7",
         f"Xdut {inst} {ours}",
-        f"Cload y 0 {fmt(LOAD_F)}",
+        f"Cload y 0 {fmt(load_f)}",
         # Supply-relative views as node voltages: ngspice allows at most 99
         # par() calls per input file, which the 4-input cells exceed.
         "Bylvl ylvl 0 V='v(y)/v(vdd)'",
@@ -289,6 +289,7 @@ def write_model_lib(cards, work):
 
 
 def main(argv):
+    load_f = float(os.environ.get("A7S_LOAD_F", LOAD_F))
     single = pop_single_corner(argv)
     layout, cards, osdi, work = argv[:4]
     only = argv[4:]
@@ -310,7 +311,7 @@ def main(argv):
             tag = f"{base}{suffix}"
             (work / f"{tag}.osdi.spice").write_text(text)
             ports = env.subckt_pins(text, top)[1]
-            tb, stim, meas, tstop, arcs, exp = build(base, inputs, out, func, top, ports, suffix)
+            tb, stim, meas, tstop, arcs, exp = build(base, inputs, out, func, top, ports, suffix, load_f)
             (work / f"{tag}.tb.spice").write_text(tb)
             req = sim_request(tag, meas, stim, tstop, osdi, TIMEOUT_S, single)
             (work / f"{tag}.request.json").write_text(json.dumps(req, indent=1) + "\n")

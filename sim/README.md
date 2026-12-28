@@ -25,7 +25,7 @@ cells 1-18. With the 28-cell Liberty the ordinary mapping is unchanged and picks
 no x2/x4 cell: abc, given area and no delay, never chooses the larger drive.
 `yosys_map_x2x4.txt` is the forced selection: with `INVx1_A7S_75t_R` and
 `BUFx1_A7S_75t_R` withheld, the counter maps onto 44 cells of nine types with
-10 `INVx2`, simulates equal to the RTL for 1500 cycles, and the corrupted-model
+9 `INVx2`, simulates equal to the RTL for 1500 cycles, and the corrupted-model
 control still fails. The withheld list is the whole of the selection; nothing
 else constrains abc, and no timing or capacitance was supplied. Synchronous clear needs no special flop. `dfflibmap` binds the
 `DFFHQNx1` `ff` group (`next_state : "!D"`, output `QN = IQN`) without help.

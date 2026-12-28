@@ -38,6 +38,8 @@ from liberty_budget import decode_table, table_value  # noqa: E402
 from stub_klt import StubKlt  # noqa: E402
 
 RECORDS = sorted((HERE / "records").glob("*/run"))
+DRIVE_TT_RECORD = HERE / "records/drive-tt-2026-12-28"
+DRIVE_NOMINAL_ATTEMPT = HERE / "records/drive-2026-12-28/attempt1"
 SEQ_RECORDS = sorted((HERE / "records").glob("seq-*"))
 DECISION12 = HERE.parent.parent / "spec" / "decisions" / "0012-sequential-corner-sweep-and-setup-hold-budget.md"
 DECISION = HERE.parent.parent / "spec" / "decisions" / "0011-pvt-corner-set-and-margin-budget.md"
@@ -350,6 +352,16 @@ class SeqGeneratorTest(unittest.TestCase):
             msq.tie_off_input_tg(net.splitlines()[0])
 
 
+def write_legacy_inventory(directory):
+    # The November library predates the six drive variants.
+    inventory = json.loads((HERE.parent / "cells.json").read_text())
+    inventory["cells"] = [cell for cell in inventory["cells"]
+                          if cell["name"].removesuffix("_A7S_75t_R") not in X2X4]
+    path = Path(directory) / "cells.json"
+    path.write_text(json.dumps(inventory))
+    return path
+
+
 class SeqReduceTest(unittest.TestCase):
     def test_outcome_inverting_and_not(self):
         self.assertEqual(ss.outcome(0.0, True, 1), "NEW")
@@ -386,9 +398,41 @@ class SeqReduceTest(unittest.TestCase):
                 paths = [str(Path(tmp) / n) for n in ("c.json", "s.json", "e.json", "src.json")]
                 Path(paths[0]).write_text(json.dumps(comb))
                 Path(paths[1]).write_text(json.dumps(seq))
-                env5.main(paths)
+                env5.main(["--inventory", write_legacy_inventory(tmp), *paths])
                 statuses.append(json.loads(Path(paths[2]).read_text())["status"])
         self.assertEqual(statuses, ["pass", "fail"])
+
+
+    def test_missing_production_cell_fails_even_when_all_recorded_cells_pass(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            d = Path(tmp)
+            old = json.loads((HERE / "records/2026-11-07/run/summary.json").read_text())
+            del old["cells"]["BUFx1"]
+            (d / "comb.json").write_text(json.dumps(old))
+            env5.main(["--inventory", write_legacy_inventory(d), d / "comb.json",
+                       SEQ_RECORDS[0] / "summary.json", d / "env.json", d / "src.json"])
+            envelope = json.loads((d / "env.json").read_text())
+            self.assertEqual(envelope["status"], "fail")
+            self.assertEqual(envelope["coverage"]["missing_cells"], ["BUFx1"])
+
+    def test_timing_control_grades_as_a_control_across_summaries(self):
+        old = HERE / "records/2026-11-07/run/summary.json"
+        timing = json.loads((HERE / "records/2026-11-08/run/summary.json").read_text())
+        seq = SEQ_RECORDS[0] / "summary.json"
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            d = Path(tmp)
+            for flagged in (True, False):
+                timing["timing_control"]["flagged"] = flagged
+                if not flagged:
+                    for corner in timing["cells"][sm.SLOW]["corners"]:
+                        corner.update(status="pass", arcs_over_budget=[], margin_s=1e-12)
+                (d / "timing.json").write_text(json.dumps(timing))
+                env5.main(["--inventory", write_legacy_inventory(d), old, d / "timing.json", seq,
+                           d / "env.json", d / "src.json"])
+                envelope = json.loads((d / "env.json").read_text())
+                self.assertEqual(envelope["status"], "pass" if flagged else "fail")
+                self.assertEqual(envelope["negative_controls"]["timing"], [timing["timing_control"]])
+                self.assertFalse(any(m["name"].startswith(sm.SLOW + ".") for m in envelope["measurements"]))
 
 
 class SeqRecordsTest(unittest.TestCase):
@@ -425,7 +469,6 @@ class SeqRecordsTest(unittest.TestCase):
         root = HERE.parent.parent
         e = json.loads((root / "manifests" / "t1-item5.envelope.json").read_text())
         self.assertEqual(e["kind"], "model-run")
-        self.assertEqual(e["status"], "pass")
         rows = {m["spec_row"] for m in e["measurements"]}
         self.assertEqual(rows, {"cell-set", "pvt-corners", "timing-margin"})
         for m in e["measurements"]:
@@ -433,13 +476,12 @@ class SeqRecordsTest(unittest.TestCase):
         for c in e["corners"]:
             self.assertEqual(len(c["measurements"]), len(e["measurements"]))
         names = {m["name"].split(".")[0] for m in e["measurements"]}
-        # every cell with a committed corner record, and nothing else: the x2/x4
-        # drive cells (#409) join the envelope when their sweep is committed
-        swept = {c for run in RECORDS
-                 for c in json.loads((run / "summary.json").read_text())["cells"]
-                 if c not in (sm.NEGCTL, sm.SLOW)} | set(ss.CELLS)
-        self.assertEqual(names, swept)
-        self.assertFalse(swept - set(mr.CELLS) - set(ss.CELLS), swept - set(mr.CELLS) - set(ss.CELLS))
+        inventory = json.loads((HERE.parent / "cells.json").read_text())
+        expected = {c["name"].removesuffix("_A7S_75t_R") for c in inventory["cells"]
+                    if c["source"] == "drawn" and c["cdl"]}
+        self.assertEqual(e["coverage"]["missing_cells"], sorted(expected - names))
+        self.assertEqual(names, expected)
+        self.assertEqual(e["status"], "pass")
         self.assertTrue(env5.sha(root / "verification/corners/item5-sources.json")
                         == e["provenance"]["input"]["content_hash"])
 
@@ -514,36 +556,53 @@ class RequestEnvelopeTest(unittest.TestCase):
         work = Path(tmp) / "run"
         argv = [str(Path(tmp) / "layout"), str(write_model_cards(tmp)), self.OSDI, str(work),
                 *extra]
-        env = {"A7S_LOAD_F": load} if load else {}
-        with mock.patch.dict(os.environ, env, clear=False), contextlib.redirect_stdout(io.StringIO()):
+        expected_load = float(load) if load else mr.LOAD_F
+        with mock.patch.dict(os.environ), contextlib.redirect_stdout(io.StringIO()):
+            os.environ.pop("A7S_LOAD_F", None)
+            if load is not None:
+                os.environ["A7S_LOAD_F"] = str(load)
             half.main(argv)
-        return {p.name.removesuffix(".request.json"): p.read_bytes()
-                for p in work.glob("*.request.json")}
+        requests = {}
+        for path in work.glob("*.request.json"):
+            tag = path.name.removesuffix(".request.json")
+            self.assert_deck_load(work / f"{tag}.tb.spice", expected_load)
+            requests[tag] = path.read_bytes()
+        return requests
 
-    @staticmethod
-    def record_load(rec):
-        """The output load a committed record ran at: the Cload value its testbenches carry."""
-        text = next(rec.glob("*.tb.spice")).read_text()
-        return re.search(r"^Cload y 0 (\S+)", text, re.M).group(1)
+    def assert_deck_load(self, path, expected):
+        loads = re.findall(r"^Cload [yo] 0 (\S+)$", path.read_text(), re.M)
+        self.assertEqual([float(value) for value in loads], [expected], path.name)
+
+    def test_matched_load_changes_the_generated_deck(self):
+        self.generate(mr, comb_netlist, "INVx2")
+        self.generate(mr, comb_netlist, "INVx2", load="2.88e-15")
 
     def test_regenerates_every_committed_request_byte_for_byte(self):
-        got = {"comb": self.generate(mr, comb_netlist), "seq": self.generate(msq, seq_netlist)}
-        # A comparison record generated under A7S_LOAD_F (#409) regenerates under its own load.
-        for rec in RECORDS:
-            load = self.record_load(rec)
-            if load != mr.fmt(mr.LOAD_F):
-                got[("comb", load)] = self.generate(mr, comb_netlist, load=load)
-        n = 0
-        for half, recs in (("comb", RECORDS), ("seq", SEQ_RECORDS)):
+        for half, netlist, recs in ((mr, comb_netlist, RECORDS), (msq, seq_netlist, SEQ_RECORDS)):
+            got = self.generate(half, netlist)
             for rec in recs:
-                key = ("comb", self.record_load(rec)) if half == "comb" and ("comb", self.record_load(rec)) in got else half
-                for path in sorted(rec.glob("*.request.json")):
+                requests = sorted(rec.glob("*.request.json"))
+                names = {p.name.removesuffix(".request.json") for p in requests}
+                self.assertEqual(names, json.loads((rec / "summary.json").read_text())["cells"].keys())
+                for path in requests:
                     tag = path.name.removesuffix(".request.json")
                     with self.subTest(request=str(path)):
-                        self.assertIn(tag, got[key], "generator no longer writes it")
-                        self.assertEqual(got[key][tag], path.read_bytes())
-                    n += 1
-        self.assertGreater(n, 0, "no committed *.request.json to compare against")
+                        self.assertEqual(got[tag], path.read_bytes())
+                        if half == mr:
+                            self.assert_deck_load(rec / f"{tag}.tb.spice", mr.LOAD_F)
+
+    def test_replay_drive_requests_and_check_each_recorded_load(self):
+        for rec, cells, load, flags in (
+            (DRIVE_NOMINAL_ATTEMPT, X2X4 | {"INVx1"}, mr.LOAD_F, []),
+            (DRIVE_TT_RECORD, X2X4 | X1_COUNTERPARTS, 2.88e-15, ["--single-corner", "tt"]),
+        ):
+            generated = self.generate(mr, comb_netlist, *flags, *sorted(cells), load=load)
+            paths = {p.name.removesuffix(".request.json"): p for p in rec.glob("*.request.json")}
+            self.assertEqual(paths.keys(), generated.keys(), rec)
+            for cell, path in paths.items():
+                with self.subTest(record=rec.name, cell=cell):
+                    self.assertEqual(generated[cell], path.read_bytes())
+                    self.assert_deck_load(rec / f"{cell}.tb.spice", load)
 
     def test_each_half_keeps_its_own_timeout_and_key_order(self):
         comb = {k: json.loads(v) for k, v in self.generate(mr, comb_netlist, "INVx1").items()}
@@ -655,6 +714,17 @@ class SummarizeRecordsTest(unittest.TestCase):
         for p in sorted(rec.glob("*.report.json")):
             self.assertEqual((fresh / p.name).read_bytes(), p.read_bytes(), p.name)
 
+    def test_batch_manifest_requires_every_requested_member_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "INVx1").mkdir()
+            (out / "set-manifest.json").write_text(json.dumps({"requests": [
+                {"request": "INVx1.request.json", "dir": str(out / "INVx1")}]}))
+            with self.assertRaises(FileNotFoundError):
+                list(sm.load_reports(out, out))
+            (out / "INVx1/report.json").write_text('{"status": "pass"}')
+            self.assertEqual(list(sm.load_reports(out, out)), [("INVx1", {"status": "pass"})])
+
     def test_regenerates_every_comb_summary_byte_for_byte(self):
         n = 0
         for run in RECORDS:
@@ -662,6 +732,28 @@ class SummarizeRecordsTest(unittest.TestCase):
                 self.check_regenerated(run, self.replay(run, sm))
                 n += 1
         self.assertGreater(n, 0, "no committed comb record to regenerate")
+
+    def test_drive_tt_replays_and_improves_over_matched_x1(self):
+        self.check_regenerated(DRIVE_TT_RECORD, self.replay(DRIVE_TT_RECORD, sm))
+        summary = json.loads((DRIVE_TT_RECORD / "summary.json").read_text())
+        self.assertTrue(summary["all_cells_pass"])
+        self.assertTrue(summary["negative_control"]["flagged_at_all_corners"])
+        self.assertTrue(summary["timing_control"]["flagged"])
+        delays = {}
+        for name in X2X4 | X1_COUNTERPARTS:
+            report = json.loads((DRIVE_TT_RECORD / f"{name}.report.json").read_text())
+            self.assertEqual(report["environment"]["backend"]["resolved"], "local")
+            self.assertEqual(report["provenance"]["input"]["content_hash"],
+                             env5.sha(DRIVE_TT_RECORD / f"{name}.tb.spice"))
+            closure = {entry["sha256"] for entry in report["environment"]["netlist_closure"]}
+            self.assertIn(env5.sha(DRIVE_TT_RECORD / f"{name}.osdi.spice").removeprefix("sha256:"), closure)
+            corner, = summary["cells"][name]["corners"]
+            self.assertEqual((corner["corner"], corner["status"]), (CORNER_IDS[0], "pass"))
+            self.assertGreater(corner["levels_checked"], 0)
+            self.assertEqual(corner["levels_failed"], [])
+            self.assertGreater(corner["arcs_measured"], 0)
+            delays[name] = corner["worst_arc_delay_s"]
+        self.assertTrue(any(delays[v] < delays[v.rsplit("x", 1)[0] + "x1"] for v in X2X4))
 
     def test_regenerates_every_seq_summary_byte_for_byte(self):
         n = 0

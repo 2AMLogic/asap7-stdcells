@@ -71,6 +71,8 @@ def control_reason(rec, cid):
 def check(rec):
     errs = []
     summary = json.loads((rec / "summary.json").read_text())
+    if not summary["cells"]:
+        errs.append("no production cells in PEX record")
     for cell in summary["cells"]:
         base = cell["cell"].split("_A7S")[0]
         errs += stale(rec, base, cell["cell"])

@@ -9,7 +9,8 @@ pex_testbench reaches klayout_tools only through bsimcmg_env, which imports it
 inside the functions that call it, so no klt interpreter is needed. A mutated
 record that the checker accepts fails this test.
 """
-import copy
+import contextlib
+import io
 import json
 import shutil
 import sys
@@ -21,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import check_pex_records as chk  # noqa: E402
 import pex_testbench as pm  # noqa: E402
+import run_pex  # noqa: E402
 
 REC = HERE / "records" / "2026-12-25"
 # The x2/x4 drive cells (issue #409) were extracted in their own dated record;
@@ -41,6 +43,17 @@ class Plans(unittest.TestCase):
             self.assertTrue(plan.checks, cell)
             cards = pm.meas_cards(plan)
             self.assertEqual(len({c["name"] for c in cards}), len(cards), cell)
+
+    def test_unknown_cell_stops_before_model_or_record_writes(self):
+        for selection in (["INVx22"], ["INVx2", "INVx22"]):
+            with self.subTest(selection=selection), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err):
+                    rc = run_pex.main([tmp, d / "cards", d / "osdi", d / "records", *selection])
+                self.assertNotEqual(rc, 0)
+                self.assertIn("INVx22", err.getvalue())
+                self.assertEqual(list(d.iterdir()), [])
 
     def test_comb_vectors_and_arcs(self):
         for cell, (ins, _o, fn) in pm.COMB.items():
@@ -113,6 +126,7 @@ class Records(unittest.TestCase):
             path.write_text(json.dumps(doc))
 
         cases = {
+            "controls only": lambda r: edit(r / "summary.json", lambda d: d.update(cells=[])),
             "failed row": lambda r: edit(r / "INVx1" / "tied.json",
                                          lambda d: d.update(status="fail")),
             "null delta": lambda r: edit(r / "INVx1" / "tied.json",
