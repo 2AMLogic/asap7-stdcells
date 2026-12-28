@@ -66,7 +66,7 @@
         "role": "testbench",
         "path": "verification/klt_helper.py",
         "passed": true,
-        "content_hash": "sha256:3f757b82f6f4ed83a17939d99b2797d8f456ac4ae1ce5bd90d931eda28ac01a5"
+        "content_hash": "sha256:9e8cab307aab33a62ea4e285282e94169cf5f584bbcdc200788c8aab2810a70e"
       },
       {
         "check": "present",
@@ -150,7 +150,7 @@
         "role": "testbench",
         "path": "verification/run_regression.py",
         "passed": true,
-        "content_hash": "sha256:a75a09c61c204a01aa7441fa30b3c33326a43c6493e8139b5adf15de5a1f47e7"
+        "content_hash": "sha256:d8c2943798843180fcc2a522b5252b16e24d7b78c31f7381a96272d6976dbbed"
       },
       {
         "check": "present",
