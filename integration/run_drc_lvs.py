@@ -41,6 +41,7 @@ ASAP7 model: no silicon, no measurement, no timing number.
 import fcntl
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -58,11 +59,13 @@ import streamout  # noqa: E402
 sys.path.insert(0, str(REPO / "verification"))
 from klt_interp import klt_python  # noqa: E402
 
-DEF = "integration/counter8_routed.def"
+# The block under check: the plain counter by default; the scan counter (issue #411,
+# integration/run_scan_par.sh) through A7S_DEF / A7S_STEM, nothing else changes.
+DEF = os.environ.get("A7S_DEF", "integration/counter8_routed.def")
 CDL = "verification/library/A7S_75t_R_LIBRARY.cdl"
 LIB_LEF = "layout/A7S_75t_R.lef"
 WORK = "integration/.work"
-STEM = "counter8_routed"
+STEM = os.environ.get("A7S_STEM", "counter8_routed")
 WORKFLOW = ".github/workflows/signoff.yml"
 PIN_FILE = "verification/requirements-klt.txt"
 RESULT = "STREAMOUT_RESULT "
@@ -597,7 +600,7 @@ def finish(klt, inputs, record, hashes):
     clean = drc["status"] == "clean" and block_result["lvs"]["status"] == "match" and straps
     verdict = "clean" if clean else "findings"
     signoff = {
-        "schema_version": 1, "kind": "counter8-routed-drc-lvs", "record_id": record.name,
+        "schema_version": 1, "kind": STEM + "-drc-lvs", "record_id": record.name,
         "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         **baseline_identity(hashes, block_result),
         "stream": {"byte_identical": True, "instances": summary["instances"], "masters": summary["masters"],

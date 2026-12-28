@@ -1,0 +1,30 @@
+yosys: Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)
+iverilog: Icarus Verilog version 13.0 (stable) (v13_0)
+liberty: layout/A7S_75t_R_structural.lib sha256 9d4d3a25f48538b23a6ba3d59ea6867dfd67139b02caeb80ec2efa812d0448bf
+== plain mapping (cells 1-18; the assertion must hold and SDFHQNx1 must be absent) ==
+      8 AOI21x1_A7S_75t_R
+      8 DFFHQNx1_A7S_75t_R
+     10 INVx1_A7S_75t_R
+      4 NAND3x1_A7S_75t_R
+      6 NOR3x1_A7S_75t_R
+      5 OAI21x1_A7S_75t_R
+PASS: 41 instances, all *_A7S_75t_R cells of the 18-cell set
+PASS: plain mapped netlist has no SDFHQNx1 (8 DFFHQNx1)
+== scan replacement ==
+replaced 8 registers with SDFHQNx1_A7S_75t_R; chain q[0] -> q[1] -> q[2] -> q[3] -> q[4] -> q[5] -> q[6] -> q[7]; si -> q[0], so = q[7] QN
+replaced 8 registers with SDFHQNx1_A7S_75t_R; chain q[0] -> q[1] -> q[2] -> q[3] -> q[4] -> q[5] -> q[6] -> q[7]; si -> q[0], so = q[7] QN; chain BROKEN at stage 4
+== simulation models from the Liberty ==
+SE=0: 1500 cycles, scan netlist       equals the RTL
+SE=1: shifted in 10100110, read back 10100110
+SIM PASS: scan counter equals RTL at SE=0, pattern recovered through the chain
+== negative control: chain cut at stage 4 ==
+SE=0: 1500 cycles, scan netlist       equals the RTL
+MISMATCH so=0 model=1
+MISMATCH so=0 model=1
+MISMATCH so=0 model=1
+MISMATCH so=0 model=1
+SE=1: shifted in 10100110, read back 00000000
+MISMATCH: pattern not recovered
+SIM FAIL: 5 mismatches
+PASS: negative control (broken chain) is caught by the shift
+SCAN_SHIFT_PASS

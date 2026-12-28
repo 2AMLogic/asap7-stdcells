@@ -119,7 +119,10 @@ def main(argv=None):
         o.write(out, save_opts())
     elif a[0] == "place":
         # Build a top cell of abutted rows: spec = {top, libs: {cell: gds}, rows: [[[cell, orient], ...], ...]}
-        spec, out = json.loads(a[1]), a[2]
+        # The spec is a[1], or stdin when a[1] is "-": the merged-stream spec of the
+        # full library (every ordered pair of cells as a row) is larger than the
+        # 128 KiB a single argument may hold on Linux (issue #411, 29 cells).
+        spec, out = (json.load(sys.stdin) if a[1] == "-" else json.loads(a[1])), a[2]
         o = db.Layout()
         o.dbu = 0.00025
         top = o.create_cell(spec["top"])

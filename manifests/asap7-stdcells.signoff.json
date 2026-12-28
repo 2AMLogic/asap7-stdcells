@@ -289,13 +289,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:04528c3b5a1ac9996336fee74af9e26c4cd53484b56d692de283608f574066e2",
+        "content_hash": "sha256:cf27f7dd45b8c895435f761451f4176bbaa196bdb757350774ba1f913a1a5eef",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:04528c3b5a1ac9996336fee74af9e26c4cd53484b56d692de283608f574066e2",
+          "content_hash": "sha256:cf27f7dd45b8c895435f761451f4176bbaa196bdb757350774ba1f913a1a5eef",
           "input_verified": true,
           "members": [
             {
@@ -476,6 +476,14 @@
             },
             {
               "path": {
+                "path": "design/SDFHQNx1_A7S_75t_R.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:f50fdabb77daf2e6095a467a9fb627a2dada7f70a800b180629ba0929a2eaefa",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/TIEHIx1_A7S_75t_R.cdl",
                 "scope": "repo"
               },
@@ -527,7 +535,7 @@
                 "path": "design/cdl-freshness.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:a5e8d251e17da4bbc985c37210b5d6034c6e8e214db9fd2dc9a1a602217a2f41",
+              "content_hash": "sha256:666525f2c15a615eafa60d78c24c6403c76c2b644d4c9491b344b8810bc5fd9f",
               "status": "verified"
             },
             {
@@ -543,7 +551,7 @@
                 "path": "design/check_cdl_function.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:43ee7ec42fd6f2094c2585d97652e882fe3ef0d2bc5ca9847158953820f9f088",
+              "content_hash": "sha256:4e91642da408d976c8b5d0d8d016261c14d0eb5307044845bbe1040c444b6b7a",
               "status": "verified"
             },
             {
@@ -748,6 +756,14 @@
             },
             {
               "path": {
+                "path": "design/draw_SDFHQNx1_A7S_75t_R.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:a997bf0fcaab4ce2285c4d16c1b1aa56a85310811b294e46aadda0319d70b1ec",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/draw_TAP_A7S_75t_LVT.py",
                 "scope": "repo"
               },
@@ -807,7 +823,7 @@
                 "path": "manifests/t1-item1-inventory.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:70b6772dd86ec0ec18dbb8645ee2a96f17e339416be45cc81c6a6d6e196fa0f0",
+              "content_hash": "sha256:bdae098313ae01ecf7d3fc592a70960db1b95c58675ef552a19ff628faf6bfe9",
               "status": "verified"
             },
             {
@@ -815,17 +831,17 @@
                 "path": "spec/stdcells.md",
                 "scope": "repo"
               },
-              "content_hash": "sha256:0a9a773c97811a0f3a8d0c77cf867a3bc40aef66623a5ed5560e806156bee117",
+              "content_hash": "sha256:109f45e5c126bedfe751235fd84594c434e8c5cbe3fa6e2259eb4f6eb8e315a7",
               "status": "verified"
             }
           ],
-          "summary": "T1 item 1 (Design sources): 90/90 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 1 (Design sources): 93/93 attestation checks passed (klt signoff --attest)",
           "source": "manifests/t1-item1-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 90,
-            "passed_count": 90,
+            "check_count": 93,
+            "passed_count": 93,
             "description": "Design sources for a hand-captured full-custom cell library: the hand-written CDL of every device-bearing cell (the netlist), the scripted draw sources, and the spec they implement. Each CDL is hash-bound to its draw script (design/cdl-freshness.json) and checked switch-level against the spec function. Cells without a draw script yet are recorded as such; their layouts are tracked separately. The LVT/SLVT variant draw scripts and CDLs of issue #410 are inventoried the same way."
           }
         }
@@ -846,7 +862,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:928ee41a87dcb1db023e71597aea8e66b8e77adadc5219542a985c358c63a2da",
+        "content_hash": "sha256:9f5e6a369072d511fc60da8cf8e5018db2c93b41f7f6593d48c0c40d0bf71744",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -855,7 +871,7 @@
             "path": "verification/library/A7S_75t_R_LIBRARY.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:928ee41a87dcb1db023e71597aea8e66b8e77adadc5219542a985c358c63a2da",
+          "content_hash": "sha256:9f5e6a369072d511fc60da8cf8e5018db2c93b41f7f6593d48c0c40d0bf71744",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 4/4 attestation checks passed (klt signoff --attest)",
           "source": "verification/library/A7S_75t_R_LIBRARY.gds",
@@ -863,7 +879,8 @@
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
             "check_count": 4,
-            "passed_count": 4
+            "passed_count": 4,
+            "description": "Layout evidence for the full target cell set. The attested stream is verification/library/A7S_75t_R_LIBRARY.gds (every drawn cell in one row). The check redraws every layout/<CELL>.gds from design/draw_<CELL>.py and compares bytes, and fails on a GDS without a script or a script without a GDS."
           }
         }
       }
@@ -909,7 +926,7 @@
         "kind": "lvs",
         "check_status": "match",
         "content_hash": "sha256:928ee41a87dcb1db023e71597aea8e66b8e77adadc5219542a985c358c63a2da",
-        "input_verified": true,
+        "input_verified": false,
         "exit_status": 0
       }
     },
@@ -2129,7 +2146,7 @@
             "kind": "lvs",
             "check_status": "match",
             "content_hash": "sha256:928ee41a87dcb1db023e71597aea8e66b8e77adadc5219542a985c358c63a2da",
-            "input_verified": true,
+            "input_verified": false,
             "exit_status": 0
           }
         ],

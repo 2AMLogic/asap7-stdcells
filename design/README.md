@@ -15,7 +15,14 @@ Source of truth for the drawn cells.
 Cells with a CDL: the 18 device-bearing cells of the spec cell table (1-18,
 `INVx1` through `TIELOx1`; `FILLER*` and `TAP` have no devices). The
 12-cell fallback set and `NAND3x1`, `NOR3x1`, `AOI22x1`, `OAI22x1` have draw
-scripts (see below); the other six are drawn under #36.
+scripts (see below); the other six are drawn under #36. One stretch cell is
+drawn: `SDFHQNx1_A7S_75t_R`, the scan flip-flop of issue #411 (28 devices,
+`QN = !(SE ? SI : D)` captured on CLK rising). It is `DFFHQNx1` with one AOI22
+mux ahead of the master latch, folded so that no output inverter is needed: the
+master stores the inverted selection and the slave samples `m3` instead of `m2`.
+41 sites (2214 nm) against 42 for `DFFHQNx1` + `INVx1` + `AOI22x1` + `INVx1`
+(2268 nm); the shipped `SDFHx1_ASAP7_75t_R` is 25 sites (1350 nm). Its corner
+budgets are decision 0018.
 
 **Threshold variants (issue #410).** `draw_<CELL>_A7S_75t_{LVT,SLVT}.py` for
 `INVx1`, `NAND2x1`, `NOR2x1`, `DFFHQNx1` and `TAP` draws the RVT cell's own

@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 1,
-  "summary": "T1 item 1 (Design sources): 90/90 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 1 (Design sources): 93/93 attestation checks passed (klt signoff --attest)",
   "source": "manifests/t1-item1-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 90,
-    "passed_count": 90,
+    "check_count": 93,
+    "passed_count": 93,
     "checks": [
       {
         "check": "present",
@@ -31,7 +31,7 @@
         "role": "source",
         "path": "design/cdl-freshness.json",
         "passed": true,
-        "content_hash": "sha256:a5e8d251e17da4bbc985c37210b5d6034c6e8e214db9fd2dc9a1a602217a2f41"
+        "content_hash": "sha256:666525f2c15a615eafa60d78c24c6403c76c2b644d4c9491b344b8810bc5fd9f"
       },
       {
         "check": "present",
@@ -45,7 +45,7 @@
         "role": "source",
         "path": "design/check_cdl_function.py",
         "passed": true,
-        "content_hash": "sha256:43ee7ec42fd6f2094c2585d97652e882fe3ef0d2bc5ca9847158953820f9f088"
+        "content_hash": "sha256:4e91642da408d976c8b5d0d8d016261c14d0eb5307044845bbe1040c444b6b7a"
       },
       {
         "check": "present",
@@ -225,6 +225,13 @@
       {
         "check": "present",
         "role": "source",
+        "path": "design/draw_SDFHQNx1_A7S_75t_R.py",
+        "passed": true,
+        "content_hash": "sha256:a997bf0fcaab4ce2285c4d16c1b1aa56a85310811b294e46aadda0319d70b1ec"
+      },
+      {
+        "check": "present",
+        "role": "source",
         "path": "design/draw_TAP_A7S_75t_LVT.py",
         "passed": true,
         "content_hash": "sha256:39008ab746abcdd76997032a9799b2655c14878f8fd8e65fec1342326c5a362a"
@@ -276,7 +283,7 @@
         "role": "source",
         "path": "spec/stdcells.md",
         "passed": true,
-        "content_hash": "sha256:0a9a773c97811a0f3a8d0c77cf867a3bc40aef66623a5ed5560e806156bee117"
+        "content_hash": "sha256:109f45e5c126bedfe751235fd84594c434e8c5cbe3fa6e2259eb4f6eb8e315a7"
       },
       {
         "check": "present",
@@ -431,6 +438,13 @@
         "path": "design/OR2x1_A7S_75t_R.cdl",
         "passed": true,
         "content_hash": "sha256:e3ac2a19c3587288db6387ba04d8a191e42ecd9ecdfae2852f68599d5f40e056"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/SDFHQNx1_A7S_75t_R.cdl",
+        "passed": true,
+        "content_hash": "sha256:f50fdabb77daf2e6095a467a9fb627a2dada7f70a800b180629ba0929a2eaefa"
       },
       {
         "check": "present",
@@ -771,6 +785,20 @@
       {
         "check": "command",
         "role": "freshness",
+        "target": "design/SDFHQNx1_A7S_75t_R.cdl",
+        "generator": "hand-written CDL, hash-bound to draw script",
+        "argv": [
+          "sh",
+          "-c",
+          "python3 -I design/check_cdl_fresh.py && python3 -I design/check_cdl_function.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
         "target": "design/TIEHIx1_A7S_75t_R.cdl",
         "generator": "hand-written CDL, hash-bound to draw script",
         "argv": [
@@ -992,6 +1020,13 @@
         },
         {
           "path": {
+            "path": "design/SDFHQNx1_A7S_75t_R.cdl",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:f50fdabb77daf2e6095a467a9fb627a2dada7f70a800b180629ba0929a2eaefa"
+        },
+        {
+          "path": {
             "path": "design/TIEHIx1_A7S_75t_R.cdl",
             "scope": "repo"
           },
@@ -1037,7 +1072,7 @@
             "path": "design/cdl-freshness.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:a5e8d251e17da4bbc985c37210b5d6034c6e8e214db9fd2dc9a1a602217a2f41"
+          "content_hash": "sha256:666525f2c15a615eafa60d78c24c6403c76c2b644d4c9491b344b8810bc5fd9f"
         },
         {
           "path": {
@@ -1051,7 +1086,7 @@
             "path": "design/check_cdl_function.py",
             "scope": "repo"
           },
-          "content_hash": "sha256:43ee7ec42fd6f2094c2585d97652e882fe3ef0d2bc5ca9847158953820f9f088"
+          "content_hash": "sha256:4e91642da408d976c8b5d0d8d016261c14d0eb5307044845bbe1040c444b6b7a"
         },
         {
           "path": {
@@ -1230,6 +1265,13 @@
         },
         {
           "path": {
+            "path": "design/draw_SDFHQNx1_A7S_75t_R.py",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:a997bf0fcaab4ce2285c4d16c1b1aa56a85310811b294e46aadda0319d70b1ec"
+        },
+        {
+          "path": {
             "path": "design/draw_TAP_A7S_75t_LVT.py",
             "scope": "repo"
           },
@@ -1282,17 +1324,17 @@
             "path": "manifests/t1-item1-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:70b6772dd86ec0ec18dbb8645ee2a96f17e339416be45cc81c6a6d6e196fa0f0"
+          "content_hash": "sha256:bdae098313ae01ecf7d3fc592a70960db1b95c58675ef552a19ff628faf6bfe9"
         },
         {
           "path": {
             "path": "spec/stdcells.md",
             "scope": "repo"
           },
-          "content_hash": "sha256:0a9a773c97811a0f3a8d0c77cf867a3bc40aef66623a5ed5560e806156bee117"
+          "content_hash": "sha256:109f45e5c126bedfe751235fd84594c434e8c5cbe3fa6e2259eb4f6eb8e315a7"
         }
       ],
-      "content_hash": "sha256:04528c3b5a1ac9996336fee74af9e26c4cd53484b56d692de283608f574066e2"
+      "content_hash": "sha256:cf27f7dd45b8c895435f761451f4176bbaa196bdb757350774ba1f913a1a5eef"
     }
   }
 }

@@ -120,7 +120,8 @@ class Klt:
         spec = {"top": top, "libs": {k: str(v) for k, v in libs.items()}, "rows": rows}
         if rail_labels:
             spec["rail_labels"] = True
-        self._helper("place", json.dumps(spec), str(out))
+        # on stdin: the full library's merged-stream spec exceeds the argv limit
+        self._helper("place", "-", str(out), stdin=json.dumps(spec))
 
     def grid(self, src, cell):
         return json.loads(self._helper("grid", str(src), cell))

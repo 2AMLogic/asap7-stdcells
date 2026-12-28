@@ -122,8 +122,11 @@ DRC/LVS-clean, is met.
   `DFFHQNx1` and `TAP` as `_A7S_75t_LVT`/`_A7S_75t_SLVT`, the RVT cell under
   the PDK's threshold marker): they exercise the deck's ten `LVT.*`, `SLVT.*`
   and `VT.AUX.2` rules, each with a control, and extract under their marker's
-  device classes. Drives, the scan flip-flop and a second height are next;
-  no synthesis maps to a variant yet.
+  device classes. The scan flip-flop is drawn (#411: `SDFHQNx1_A7S_75t_R`, 41
+  sites, DRC/LVS clean with its controls, decision-0018 corner record, and a
+  routed scan counter clean under `klt drc` / `klt lvs`;
+  `integration/README.md`). Drives and a second height are next; no synthesis
+  maps to a variant yet.
 - **A second track height.** First answer: which rules does a cell at another
   height reach that the 7.5-track set does not, weighed against the spec's
   reason for one height (sharing the `asap7sc7p5t` grid).

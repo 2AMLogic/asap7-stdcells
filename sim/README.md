@@ -11,6 +11,8 @@ views only; nothing here is a measured part, and no timing number appears.
 | `yosys_map_lib.sh` | Sourced, not run: the Yosys mapping recipe (including the ABC terminal-width workaround) and the explicit 18-cell name assertion, shared by `yosys_map_smoke.sh` and `integration/run_par.sh` so the two flows cannot drift. |
 | `yosys_map_smoke.txt` | Recorded run of the script (tool versions, Liberty sha256, cell histogram, simulation result). |
 | `check_liberty.txt` | Recorded run of `design/check_liberty.py` (function/area/no-timing checks and its negative controls). |
+| `scan_shift.sh`, `scan_shift.txt` | The scan counter of issue #411: the plain mapping asserted free of `SDFHQNx1`, its eight registers replaced by `SDFHQNx1` in one chain (`integration/scan_replace.py`), simulated with `counter8_scan_tb.v` (SE = 0 equals the RTL; SE = 1 shifts a pattern in and out), and the broken-chain negative control. Recorded run. |
+| `counter8_scan_tb.v` | Scan counter testbench: lock-step with the RTL at SE = 0 over the `counter8_tb` stimulus, then a pattern through the chain checked against a reference inverting chain every cycle. |
 
 Re-run: `sim/yosys_map_smoke.sh | tee sim/yosys_map_smoke.txt`. Tools: Yosys
 0.67+post (git b8e7da6f), Icarus Verilog 13.0, OpenROAD 26Q3-1510-g6cb3f2b704.
@@ -32,7 +34,10 @@ that the Liberty matches the cells. That second claim is `design/check_liberty.p
 GDS boundary). Flip-flop polarity in particular is asserted there, not here:
 inverting `next_state` in the Liberty still passes this simulation.
 `DHLx1` is in the Liberty (`latch` group) but `dfflibmap` does not map latches
-and the counter does not use it.
+and the counter does not use it. `SDFHQNx1` (issue #411) is in the Liberty with
+an `ff` group as well; the plain mapping is byte-identical with and without it
+(eight `DFFHQNx1`, no `SDFHQNx1`), which `scan_shift.sh` asserts before
+replacing the registers by hand.
 
 ## OpenSTA
 

@@ -1,0 +1,545 @@
+== scan netlist ==
+      8 AOI21x1_A7S_75t_R
+      8 DFFHQNx1_A7S_75t_R
+     10 INVx1_A7S_75t_R
+      4 NAND3x1_A7S_75t_R
+      6 NOR3x1_A7S_75t_R
+      5 OAI21x1_A7S_75t_R
+PASS: 41 instances, all *_A7S_75t_R cells of the 18-cell set
+plain mapped netlist (scratch)                                 f4f29cfdce96a4d03cc2cc3de27c161712956b31f6c9932c344851e46e53ac5f
+replaced 8 registers with SDFHQNx1_A7S_75t_R; chain q[0] -> q[1] -> q[2] -> q[3] -> q[4] -> q[5] -> q[6] -> q[7]; si -> q[0], so = q[7] QN
+scan netlist (scratch)                                         e2d81d8da132fc630923e42ca5bdb387c71a596ef1d3eb778dbbde06fa37b19c
+== place and route (integration/run_par.sh) ==
+== tools ==
+openroad: 26Q3-1510-g6cb3f2b704 
+yosys:    Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)
+== inputs (sha256) ==
+asap7_tech.lef [pinned lambdapdk v0.2.17]                      830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2
+tracks.tcl [pinned lambdapdk v0.2.17]                          efa53ebb9b009d917c2b6dd1c8422fc982c39f1473b0a1adc8868f7c9c3115c5
+layout/A7S_75t_R.lef                                           95d88a7f18bf286d905862fb69f7308cf0b2cde639898a684ca6ab6b8add0a9e
+layout/A7S_75t_R_structural.lib                                9d4d3a25f48538b23a6ba3d59ea6867dfd67139b02caeb80ec2efa812d0448bf
+sim/counter8.v                                                 da2e682d49146ad1c8ac1b6ab034b31d244cc849d79a7b31897c9a31a380fe36
+integration/par_counter8.tcl                                   b18afe9df5b251cb06564cbc79ec244a1273076bd91aff9e711cfde9d644f976
+== pre-mapped netlist (no synthesis) ==
+netlist:  /tmp/loom-nt/26ec0b4404ea421c/tmp.hKrHsNR905/counter8_scan_mapped.v (top counter8_scan_mapped)
+mapped netlist (scratch)                                       e2d81d8da132fc630923e42ca5bdb387c71a596ef1d3eb778dbbde06fa37b19c
+== cell-name assertion (spec item 1) ==
+      8 AOI21x1_A7S_75t_R
+     10 INVx1_A7S_75t_R
+      4 NAND3x1_A7S_75t_R
+      6 NOR3x1_A7S_75t_R
+      5 OAI21x1_A7S_75t_R
+      8 SDFHQNx1_A7S_75t_R
+PASS: 41 instances, all *_A7S_75t_R cells of the 18-cell set
+== openroad place and route (utilisation 40%) ==
+A7S_INPUT tech     integration/.work/asap7/asap7_tech.lef
+A7S_INPUT tracks   integration/.work/asap7/tracks.tcl
+A7S_INPUT lib_lef  /home/ubuntu/GitHub/asap7-stdcells/.loom/worktrees/issue-411/layout/A7S_75t_R.lef
+A7S_INPUT liberty  /home/ubuntu/GitHub/asap7-stdcells/.loom/worktrees/issue-411/layout/A7S_75t_R_structural.lib
+A7S_INPUT netlist  /tmp/loom-nt/26ec0b4404ea421c/tmp.RQDkdwlmjI/mapped.v
+A7S_INPUT top      counter8_scan_mapped
+A7S_INPUT util     40
+A7S_STAGE_BEGIN read_inputs
+[INFO ODB-0227] LEF file: integration/.work/asap7/asap7_tech.lef, created 24 layers, 9 vias
+[INFO ODB-0227] LEF file: /home/ubuntu/GitHub/asap7-stdcells/.loom/worktrees/issue-411/layout/A7S_75t_R.lef, created 23 library cells
+A7S_STAGE_OK read_inputs
+A7S_INFO instances_linked 41
+A7S_INFO nets_linked 46
+A7S_STAGE_BEGIN floorplan
+[INFO IFP-0107] Defining die area using utilization: 40.00% and aspect ratio: 1.
+[INFO IFP-0001] Added 16 rows of 80 site asap7sc7p5t.
+[INFO IFP-0100] Die BBox:  (  0.000  0.000 ) (  4.889  4.889 ) um
+[INFO IFP-0101] Core BBox: (  0.270  0.270 ) (  4.590  4.590 ) um
+[INFO IFP-0102] Core area:                           18.662 um^2
+[INFO IFP-0103] Total instances area:                 7.567 um^2
+[INFO IFP-0104] Effective utilization:                0.405
+[INFO IFP-0105] Number of instances:                     41
+A7S_STAGE_OK floorplan
+A7S_STAGE_BEGIN place_pins
+Found 0 macro blocks.
+Using 2 tracks default min distance between IO pins.
+[INFO PPL-0001] Number of available slots 174
+[INFO PPL-0002] Number of I/O             14
+[INFO PPL-0003] Number of I/O w/sink      14
+[INFO PPL-0004] Number of I/O w/o sink    0
+[INFO PPL-0005] Slots per section         200
+[INFO PPL-0008] Successfully assigned pins to sections.
+[INFO PPL-0012] I/O nets HPWL: 37.76 um.
+A7S_STAGE_OK place_pins
+A7S_STAGE_BEGIN tapcell
+[INFO TAP-0004] Inserted 32 endcaps.
+[INFO TAP-0005] Inserted 0 tapcells.
+A7S_STAGE_OK tapcell
+A7S_INFO tap_instances 32
+A7S_STAGE_BEGIN pdn
+[INFO PDN-0001] Inserting grid: stdcells
+[INFO PDN-0500] Runtime: 0.00s
+A7S_STAGE_OK pdn
+A7S_STAGE_BEGIN global_placement
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 1000
+[INFO GPL-0003] SiteSize: (  0.054  0.270 ) um
+[INFO GPL-0004] CoreBBox: (  0.270  0.270 ) (  4.590  4.590 ) um
+[INFO GPL-0016] Core area:                      18.662 um^2
+[INFO GPL-0036] Movable instances area:          7.567 um^2
+[INFO GPL-0037] Total instances area:            8.500 um^2
+[INFO GPL-0035] Pin density area adjust:         0.544 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:                73
+[INFO GPL-0007] Movable instances:                  41
+[INFO GPL-0008] Fixed instances:                    32
+[INFO GPL-0009] Dummy instances:                     0
+[INFO GPL-0010] Number of nets:                     46
+[INFO GPL-0011] Number of pins:                    166
+[INFO GPL-0012] Die BBox:       (  0.000  0.000 ) (  4.889  4.889 ) um
+[INFO GPL-0013] Placement BBox: (  0.270  0.270 ) (  4.590  4.590 ) um
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                    18.662 um^2
+[INFO GPL-0017] Fixed instances area:            0.933 um^2
+[INFO GPL-0018] Movable instances area:          8.111 um^2
+[INFO GPL-0019] Utilization:                    45.747 %
+[INFO GPL-0020] Standard cells area:             8.111 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[INFO GPL-0005] ---- Execute Conjugate Gradient Initial Placement.
+[INFO GPL-0051] Source of initial instance position counters:
+	Odb location = 0	Core center = 41	Region center = 0
+[InitialPlace]  Iter: 1 conjugate gradient residual: 0.00000009 HPWL: 150994
+[InitialPlace]  Iter: 2 conjugate gradient residual: 0.00000009 HPWL: 73562
+[InitialPlace]  Iter: 3 conjugate gradient residual: 0.00000005 HPWL: 73192
+[InitialPlace]  Iter: 4 conjugate gradient residual: 0.00000011 HPWL: 73107
+[InitialPlace]  Iter: 5 conjugate gradient residual: 0.00000007 HPWL: 73151
+[INFO GPL-0033] ---- Initialize Nesterov Region: Top-level
+[INFO GPL-0023] Placement target density:       0.6000
+[INFO GPL-0024] Movable insts average area:      0.198 um^2
+[INFO GPL-0025] Ideal bin area:                  0.330 um^2
+[INFO GPL-0026] Ideal bin count:                    56
+[INFO GPL-0027] Total bin area:                 18.662 um^2
+[INFO GPL-0028] Bin count (X, Y):           4 ,      4
+[INFO GPL-0029] Bin size (W * H):       1.080 *  1.080 um
+[INFO GPL-0030] Number of bins:                     16
+[INFO GPL-0084] ---- Execute Nesterov Global Placement.
+[INFO GPL-0031] HPWL: Half-Perimeter Wirelength
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+        0 |   0.5935 |  3.661400e+01 |   +0.00% |  2.18e-11 |      
+       10 |   0.5897 |  3.615800e+01 |   -1.25% |  3.55e-11 |      
+       20 |   0.5898 |  3.616300e+01 |   +0.01% |  5.78e-11 |      
+       30 |   0.5898 |  3.616100e+01 |   -0.01% |  9.42e-11 |      
+       40 |   0.5898 |  3.616000e+01 |   -0.00% |  1.53e-10 |      
+       50 |   0.5897 |  3.615900e+01 |   -0.00% |  2.50e-10 |      
+       60 |   0.5898 |  3.615300e+01 |   -0.02% |  4.07e-10 |      
+       70 |   0.5899 |  3.618700e+01 |   +0.09% |  6.63e-10 |      
+       80 |   0.5901 |  3.615000e+01 |   -0.10% |  1.08e-09 |      
+       90 |   0.5902 |  3.612900e+01 |   -0.06% |  1.76e-09 |      
+      100 |   0.5903 |  3.611000e+01 |   -0.05% |  2.87e-09 |      
+      110 |   0.5906 |  3.613300e+01 |   +0.06% |  4.67e-09 |      
+      120 |   0.5910 |  3.618100e+01 |   +0.13% |  7.60e-09 |      
+      130 |   0.5915 |  3.623500e+01 |   +0.15% |  1.24e-08 |      
+      140 |   0.5921 |  3.636000e+01 |   +0.34% |  2.02e-08 |      
+      150 |   0.5932 |  3.652700e+01 |   +0.46% |  3.29e-08 |      
+      160 |   0.5947 |  3.719500e+01 |   +1.83% |  5.35e-08 |      
+      170 |   0.5968 |  3.843300e+01 |   +3.33% |  8.72e-08 |      
+      180 |   0.5991 |  4.068900e+01 |   +5.87% |  1.42e-07 |      
+      190 |   0.6003 |  4.400100e+01 |   +8.14% |  2.31e-07 |      
+      200 |   0.5949 |  4.871300e+01 |  +10.71% |  3.77e-07 |      
+      210 |   0.5585 |  5.152200e+01 |   +5.77% |  6.14e-07 |      
+      220 |   0.5136 |  5.407400e+01 |   +4.95% |  1.00e-06 |      
+      230 |   0.4626 |  5.666500e+01 |   +4.79% |  1.63e-06 |      
+      240 |   0.4014 |  6.000100e+01 |   +5.89% |  2.65e-06 |      
+      250 |   0.3406 |  6.364000e+01 |   +6.06% |  4.32e-06 |      
+      260 |   0.2943 |  6.657000e+01 |   +4.60% |  6.36e-06 |      
+      270 |   0.2501 |  7.001900e+01 |   +5.18% |  9.38e-06 |      
+      280 |   0.2076 |  7.300700e+01 |   +4.27% |  1.38e-05 |      
+      290 |   0.1655 |  7.533300e+01 |   +3.19% |  2.03e-05 |      
+      300 |   0.1280 |  7.733100e+01 |   +2.65% |  3.00e-05 |      
+      308 |   0.0972 |  7.863500e+01 |          |  4.25e-05 |      
+---------------------------------------------------------------
+[INFO GPL-1001] Global placement finished at iteration 308
+[INFO GPL-1002] Placed Cell Area                8.1106
+[INFO GPL-1003] Available Free Area            17.7293
+[INFO GPL-1004] Minimum Feasible Density        0.4600 (cell_area / free_area)
+[INFO GPL-1006]   Suggested Target Densities:
+[INFO GPL-1007]     - For 90% usage of free space: 0.5083
+[INFO GPL-1008]     - For 80% usage of free space: 0.5718
+[INFO GPL-1009]     - For 50% usage of free space: 0.9149
+[INFO GPL-1014] Final placement area: 8.11 (+0.00%)
+A7S_STAGE_OK global_placement
+A7S_STAGE_BEGIN detailed_placement
+[INFO DPL-0006] Core area: 18.66 um^2
+[INFO DPL-0007] Movable instances area: 7.57 um^2
+[INFO DPL-0008] Fixed instances area within core: 0.93 um^2
+[INFO DPL-0009] Utilization: 45.5%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-500 sites, +/-100 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (1 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 73 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 0.
+[INFO DPL-0500] Runtime: 0.00s
+Placement Analysis
+---------------------------------
+total displacement         15.6 u
+average displacement        0.2 u
+max displacement            1.1 u
+original HPWL              79.0 u
+legalized HPWL             93.6 u
+delta HPWL                   18 %
+
+A7S_STAGE_OK detailed_placement
+A7S_STAGE_BEGIN check_placement_preroute
+A7S_STAGE_OK check_placement_preroute
+A7S_STAGE_BEGIN clock_tree_synthesis
+[WARNING CTS-0104] Clock wire resistance/capacitance values are zero.
+Use set_wire_rc to set them.
+[INFO CTS-0050] Root buffer is BUFx1_A7S_75t_R.
+[INFO CTS-0051] Sink buffer is BUFx1_A7S_75t_R.
+[INFO CTS-0052] The following clock buffers will be used for CTS:
+                    BUFx1_A7S_75t_R
+[ERROR CTS-0111] No max capacitance found for cell BUFx1_A7S_75t_R.
+A7S_STAGE_REFUSED clock_tree_synthesis :: CTS-0111
+A7S_CLOCK_AS_SIGNAL yes
+A7S_STAGE_BEGIN filler_placement
+[INFO DPL-0001] Placed 202 filler instances.
+A7S_STAGE_OK filler_placement
+A7S_INFO filler_instances 202
+A7S_STAGE_BEGIN check_placement_postfill
+A7S_STAGE_OK check_placement_postfill
+A7S_STAGE_BEGIN pdn_straps
+[INFO PDN-0001] Inserting grid: stdcells
+[INFO PDN-0500] Runtime: 0.00s
+A7S_STAGE_OK pdn_straps
+A7S_STAGE_BEGIN pin_access
+A7S_STAGE_OK pin_access
+A7S_INFO bar_end_blockages 30
+A7S_STAGE_BEGIN set_routing_layers
+A7S_STAGE_OK set_routing_layers
+A7S_STAGE_BEGIN global_route
+A7S_STAGE_OK global_route
+A7S_STAGE_BEGIN detailed_route
+[INFO DRT-0149] Reading tech and libs.
+
+Units:                1000
+Number of layers:     21
+Number of macros:     23
+Number of vias:       10
+Number of viarulegen: 11
+
+[INFO DRT-0150] Reading design.
+
+Design:                   counter8_scan_mapped
+Die area:                 ( 0 0 ) ( 4889 4889 )
+Number of track patterns: 32
+Number of DEF vias:       0
+Number of components:     275
+Number of terminals:      14
+Number of snets:          2
+Number of nets:           46
+
+[INFO DRT-0167] List of default vias:
+  Layer V2
+    default via: VIA23
+  Layer V3
+    default via: VIA34
+  Layer V4
+    default via: VIA45
+  Layer V5
+    default via: VIA56
+  Layer V6
+    default via: VIA67
+  Layer V7
+    default via: VIA78
+  Layer V8
+    default via: VIA89
+  Layer V9
+    default via: VIA9Pad
+[INFO DRT-0162] Library cell analysis.
+[INFO DRT-0163] Instance analysis.
+[INFO DRT-0164] Number of unique instances = 36.
+[INFO DRT-0168] Init region query.
+[INFO DRT-0024]   Complete Active.
+[INFO DRT-0024]   Complete V0.
+[INFO DRT-0024]   Complete M1.
+[INFO DRT-0024]   Complete V1.
+[INFO DRT-0024]   Complete M2.
+[INFO DRT-0024]   Complete V2.
+[INFO DRT-0024]   Complete M3.
+[INFO DRT-0024]   Complete V3.
+[INFO DRT-0024]   Complete M4.
+[INFO DRT-0024]   Complete V4.
+[INFO DRT-0024]   Complete M5.
+[INFO DRT-0024]   Complete V5.
+[INFO DRT-0024]   Complete M6.
+[INFO DRT-0024]   Complete V6.
+[INFO DRT-0024]   Complete M7.
+[INFO DRT-0024]   Complete V7.
+[INFO DRT-0024]   Complete M8.
+[INFO DRT-0024]   Complete V8.
+[INFO DRT-0024]   Complete M9.
+[INFO DRT-0024]   Complete V9.
+[INFO DRT-0024]   Complete Pad.
+[INFO DRT-0033] Active shape region query size = 0.
+[INFO DRT-0033] V0 shape region query size = 0.
+[INFO DRT-0033] M1 shape region query size = 3457.
+[INFO DRT-0033] V1 shape region query size = 17.
+[INFO DRT-0033] M2 shape region query size = 215.
+[INFO DRT-0033] V2 shape region query size = 17.
+[INFO DRT-0033] M3 shape region query size = 33.
+[INFO DRT-0033] V3 shape region query size = 0.
+[INFO DRT-0033] M4 shape region query size = 0.
+[INFO DRT-0033] V4 shape region query size = 0.
+[INFO DRT-0033] M5 shape region query size = 0.
+[INFO DRT-0033] V5 shape region query size = 0.
+[INFO DRT-0033] M6 shape region query size = 0.
+[INFO DRT-0033] V6 shape region query size = 0.
+[INFO DRT-0033] M7 shape region query size = 0.
+[INFO DRT-0033] V7 shape region query size = 0.
+[INFO DRT-0033] M8 shape region query size = 0.
+[INFO DRT-0033] V8 shape region query size = 0.
+[INFO DRT-0033] M9 shape region query size = 0.
+[INFO DRT-0033] V9 shape region query size = 0.
+[INFO DRT-0033] Pad shape region query size = 0.
+[INFO DRT-0165] Start pin access.
+[INFO DRT-0078]   Complete 135 pins.
+[INFO DRT-0081]   Complete 30 unique inst patterns.
+[INFO DRT-0084]   Complete 32 groups.
+#scanned instances     = 275
+#unique  instances     = 30
+#stdCellGenAp          = 515
+#stdCellValidPlanarAp  = 78
+#stdCellValidViaAp     = 488
+#stdCellPinNoAp        = 0
+#stdCellPinCnt         = 152
+#instTermValidViaApCnt = 0
+#macroGenAp            = 0
+#macroValidPlanarAp    = 0
+#macroValidViaAp       = 0
+#macroNoAp             = 0
+[INFO DRT-0166] Complete pin access.
+[INFO DRT-0267] cpu time = 00:00:15, elapsed time = 00:00:15, memory = 189.87 (MB), peak = 189.60 (MB)
+
+[INFO DRT-0157] Number of guides:     354
+
+[INFO DRT-0169] Post process guides.
+[INFO DRT-0176] GCELLGRID X 0 DO 8 STEP 570 ;
+[INFO DRT-0177] GCELLGRID Y 0 DO 8 STEP 570 ;
+[INFO DRT-0028]   Complete Active.
+[INFO DRT-0028]   Complete V0.
+[INFO DRT-0028]   Complete M1.
+[INFO DRT-0028]   Complete V1.
+[INFO DRT-0028]   Complete M2.
+[INFO DRT-0028]   Complete V2.
+[INFO DRT-0028]   Complete M3.
+[INFO DRT-0028]   Complete V3.
+[INFO DRT-0028]   Complete M4.
+[INFO DRT-0028]   Complete V4.
+[INFO DRT-0028]   Complete M5.
+[INFO DRT-0028]   Complete V5.
+[INFO DRT-0028]   Complete M6.
+[INFO DRT-0028]   Complete V6.
+[INFO DRT-0028]   Complete M7.
+[INFO DRT-0028]   Complete V7.
+[INFO DRT-0028]   Complete M8.
+[INFO DRT-0028]   Complete V8.
+[INFO DRT-0028]   Complete M9.
+[INFO DRT-0028]   Complete V9.
+[INFO DRT-0028]   Complete Pad.
+[INFO DRT-0178] Init guide query.
+[INFO DRT-0035]   Complete Active (guide).
+[INFO DRT-0035]   Complete V0 (guide).
+[INFO DRT-0035]   Complete M1 (guide).
+[INFO DRT-0035]   Complete V1 (guide).
+[INFO DRT-0035]   Complete M2 (guide).
+[INFO DRT-0035]   Complete V2 (guide).
+[INFO DRT-0035]   Complete M3 (guide).
+[INFO DRT-0035]   Complete V3 (guide).
+[INFO DRT-0035]   Complete M4 (guide).
+[INFO DRT-0035]   Complete V4 (guide).
+[INFO DRT-0035]   Complete M5 (guide).
+[INFO DRT-0035]   Complete V5 (guide).
+[INFO DRT-0035]   Complete M6 (guide).
+[INFO DRT-0035]   Complete V6 (guide).
+[INFO DRT-0035]   Complete M7 (guide).
+[INFO DRT-0035]   Complete V7 (guide).
+[INFO DRT-0035]   Complete M8 (guide).
+[INFO DRT-0035]   Complete V8 (guide).
+[INFO DRT-0035]   Complete M9 (guide).
+[INFO DRT-0035]   Complete V9 (guide).
+[INFO DRT-0035]   Complete Pad (guide).
+[INFO DRT-0036] Active guide region query size = 0.
+[INFO DRT-0036] V0 guide region query size = 0.
+[INFO DRT-0036] M1 guide region query size = 83.
+[INFO DRT-0036] V1 guide region query size = 0.
+[INFO DRT-0036] M2 guide region query size = 116.
+[INFO DRT-0036] V2 guide region query size = 0.
+[INFO DRT-0036] M3 guide region query size = 71.
+[INFO DRT-0036] V3 guide region query size = 0.
+[INFO DRT-0036] M4 guide region query size = 0.
+[INFO DRT-0036] V4 guide region query size = 0.
+[INFO DRT-0036] M5 guide region query size = 0.
+[INFO DRT-0036] V5 guide region query size = 0.
+[INFO DRT-0036] M6 guide region query size = 0.
+[INFO DRT-0036] V6 guide region query size = 0.
+[INFO DRT-0036] M7 guide region query size = 0.
+[INFO DRT-0036] V7 guide region query size = 0.
+[INFO DRT-0036] M8 guide region query size = 0.
+[INFO DRT-0036] V8 guide region query size = 0.
+[INFO DRT-0036] M9 guide region query size = 0.
+[INFO DRT-0036] V9 guide region query size = 0.
+[INFO DRT-0036] Pad guide region query size = 0.
+[INFO DRT-0179] Init gr pin query.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 189.87 (MB), peak = 189.60 (MB)
+[INFO DRT-0245] skipped writing guide updates to database.
+[INFO DRT-0181] Start track assignment.
+[INFO DRT-0184] Done with 154 vertical wires in 1 frboxes and 116 horizontal wires in 1 frboxes.
+[INFO DRT-0186] Done with 13 vertical wires in 1 frboxes and 34 horizontal wires in 1 frboxes.
+[INFO DRT-0182] Complete track assignment.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 190.00 (MB), peak = 189.73 (MB)
+[INFO DRT-0187] Start routing data preparation.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 190.00 (MB), peak = 189.73 (MB)
+[INFO DRT-0194] Start detail routing.
+[INFO DRT-0195] Start 0th optimization iteration.
+    Completing 20% with 0 violations.
+    elapsed time = 00:00:00, memory = 195.26 (MB).
+    Completing 50% with 4 violations.
+    elapsed time = 00:00:00, memory = 195.43 (MB).
+    Completing 70% with 4 violations.
+    elapsed time = 00:00:00, memory = 195.43 (MB).
+    Completing 100% with 4 violations.
+    elapsed time = 00:00:00, memory = 195.43 (MB).
+[INFO DRT-0199]   Number of violations = 4.
+Viol/Layer          M1
+Short                3
+eolKeepOut           1
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 732.07 (MB), peak = 731.60 (MB)
+Total wire length = 109 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 40 um.
+Total wire length on LAYER M3 = 67 um.
+Total wire length on LAYER M4 = 1 um.
+Total wire length on LAYER M5 = 0 um.
+Total wire length on LAYER M6 = 0 um.
+Total wire length on LAYER M7 = 0 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 400.
+Up-via summary (total 400):
+
+--------------
+ Active      0
+     M1    111
+     M2    281
+     M3      8
+     M4      0
+     M5      0
+     M6      0
+     M7      0
+     M8      0
+     M9      0
+--------------
+       400
+
+
+[INFO DRT-0195] Start 1st optimization iteration.
+    Completing 20% with 4 violations.
+    elapsed time = 00:00:00, memory = 732.07 (MB).
+    Completing 50% with 2 violations.
+    elapsed time = 00:00:00, memory = 732.07 (MB).
+    Completing 70% with 2 violations.
+    elapsed time = 00:00:00, memory = 732.07 (MB).
+    Completing 100% with 0 violations.
+    elapsed time = 00:00:00, memory = 732.07 (MB).
+[INFO DRT-0199]   Number of violations = 0.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 732.07 (MB), peak = 731.60 (MB)
+Total wire length = 106 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 39 um.
+Total wire length on LAYER M3 = 66 um.
+Total wire length on LAYER M4 = 1 um.
+Total wire length on LAYER M5 = 0 um.
+Total wire length on LAYER M6 = 0 um.
+Total wire length on LAYER M7 = 0 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 390.
+Up-via summary (total 390):
+
+--------------
+ Active      0
+     M1    110
+     M2    272
+     M3      8
+     M4      0
+     M5      0
+     M6      0
+     M7      0
+     M8      0
+     M9      0
+--------------
+       390
+
+
+[INFO DRT-0198] Complete detail routing.
+Total wire length = 106 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 39 um.
+Total wire length on LAYER M3 = 66 um.
+Total wire length on LAYER M4 = 1 um.
+Total wire length on LAYER M5 = 0 um.
+Total wire length on LAYER M6 = 0 um.
+Total wire length on LAYER M7 = 0 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 390.
+Up-via summary (total 390):
+
+--------------
+ Active      0
+     M1    110
+     M2    272
+     M3      8
+     M4      0
+     M5      0
+     M6      0
+     M7      0
+     M8      0
+     M9      0
+--------------
+       390
+
+
+[INFO DRT-0267] cpu time = 00:00:01, elapsed time = 00:00:01, memory = 732.21 (MB), peak = 731.76 (MB)
+
+[INFO DRT-0180] Post processing.
+[INFO DRT-0501] Runtime: 17.68s
+A7S_STAGE_OK detailed_route
+A7S_RESULT unrouted_nets 0
+A7S_RESULT routing_drc_violations 0
+A7S_RESULT def_written /tmp/loom-nt/26ec0b4404ea421c/tmp.RQDkdwlmjI/counter8_scan_mapped_routed.def
+A7S_FLOW_VERDICT routed-clean
+A7S_FLOW_DONE
+== verdict ==
+stages: 16 began, 16 reported
+info:   instances_linked 41
+info:   nets_linked 46
+info:   tap_instances 32
+clock routed as an ordinary signal net: yes
+info:   filler_instances 202
+info:   bar_end_blockages 30
+result: unrouted_nets 0
+result: routing_drc_violations 0
+result: def_written /tmp/loom-nt/26ec0b4404ea421c/tmp.RQDkdwlmjI/counter8_scan_mapped_routed.def
+refused: clock_tree_synthesis
+  [ERROR CTS-0111] No max capacitance found for cell BUFx1_A7S_75t_R.
+PAR_VERDICT routed-clean
+run_par.sh: PASS (routing complete, zero unrouted nets, zero routing-DRC violations)
+PAR_EXIT 0

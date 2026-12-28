@@ -15,7 +15,7 @@
         "check": "stream_readable",
         "role": "layout",
         "passed": true,
-        "content_hash": "sha256:928ee41a87dcb1db023e71597aea8e66b8e77adadc5219542a985c358c63a2da"
+        "content_hash": "sha256:9f5e6a369072d511fc60da8cf8e5018db2c93b41f7f6593d48c0c40d0bf71744"
       },
       {
         "check": "top_cell_non_empty",
@@ -45,6 +45,7 @@
         "passed": true
       }
     ],
+    "description": "Layout evidence for the full target cell set. The attested stream is verification/library/A7S_75t_R_LIBRARY.gds (every drawn cell in one row). The check redraws every layout/<CELL>.gds from design/draw_<CELL>.py and compares bytes, and fails on a GDS without a script or a script without a GDS.",
     "inventory": {
       "path": {
         "path": "manifests/t1-item2-inventory.json",
@@ -55,7 +56,9 @@
     }
   },
   "provenance": {
-    "klt_version": "0.9.0",
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
     "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
@@ -64,7 +67,7 @@
         "path": "verification/library/A7S_75t_R_LIBRARY.gds",
         "scope": "repo"
       },
-      "content_hash": "sha256:928ee41a87dcb1db023e71597aea8e66b8e77adadc5219542a985c358c63a2da"
+      "content_hash": "sha256:9f5e6a369072d511fc60da8cf8e5018db2c93b41f7f6593d48c0c40d0bf71744"
     }
   }
 }

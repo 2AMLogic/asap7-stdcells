@@ -45,7 +45,7 @@
         "role": "testbench",
         "path": "verification/cells.json",
         "passed": true,
-        "content_hash": "sha256:79e4368ac7ac37e73b3c4416158bae3ffe27c6c13dc1062f7f946ff99f945f53"
+        "content_hash": "sha256:1f5c8eb032782083991c961a55a1dc7386a64607b108761dbf870d66a8431b38"
       },
       {
         "check": "present",
@@ -66,7 +66,7 @@
         "role": "testbench",
         "path": "verification/klt_helper.py",
         "passed": true,
-        "content_hash": "sha256:83ae58e06f63c01bbb17b48bad4515be1cc222b777ae7f9f06a62dba7e2e8f49"
+        "content_hash": "sha256:0b07852ff0aeb36aff0169bd10598f2de30a5b663d7c980f56ae3aeadde3fe03"
       },
       {
         "check": "present",
@@ -150,7 +150,7 @@
         "role": "testbench",
         "path": "verification/run_regression.py",
         "passed": true,
-        "content_hash": "sha256:d14f28c5560047f7c265e0408cd2f12044239ce4442d27dd74633cf12963be19"
+        "content_hash": "sha256:4ed066bff328a43b2b4b30f30da9189e052d07d81db21e98d2e96a46f754fa1f"
       },
       {
         "check": "present",

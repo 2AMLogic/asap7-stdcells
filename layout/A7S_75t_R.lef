@@ -1540,6 +1540,137 @@ MACRO OR2x1_A7S_75t_R
   END
 END OR2x1_A7S_75t_R
 
+MACRO SDFHQNx1_A7S_75t_R
+  CLASS CORE ;
+  ORIGIN 0 0 ;
+  FOREIGN SDFHQNx1_A7S_75t_R 0 0 ;
+  SIZE 2.214 BY 0.270 ;
+  SYMMETRY X Y ;
+  SITE asap7sc7p5t ;
+  PIN VDD
+    DIRECTION INOUT ;
+    USE POWER ;
+    PORT
+      LAYER M1 ;
+        RECT 0.108 0.207 0.126 0.261 ;
+        RECT 0.360 0.207 0.378 0.261 ;
+        RECT 0.864 0.207 0.882 0.261 ;
+        RECT 1.440 0.207 1.458 0.261 ;
+        RECT 2.088 0.207 2.106 0.261 ;
+        RECT 0.000 0.261 2.214 0.279 ;
+    END
+  END VDD
+  PIN VSS
+    DIRECTION INOUT ;
+    USE GROUND ;
+    PORT
+      LAYER M1 ;
+        RECT 0.000 -0.009 2.214 0.009 ;
+        RECT 0.108 0.009 0.126 0.063 ;
+        RECT 0.432 0.009 0.450 0.063 ;
+        RECT 0.468 0.009 0.486 0.063 ;
+        RECT 0.864 0.009 0.882 0.063 ;
+        RECT 1.440 0.009 1.458 0.063 ;
+        RECT 2.088 0.009 2.106 0.063 ;
+    END
+  END VSS
+  PIN CLK
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M1 ;
+        RECT 0.828 0.108 0.846 0.236 ;
+        RECT 1.152 0.108 1.170 0.236 ;
+        RECT 1.800 0.108 1.818 0.236 ;
+      LAYER M2 ;
+        RECT 0.823 0.216 1.818 0.234 ;
+    END
+  END CLK
+  PIN D
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M1 ;
+        RECT 0.288 0.108 0.306 0.162 ;
+    END
+  END D
+  PIN QN
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M1 ;
+        RECT 2.160 0.034 2.178 0.236 ;
+        RECT 1.656 0.036 1.674 0.095 ;
+        RECT 1.836 0.175 1.854 0.234 ;
+      LAYER M2 ;
+        RECT 1.651 0.072 2.183 0.090 ;
+        RECT 1.831 0.180 2.183 0.198 ;
+    END
+  END QN
+  PIN SE
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M1 ;
+        RECT 0.072 0.108 0.090 0.164 ;
+        RECT 0.612 0.108 0.630 0.164 ;
+      LAYER M2 ;
+        RECT 0.067 0.144 0.635 0.162 ;
+    END
+  END SE
+  PIN SI
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M1 ;
+        RECT 0.504 0.108 0.522 0.162 ;
+    END
+  END SI
+  OBS
+      LAYER M1 ;
+        RECT 0.036 0.034 0.054 0.234 ;
+        RECT 0.396 0.034 0.414 0.162 ;
+        RECT 0.792 0.034 0.810 0.236 ;
+        RECT 1.044 0.034 1.062 0.162 ;
+        RECT 1.116 0.034 1.134 0.236 ;
+        RECT 1.332 0.034 1.350 0.236 ;
+        RECT 1.512 0.034 1.530 0.236 ;
+        RECT 1.692 0.034 1.710 0.162 ;
+        RECT 1.764 0.034 1.782 0.236 ;
+        RECT 1.980 0.034 1.998 0.236 ;
+        RECT 0.252 0.036 0.270 0.095 ;
+        RECT 0.648 0.036 0.666 0.095 ;
+        RECT 1.008 0.036 1.026 0.095 ;
+        RECT 1.188 0.036 1.206 0.131 ;
+        RECT 1.836 0.036 1.854 0.131 ;
+        RECT 1.476 0.061 1.494 0.162 ;
+        RECT 0.576 0.067 0.594 0.234 ;
+        RECT 2.124 0.106 2.142 0.162 ;
+        RECT 1.368 0.108 1.386 0.200 ;
+        RECT 2.016 0.108 2.034 0.164 ;
+        RECT 1.008 0.139 1.026 0.234 ;
+        RECT 1.656 0.139 1.674 0.234 ;
+        RECT 0.252 0.175 0.270 0.234 ;
+        RECT 0.432 0.175 0.450 0.216 ;
+        RECT 0.648 0.175 0.666 0.234 ;
+        RECT 1.188 0.175 1.206 0.234 ;
+        RECT 0.432 0.216 0.486 0.234 ;
+      LAYER M2 ;
+        RECT 0.031 0.036 0.419 0.054 ;
+        RECT 0.787 0.036 1.715 0.054 ;
+        RECT 0.247 0.072 1.031 0.090 ;
+        RECT 1.111 0.072 1.494 0.090 ;
+        RECT 0.954 0.090 0.972 0.180 ;
+        RECT 1.183 0.108 1.859 0.126 ;
+        RECT 1.975 0.108 2.147 0.126 ;
+        RECT 1.003 0.144 1.679 0.162 ;
+        RECT 1.759 0.144 2.039 0.162 ;
+        RECT 0.247 0.180 0.671 0.198 ;
+        RECT 0.954 0.180 1.211 0.198 ;
+        RECT 1.363 0.180 1.535 0.198 ;
+  END
+END SDFHQNx1_A7S_75t_R
+
 MACRO TAP_A7S_75t_LVT
   CLASS CORE ;
   ORIGIN 0 0 ;

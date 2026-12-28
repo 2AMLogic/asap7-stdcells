@@ -1,6 +1,8 @@
-// One instance of each signal-bearing LEF master. Named pins keep the
-// coverage independent of ABC's cell choices for the counter and adder.
-module pin_access(input a, b, c, clk, output q);
+// One instance of each signal-bearing RVT LEF master (pin_access.sh covers the
+// LVT/SLVT variants by their LEF identity with these). Named pins keep the
+// coverage independent of ABC's cell choices for the counter and adder. Every
+// instance output must reach a port, or synthesis removes the instance.
+module pin_access(input a, b, c, clk, output q, scan_q);
   wire hi, lo, inv, buf_y, and_y, or_y, nand2_y, nand3_y, nor2_y, nor3_y;
   wire aoi21_y, aoi22_y, oai21_y, oai22_y, xor_y, xnor_y, latch_q;
 
@@ -22,4 +24,5 @@ module pin_access(input a, b, c, clk, output q);
   XNOR2x1_A7S_75t_R  u_xnor  (.A(xor_y), .B(c), .Y(xnor_y));
   DHLx1_A7S_75t_R    u_latch (.CLK(clk), .D(xnor_y), .Q(latch_q));
   DFFHQNx1_A7S_75t_R u_flop  (.CLK(clk), .D(latch_q), .QN(q));
+  SDFHQNx1_A7S_75t_R u_scan  (.CLK(clk), .D(xor_y), .SE(b), .SI(xnor_y), .QN(scan_q));
 endmodule

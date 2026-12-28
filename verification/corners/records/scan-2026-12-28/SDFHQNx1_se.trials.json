@@ -1,0 +1,469 @@
+{
+ "inverting": true,
+ "setup_budget_ps": 125,
+ "hold_budget_ps": 25,
+ "trials": [
+  {
+   "name": "swr_m1300",
+   "pol": "r",
+   "offset_ps": -130,
+   "new_bit": 0,
+   "cycle": 4
+  },
+  {
+   "name": "swf_m1300",
+   "pol": "f",
+   "offset_ps": -130,
+   "new_bit": 1,
+   "cycle": 6
+  },
+  {
+   "name": "swr_m1250",
+   "pol": "r",
+   "offset_ps": -125,
+   "new_bit": 0,
+   "cycle": 8
+  },
+  {
+   "name": "swf_m1250",
+   "pol": "f",
+   "offset_ps": -125,
+   "new_bit": 1,
+   "cycle": 10
+  },
+  {
+   "name": "swr_m1200",
+   "pol": "r",
+   "offset_ps": -120,
+   "new_bit": 0,
+   "cycle": 12
+  },
+  {
+   "name": "swf_m1200",
+   "pol": "f",
+   "offset_ps": -120,
+   "new_bit": 1,
+   "cycle": 14
+  },
+  {
+   "name": "swr_m1150",
+   "pol": "r",
+   "offset_ps": -115,
+   "new_bit": 0,
+   "cycle": 16
+  },
+  {
+   "name": "swf_m1150",
+   "pol": "f",
+   "offset_ps": -115,
+   "new_bit": 1,
+   "cycle": 18
+  },
+  {
+   "name": "swr_m1100",
+   "pol": "r",
+   "offset_ps": -110,
+   "new_bit": 0,
+   "cycle": 20
+  },
+  {
+   "name": "swf_m1100",
+   "pol": "f",
+   "offset_ps": -110,
+   "new_bit": 1,
+   "cycle": 22
+  },
+  {
+   "name": "swr_m1050",
+   "pol": "r",
+   "offset_ps": -105,
+   "new_bit": 0,
+   "cycle": 24
+  },
+  {
+   "name": "swf_m1050",
+   "pol": "f",
+   "offset_ps": -105,
+   "new_bit": 1,
+   "cycle": 26
+  },
+  {
+   "name": "swr_m1000",
+   "pol": "r",
+   "offset_ps": -100,
+   "new_bit": 0,
+   "cycle": 28
+  },
+  {
+   "name": "swf_m1000",
+   "pol": "f",
+   "offset_ps": -100,
+   "new_bit": 1,
+   "cycle": 30
+  },
+  {
+   "name": "swr_m950",
+   "pol": "r",
+   "offset_ps": -95,
+   "new_bit": 0,
+   "cycle": 32
+  },
+  {
+   "name": "swf_m950",
+   "pol": "f",
+   "offset_ps": -95,
+   "new_bit": 1,
+   "cycle": 34
+  },
+  {
+   "name": "swr_m900",
+   "pol": "r",
+   "offset_ps": -90,
+   "new_bit": 0,
+   "cycle": 36
+  },
+  {
+   "name": "swf_m900",
+   "pol": "f",
+   "offset_ps": -90,
+   "new_bit": 1,
+   "cycle": 38
+  },
+  {
+   "name": "swr_m850",
+   "pol": "r",
+   "offset_ps": -85,
+   "new_bit": 0,
+   "cycle": 40
+  },
+  {
+   "name": "swf_m850",
+   "pol": "f",
+   "offset_ps": -85,
+   "new_bit": 1,
+   "cycle": 42
+  },
+  {
+   "name": "swr_m800",
+   "pol": "r",
+   "offset_ps": -80,
+   "new_bit": 0,
+   "cycle": 44
+  },
+  {
+   "name": "swf_m800",
+   "pol": "f",
+   "offset_ps": -80,
+   "new_bit": 1,
+   "cycle": 46
+  },
+  {
+   "name": "swr_m750",
+   "pol": "r",
+   "offset_ps": -75,
+   "new_bit": 0,
+   "cycle": 48
+  },
+  {
+   "name": "swf_m750",
+   "pol": "f",
+   "offset_ps": -75,
+   "new_bit": 1,
+   "cycle": 50
+  },
+  {
+   "name": "swr_m700",
+   "pol": "r",
+   "offset_ps": -70,
+   "new_bit": 0,
+   "cycle": 52
+  },
+  {
+   "name": "swf_m700",
+   "pol": "f",
+   "offset_ps": -70,
+   "new_bit": 1,
+   "cycle": 54
+  },
+  {
+   "name": "swr_m650",
+   "pol": "r",
+   "offset_ps": -65,
+   "new_bit": 0,
+   "cycle": 56
+  },
+  {
+   "name": "swf_m650",
+   "pol": "f",
+   "offset_ps": -65,
+   "new_bit": 1,
+   "cycle": 58
+  },
+  {
+   "name": "swr_m600",
+   "pol": "r",
+   "offset_ps": -60,
+   "new_bit": 0,
+   "cycle": 60
+  },
+  {
+   "name": "swf_m600",
+   "pol": "f",
+   "offset_ps": -60,
+   "new_bit": 1,
+   "cycle": 62
+  },
+  {
+   "name": "swr_m550",
+   "pol": "r",
+   "offset_ps": -55,
+   "new_bit": 0,
+   "cycle": 64
+  },
+  {
+   "name": "swf_m550",
+   "pol": "f",
+   "offset_ps": -55,
+   "new_bit": 1,
+   "cycle": 66
+  },
+  {
+   "name": "swr_m500",
+   "pol": "r",
+   "offset_ps": -50,
+   "new_bit": 0,
+   "cycle": 68
+  },
+  {
+   "name": "swf_m500",
+   "pol": "f",
+   "offset_ps": -50,
+   "new_bit": 1,
+   "cycle": 70
+  },
+  {
+   "name": "swr_m450",
+   "pol": "r",
+   "offset_ps": -45,
+   "new_bit": 0,
+   "cycle": 72
+  },
+  {
+   "name": "swf_m450",
+   "pol": "f",
+   "offset_ps": -45,
+   "new_bit": 1,
+   "cycle": 74
+  },
+  {
+   "name": "swr_m400",
+   "pol": "r",
+   "offset_ps": -40,
+   "new_bit": 0,
+   "cycle": 76
+  },
+  {
+   "name": "swf_m400",
+   "pol": "f",
+   "offset_ps": -40,
+   "new_bit": 1,
+   "cycle": 78
+  },
+  {
+   "name": "swr_m350",
+   "pol": "r",
+   "offset_ps": -35,
+   "new_bit": 0,
+   "cycle": 80
+  },
+  {
+   "name": "swf_m350",
+   "pol": "f",
+   "offset_ps": -35,
+   "new_bit": 1,
+   "cycle": 82
+  },
+  {
+   "name": "swr_m300",
+   "pol": "r",
+   "offset_ps": -30,
+   "new_bit": 0,
+   "cycle": 84
+  },
+  {
+   "name": "swf_m300",
+   "pol": "f",
+   "offset_ps": -30,
+   "new_bit": 1,
+   "cycle": 86
+  },
+  {
+   "name": "swr_m250",
+   "pol": "r",
+   "offset_ps": -25,
+   "new_bit": 0,
+   "cycle": 88
+  },
+  {
+   "name": "swf_m250",
+   "pol": "f",
+   "offset_ps": -25,
+   "new_bit": 1,
+   "cycle": 90
+  },
+  {
+   "name": "swr_m200",
+   "pol": "r",
+   "offset_ps": -20,
+   "new_bit": 0,
+   "cycle": 92
+  },
+  {
+   "name": "swf_m200",
+   "pol": "f",
+   "offset_ps": -20,
+   "new_bit": 1,
+   "cycle": 94
+  },
+  {
+   "name": "swr_m150",
+   "pol": "r",
+   "offset_ps": -15,
+   "new_bit": 0,
+   "cycle": 96
+  },
+  {
+   "name": "swf_m150",
+   "pol": "f",
+   "offset_ps": -15,
+   "new_bit": 1,
+   "cycle": 98
+  },
+  {
+   "name": "swr_m100",
+   "pol": "r",
+   "offset_ps": -10,
+   "new_bit": 0,
+   "cycle": 100
+  },
+  {
+   "name": "swf_m100",
+   "pol": "f",
+   "offset_ps": -10,
+   "new_bit": 1,
+   "cycle": 102
+  },
+  {
+   "name": "swr_m050",
+   "pol": "r",
+   "offset_ps": -5,
+   "new_bit": 0,
+   "cycle": 104
+  },
+  {
+   "name": "swf_m050",
+   "pol": "f",
+   "offset_ps": -5,
+   "new_bit": 1,
+   "cycle": 106
+  },
+  {
+   "name": "swr_p000",
+   "pol": "r",
+   "offset_ps": 0,
+   "new_bit": 0,
+   "cycle": 108
+  },
+  {
+   "name": "swf_p000",
+   "pol": "f",
+   "offset_ps": 0,
+   "new_bit": 1,
+   "cycle": 110
+  },
+  {
+   "name": "swr_p050",
+   "pol": "r",
+   "offset_ps": 5,
+   "new_bit": 0,
+   "cycle": 112
+  },
+  {
+   "name": "swf_p050",
+   "pol": "f",
+   "offset_ps": 5,
+   "new_bit": 1,
+   "cycle": 114
+  },
+  {
+   "name": "swr_p100",
+   "pol": "r",
+   "offset_ps": 10,
+   "new_bit": 0,
+   "cycle": 116
+  },
+  {
+   "name": "swf_p100",
+   "pol": "f",
+   "offset_ps": 10,
+   "new_bit": 1,
+   "cycle": 118
+  },
+  {
+   "name": "swr_p150",
+   "pol": "r",
+   "offset_ps": 15,
+   "new_bit": 0,
+   "cycle": 120
+  },
+  {
+   "name": "swf_p150",
+   "pol": "f",
+   "offset_ps": 15,
+   "new_bit": 1,
+   "cycle": 122
+  },
+  {
+   "name": "swr_p200",
+   "pol": "r",
+   "offset_ps": 20,
+   "new_bit": 0,
+   "cycle": 124
+  },
+  {
+   "name": "swf_p200",
+   "pol": "f",
+   "offset_ps": 20,
+   "new_bit": 1,
+   "cycle": 126
+  },
+  {
+   "name": "swr_p250",
+   "pol": "r",
+   "offset_ps": 25,
+   "new_bit": 0,
+   "cycle": 128
+  },
+  {
+   "name": "swf_p250",
+   "pol": "f",
+   "offset_ps": 25,
+   "new_bit": 1,
+   "cycle": 130
+  },
+  {
+   "name": "swr_p300",
+   "pol": "r",
+   "offset_ps": 30,
+   "new_bit": 0,
+   "cycle": 132
+  },
+  {
+   "name": "swf_p300",
+   "pol": "f",
+   "offset_ps": 30,
+   "new_bit": 1,
+   "cycle": 134
+  }
+ ]
+}
