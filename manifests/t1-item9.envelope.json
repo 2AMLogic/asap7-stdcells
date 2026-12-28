@@ -31,7 +31,7 @@
         "role": "testbench",
         "path": "verification/README.md",
         "passed": true,
-        "content_hash": "sha256:1cd8ab76785f0aaac61b55f3333ea6b900bd33c395d23b727359540cab8acafc"
+        "content_hash": "sha256:91fb0abf3b8e715388da3162f95a4787d43294dcd0cfc2bda778853065925fac"
       },
       {
         "check": "present",
@@ -66,7 +66,7 @@
         "role": "testbench",
         "path": "verification/klt_helper.py",
         "passed": true,
-        "content_hash": "sha256:1ac326653537aec3f1b914e8bd200a6235d0a578ae819d1b95ac2f36830f6914"
+        "content_hash": "sha256:83ae58e06f63c01bbb17b48bad4515be1cc222b777ae7f9f06a62dba7e2e8f49"
       },
       {
         "check": "present",

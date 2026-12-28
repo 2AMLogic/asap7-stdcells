@@ -120,9 +120,10 @@ def gx(j):
     return 27 + SITE * j
 
 
-def frame(d, live, dummies, spans):
-    """Common skeleton of a logic cell: fins, edge/break dummy gates (decision 0006),
+def frame(d, live, dummies, spans, *, labels_x=18):
+    """Common skeleton of a cell: fins, edge/break dummy gates (decision 0006),
     live gates, ACTIVE spans (x ranges, both rows), implants, well, rails, boundary.
+    labels_x goes to rails (18 nm, the logic cells' pin position; fill is centred).
 
     Dummy gates at the cell edges and at diffusion breaks are cut mid-height and
     sit 9 nm clear of ACTIVE (GATE.ACTIVE.S.4). Every gate has another gate one
@@ -136,7 +137,7 @@ def frame(d, live, dummies, spans):
         for row in "NP":
             d.box("ACTIVE", x0, ACTIVE_Y[row][0], x1, ACTIVE_Y[row][1])
     wells_and_selects(d)
-    rails(d)
+    rails(d, labels_x=labels_x)
     d.boundary()
 
 

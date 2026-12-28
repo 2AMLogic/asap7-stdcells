@@ -211,14 +211,14 @@ so the 22-cell library evidence is unchanged. Two things are specific to it:
 
 `threshold_rows` in `cells.json` are rows mixing thresholds that must be clean.
 One `klt drc` per row is recorded under `<record>/threshold-rows/<id>/` with
-the marker geometry beside it (`klt_helper.py vt`): `observed.markers`, the
+the marker geometry beside it (`klt_helper.py vt`): `observed.markers.markers`, the
 merged marker polygons of each VT layer, so a same-threshold seam shows as one
-polygon spanning both cells; `observed.least_enclosure`, how those merged
+polygon spanning both cells; `observed.markers.least_enclosure`, how those merged
 boundaries meet the deck's enclosure rules, measured on the placed stream by the
 deck's own enclosing metric (`projection`, Table 3.7.1): the least enclosure of
 every ACTIVE the marker covers, sideways (`<VT>.ACTIVE.EN.1`, 46 nm) and at the
 ends (`.EN.2`, 27 nm), and the least extension past every gate it passes
-(`<VT>.GATE.EX.1`/`.2`, 7 nm); and `observed.overlaps`, the area each pair of VT
+(`<VT>.GATE.EX.1`/`.2`, 7 nm); and `observed.markers.overlaps`, the area each pair of VT
 layers shares, which `VT.AUX.2` forbids. `mixed-threshold-row` is RVT `INVx1` |
 LVT `TAP` | LVT `INVx1` | LVT `INVx1` | SLVT `INVx1` | SLVT `TAP` | RVT `INVx1`:
 same-threshold seams at x 270, 432 and 756 nm, different-threshold boundaries at

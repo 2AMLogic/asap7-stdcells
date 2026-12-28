@@ -193,6 +193,7 @@ def main(argv=None):
         def least(sel, other):
             return least_enclosure(sel.enclosing_check(other, 10**9, False, db.Region.Projection).each(), nm)
 
+        # 99/0 is the deck's SRAMDRC marker: ACTIVE touching it is left out.
         active_ns = flat(11).not_interacting(flat(99))
         gate_nc = flat(7) - flat(10)
         regs = {}
