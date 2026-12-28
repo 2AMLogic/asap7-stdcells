@@ -97,8 +97,7 @@ def derived_plan(h, klt, cfg, paths, needed=()):
         for member in (f"verification/library/{_rc.LIBRARY_TOP}.gds", f"verification/library/{_rc.LIBRARY_TOP}.cdl"):
             plan[member] = (lambda: h.write_library_streams(klt, cfg))
     for ctl in _rc.expand_controls(cfg):
-        base = by_name[ctl["base_cell"]]
-        inputs = _rc.control_inputs(h, klt, ctl, *h.cell_files(base, paths))
+        inputs = _rc.control_inputs(h, klt, ctl, *h.control_base_files(ctl, by_name, paths))
         for path in inputs.files:
             plan[h.rel(path)] = inputs.build
     return plan

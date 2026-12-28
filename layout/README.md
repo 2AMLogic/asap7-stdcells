@@ -39,7 +39,7 @@ All five acceptance cases of `spec/stdcells.md` run for every drawn cell:
   The two records items 3, 4 and 11 cited before are listed in
   `verification/records/SUPERSEDED.txt`.
 - **Record of 2026-12-28 (#409, the x2/x4 drive cells).**
-  `verification/records/20261228T004715Z-klt0.10.0/` is taken under the same klt
+  `verification/records/20261228T031754Z-klt0.10.0/` is taken under the same klt
   `0.10.0` and deck on the 28 drawn cells: the 22 of the core set and the six
   drive variants `INVx2`, `INVx4`, `BUFx2`, `BUFx4`, `NAND2x2`, `NOR2x2`
   (decision 0018). All five cases are clean for every cell, 28 x 28 = 784 ordered
@@ -55,13 +55,12 @@ All five acceptance cases of `spec/stdcells.md` run for every drawn cell:
   #377 added after that record was taken, deliberately and not by the new cells
   (whose controls fire `M1.W.1` and incidentally `M1.S.4`/`M1.S.5`, all already
   fired). 135 rule ids remain unexercised, the same set. 210 controls, all CAUGHT.
-  The 2026-12-25 record and the earlier ones are kept as they were; items 3, 4 and
-  11 of the manifest now cite this record.
-- The library-wide envelope `merged/drc.json` (one `klt drc` request on one stream
+  Items 3, 4 and 11 now cite this uninterrupted run. The earlier run reused
+  verdicts after an interruption and is listed in `verification/records/SUPERSEDED.txt`.
+- In the 2026-12-07 record, the library-wide envelope `merged/drc.json` (one `klt drc` request on one stream
   with cases 1-4 of every cell, 924 cases) has `status: clean`, `violation_count`
-  0, `coverage_assertion` 272 expected and 272 observed. It is the item 3
-  evidence. Its input stream is the scratch `verification/.work/LIBRARY_CASES.gds`
-  (not committed); the manifest pins it by content hash
+  0, `coverage_assertion` 272 expected and 272 observed. Its input stream is the scratch `verification/.work/LIBRARY_CASES.gds`
+  (not committed), then pinned by content hash
   `sha256:20f279594b19723952aa9b58544fa473959d3fb04375756612cc32a8342f6b2b`.
 - Coverage fields of that envelope, quoted: `coverage.layers_in_stream_without_rules`
   `[]`, `coverage.rules_skipped` `[]`, `coverage.deck_scope` `[]`. The envelope also
@@ -71,7 +70,7 @@ All five acceptance cases of `spec/stdcells.md` run for every drawn cell:
 - Negative controls: every family the spec lists (`WELL`, `FIN`, `GATE`, `ACTIVE`,
   `GCUT`, `NSELECT`/`PSELECT`/`SLVT`/`LVT`, `SDT`, `LISD`, `LIG`, `V0`, `M1`-`M3`,
   `V1`-`V3`) has at least one CAUGHT control. 199 deck rules still have none that
-  fires them and are listed as unexercised in the record's `summary.md`.
+  fires them in the 2026-12-07 record and are listed in its `summary.md`.
 - `klt signoff` (pinned `klayout-tools==0.10.0`) grades item 3 `met` on that
   envelope. Item 2 is attested with `klt signoff --attest 2` on the committed library
   stream `verification/library/A7S_75t_R_LIBRARY.gds` (all 28 drawn cells), plus the

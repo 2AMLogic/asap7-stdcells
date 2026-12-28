@@ -23,7 +23,7 @@
       "content_hash": "sha256:dd98b6b2d6bde78ed79383f4a2223e2f0e259a5918c85a5a5a33144fb9acddad"
     },
     "3": {
-      "file": "verification/records/20261228T004715Z-klt0.10.0/merged/drc.json",
+      "file": "verification/records/20261228T031754Z-klt0.10.0/merged/drc.json",
       "content_hash": "sha256:de2f2cdd62cebefac5d4cebc3eb719902b35a0ebe338f6f1061ca9f54e6ecd57"
     },
     "9": {
@@ -35,7 +35,7 @@
       "content_hash": "sha256:2c0ad57ede2d2f82897401aa3c7451b79fd9598700924e248756bc9057c741c0"
     },
     "4": {
-      "file": "verification/records/20261228T004715Z-klt0.10.0/library/lvs.json",
+      "file": "verification/records/20261228T031754Z-klt0.10.0/library/lvs.json",
       "content_hash": "sha256:dd98b6b2d6bde78ed79383f4a2223e2f0e259a5918c85a5a5a33144fb9acddad"
     },
     "11": [
@@ -44,7 +44,7 @@
         "content_hash": "sha256:ca68a81ff84fc79469971bf0e0b9a2db715ff63acdaaea8d1eeb41140a8cfc88"
       },
       {
-        "file": "verification/records/20261228T004715Z-klt0.10.0/library/lvs.json",
+        "file": "verification/records/20261228T031754Z-klt0.10.0/library/lvs.json",
         "content_hash": "sha256:dd98b6b2d6bde78ed79383f4a2223e2f0e259a5918c85a5a5a33144fb9acddad"
       }
     ],

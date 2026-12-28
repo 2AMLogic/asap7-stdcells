@@ -114,8 +114,6 @@ class Klt:
         spec = {"top": top, "libs": {k: str(v) for k, v in libs.items()}, "rows": rows}
         if rail_labels:
             spec["rail_labels"] = True
-        if resume_skip_place(out):  # --resume: the case's DRC request is already recorded
-            return
         self._helper("place", "-", str(out), stdin=json.dumps(spec))
 
     def grid(self, src, cell):
@@ -508,26 +506,8 @@ def record_paths(klt, obj):
     return repo_relative(klt.scrub(obj))
 
 
-RESUME = os.environ.get("A7S_RESUME", "")  # --resume <record-id>: reuse every recorded klt verdict
-
-
-def resume_skip_place(out: Path):
-    """--resume: a case stream whose DRC request is already recorded need not be placed again
-    (`<cell>.<case>.gds` under .work); merged and library streams have other names and are placed."""
-    if not RESUME:
-        return False
-    cell, _, cid = out.stem.partition(".")
-    if not cid:
-        return False
-    return (HERE / "records" / RESUME / cell / "cases" / cid / "drc.request.json").is_file()
-
-
 def run_one(klt, cmd, request, outdir: Path, stem):
-    recorded = record_paths(klt, request)
-    req_path, env_path = outdir / f"{stem}.request.json", outdir / f"{stem}.json"
-    if RESUME and req_path.is_file() and env_path.is_file() and json.loads(req_path.read_text()) == recorded:
-        return json.loads(env_path.read_text()), ""  # the recorded verdict of this very request
-    save(req_path, recorded)
+    save(outdir / f"{stem}.request.json", record_paths(klt, request))
     env, err = klt.run(cmd, request)
     if env is not None:
         env = record_paths(klt, env)
@@ -556,6 +536,13 @@ def run_library_cases(klt, info, work, out, name, libs, names, neighbour, tap):
 
 def cell_files(cell, paths):
     return _rc.cell_files(_host(), cell, paths)
+
+
+def control_base_files(ctl, by_name, paths):
+    name = ctl["base_cell"]
+    if name not in by_name:
+        raise SetupError(f"control {ctl['id']}: unknown base_cell {name!r}")
+    return cell_files(by_name[name], paths)
 
 
 def control_inputs(klt, ctl, base_gds, base_cdl):
@@ -626,17 +613,10 @@ def run(args, klt=None):
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     record_id = args.record_id or f"{stamp}-klt{re.sub(r'[^0-9A-Za-z.]', '_', klt_version)}"
     record = HERE / "records" / record_id
-    if args.resume:
-        if args.resume != record_id or not (record / "controls").is_dir():
-            raise SetupError(f"--resume {args.resume}: no interrupted record with that id (use --record-id too)")
-        if re.match(r"^\d{8}T\d{6}Z-", record_id):  # the record keeps the stamp it was started with
-            stamp = record_id[:16]
-    else:
-        try:
-            record.mkdir(parents=True, exist_ok=False)  # records are append-only
-        except FileExistsError:
-            raise SetupError(f"record {rel(record)} already exists; records are never overwritten")
-    globals()["RESUME"] = args.resume or ""
+    try:
+        record.mkdir(parents=True, exist_ok=False)  # records are append-only
+    except FileExistsError:
+        raise SetupError(f"record {rel(record)} already exists; records are never overwritten")
     work = HERE / ".work"
     work.mkdir(exist_ok=True)
 
@@ -742,11 +722,10 @@ def run(args, klt=None):
     rows_by_name = {r["cell"]: r for r in rows}
 
     def _run_control(ctl):
-        base = by_name[ctl["base_cell"]]
-        base_gds, base_cdl = cell_files(base, paths)
         out = record / "controls" / ctl["id"]
         res = {"id": ctl["id"], "kind": ctl["kind"], "base_cell": ctl["base_cell"], "result": "ERROR"}
         try:
+            base_gds, base_cdl = control_base_files(ctl, by_name, paths)
             if ctl["kind"] in ("drc_inject_box", "drc_abutted"):
                 name = ctl["base_cell"]
                 expect_rule = ctl["expect_rule"]
@@ -868,9 +847,6 @@ def main(argv=None, klt=None):
     ap.add_argument("--jobs", "-j", type=int, default=_default_jobs(),
                     help="parallel worker threads for per-cell and per-control runs (default: min(4, cpu_count); 1 = serial)")
     ap.add_argument("--verify", metavar="RECORD_DIR", help="re-check a committed record with klt --check")
-    ap.add_argument("--resume", metavar="RECORD_ID",
-                    help="finish an interrupted run of record RECORD_ID (with --record-id RECORD_ID): every klt "
-                         "verdict whose recorded request matches is reused, the rest is run")
     args = ap.parse_args(argv)
     try:
         return verify(args, klt) if args.verify else run(args, klt)

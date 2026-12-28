@@ -17,10 +17,9 @@ the ratified spec is relaxed: the odd-site live-gate rule (0008), the
 edge treatment (0006), the three-fin `x1` cells and decision 0015 for
 `NAND2x1` all stay as they were.
 
-Evidence: `verification/records/20261228T004715Z-klt0.10.0/` (klt `0.10.0`,
-the CI pin; KLayout 0.30.12; 272 rule categories), the corner sweeps
-`verification/corners/records/2026-12-28-x2x4/` and
-`verification/corners/records/2026-12-28-x2x4-load/`, and the PEX record
+The uninterrupted regression is recorded in
+`verification/records/20261228T031754Z-klt0.10.0/` (klt 0.10.0,
+KLayout executable 0.30.12, Python module 0.30.14, 272 rule categories). The TT PEX results are in
 `verification/pex/records/2026-12-28/`. Every number is a tool result against
 the predictive ASAP7 model; nothing is a measured part.
 
@@ -41,19 +40,15 @@ pull-up or pull-down path sees is that multiple of its `x1` counterpart.
 | `NAND2x2` | 6 (2 x 3) on each series device | 6 (2 x 3) on each parallel device | 2 | pull-down: each series nMOS 6 vs 3, so 2x the `NAND2x1` stack (0015); pull-up 6 vs 3 (2x) |
 | `NOR2x2` | 6 (2 x 3) on each parallel device | 6 (2 x 3) on each series device | 2 | pull-down 6 vs 3 (2x); pull-up: each series pMOS 6 vs 3 (2x) |
 
-The series stacks of `NAND2x2` and `NOR2x2` are widened with the other
-network: the shipped library widens a stack with depth and leaves the other
-network at three fins (0015); the drawn `x2` cells widen every device, so the
-whole cell is 2x and the fall/rise skew of the `x1` cell is kept rather than
-inverted. The `x1` cells are unchanged (`NAND2x1` keeps `NFIN=3` on all four
-devices under 0015).
+Both networks retain the drawn `x1` ratio of pull-up to pull-down fins.
+The shipped library uses a different stack-sizing convention (0015).
+Rise and fall delays at matched slew and load are still open for all six cells.
 
-The buffer input stages are a Builder choice, stated here: `BUFx2` keeps the
-`BUFx1` input inverter (one finger), so its input capacitance equals
-`BUFx1`'s; `BUFx4` doubles the input stage, since one three-fin finger driving
-four is a 1:4 step. Both are drawn on the same continuous diffusion as their
-output stage, sharing the supply region (the `BUFx1` topology), so no
-diffusion break is needed between the stages.
+`BUFx2` and `BUFx1` each use one three-fin finger per input device. That
+sizing suggests similar input capacitance. Pin capacitance has yet to be
+characterized for either drawn buffer. `BUFx4` doubles the input stage
+to drive four output fingers. The diffusion breaks and supply ties between
+stages are shown below.
 
 ### 2. Layout: one-gate diffusion spans, cut dummies at the even sites
 
@@ -97,14 +92,11 @@ every same-name shipped cell. Widths read from its layer 100/0 boundary:
 | `NAND2x2` | 486 / 9 | 540 / 10 | 0.90 |
 | `NOR2x2` | 486 / 9 | 540 / 10 | 0.90 |
 
-The drawn cells are wider than the shipped ones because a live gate may sit
-only on an odd site (0008), so every second site is a cut dummy, and the
-buffers share one supply region per stage pair rather than abutting gates at
-one pitch. The shipped cells put four consecutive gate columns in six sites;
-the drawn `NAND2x2` and `NOR2x2` need nine. The drawn `NAND2x2`/`NOR2x2` are
-nevertheless narrower than their shipped namesakes (nine sites against ten).
-A same-name shipped suffix is a width reference only and does not establish
-equivalent drive (0015).
+At equal row height, allow 25% more placement area for `INVx2`, 50% for
+`INVx4`, 40% for `BUFx2` and 86% for `BUFx4` compared with their shipped
+namesakes. `BUFx4` needs six extra 54 nm sites. The drawn `NAND2x2` and
+`NOR2x2` each save one site (10%). Comparing drive with the shipped cells
+would require rise and fall delays under the same input slew and output load.
 
 ## Result, as recorded
 
@@ -116,11 +108,12 @@ the LEF view. Each new cell: standalone DRC clean, LVS `match` with all
 signal pins anchored, `klt extract` fin counts equal to its CDL, the four
 `lvs_each_drawn` controls (`nfin+1`, `nfin-1`, `netswap`, `pinswap`)
 CAUGHT, and one geometry-breaking control (`drawn-<cell>-m1-width`,
-`M1.W.1`) that fires only on the broken copy. The set of rule ids fired by
-the controls against the 2026-12-25 baseline is recorded in
-`verification/records/20261228T004715Z-klt0.10.0/summary.md` and summarised
-in `README.md` (issue #409): the new controls add `M1.W.1` instances only, so
-the fired set is unchanged and the unexercised set stays visible.
+`M1.W.1`) that fires only on the broken copy.
+Compared with the 2026-12-25 manifest, the fired set adds
+`FIN.GRID.1` and `GATE.GRID.1` from the grid controls introduced in #377.
+The six new width controls add no rule IDs. Their deliberate `M1.W.1`
+and incidental `M1.S.4` and `M1.S.5` fires were already covered.
+The unexercised set still has 135 IDs.
 
 Generated views: `layout/A7S_75t_R_structural.lib` and `layout/A7S_75t_R.lef`
 carry all 28 cells; `design/check_liberty.py` and `verification/check_lef.py`
@@ -148,10 +141,10 @@ with the controls flagged; `verification/pex/records/2026-12-28/` and
 
 ## Open items, recorded and not waived
 
-- Width. The odd-site rule costs 25-86 % width against the shipped cells.
+- Width. The odd-site inverters and buffers carry the area costs in §3.
   A denser multifinger layout needs contacts off the 36 nm track grid or
   gate straps, both outside decision 0008; not attempted here.
 - `V0.LISD.EN.2/.3` (0006, 0008) is still not implemented by the deck; the
   multifinger contacts inherit the same 1-6 nm V0 overhang.
-- Timing Liberty stays stretch (0002); the drive ordering here is a
-  predictive-model comparison, not a characterized library.
+- Timing Liberty stays stretch (0002). The loaded-drive comparison awaits
+  a complete batch result.

@@ -22,6 +22,7 @@ import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_family_gate_negctl as family_gate  # noqa: E402
 import regression_cases as rc  # noqa: E402
 import regression_summary as rs  # noqa: E402
 import regression_verify as rv  # noqa: E402
@@ -734,6 +735,26 @@ class RunRegressionTest(RegressionCheckout):
         env = {"violations": [{"bbox": {"left": 0, "bottom": 2200, "right": 10, "top": 2300}}]}
         self.assertEqual(rc.violating_rows(env, labels), ["A/case4-tap-left"])
         self.assertEqual(rc.violating_rows({"violations": []}, labels), [])
+
+    def test_family_gate_reduced_inventory_keeps_controls_for_retained_cells(self):
+        cfg = json.loads((family_gate.HERE / "cells.json").read_text())
+        reduced = family_gate.broken_config(cfg)
+        retained = {cell["name"] for cell in reduced["cells"]}
+        expected = [c for c in rc.expand_controls(cfg)
+                    if c["base_cell"] in retained and not c.get("expect_rule", "").startswith("V3.")]
+        self.assertEqual(rc.expand_controls(reduced), expected)
+        families = {c["expect_rule"].split(".")[0] for c in expected if "expect_rule" in c}
+        self.assertEqual(set(cfg["spec_rule_families"]) - families, {"V3"})
+
+    def test_unknown_control_base_is_recorded_as_an_error(self):
+        self.cfg["controls"][0]["base_cell"] = "absent"
+        self.assertEqual(self.go(FakeKlt()), 1)
+        manifest = json.loads((rr.HERE / "records" / "r1" / "manifest.json").read_text())
+        self.assertEqual(manifest["overall"], "FAIL")
+        invalid, valid = manifest["controls"]
+        self.assertEqual(invalid["result"], "ERROR")
+        self.assertEqual(invalid["error"], "control ctl-drc: unknown base_cell 'absent'")
+        self.assertEqual(valid["result"], "CAUGHT")
 
     def test_family_coverage_lists_a_family_no_control_fires(self):
         cov = rc.family_coverage({"spec_rule_families": ["FIN", "M1", "V1"]}, ["FIN.W.1", "M1.S.1", "M1.W.1"])

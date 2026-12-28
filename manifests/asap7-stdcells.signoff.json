@@ -832,7 +832,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/records/20261228T004715Z-klt0.10.0/merged/drc.json",
+        "file": "verification/records/20261228T031754Z-klt0.10.0/merged/drc.json",
         "command": null,
         "kind": "drc",
         "check_status": "clean",
@@ -857,7 +857,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/records/20261228T004715Z-klt0.10.0/library/lvs.json",
+        "file": "verification/records/20261228T031754Z-klt0.10.0/library/lvs.json",
         "command": null,
         "kind": "lvs",
         "check_status": "match",
@@ -2371,7 +2371,7 @@
             "exit_status": 0
           },
           {
-            "file": "verification/records/20261228T004715Z-klt0.10.0/library/lvs.json",
+            "file": "verification/records/20261228T031754Z-klt0.10.0/library/lvs.json",
             "command": null,
             "kind": "lvs",
             "check_status": "match",

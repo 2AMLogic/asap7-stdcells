@@ -35,7 +35,12 @@ def broken_config(cfg):
     """cfg reduced to a few cells, minus every control that expects a DROPPED_FAMILY rule."""
     cfg = json.loads(json.dumps(cfg))
     cfg["cells"] = [c for c in cfg["cells"] if c["source"] == "shipped" or c["name"] in KEEP_DRAWN]
-    cfg["controls"] = [c for c in cfg["controls"] if not (c.get("expect_rule") or "").startswith(DROPPED_FAMILY + ".")]
+    retained = {cell["name"] for cell in cfg["cells"]}
+    cfg["controls"] = [
+        c for c in cfg["controls"]
+        if ("base_cell" not in c or c["base_cell"] in retained)
+        and not (c.get("expect_rule") or "").startswith(DROPPED_FAMILY + ".")
+    ]
     return cfg
 
 

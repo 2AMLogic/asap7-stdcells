@@ -101,7 +101,7 @@
         "role": "hygiene",
         "path": "verification/check_family_gate_negctl.py",
         "passed": true,
-        "content_hash": "sha256:b4ee3edb9a1b93115e578a615d632c3268fffa972124a831f829e7374f0bb950"
+        "content_hash": "sha256:0bad7d4c974ff710c71ef8197c8e583553631683ef7ae439fadc0b1b2c94621c"
       },
       {
         "check": "present",

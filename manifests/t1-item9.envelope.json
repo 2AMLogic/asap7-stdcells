@@ -122,7 +122,7 @@
         "role": "testbench",
         "path": "verification/records/SUPERSEDED.txt",
         "passed": true,
-        "content_hash": "sha256:0ae2fc8e8a9cf4f2dbc6c27ea55d1448a991147df8198998a8784d69f9897182"
+        "content_hash": "sha256:1bd6c5c7f0c7ae57e610e719e54547b5afc7f6d6952ef0c31c3c1eae87293e4e"
       },
       {
         "check": "present",
@@ -143,14 +143,14 @@
         "role": "testbench",
         "path": "verification/regression_verify.py",
         "passed": true,
-        "content_hash": "sha256:66cf14e4e74ee6e69aa1902a1274d63074e1eb69a1a717cc0c8a18c9b512b6d3"
+        "content_hash": "sha256:b64439a2806dceb63ee241c00ab571a47cdfa3ab0adeee1c200758199b8c1004"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "verification/run_regression.py",
         "passed": true,
-        "content_hash": "sha256:4d459dccac09a908b3b7277da5ff5ee44ae30fe4da8d2d081c09f8f7f4e61558"
+        "content_hash": "sha256:9dfbfd79492ca33c48ef9f110fcc5c73a9ded442943944955b94478af975d463"
       },
       {
         "check": "present",
@@ -171,7 +171,7 @@
         "role": "testbench",
         "path": "verification/test_run_regression.py",
         "passed": true,
-        "content_hash": "sha256:fc666d29cc2ac9ab3b1ef3eb725ae817b22cc1537360a975b518361a13fb6d35"
+        "content_hash": "sha256:93a26ef4a76775f7193ce7c62c96efd0a0421964bdb5a4f6bf0214eec6355517"
       },
       {
         "check": "command",
