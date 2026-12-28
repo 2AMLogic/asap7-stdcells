@@ -111,8 +111,11 @@ DRC/LVS-clean, is met.
   tables for INVx1 and NAND2x1, and decision 0015 keeps the drawn NAND2x1 at
   three fins and records the divergence from the shipped cell (#232, #234).
   Still open: the light-load residual, the transition tables that reconcile
-  under no single slew convention, and (decision 0002 point 4) whether
-  `klt characterize` can produce clock-to-Q, setup and hold arcs at all.
+  under no single slew convention, and the setup/hold half of decision 0002
+  point 4: the 2026-12-28 probe (`verification/probes/characterize-seq-tt/`)
+  found the pinned `klt characterize` emits the sequential cells'
+  clock-to-output arcs but not their setup or hold
+  (klayout-tools#11627), so those still come from the decision-0012 sweep.
 - **Stretch cells** (`x2`/`x4` drives, LVT and SLVT variants, scan flip-flop).
   First answer: which set exercises the most currently unexercised rules?
 - **A second track height.** First answer: which rules does a cell at another
