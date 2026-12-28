@@ -26,8 +26,10 @@ L = {
     "WELL": (1, 0), "FIN": (2, 0), "GATE": (7, 0), "GCUT": (10, 0), "ACTIVE": (11, 0),
     "NSELECT": (12, 0), "PSELECT": (13, 0), "LIG": (16, 0), "LISD": (17, 0),
     "V0": (18, 0), "M1": (19, 0), "SDT": (88, 0), "BOUNDARY": (100, 0),
+    "LVT": (98, 0), "SLVT": (97, 0),
 }
 M1_LABEL = (19, 251)
+VT_LAYERS = ("LVT", "SLVT")  # spec/stdcells.md: LVT 98/0, SLVT 97/0; no marker is RVT
 
 
 class CellDraw:
@@ -199,6 +201,23 @@ def m1(d, x0, y0, x1, y1):
 
 def v1(d, x, y0):
     d.box("V1", x, y0, x + 18, y0 + 18)
+
+
+# ---- threshold variants ------------------------------------------------------
+
+def vt_marker(d, vt):
+    """Draw the threshold marker `vt` (VT_LAYERS) over the whole cell boundary.
+
+    A variant script calls the RVT cell's own `build` and then this, so nothing
+    but the marker differs from the RVT geometry. The boundary rectangle is the
+    marker: it encloses every ACTIVE by 46 nm sideways and 27 nm vertically
+    (<VT>.ACTIVE.EN.1/.2), passes every gate by 17 nm sideways and 18 nm
+    vertically (<VT>.GATE.EX.1/.2), is 270 nm tall (<VT>.W.2), and abuts a
+    neighbour's marker edge to edge, so same-threshold cells merge and
+    different ones touch without overlapping (VT.AUX.2)."""
+    if vt not in VT_LAYERS:
+        raise ValueError(f"unknown threshold {vt!r}; expected one of {VT_LAYERS}")
+    d.box(vt, 0, 0, d.w, H)
 
 
 def link(d, y0, vias):

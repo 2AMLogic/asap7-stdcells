@@ -15,9 +15,17 @@
     "cdl_sha256": "44d6c5874ed69c18c1d1df77541ddd4abc2fc7068c3df3ad19a10c75c391e308",
     "script_sha256": "06f124f48377428c542be07ca981634dc912e088bcd8009b6978ce4759a641c6"
   },
+  "DFFHQNx1_A7S_75t_LVT": {
+    "cdl_sha256": "49428e49a5511ec6ce3c6c681b516ee9f3ea2ce39d4898d64418af60e366b513",
+    "script_sha256": "904b3f64d24127e9e76dc8e0df246df0ec0c33b738131f5e4e20324735444440"
+  },
   "DFFHQNx1_A7S_75t_R": {
     "cdl_sha256": "a9d8421bf25cb074303a90cb46e9a530f2ccde4df0ee410ca7597b8c6079ddb7",
     "script_sha256": "00c5d90551ab4aa05fc3c2f7b80eccdf5cee9fc8c78763263c40e6b2f3bdcb5a"
+  },
+  "DFFHQNx1_A7S_75t_SLVT": {
+    "cdl_sha256": "7260358fd4b5a6a37cfef6cd68a88e4978fccff9a4c7b8fb5290b9cb6fc9159b",
+    "script_sha256": "8b892150091beb158614c281a06c46642283f5ead3576c4e77ed97fb7ebed0a3"
   },
   "DHLx1_A7S_75t_R": {
     "cdl_sha256": "7916f18b28164978f3714e731a6bf609c83ce1faedff454cd1ea7038221f1364",
@@ -35,21 +43,45 @@
     "cdl_sha256": null,
     "script_sha256": "86f3274b6e4cd1ab2064197d02d954bb7a076431b1009c52e5bbbd9490a7771f"
   },
+  "INVx1_A7S_75t_LVT": {
+    "cdl_sha256": "f8392a06182559a6210ade7fb3e4391865182c4ace93208711795e2b1ca622a1",
+    "script_sha256": "4e141fa7d63d6fe9666b21cc48a27cc9349718d1e884e861323af7edafa93992"
+  },
   "INVx1_A7S_75t_R": {
     "cdl_sha256": "7f04577a450b9197cf2f1a639f5b480a23130693d7704ddc47f171f1a1a00fa7",
     "script_sha256": "8718423b9e1aa723d67bdfa0eeb631072f4e74266f7d719dd9cac3559ffdf168"
+  },
+  "INVx1_A7S_75t_SLVT": {
+    "cdl_sha256": "af1ca0b3d164283c32f8e7e7781693d5e0c0360d25c3765e3d46b15457bc21d5",
+    "script_sha256": "3fcb5c67ce6c17ac4110949db8d3fd50fcb449252402cca11dbe2f0f90eea30a"
+  },
+  "NAND2x1_A7S_75t_LVT": {
+    "cdl_sha256": "5b9bd37daee29471e3eb961bed2a866dbf4edd4a17d2651de9658b4469372c95",
+    "script_sha256": "10a7ae5c20414bd7fed5615c14468726830b05b39fc0e43bbb2e081d4281934f"
   },
   "NAND2x1_A7S_75t_R": {
     "cdl_sha256": "d6741c767fd57879f0ba0f15adae920795d94c1f94a487f1ad7b7673af07151c",
     "script_sha256": "d04c6047434619ffa528a3418cb7e6bc8d4dad09626d29127e4c7863a0fd0eb9"
   },
+  "NAND2x1_A7S_75t_SLVT": {
+    "cdl_sha256": "5e8216f062cd59023dab8f4166cb23e0f45fc743a0f916e22ed7974355112082",
+    "script_sha256": "bb0218ba6f6be56017b864b2dd9d3a24f95e1199131164460de9453735127d7a"
+  },
   "NAND3x1_A7S_75t_R": {
     "cdl_sha256": "252eb323cf45942e76a021861da5773c9a9bb8e06bc58f0c40bc2740794b5814",
     "script_sha256": "f75ba00b57be522c8fd4101e7dc0ee9527eb67e9153c3a0aa94425a524a330eb"
   },
+  "NOR2x1_A7S_75t_LVT": {
+    "cdl_sha256": "343755b099b2f51b78936c44e7661936a0a94e0ac829066bde722590832b8dc7",
+    "script_sha256": "c1c39a7560a3555272b46f6d69b7a14b451b98b398015e6313d17de938af7009"
+  },
   "NOR2x1_A7S_75t_R": {
     "cdl_sha256": "3446e0767e29458055653788cc51c8f15d262bf662bc764760fce42518df36c5",
     "script_sha256": "76825dabe938c170d4c38fff9ba9fbde7b82491e0e3f3b3f803cba35a76784e9"
+  },
+  "NOR2x1_A7S_75t_SLVT": {
+    "cdl_sha256": "3ed4d70fe52476b367c2ad8e05bfe771020b77ac8b64d804b1b7a76fdf5ff03a",
+    "script_sha256": "ac2f476f63e752dbdc31c15cf8892e3706993ffc19edaa3cc3c1c6e618294773"
   },
   "NOR3x1_A7S_75t_R": {
     "cdl_sha256": "887521358d2dbfce1b48e6c856e5bf65468be72a4b2cfe8351e3da752db0f660",
@@ -67,9 +99,17 @@
     "cdl_sha256": "e3ac2a19c3587288db6387ba04d8a191e42ecd9ecdfae2852f68599d5f40e056",
     "script_sha256": "5081be052220c7ed5a26e60e59b9fc5cb10627bbce0efd8f28618e55095eccb7"
   },
+  "TAP_A7S_75t_LVT": {
+    "cdl_sha256": null,
+    "script_sha256": "39008ab746abcdd76997032a9799b2655c14878f8fd8e65fec1342326c5a362a"
+  },
   "TAP_A7S_75t_R": {
     "cdl_sha256": null,
     "script_sha256": "e7c61f3f5b6e3c5b646258bcd2fb5385fd773c42997a41c774ec5b968607cad1"
+  },
+  "TAP_A7S_75t_SLVT": {
+    "cdl_sha256": null,
+    "script_sha256": "5ea2c61b27819354b0337d59279548bca9d95026d97ffc7b70cfed98f209538d"
   },
   "TIEHIx1_A7S_75t_R": {
     "cdl_sha256": "bbefc3cb943d5e928d3e6c2655d5d0c8ec78bec6523d958572ef463fd69bfc45",

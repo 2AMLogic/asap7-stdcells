@@ -117,7 +117,13 @@ DRC/LVS-clean, is met.
   clock-to-output arcs but not their setup or hold
   (klayout-tools#11627), so those still come from the decision-0012 sweep.
 - **Stretch cells** (`x2`/`x4` drives, LVT and SLVT variants, scan flip-flop).
-  First answer: which set exercises the most currently unexercised rules?
+  First answer: which set exercises the most currently unexercised rules? The
+  LVT and SLVT variants are drawn (#410: `INVx1`, `NAND2x1`, `NOR2x1`,
+  `DFFHQNx1` and `TAP` as `_A7S_75t_LVT`/`_A7S_75t_SLVT`, the RVT cell under
+  the PDK's threshold marker): they exercise the deck's ten `LVT.*`, `SLVT.*`
+  and `VT.AUX.2` rules, each with a control, and extract under their marker's
+  device classes. Drives, the scan flip-flop and a second height are next;
+  no synthesis maps to a variant yet.
 - **A second track height.** First answer: which rules does a cell at another
   height reach that the 7.5-track set does not, weighed against the spec's
   reason for one height (sharing the `asap7sc7p5t` grid).
@@ -155,5 +161,6 @@ library; a timing-closure claim while no timing Liberty exists.
    rung after "integration design routed"? If a rung, what is it?
 3. The signoff record grades T2 "signoff-validated" unmet. Is T2 a goal for
    this block, given that it is layout, DRC and LVS against a predictive model?
-4. Which stretch item goes first when stretch starts: more drives, LVT/SLVT
-   variants, a scan flip-flop, a second track height, or timing Liberty?
+4. Which stretch item goes first when stretch starts: more drives, a scan
+   flip-flop, a second track height, or timing Liberty? (LVT/SLVT variants are
+   drawn, #410.)
