@@ -1,0 +1,325 @@
+{
+ "note": "klt characterize's own bisection driven by hand; not the tool's verdict",
+ "cell": "DHLx1_ASAP7_75t_R",
+ "grid_input_transition_ns": [
+  0.006,
+  0.01
+ ],
+ "load_pf": 0.00144,
+ "reference_delay_ns": {
+  "0,0,0": 0.0144479,
+  "0,0,1": 0.015839699999999998,
+  "0,1,0": 0.014461,
+  "0,1,1": 0.0158364,
+  "1,0,0": 0.0149094,
+  "1,0,1": 0.0149094,
+  "1,1,0": 0.0149094,
+  "1,1,1": 0.0149094,
+  "2,0,0": 0.0133978,
+  "2,0,1": 0.0149093,
+  "2,1,0": 0.0134101,
+  "2,1,1": 0.014910199999999998,
+  "3,0,0": 0.015836000000000003,
+  "3,0,1": 0.015836000000000003,
+  "3,1,0": 0.015836000000000003,
+  "3,1,1": 0.015836000000000003
+ },
+ "iterations": 11,
+ "decks": [
+  {
+   "label": "bracket",
+   "probes": 64,
+   "stop_ns": 16.116666666666667,
+   "corner_status": "error",
+   "diagnostics": {
+    "measurement": 8,
+    "dc_homotopy_recovery": 1
+   },
+   "values_found": 56
+  },
+  {
+   "label": "iter0",
+   "probes": 32,
+   "stop_ns": 16.116666666666667,
+   "corner_status": "pass",
+   "diagnostics": {
+    "dc_homotopy_recovery": 1
+   },
+   "values_found": 32
+  },
+  {
+   "label": "iter1",
+   "probes": 32,
+   "stop_ns": 16.116666666666667,
+   "corner_status": "error",
+   "diagnostics": {
+    "measurement": 8,
+    "dc_homotopy_recovery": 1
+   },
+   "values_found": 24
+  },
+  {
+   "label": "iter2",
+   "probes": 32,
+   "stop_ns": 16.116666666666667,
+   "corner_status": "pass",
+   "diagnostics": {
+    "dc_homotopy_recovery": 1
+   },
+   "values_found": 32
+  },
+  {
+   "label": "iter3",
+   "probes": 32,
+   "stop_ns": 16.116666666666667,
+   "corner_status": "error",
+   "diagnostics": {
+    "measurement": 8,
+    "dc_homotopy_recovery": 1
+   },
+   "values_found": 24
+  },
+  {
+   "label": "iter4",
+   "probes": 32,
+   "stop_ns": 16.116666666666667,
+   "corner_status": "pass",
+   "diagnostics": {
+    "dc_homotopy_recovery": 1
+   },
+   "values_found": 32
+  },
+  {
+   "label": "iter5",
+   "probes": 32,
+   "stop_ns": 16.116666666666667,
+   "corner_status": "error",
+   "diagnostics": {
+    "measurement": 8,
+    "dc_homotopy_recovery": 1
+   },
+   "values_found": 24
+  },
+  {
+   "label": "iter6",
+   "probes": 32,
+   "stop_ns": 16.116666666666667,
+   "corner_status": "error",
+   "diagnostics": {
+    "measurement": 2,
+    "dc_homotopy_recovery": 1
+   },
+   "values_found": 30
+  },
+  {
+   "label": "iter7",
+   "probes": 32,
+   "stop_ns": 16.116666666666667,
+   "corner_status": "error",
+   "diagnostics": {
+    "measurement": 5,
+    "dc_homotopy_recovery": 1
+   },
+   "values_found": 27
+  },
+  {
+   "label": "iter8",
+   "probes": 32,
+   "stop_ns": 16.116666666666667,
+   "corner_status": "error",
+   "diagnostics": {
+    "measurement": 5,
+    "dc_homotopy_recovery": 1
+   },
+   "values_found": 27
+  },
+  {
+   "label": "iter9",
+   "probes": 32,
+   "stop_ns": 16.116666666666667,
+   "corner_status": "error",
+   "diagnostics": {
+    "measurement": 3,
+    "dc_homotopy_recovery": 1
+   },
+   "values_found": 29
+  },
+  {
+   "label": "iter10",
+   "probes": 32,
+   "stop_ns": 16.116666666666667,
+   "corner_status": "error",
+   "diagnostics": {
+    "measurement": 3,
+    "dc_homotopy_recovery": 1
+   },
+   "values_found": 29
+  }
+ ],
+ "constraints": [
+  {
+   "pin": "D",
+   "related_pin": "CLK",
+   "output_pin": "Q",
+   "kind": "setup",
+   "data_edge": "rise",
+   "timing_type": "setup_falling",
+   "constraint": {
+    "index_1": [
+     0.006,
+     0.01
+    ],
+    "index_2": [
+     0.006,
+     0.01
+    ],
+    "values": [
+     [
+      0.0048828125,
+      0.0048828125
+     ],
+     [
+      0.00634765625,
+      0.00634765625
+     ]
+    ]
+   },
+   "reference_delay_ns": [
+    [
+     0.0144479,
+     0.014461
+    ],
+    [
+     0.015839699999999998,
+     0.0158364
+    ]
+   ],
+   "degradation": 0.1,
+   "tolerance_ns": 0.002,
+   "iterations": 11
+  },
+  {
+   "pin": "D",
+   "related_pin": "CLK",
+   "output_pin": "Q",
+   "kind": "hold",
+   "data_edge": "rise",
+   "timing_type": "hold_falling",
+   "constraint": {
+    "index_1": [
+     0.006,
+     0.01
+    ],
+    "index_2": [
+     0.006,
+     0.01
+    ],
+    "values": [
+     [
+      -0.00390625,
+      -0.00244140625
+     ],
+     [
+      -0.00537109375,
+      -0.00390625
+     ]
+    ]
+   },
+   "reference_delay_ns": [
+    [
+     0.0149094,
+     0.0149094
+    ],
+    [
+     0.0149094,
+     0.0149094
+    ]
+   ],
+   "degradation": 0.1,
+   "tolerance_ns": 0.002,
+   "iterations": 11
+  },
+  {
+   "pin": "D",
+   "related_pin": "CLK",
+   "output_pin": "Q",
+   "kind": "setup",
+   "data_edge": "fall",
+   "timing_type": "setup_falling",
+   "constraint": {
+    "index_1": [
+     0.006,
+     0.01
+    ],
+    "index_2": [
+     0.006,
+     0.01
+    ],
+    "values": [
+     [
+      0.0078125,
+      0.00927734375
+     ],
+     [
+      0.00927734375,
+      0.0107421875
+     ]
+    ]
+   },
+   "reference_delay_ns": [
+    [
+     0.0133978,
+     0.0134101
+    ],
+    [
+     0.0149093,
+     0.014910199999999998
+    ]
+   ],
+   "degradation": 0.1,
+   "tolerance_ns": 0.002,
+   "iterations": 11
+  },
+  {
+   "pin": "D",
+   "related_pin": "CLK",
+   "output_pin": "Q",
+   "kind": "hold",
+   "data_edge": "fall",
+   "timing_type": "hold_falling",
+   "constraint": {
+    "index_1": [
+     0.006,
+     0.01
+    ],
+    "index_2": [
+     0.006,
+     0.01
+    ],
+    "values": [
+     [
+      -0.00537109375,
+      -0.0068359375
+     ],
+     [
+      -0.0068359375,
+      -0.00830078125
+     ]
+    ]
+   },
+   "reference_delay_ns": [
+    [
+     0.015836000000000003,
+     0.015836000000000003
+    ],
+    [
+     0.015836000000000003,
+     0.015836000000000003
+    ]
+   ],
+   "degradation": 0.1,
+   "tolerance_ns": 0.002,
+   "iterations": 11
+  }
+ ]
+}

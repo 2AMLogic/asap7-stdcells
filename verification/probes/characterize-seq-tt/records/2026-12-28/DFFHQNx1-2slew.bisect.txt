@@ -1,0 +1,13 @@
+bracket: 32 probes, status error, 16 crossings, {'measurement': 16, 'dc_homotopy_recovery': 1}
+iter0: 16 probes, status pass, 16 crossings, {'dc_homotopy_recovery': 1}
+iter1: 16 probes, status error, 0 crossings, {'measurement': 16, 'dc_homotopy_recovery': 1}
+iter2: 16 probes, status pass, 16 crossings, {'dc_homotopy_recovery': 1}
+iter3: 16 probes, status error, 0 crossings, {'measurement': 16, 'dc_homotopy_recovery': 1}
+iter4: 16 probes, status pass, 16 crossings, {'dc_homotopy_recovery': 1}
+iter5: 16 probes, status error, 0 crossings, {'measurement': 16, 'dc_homotopy_recovery': 1}
+iter6: 16 probes, status error, 15 crossings, {'measurement': 1, 'dc_homotopy_recovery': 1}
+iter7: 16 probes, status error, 7 crossings, {'measurement': 9, 'dc_homotopy_recovery': 1}
+iter8: 16 probes, status error, 7 crossings, {'measurement': 9, 'dc_homotopy_recovery': 1}
+iter9: 16 probes, status error, 11 crossings, {'measurement': 5, 'dc_homotopy_recovery': 1}
+iter10: 16 probes, status error, 11 crossings, {'measurement': 5, 'dc_homotopy_recovery': 1}
+wrote scratch/run/DFFHQNx1-2slew/DFFHQNx1.bisect.json

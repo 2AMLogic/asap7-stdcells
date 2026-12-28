@@ -57,3 +57,37 @@ design. Timing Liberty is stretch there too.
 This section is a clarification of wording only. It does not relax or tighten
 any ratified requirement, and decision 2's text is left as written because
 decision records are append-only.
+
+## Sequential arcs: clock-to-output yes, setup and hold no, at the pinned klt (2026-12-28, issue #412)
+
+The answer to point 4 above, from a run of the pinned klt 0.10.0
+(`verification/requirements-klt.txt`) on the drawn `DFFHQNx1` and `DHLx1` at
+TT, 0.70 V, 25 C (`verification/probes/characterize-seq-tt/`, records of
+2026-12-28, tool versions in their `versions.txt`):
+
+- **Yes.** The flop's CLK-rise-to-QN arc (`rising_edge`) and the latch's
+  CLK-rise (opening) to-Q arc and transparent D-to-Q arc are each emitted as a
+  4x4 NLDM delay and transition table with power, in a `.lib` written by the
+  request that asked for them.
+- **No.** Setup and hold for either cell. The tool's description quoted in
+  the Evidence section above is out of date (it does list the arcs), but its
+  constraint bracket deck is graded `error` on the recovered operating-point
+  homotopy note these cells' decks carry, and on its larger decks on
+  recovered stepping narration, so the run stops before bisecting. The gap is
+  [klayout-tools#11627](https://github.com/2AMLogic/klayout-tools/issues/11627).
+- At the decision-0012 stimulus point the characterize clock-to-output
+  delays agree with the 0012 `klt sim` sweep within 0.01 ps (tolerance stated
+  in the record: 0.5 ps). The 0012 sweep stays the figure of record for setup
+  and hold; the pinned package's own bisection, driven by hand past the
+  grading, lands within 1.52 ps of it (tolerance: one 2.5 ps sweep step).
+
+Consequences for this record:
+
+- Point 4 is answered for this pin: a timing Liberty view from klt 0.10.0
+  would carry the combinational arcs and the sequential cells' clock-to-output
+  and transparent arcs, and no setup or hold; those would come from the 0012
+  sweep until klayout-tools#11627 is fixed and the pin moves. Decision 2 is
+  unchanged: timing Liberty stays stretch, and no Liberty is released by this
+  section.
+- Every figure is a tool result against a predictive model under the caveat
+  above, and nothing here is a measured result.
