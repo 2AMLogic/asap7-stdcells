@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I does not add the script dir
-from a7s_common import SITE, CellDraw, dummy_gate, fins, main, rails, wells_and_selects
+from a7s_common import SITE, CellDraw, frame, main
 
 CELL = "FILLER2_A7S_75t_R"
 SITES = 2
@@ -22,12 +22,7 @@ SITES = 2
 
 def build(name=CELL):
     d = CellDraw(name, SITE * SITES)
-    fins(d)
-    for j in range(SITES):
-        dummy_gate(d, j)
-    wells_and_selects(d)
-    rails(d, labels_x=SITE // 2)
-    d.boundary()
+    frame(d, (), range(SITES), (), labels_x=SITE // 2)
     return d
 
 
