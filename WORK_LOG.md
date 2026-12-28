@@ -9,6 +9,22 @@ triage role. Newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-28
+
+- **PR #420**: chore(loom): resync installed Loom to v0.20.196
+- **PR #418**: Draw a scan flip-flop (SDFHQNx1) and route the scan counter
+- **PR #415**: Draw LVT and SLVT variants of five cells and add controls for their threshold rules
+- **PR #419**: refactor(design): reuse frame for FILLER2 and FILLER4, forwarding rail label x
+- **PR #414**: probe: pinned klt characterize on DFFHQNx1 and DHLx1 — clock-to-output yes, setup/hold no (#412)
+- **Issue #411** (closed): Draw a scan flip-flop and use it in the routed counter
+- **Issue #410** (closed): Draw LVT and SLVT versions of five cells and add controls for their threshold rules
+- **Issue #413** (closed): Reuse frame for FILLER2 and FILLER4 while preserving rail label positions
+- **Issue #412** (closed): Find out whether the pinned klt can characterize the flip-flop and the latch, and record the answer
+
+### 2026-12-27
+
+- **PR #408**: chore(loom): resync installed Loom to v0.20.192
+
 ### 2026-12-26
 
 - **PR #406**: chore(loom): resync installed Loom to v0.20.187
@@ -365,16 +381,4 @@ triage role. Newest first.
 
 - **PR #60**: feat(layout): draw FILLER1 without implants and cite the clean DRC envelope
 - **Issue #37** (closed): T1 item 3 (DRC clean): all five DRC acceptance case families per drawn cell, with negative controls and a citable envelope
-
-### 2026-10-28
-
-- **PR #57**: feat(verification): ERC supply structure with negative controls for T1 item 11
-- **Issue #40** (closed): T1 item 11 (power delivery): klt erc supply spec on abutted, mirrored cell rows with TAP ties
-- **PR #55**: feat: add DRC cases 2 and 4, family controls and a library-wide envelope
-- **PR #54**: feat: per-cell LVS fault controls, fill/tap structure check and library LVS for T1 item 4
-- **Issue #38** (closed): T1 item 4 (LVS clean): klt lvs match with exact NFIN for every device-bearing cell, with negative controls
-- **PR #51**: feat: draw DHLx1 and DFFHQNx1 with DRC/LVS record
-- **PR #49**: feat: draw XOR2x1 and XNOR2x1 with DRC/LVS record
-- **PR #48**: feat: draw TIEHIx1 and TIELOx1 with DRC/LVS record
-- **Issue #36** (closed): T1 item 2 (layout): scripted GDS for the remaining target cells (NAND3, NOR3, AOI22, OAI22, XOR/XNOR, DFF, latch, ties)
 
