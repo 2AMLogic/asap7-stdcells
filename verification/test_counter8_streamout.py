@@ -635,10 +635,14 @@ class References(unittest.TestCase):
 
     def test_cdl_subckts(self):
         got = streamout.parse_cdl_subckts(CDL)
-        self.assertEqual(len(got), 25)  # 24 device-bearing cells + the library top (issue #409)
+        cells = json.loads((REPO / "verification/cells.json").read_text())["cells"]
+        expected = {c["name"] for c in cells if c["source"] == "drawn" and c["cdl"] and not c.get("variant_of")}
+        self.assertEqual(set(got), expected | {"A7S_75t_R_LIBRARY"})
         self.assertEqual(got["INVx1_A7S_75t_R"]["pins"], ["A", "VDD", "VSS", "Y"])
         self.assertEqual(got["DFFHQNx1_A7S_75t_R"]["pins"], ["CLK", "D", "VDD", "VSS", "QN"])
         self.assertEqual(len(got["DFFHQNx1_A7S_75t_R"]["lines"]), 18)
+        self.assertEqual(got["SDFHQNx1_A7S_75t_R"]["pins"], ["CLK", "D", "SE", "SI", "VDD", "VSS", "QN"])
+        self.assertEqual(len(got["SDFHQNx1_A7S_75t_R"]["lines"]), 28)
         self.assertEqual(streamout.parse_cdl_subckts(MINI_CDL), {
             "INV": {"pins": ["A", "VDD", "VSS", "Y"], "lines": ["MM0 Y A VSS VSS nmos_rvt w=81.0n l=20n nfin=3",
                                                                "MM1 Y A VDD VDD pmos_rvt w=81.0n l=20n nfin=3"]},

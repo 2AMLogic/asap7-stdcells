@@ -2,8 +2,8 @@
 
 Cell behaviour re-measured on the parasitic-extracted layout netlist and diffed
 against the CDL schematic, one corner (TT, 0.70 V, 25 C, local backend), for the
-24 device-bearing drawn cells (18 in `records/2026-12-25`, the six x2/x4 drive
-cells in `records/2026-12-28`). Everything here is a tool result against the
+18 device-bearing core cells in `records/2026-12-25` and six RVT drive cells
+in `records/2026-12-28`. The scan flop and LVT/SLVT variants have no PEX record. Everything here is a tool result against the
 predictive ASAP7 BSIM-CMG model; nothing is a measured part. TAP and FILLER
 cells draw no devices and are not run.
 
@@ -163,7 +163,7 @@ requires). The earlier signoff record is superseded by regenerating
 
 ## x2/x4 drive cells (records/2026-12-28, issue #409)
 
-The six drive variants of decision 0018, same method and corner as above, run with
+The six drive variants of decision 0019, same method and corner as above, run with
 `PEX_CELLS="INVx2 INVx4 BUFx2 BUFx4 NAND2x2 NOR2x2" verification/pex/run.sh <scratch> <records>`
 on a loaded host (`PEX_TIMEOUT_S=900`, `PEX_JOBS=6`: the per-corner simulation
 timeout raised from 120 s because the first attempt's ngspice runs were killed at

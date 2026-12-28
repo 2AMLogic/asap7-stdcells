@@ -2,7 +2,7 @@
  "note": "inputs of the item-5 model-run envelope; regenerate with make_item5_envelope.py",
  "inventory": {
   "path": "verification/cells.json",
-  "content_hash": "sha256:485a63e6642dffa5a79845c5b2f39d569732acee1b33018113ad81d2c609af13"
+  "content_hash": "sha256:3e4c014ea90cb9087f5ab0f9a66473a9cc24aaee3a73b588bed976d0c14f693c"
  },
  "sources": [
   {
@@ -20,6 +20,10 @@
   {
    "path": "verification/corners/records/seq-2026-11-08/summary.json",
    "content_hash": "sha256:d88c91c0aa2d351eb870fcf9a5d846538c8bba132e01a9085a7ea4462f5adf69"
+  },
+  {
+   "path": "verification/corners/records/scan-2026-12-28/summary.json",
+   "content_hash": "sha256:5fde84b3debf2c6b2b051c1e7232da3c7c682256669b56d993057b83ed6a9147"
   }
  ]
 }

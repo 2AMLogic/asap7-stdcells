@@ -67,8 +67,8 @@ pin, klt commands, smoke runs, deck coverage gaps) is in
 [`spec/bringup.md`](spec/bringup.md). Every row is a layout, DRC, LVS or
 timing target against a predictive model. Beyond the 22-cell core set the
 library carries the `x2`/`x4` drive stretch of the inverter, buffer, NAND2 and
-NOR2 (cells 23-28, decision 0018): parallel three-fin fingers on the same grid,
-28 drawn cells in all.
+NOR2 (cells 23-28, decision 0019): parallel three-fin fingers on the same grid,
+29 RVT cells including the scan flip-flop, plus ten threshold variants.
 
 Maturity ladder: ASAP7 brought up under `klt` → spec ratified → first cell
 DRC/LVS-clean → full set DRC/LVS-clean → abutment regression clean → LEF

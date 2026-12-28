@@ -189,9 +189,23 @@ CELLS="INVx1 INVx2 INVx4 BUFx2 BUFx4 NAND2x2 NOR2x2" \
 verification/corners/run.sh <empty-scratch-dir>
 ```
 
-Item 5 compares its nominal records with the drawn CDL inventory in
-`verification/cells.json`. Item 8 includes delay, area and TT PEX for all 24
-device-bearing cells.
+Item 5 grades the 25 device-bearing cells in the RVT library roster from
+`verification/cells.json`. The scan inputs D, SI and SE have separate requests
+and timing budgets. The ten threshold variants have separate layout and
+extraction checks. Item 8 reports corner timing and area for the RVT cells
+and TT PEX for the 24 core and drive cells with PEX records.
+
+To rebuild the item-5 envelope from the repository root:
+
+```sh
+python3 verification/corners/make_item5_envelope.py \
+  --scan verification/corners/records/scan-2026-12-28/summary.json \
+  verification/corners/records/2026-11-07/run/summary.json \
+  verification/corners/records/2026-11-08/run/summary.json \
+  verification/corners/records/drive-2026-12-28/run/summary.json \
+  verification/corners/records/seq-2026-11-08/summary.json \
+  manifests/t1-item5.envelope.json verification/corners/item5-sources.json
+```
 
 ## Matched drive comparison at 2.88 fF
 
@@ -226,3 +240,46 @@ KLT_SRC=<klayout-tools-checkout> verification/corners/run_drive_tt.sh <empty-scr
 The driver saves the requests, decks, per-cell reports, summary and versions
 under `run/records`. The regression tests verify each deck's load against
 its experiment and the TT reports' input hashes against the committed decks.
+
+## Scan flip-flop (issue #411, decision 0018)
+
+`SDFHQNx1` (scan flop, `QN = !(SE ? SI : D)` captured on CLK rising) at the same
+three corners, load and edge rate, with one request per pin and one negative
+control per data input (`run_scan.sh`, `reference_scan_budget.py`). Decision
+0018, committed before the run, fixes the budgets from the shipped `SDFHx1` SS
+Liberty by the 0011/0012 rules: CLK-to-QN **165 ps**; setup/hold **75/10 ps**
+for `D`, **60/15 ps** for `SI`, **125/25 ps** for `SE`. Each request holds the
+other two inputs so a wrong selection cannot pass (`D`: SE = 0, SI = !D; `SI`:
+SE = 1, D = !SI; `SE`: D = 1, SI = 0). The `D` and `SI` sweeps run -100..+50 ps
+in 2.5 ps steps and the `SE` sweep -130..+30 ps in 5 ps, so each budget trial is
+a swept offset (the generator asserts it).
+
+Record `records/scan-2026-12-28/` (five reports, `summary.json`, `summary.md`,
+the requests, `versions.txt`, `reference_scan_budget.txt`); klt
+`0.10.15.dev36+gd15afcccff04` on the client, batch fleet jobs `klt-sim-1980f3cf3a06`
+(`D`), `klt-sim-75a1156383d9` (`SI`), `klt-sim-fbe78f664cf9` (`SE`), controls
+`klt-sim-d4b37d0155e2` and `klt-sim-1c63d9bdc4c3`. Result: every capture check,
+delay and budget trial passes at TT, FF and SS for all three requests.
+
+| | FF | TT | SS | budget |
+|---|---|---|---|---|
+| CLK-rise to QN, worst (ps) | 14.9 | 20.0 | 29.3 | 165 ps |
+| `D` setup r/f (ps) | 10.0/12.5 | 12.5/17.5 | 17.5/22.5 | 75 ps |
+| `D` hold r/f (ps) | -7.5/-10.0 | -10.0/-15.0 | -15.0/-20.0 | 10 ps |
+| `SI` setup r/f (ps) | 10.0/12.5 | 12.5/17.5 | 15.0/22.5 | 60 ps |
+| `SI` hold r/f (ps) | -7.5/-10.0 | -10.0/-15.0 | -12.5/-20.0 | 15 ps |
+| `SE` setup r/f (ps) | 20.0/15.0 | 20.0/20.0 | 30.0/25.0 | 125 ps |
+| `SE` hold r/f (ps) | -15.0/-10.0 | -15.0/-15.0 | -25.0/-20.0 | 25 ps |
+
+The clock-to-output delay is the plain flop's (15.2/20.3/29.5 ps, above): the
+slave is unchanged. The narrowest margins are `SI` SS fall setup, 22.5 ps
+measured against 60 ps (37.5 ps), and `D` TT rise hold, 25.0 ps.
+
+**Negative controls** (`SDFHQNx1_negctl`: the two `D`-gated devices tied off;
+`SDFHQNx1_si_negctl`: the two `SI`-gated devices): at every corner at least one
+of the three prologue captures fails (1 or 2 of 3), the delay measurements error
+and the klt verdict is `error` (batch-set exit 4), the expected outcome.
+
+Tool note: this record's reports were written by klt 0.10.15 as
+`out/<cell>/report.json`, where the 0.9.x records had `out/<cell>.request/`;
+`summarize.load_reports` reads both layouts.

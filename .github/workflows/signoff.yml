@@ -111,10 +111,10 @@ jobs:
           # records (decision 0011). Like the tool venv it is a fleet-wide
           # constant, not a checkout path, so it is allowed as a prefix only;
           # the committed reports are left untouched (append-only evidence).
-          klt env-provenance lint-envelope \
+          # A combined library record takes the selected paths past ARG_MAX.
+          printf '%s\0' "${files[@]}" | xargs -0 -r klt env-provenance lint-envelope \
               --allow-prefix /home/ubuntu/.local/share/uv/tools/klayout-tools \
-              --allow-prefix /opt/pdk \
-              "${files[@]}"
+              --allow-prefix /opt/pdk
 
       - name: Item 9 cold start, output visible (diagnostic)
         run: |

@@ -6,7 +6,7 @@
   "missing_cells": [],
   "unexpected_cells": []
  },
- "method": "TT 0.70 V 25 C / FF 0.77 V 0 C / SS 0.63 V 100 C ngspice transient runs of the extracted, pre-layout BSIM-CMG netlists of the drawn cells (klt sim batch reports, decisions 0011 and 0012). A predictive-model run on a predictive PDK; not a measured part",
+ "method": "ngspice transient simulations of RVT cell netlists at TT 0.70 V 25 C, FF 0.77 V 0 C and SS 0.63 V 100 C. Budgets follow decision 0011 for combinational cells, 0012 for the latch and plain flop, and 0018 for scan pin sweeps. All values are predictive-model results.",
  "measurements": [
   {
    "name": "AND2x1.functional_checks_pass",
@@ -489,6 +489,78 @@
    "status": "pass"
   },
   {
+   "name": "SDFHQNx1.functional_checks_pass",
+   "spec_row": "cell-set",
+   "limits": {
+    "min": 1.0
+   },
+   "status": "pass"
+  },
+  {
+   "name": "SDFHQNx1.klt_verdict_pass",
+   "spec_row": "pvt-corners",
+   "limits": {
+    "min": 1.0
+   },
+   "status": "pass"
+  },
+  {
+   "name": "SDFHQNx1.min_margin_ps",
+   "spec_row": "timing-margin",
+   "limits": {
+    "min": 0.0
+   },
+   "status": "pass"
+  },
+  {
+   "name": "SDFHQNx1_se.functional_checks_pass",
+   "spec_row": "cell-set",
+   "limits": {
+    "min": 1.0
+   },
+   "status": "pass"
+  },
+  {
+   "name": "SDFHQNx1_se.klt_verdict_pass",
+   "spec_row": "pvt-corners",
+   "limits": {
+    "min": 1.0
+   },
+   "status": "pass"
+  },
+  {
+   "name": "SDFHQNx1_se.min_margin_ps",
+   "spec_row": "timing-margin",
+   "limits": {
+    "min": 0.0
+   },
+   "status": "pass"
+  },
+  {
+   "name": "SDFHQNx1_si.functional_checks_pass",
+   "spec_row": "cell-set",
+   "limits": {
+    "min": 1.0
+   },
+   "status": "pass"
+  },
+  {
+   "name": "SDFHQNx1_si.klt_verdict_pass",
+   "spec_row": "pvt-corners",
+   "limits": {
+    "min": 1.0
+   },
+   "status": "pass"
+  },
+  {
+   "name": "SDFHQNx1_si.min_margin_ps",
+   "spec_row": "timing-margin",
+   "limits": {
+    "min": 0.0
+   },
+   "status": "pass"
+  },
+  {
    "name": "TIEHIx1.functional_checks_pass",
    "spec_row": "cell-set",
    "limits": {
@@ -875,6 +947,51 @@
      "value": 74.589
     },
     {
+     "name": "SDFHQNx1.functional_checks_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1.klt_verdict_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1.min_margin_ps",
+     "status": "pass",
+     "value": 20.0
+    },
+    {
+     "name": "SDFHQNx1_se.functional_checks_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1_se.klt_verdict_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1_se.min_margin_ps",
+     "status": "pass",
+     "value": 40
+    },
+    {
+     "name": "SDFHQNx1_si.functional_checks_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1_si.klt_verdict_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1_si.min_margin_ps",
+     "status": "pass",
+     "value": 25.0
+    },
+    {
      "name": "TIEHIx1.functional_checks_pass",
      "status": "pass",
      "value": 1.0
@@ -1229,6 +1346,51 @@
      "name": "OR2x1.min_margin_ps",
      "status": "pass",
      "value": 78.475
+    },
+    {
+     "name": "SDFHQNx1.functional_checks_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1.klt_verdict_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1.min_margin_ps",
+     "status": "pass",
+     "value": 17.5
+    },
+    {
+     "name": "SDFHQNx1_se.functional_checks_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1_se.klt_verdict_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1_se.min_margin_ps",
+     "status": "pass",
+     "value": 35
+    },
+    {
+     "name": "SDFHQNx1_si.functional_checks_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1_si.klt_verdict_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1_si.min_margin_ps",
+     "status": "pass",
+     "value": 22.5
     },
     {
      "name": "TIEHIx1.functional_checks_pass",
@@ -1587,6 +1749,51 @@
      "value": 67.59
     },
     {
+     "name": "SDFHQNx1.functional_checks_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1.klt_verdict_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1.min_margin_ps",
+     "status": "pass",
+     "value": 25.0
+    },
+    {
+     "name": "SDFHQNx1_se.functional_checks_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1_se.klt_verdict_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1_se.min_margin_ps",
+     "status": "pass",
+     "value": 45
+    },
+    {
+     "name": "SDFHQNx1_si.functional_checks_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1_si.klt_verdict_pass",
+     "status": "pass",
+     "value": 1.0
+    },
+    {
+     "name": "SDFHQNx1_si.min_margin_ps",
+     "status": "pass",
+     "value": 27.5
+    },
+    {
      "name": "TIEHIx1.functional_checks_pass",
      "status": "pass",
      "value": 1.0
@@ -1656,6 +1863,16 @@
     "flagged_at_all_corners": true
    }
   },
+  "scan": {
+   "SDFHQNx1_negctl": {
+    "present": true,
+    "flagged_at_all_corners": true
+   },
+   "SDFHQNx1_si_negctl": {
+    "present": true,
+    "flagged_at_all_corners": true
+   }
+  },
   "combinational_runs": [
    {
     "cell": "INVx1_negctl",
@@ -1704,7 +1921,7 @@
  "provenance": {
   "input": {
    "path": "verification/corners/item5-sources.json",
-   "content_hash": "sha256:63f67fbafa72ee0daff8804c12691866effef1a2897e0a2233589d6c7948bb46"
+   "content_hash": "sha256:2e28ed20d42a7fc96828f2bf20569c947ecb82b789bc237a0255b04c1fe458a9"
   }
  }
 }

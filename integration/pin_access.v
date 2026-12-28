@@ -1,8 +1,7 @@
-// One instance of each signal-bearing LEF master. Named pins keep the
-// coverage independent of ABC's cell choices for the counter and adder.
-// The x2/x4 drive variants (issue #409) sit in series with their x1
-// counterparts, so every output feeds the cone and opt_clean keeps them all.
-module pin_access(input a, b, c, clk, output q);
+// One instance of each signal-bearing RVT master. pin_access.sh checks the
+// threshold variants against their routed RVT siblings. Every instance output
+// reaches a port so that synthesis retains each pin in the routing fixture.
+module pin_access(input a, b, c, clk, output q, scan_q);
   wire hi, lo, inv, inv2_y, inv4_y, buf_y, buf2_y, buf4_y, and_y, or_y;
   wire nand2_y, nand2x2_y, nand3_y, nor2_y, nor2x2_y, nor3_y;
   wire aoi21_y, aoi22_y, oai21_y, oai22_y, xor_y, xnor_y, latch_q;
@@ -31,4 +30,5 @@ module pin_access(input a, b, c, clk, output q);
   XNOR2x1_A7S_75t_R  u_xnor  (.A(xor_y), .B(c), .Y(xnor_y));
   DHLx1_A7S_75t_R    u_latch (.CLK(clk), .D(xnor_y), .Q(latch_q));
   DFFHQNx1_A7S_75t_R u_flop  (.CLK(clk), .D(latch_q), .QN(q));
+  SDFHQNx1_A7S_75t_R u_scan  (.CLK(clk), .D(xor_y), .SE(b), .SI(xnor_y), .QN(scan_q));
 endmodule

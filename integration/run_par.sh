@@ -19,6 +19,13 @@
 #   A7S_UTIL       floorplan utilisation, %   (default 40)
 #   A7S_OUT_DIR    where a clean run's DEF    (default integration/)
 #                  and DRC report are kept
+#   A7S_NETLIST    a pre-mapped gate-level netlist to place and route instead of
+#                  synthesising A7S_RTL (the scan counter, integration/run_scan_par.sh:
+#                  the mapped counter with its registers replaced). With it, A7S_RTL_TOP
+#                  names that netlist's module.
+#   A7S_EXTRA_CELLS  cells beyond the core and drive set the netlist may instantiate, by
+#                  name (the scan counter: SDFHQNx1). The cell-name assertion is
+#                  widened by exactly this list and nothing else.
 #
 # What it does, in one command, from a clean checkout:
 #   1. re-runs the Yosys mapping of sim/counter8.v onto the structural Liberty
@@ -68,8 +75,10 @@ LIB_LEF="$ROOT/layout/A7S_75t_R.lef"
 LIBERTY="$ROOT/layout/A7S_75t_R_structural.lib"
 RTL="${A7S_RTL:-$ROOT/sim/counter8.v}"
 RTL_TOP="${A7S_RTL_TOP:-counter8}"
+NETLIST="${A7S_NETLIST:-}"
+EXTRA_CELLS="${A7S_EXTRA_CELLS:-}"
 TCL="$HERE/par_counter8.tcl"
-TOP="${RTL_TOP}_mapped"
+TOP="${RTL_TOP}"
 UTIL="${A7S_UTIL:-40}"
 OUT_DIR="${A7S_OUT_DIR:-$HERE}"
 DONT_USE=""
@@ -100,7 +109,7 @@ elif command -v klt >/dev/null && command -v jq >/dev/null; then
 fi
 OR_TMP="${TMPDIR:-/tmp}"
 OR_MOUNTS+=("${OR_TMP%/}")
-for f in "$TECH" "$TRACKS" "$LIB_LEF" "$LIBERTY" "$RTL" "$TCL"; do
+for f in "$TECH" "$TRACKS" "$LIB_LEF" "$LIBERTY" "${NETLIST:-$RTL}" "$TCL"; do
   [ -r "$f" ] || bad "cannot read $f"
   f_abs="$(cd -P "$(dirname "$f")" 2>/dev/null && pwd -P)/$(basename "$f")"
   f_mounted=0
@@ -135,17 +144,28 @@ printf '%-62s %s\n' "layout/A7S_75t_R_structural.lib" "$(sha256sum "$LIBERTY" | 
 printf '%-62s %s\n' "${RTL#$ROOT/}" "$(sha256sum "$RTL" | cut -d' ' -f1)"
 printf '%-62s %s\n' "integration/par_counter8.tcl" "$(sha256sum "$TCL" | cut -d' ' -f1)"
 
-echo "== yosys mapping (scratch; re-run of the sim/ mapping, not a committed artifact) =="
-echo "design:   ${RTL#$ROOT/} (top $RTL_TOP)"
-echo "dont_use:${DONT_USE:- (none)}"
-if ! a7s_yosys_map "$RTL" "$RTL_TOP" "$LIBERTY" "$W" "$TOP" "$DONT_USE" >/dev/null 2>&1; then
-  sed -n '$p' "$W/yosys.log" >&2
-  bad "yosys mapping failed (see the tail above)"
+if [ -n "$NETLIST" ]; then
+  echo "== pre-mapped netlist (no synthesis) =="
+  echo "netlist:  ${NETLIST#$ROOT/} (top $RTL_TOP)"
+  [ -s "$NETLIST" ] || bad "$NETLIST is empty"
+  cp "$NETLIST" "$W/mapped.v"
+else
+  echo "== yosys mapping (scratch; re-run of the sim/ mapping, not a committed artifact) =="
+  echo "design:   ${RTL#$ROOT/} (top $RTL_TOP)"
+  echo "dont_use:${DONT_USE:- (none)}"
+  TOP="${RTL_TOP}_mapped"  # the mapping renames the top module
+  if ! a7s_yosys_map "$RTL" "$RTL_TOP" "$LIBERTY" "$W" "$TOP" "$DONT_USE" >/dev/null 2>&1; then
+    sed -n '$p' "$W/yosys.log" >&2
+    bad "yosys mapping failed (see the tail above)"
+  fi
 fi
-[ -s "$W/mapped.v" ] || bad "yosys produced no netlist"
+[ -s "$W/mapped.v" ] || bad "no mapped netlist"
 printf '%-62s %s\n' "mapped netlist (scratch)" "$(sha256sum "$W/mapped.v" | cut -d' ' -f1)"
 
 echo "== cell-name assertion (spec item 1) =="
+# A7S_EXTRA_CELLS widens the explicit list by name, for a design that is allowed
+# additional cells such as the scan flop. The roster is independent of the Liberty.
+A7S_CELLS="$A7S_CELLS${EXTRA_CELLS:+ $EXTRA_CELLS}"
 a7s_check_cells "$W/mapped.v" "$W/hist.txt" || bad "$A7S_CHECK_ERR in the mapped netlist"
 
 echo "== openroad place and route (utilisation ${UTIL}%) =="

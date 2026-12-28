@@ -1,0 +1,814 @@
+{
+  "cells": [
+    {
+      "cases": [
+        {
+          "id": "case1-row",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-R0-inv-above",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-R0-inv-below",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-R0-self-above",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-R0-self-below",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-MX-inv-above",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-MX-inv-below",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-MX-self-above",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-MX-self-below",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-MY-inv-above",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-MY-inv-below",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-MY-self-above",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-MY-self-below",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-R180-inv-above",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-R180-inv-below",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-R180-self-above",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case3-R180-self-below",
+          "kind": "drc_abutment",
+          "observed": {
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case2-pairs",
+          "kind": "drc_abutment",
+          "observed": {
+            "rows": [
+              "INVx1_A7S_75t_R",
+              "BUFx1_A7S_75t_R",
+              "NAND2x1_A7S_75t_R",
+              "NOR2x1_A7S_75t_R",
+              "AND2x1_A7S_75t_R",
+              "OR2x1_A7S_75t_R",
+              "AOI21x1_A7S_75t_R",
+              "OAI21x1_A7S_75t_R",
+              "NAND3x1_A7S_75t_R",
+              "NOR3x1_A7S_75t_R",
+              "AOI22x1_A7S_75t_R",
+              "OAI22x1_A7S_75t_R",
+              "TIEHIx1_A7S_75t_R",
+              "TIELOx1_A7S_75t_R",
+              "XOR2x1_A7S_75t_R",
+              "XNOR2x1_A7S_75t_R",
+              "DHLx1_A7S_75t_R",
+              "DFFHQNx1_A7S_75t_R",
+              "SDFHQNx1_A7S_75t_R",
+              "FILLER1_A7S_75t_R",
+              "FILLER2_A7S_75t_R",
+              "FILLER4_A7S_75t_R",
+              "TAP_A7S_75t_R"
+            ],
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case4-ends",
+          "kind": "drc_abutment",
+          "observed": {
+            "rows": [
+              "tap-both",
+              "tap-left",
+              "tap-right"
+            ],
+            "rule_counts": {},
+            "status": "clean"
+          },
+          "result": "PASS"
+        },
+        {
+          "id": "case5-grid",
+          "kind": "grid_check",
+          "observed": {
+            "drc_status": "clean",
+            "failed": [],
+            "rule_counts": {},
+            "status": "pass"
+          },
+          "result": "PASS"
+        }
+      ],
+      "cell": "SDFHQNx1_A7S_75t_R",
+      "drc": "PASS",
+      "files_sha256": {
+        "cdl": "f50fdabb77daf2e6095a467a9fb627a2dada7f70a800b180629ba0929a2eaefa",
+        "gds": "019ae0ed7e318d6e7617d3d3d63e4a03e8cdf6fbd270b4e6e7f29103fcfa1842",
+        "script": "a997bf0fcaab4ce2285c4d16c1b1aa56a85310811b294e46aadda0319d70b1ec"
+      },
+      "lvs": "PASS",
+      "nfin_reconcile": {
+        "id": "nfin-reconcile",
+        "kind": "extract_nfin",
+        "observed": {
+          "cdl": {
+            "nmos": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "pmos": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ]
+          },
+          "extract": {
+            "nmos": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "pmos": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ]
+          }
+        },
+        "result": "PASS"
+      },
+      "reproducible": "PASS",
+      "source": "drawn"
+    }
+  ],
+  "controls": [
+    {
+      "base_cell": "SDFHQNx1_A7S_75t_R",
+      "id": "lvs-nfin+1-SDFHQNx1",
+      "kind": "lvs_fault",
+      "observed": {
+        "category_counts": {
+          "device.finfet_bulk_tied": 2,
+          "device.property": 1,
+          "hints.rejected": 1,
+          "topology": 2,
+          "topology.top_level_pins_anchored": 1
+        },
+        "error_categories": [
+          "device.property",
+          "hints.rejected",
+          "topology"
+        ],
+        "nfin": [
+          [
+            3.0,
+            4.0
+          ]
+        ],
+        "status": "mismatch"
+      },
+      "result": "CAUGHT",
+      "variant": "nfin+1"
+    },
+    {
+      "base_cell": "SDFHQNx1_A7S_75t_R",
+      "id": "lvs-nfin-1-SDFHQNx1",
+      "kind": "lvs_fault",
+      "observed": {
+        "category_counts": {
+          "device.finfet_bulk_tied": 2,
+          "device.property": 1,
+          "hints.rejected": 1,
+          "topology": 2,
+          "topology.top_level_pins_anchored": 1
+        },
+        "error_categories": [
+          "device.property",
+          "hints.rejected",
+          "topology"
+        ],
+        "nfin": [
+          [
+            3.0,
+            2.0
+          ]
+        ],
+        "status": "mismatch"
+      },
+      "result": "CAUGHT",
+      "variant": "nfin-1"
+    },
+    {
+      "base_cell": "SDFHQNx1_A7S_75t_R",
+      "id": "lvs-netswap-SDFHQNx1",
+      "kind": "lvs_fault",
+      "observed": {
+        "category_counts": {
+          "device.finfet_bulk_tied": 2,
+          "device.unmatched": 1,
+          "hints.rejected": 1,
+          "topology": 2,
+          "topology.top_level_pins_anchored": 1
+        },
+        "error_categories": [
+          "device.unmatched",
+          "hints.rejected",
+          "topology"
+        ],
+        "nfin": [],
+        "status": "mismatch"
+      },
+      "result": "CAUGHT",
+      "variant": "netswap"
+    },
+    {
+      "base_cell": "SDFHQNx1_A7S_75t_R",
+      "id": "lvs-pinswap-SDFHQNx1",
+      "kind": "lvs_fault",
+      "observed": {
+        "category_counts": {
+          "device.finfet_bulk_tied": 2,
+          "device.unmatched": 20,
+          "hints.rejected": 2,
+          "net.unmatched": 8,
+          "topology.top_level_pins_anchored": 1
+        },
+        "error_categories": [
+          "device.unmatched",
+          "hints.rejected",
+          "net.unmatched"
+        ],
+        "rejected_pins": [
+          "CLK",
+          "D"
+        ],
+        "status": "mismatch"
+      },
+      "result": "CAUGHT",
+      "variant": "pinswap"
+    }
+  ],
+  "deck": {
+    "path": "<klt-install>/klayout_tools/decks/asap7.drc",
+    "rule_categories": 272
+  },
+  "drawn_rules_exercised_incidentally": [],
+  "drawn_rules_fired_by_controls": [],
+  "drawn_rules_unexercised": [
+    "ACTIVE.A.1A",
+    "ACTIVE.A.1B",
+    "ACTIVE.AUX.1",
+    "ACTIVE.FIN.EX.1",
+    "ACTIVE.S.1",
+    "ACTIVE.S.2A",
+    "ACTIVE.S.2B",
+    "ACTIVE.W.1",
+    "ACTIVE.W.2",
+    "ACTIVE.W.3",
+    "ACTIVE.WELL.EN.1",
+    "ACTIVE.WELL.S.4",
+    "FIN.AUX.1",
+    "FIN.S.1",
+    "FIN.W.1",
+    "FIN.W.2",
+    "GATE.ACTIVE.AUX.3",
+    "GATE.ACTIVE.EX.1",
+    "GATE.ACTIVE.EX.2",
+    "GATE.ACTIVE.S.4",
+    "GATE.AUX.1",
+    "GATE.S.1",
+    "GATE.S.2",
+    "GATE.S.3",
+    "GATE.W.1",
+    "GATE.W.2",
+    "GCUT.ACTIVE.S.1",
+    "GCUT.AUX.1",
+    "GCUT.AUX.2",
+    "GCUT.AUX.3",
+    "GCUT.GATE.EX.1",
+    "GCUT.GATE.S.2",
+    "GCUT.S.3",
+    "GCUT.W.1",
+    "GEOMETRY.NONORTHOGONAL",
+    "LIG.A.1",
+    "LIG.GATE.A.3",
+    "LIG.GATE.AUX.1",
+    "LIG.GATE.EX.1",
+    "LIG.GATE.S.10",
+    "LIG.GATE.S.9A",
+    "LIG.GATE.S.9B",
+    "LIG.GCUT.S.11",
+    "LIG.LISD.A.2",
+    "LIG.LISD.OV.1",
+    "LIG.LISD.S.6",
+    "LIG.LISD.S.7",
+    "LIG.S.1",
+    "LIG.S.2",
+    "LIG.S.3",
+    "LIG.S.4",
+    "LIG.S.5",
+    "LIG.SDT.S.8",
+    "LIG.W.1",
+    "LISD.A.1",
+    "LISD.S.1",
+    "LISD.S.2",
+    "LISD.S.3",
+    "LISD.W.1",
+    "LVT.ACTIVE.EN.1",
+    "LVT.ACTIVE.EN.2",
+    "LVT.GATE.EX.1",
+    "LVT.GATE.EX.2",
+    "LVT.W.1",
+    "LVT.W.2",
+    "M1.A.1",
+    "M1.S.1",
+    "M1.S.2",
+    "M1.S.3",
+    "M1.S.4",
+    "M1.S.5",
+    "M1.S.6",
+    "M1.W.1",
+    "M2.A.1",
+    "M2.S.1",
+    "M2.S.2",
+    "M2.S.3",
+    "M2.S.4",
+    "M2.S.5",
+    "M2.S.6",
+    "M2.W.1",
+    "M3.A.1",
+    "M3.S.1",
+    "M3.S.2",
+    "M3.S.3",
+    "M3.S.4",
+    "M3.S.5",
+    "M3.S.6",
+    "M3.W.1",
+    "M4.AUX.1",
+    "M4.AUX.2",
+    "M4.AUX.3",
+    "M4.S.1",
+    "M4.S.2",
+    "M4.W.1",
+    "M4.W.2",
+    "M4.W.3",
+    "M4.W.5",
+    "M5.AUX.1",
+    "M5.AUX.2",
+    "M5.AUX.3",
+    "M5.S.1",
+    "M5.S.2",
+    "M5.W.1",
+    "M5.W.2",
+    "M5.W.3",
+    "M5.W.5",
+    "M6.AUX.1",
+    "M6.AUX.2",
+    "M6.AUX.3",
+    "M6.S.1",
+    "M6.S.2",
+    "M6.W.1",
+    "M6.W.2",
+    "M6.W.3",
+    "M6.W.5",
+    "M7.AUX.1",
+    "M7.AUX.2",
+    "M7.AUX.3",
+    "M7.S.1",
+    "M7.S.2",
+    "M7.W.1",
+    "M7.W.2",
+    "M7.W.3",
+    "M7.W.5",
+    "M8.A.1",
+    "M8.L.1",
+    "M8.S.1",
+    "M8.S.2",
+    "M8.S.3",
+    "M8.W.1",
+    "M8.W.2",
+    "M8.W.3",
+    "M8.W.4",
+    "M8.W.5",
+    "M9.A.1",
+    "M9.L.1",
+    "M9.S.1",
+    "M9.S.2",
+    "M9.S.3",
+    "M9.W.1",
+    "M9.W.2",
+    "M9.W.3",
+    "M9.W.4",
+    "M9.W.5",
+    "NSELECT.ACTIVE.EN.1",
+    "NSELECT.ACTIVE.EN.2",
+    "NSELECT.GATE.EX.1",
+    "NSELECT.GATE.EX.2",
+    "NSELECT.PSELECT.AUX.1",
+    "NSELECT.W.1",
+    "NSELECT.W.2",
+    "PSELECT.ACTIVE.EN.1",
+    "PSELECT.ACTIVE.EN.2",
+    "PSELECT.GATE.EX.1",
+    "PSELECT.GATE.EX.2",
+    "PSELECT.W.1",
+    "PSELECT.W.2",
+    "SDT.ACTIVE.AUX.2",
+    "SDT.ACTIVE.AUX.3",
+    "SDT.ACTIVE.OV.1",
+    "SDT.GATE.AUX.1",
+    "SDT.GATE.S.2",
+    "SDT.LISD.AUX.4",
+    "SDT.LISD.OV.2",
+    "SDT.S.1",
+    "SDT.W.1",
+    "SDT.W.2",
+    "SDT.W.3",
+    "SLVT.ACTIVE.EN.1",
+    "SLVT.ACTIVE.EN.2",
+    "SLVT.GATE.EX.1",
+    "SLVT.GATE.EX.2",
+    "SLVT.W.1",
+    "SLVT.W.2",
+    "SRAM.ACTIVE.A.2A",
+    "SRAM.ACTIVE.A.2B",
+    "SRAM.ACTIVE.AUX.2",
+    "SRAM.ACTIVE.WELL.EN.2",
+    "SRAM.ACTIVE.WELL.S.5",
+    "SRAM.LIG.AUX.2",
+    "SRAM.LIG.GATE.A.4",
+    "SRAM.LIG.GATE.OV.2",
+    "SRAM.LISD.AUX.1",
+    "SRAM.LISD.S.4",
+    "SRAM.LVT.ACTIVE.EN.3",
+    "SRAM.LVT.ACTIVE.EN.4",
+    "SRAM.NSELECT.ACTIVE.EN.3",
+    "SRAM.NSELECT.ACTIVE.EN.4",
+    "SRAM.PSELECT.ACTIVE.EN.3",
+    "SRAM.PSELECT.ACTIVE.EN.4",
+    "SRAM.SDT.ACTIVE.OV.3",
+    "SRAM.SDT.LISD.OV.4",
+    "SRAM.SDT.W.4",
+    "SRAM.SLVT.ACTIVE.EN.3",
+    "SRAM.SLVT.ACTIVE.EN.4",
+    "SRAM.SRAMVT.ACTIVE.EN.3",
+    "SRAM.SRAMVT.ACTIVE.EN.4",
+    "SRAMVT.ACTIVE.EN.1",
+    "SRAMVT.ACTIVE.EN.2",
+    "SRAMVT.GATE.EX.1",
+    "SRAMVT.GATE.EX.2",
+    "SRAMVT.W.1",
+    "SRAMVT.W.2",
+    "THICKOX.ACTIVE.EN",
+    "THICKOX.ACTIVE.W",
+    "THICKOX.GATE.L",
+    "THICKOX.S",
+    "V0.AUX.1",
+    "V0.LIG.A.1",
+    "V0.M1.EN.1",
+    "V0.W.1",
+    "V1.AUX.1",
+    "V1.M1.EN.1",
+    "V1.M2.EN.2",
+    "V1.W.1",
+    "V2.AUX.1",
+    "V2.M2.EN.1",
+    "V2.M3.EN.2",
+    "V2.W.1",
+    "V3.AUX.1",
+    "V3.M3.EN.1",
+    "V3.M4.AUX.2",
+    "V3.M4.EN.2",
+    "V3.W.1",
+    "V4.AUX.1",
+    "V4.M4.EN.1",
+    "V4.M5.AUX.2",
+    "V4.M5.EN.2",
+    "V4.S.1",
+    "V4.S.3",
+    "V4.W.1",
+    "V5.AUX.1",
+    "V5.M5.EN.1",
+    "V5.M6.AUX.2",
+    "V5.M6.EN.2",
+    "V5.S.1",
+    "V5.S.3",
+    "V5.W.1",
+    "V6.AUX.1",
+    "V6.M6.EN.1",
+    "V6.M7.AUX.2",
+    "V6.M7.EN.2",
+    "V6.S.1",
+    "V6.S.3",
+    "V6.W.1",
+    "V7.AUX.1",
+    "V7.M7.EN.1",
+    "V7.M8.EN.2",
+    "V7.S.1",
+    "V7.S.3",
+    "V8.AUX.1",
+    "V8.M8.EN.1",
+    "V8.M9.EN.2",
+    "V8.S.1",
+    "V8.S.2",
+    "V8.W.1",
+    "V9.AUX.1",
+    "V9.M9.EN.1",
+    "V9.PAD.EN.2",
+    "V9.S.1",
+    "V9.S.2",
+    "V9.W.1",
+    "VT.AUX.2",
+    "WELL.A.1A",
+    "WELL.A.1B",
+    "WELL.GATE.EX.1",
+    "WELL.GATE.EX.2",
+    "WELL.S.1",
+    "WELL.S.2",
+    "WELL.W.1",
+    "WELL.W.2"
+  ],
+  "family_coverage": null,
+  "klayout_version": "0.30.14",
+  "klt_version": "0.10.15.dev36+gd15afcccff04",
+  "lef": {
+    "check": {
+      "cells": {
+        "AND2x1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "AOI21x1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "AOI22x1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "BUFx1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "DFFHQNx1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "DHLx1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "FILLER1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "FILLER2_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "FILLER4_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "INVx1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "NAND2x1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "NAND3x1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "NOR2x1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "NOR3x1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "OAI21x1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "OAI22x1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "OR2x1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "SDFHQNx1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "TAP_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "TIEHIx1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "TIELOx1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "XNOR2x1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        },
+        "XOR2x1_A7S_75t_R": {
+          "failed": {},
+          "result": "PASS"
+        }
+      },
+      "result": "PASS"
+    },
+    "lef": "layout/A7S_75t_R.lef",
+    "lef_sha256": "95d88a7f18bf286d905862fb69f7308cf0b2cde639898a684ca6ab6b8add0a9e",
+    "reproducible": "PASS",
+    "result": "PASS"
+  },
+  "library": null,
+  "merged_stream": null,
+  "overall": "PASS",
+  "pdk": {
+    "asap7_release": "ASAP7 PDK Release 1p7 (DRM asap7_drm_201207a.pdf), as shipped by lambdapdk v0.2.17",
+    "name": "lambdapdk",
+    "tarball_sha256": "ac7e950c4d0394a829658b6e219fea4a4b0c61a998183d5520f8b9e38c6efff2",
+    "version": "0.2.17"
+  },
+  "pdk_files_sha256": {
+    "cdl": "3e3e2548fb8f571c2e373dcbf565ecb0288e6433e803fbf06561cb16b70caf53",
+    "gds": "75a7f40e6fa06fcb3d38c4e4a14db2ab715dc6bf382c58e9252ed5f4526777a6"
+  },
+  "record_id": "20261228T0410Z-klt0.10.15.dev36",
+  "statement": "Predictive-PDK layout/DRC/LVS tool results only. Not fabricated, not measured.",
+  "utc": "20261228T040648Z"
+}

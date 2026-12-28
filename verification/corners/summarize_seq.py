@@ -15,6 +15,11 @@ make_seq_requests.py) and writes, under <records-dir>:
   <cell>.report.json   klt's raw report, copied unchanged; common.sh normalises
                        its host paths afterwards (verification/normalize_paths.py)
 
+The scan flip-flop (issue #411, decision 0018) is a second family, `scan`: its
+three per-pin requests (SDFHQNx1 for D, SDFHQNx1_si, SDFHQNx1_se) and its two
+per-input controls, reduced the same way with each request's own budgets and the
+165 ps CLK-to-QN budget of the request itself.
+
 Verdicts are klt's own (measurement limits in each request). Setup and hold
 are reduced here from the unlimited sweep levels (decision 0012 item 7):
 setup = minus the largest offset below which every swept offset captures the new
@@ -24,7 +29,7 @@ value; None with a reason when the boundary is outside the swept range.
 The report-level reduction (job id, delay budget, per-corner delays, the
 report copy and the output files) is shared with summarize.py.
 
-usage: summarize_seq.py <klt-sim-out-dir> <work-dir> <records-dir>
+usage: summarize_seq.py <klt-sim-out-dir> <work-dir> <records-dir> [seq|scan]
 """
 import json
 import sys
@@ -34,8 +39,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import summarize as sm  # noqa: E402
 
 SCHEMA = "asap7-stdcells.corners-seq/1"
-CELLS = ("DFFHQNx1", "DHLx1")
-NEGCTLS = tuple(f"{c}_negctl" for c in CELLS)
+FAMILIES = {  # family: (cells, negative controls)
+    "seq": (("DFFHQNx1", "DHLx1"), ("DFFHQNx1_negctl", "DHLx1_negctl")),
+    "scan": (("SDFHQNx1", "SDFHQNx1_si", "SDFHQNx1_se"),
+             ("SDFHQNx1_negctl", "SDFHQNx1_si_negctl")),
+}
+CELLS, NEGCTLS = FAMILIES["seq"]
 LOW, HIGH = 0.10, 0.90
 
 
@@ -119,8 +128,45 @@ def reduce_report(report, trials_doc):
             "corners": rows_out}
 
 
+def timing_rows(summary, family):
+    """Yield one row per required pin request and corner, keeping its own budgets."""
+    names, controls = FAMILIES[family]
+    unexpected = summary["cells"].keys() - set(names) - set(controls)
+    if unexpected:
+        raise ValueError(f"unexpected {family} requests: {sorted(unexpected)}")
+    for name in names:
+        if name not in summary["cells"]:
+            raise ValueError(f"missing {family} corner request {name}")
+        request = summary["cells"][name]
+        for r in request["corners"]:
+            rise, fall = r["sweep"]["r"], r["sweep"]["f"]
+            setup = (rise["setup_ps"], fall["setup_ps"])
+            hold = (rise["hold_ps"], fall["hold_ps"])
+            margins = [r["delay_margin_s"] * 1e12 if r["delay_margin_s"] is not None else None]
+            margins.extend(edge[key] for edge in (rise, fall) for key in ("setup_margin_ps", "hold_margin_ps"))
+            margin = min(margins) if None not in margins else None
+            function = r["captures_checked"] > 0 and not r["captures_failed"]
+            passed = (function and request["status"] == r["status"] == "pass"
+                      and not r["budget_trials_failed"] and margin is not None and margin >= 0)
+            yield name, r["corner"], {
+                "status": "pass" if passed else "fail", "function": function,
+                "delay_ps": None if r["worst_delay_s"] is None else r["worst_delay_s"] * 1e12,
+                "margin_ps": margin,
+                "setup_ps": max(setup) if None not in setup else None,
+                "hold_ps": max(hold) if None not in hold else None,
+            }
+
+
+def controls_flagged(summary, family):
+    controls = summary["negative_controls"]
+    return all(controls.get(name, {}).get("present") and controls[name]["flagged_at_all_corners"]
+               for name in FAMILIES[family][1])
+
+
 def main(argv):
+    global CELLS, NEGCTLS
     out, work, rec = Path(argv[0]), Path(argv[1]), Path(argv[2])
+    CELLS, NEGCTLS = FAMILIES[argv[3] if len(argv) > 3 else "seq"]
     rec.mkdir(parents=True, exist_ok=True)
     cells = {}
     for name, report in sm.load_reports(out, rec):

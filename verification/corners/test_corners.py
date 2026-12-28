@@ -356,7 +356,7 @@ def write_legacy_inventory(directory):
     # The November library predates the six drive variants.
     inventory = json.loads((HERE.parent / "cells.json").read_text())
     inventory["cells"] = [cell for cell in inventory["cells"]
-                          if cell["name"].removesuffix("_A7S_75t_R") not in X2X4]
+                          if cell["name"].removesuffix("_A7S_75t_R") not in {*X2X4, "SDFHQNx1"}]
     path = Path(directory) / "cells.json"
     path.write_text(json.dumps(inventory))
     return path
@@ -465,6 +465,19 @@ class SeqRecordsTest(unittest.TestCase):
                             self.assertAlmostEqual(sw["setup_margin_ps"], msq.SETUP_BUDGET_PS - sw["setup_ps"])
                             self.assertAlmostEqual(sw["hold_margin_ps"], msq.HOLD_BUDGET_PS - sw["hold_ps"])
 
+    def test_scan_requires_every_pin_and_both_controls(self):
+        scan = json.loads((HERE / "records/scan-2026-12-28/summary.json").read_text())
+        self.assertEqual(len(list(ss.timing_rows(scan, "scan"))), 9)
+        se = scan["cells"]["SDFHQNx1_se"]["corners"][0]
+        se["sweep"]["f"]["hold_margin_ps"] = -1
+        rows = {(name, corner): row for name, corner, row in ss.timing_rows(scan, "scan")}
+        self.assertEqual(rows["SDFHQNx1_se", se["corner"]]["status"], "fail")
+        del scan["negative_controls"]["SDFHQNx1_si_negctl"]
+        self.assertFalse(ss.controls_flagged(scan, "scan"))
+        del scan["cells"]["SDFHQNx1_si"]
+        with self.assertRaisesRegex(ValueError, "missing scan corner request SDFHQNx1_si"):
+            list(ss.timing_rows(scan, "scan"))
+
     def test_item5_envelope_matches_records(self):
         root = HERE.parent.parent
         e = json.loads((root / "manifests" / "t1-item5.envelope.json").read_text())
@@ -478,7 +491,8 @@ class SeqRecordsTest(unittest.TestCase):
         names = {m["name"].split(".")[0] for m in e["measurements"]}
         inventory = json.loads((HERE.parent / "cells.json").read_text())
         expected = {c["name"].removesuffix("_A7S_75t_R") for c in inventory["cells"]
-                    if c["source"] == "drawn" and c["cdl"]}
+                    if c["source"] == "drawn" and c["cdl"] and c["name"].endswith("_A7S_75t_R")}
+        expected.update(("SDFHQNx1_si", "SDFHQNx1_se"))
         self.assertEqual(e["coverage"]["missing_cells"], sorted(expected - names))
         self.assertEqual(names, expected)
         self.assertEqual(e["status"], "pass")

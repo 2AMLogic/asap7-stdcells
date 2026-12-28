@@ -117,11 +117,18 @@ DRC/LVS-clean, is met.
   clock-to-output arcs but not their setup or hold
   (klayout-tools#11627), so those still come from the decision-0012 sweep.
 - **Stretch cells** (`x2`/`x4` drives, LVT and SLVT variants, scan flip-flop).
-  The `x2`/`x4` drives of the inverter, buffer, NAND2 and NOR2 are drawn and
-  verified (#409, decision 0018); their multifinger geometry fired no rule the
-  `x1` cells did not. Remaining: drives of the other functions, LVT/SLVT
-  variants, scan flip-flop. First answer: which set exercises the most currently
-  unexercised rules?
+  First answer: which set exercises the most currently unexercised rules? The
+  LVT and SLVT variants are drawn (#410: `INVx1`, `NAND2x1`, `NOR2x1`,
+  `DFFHQNx1` and `TAP` as `_A7S_75t_LVT`/`_A7S_75t_SLVT`, the RVT cell under
+  the PDK's threshold marker): they exercise the deck's ten `LVT.*`, `SLVT.*`
+  and `VT.AUX.2` rules, each with a control, and extract under their marker's
+  device classes. The scan flip-flop is drawn (#411: `SDFHQNx1_A7S_75t_R`, 41
+  sites, DRC/LVS clean with its controls, decision-0018 corner record, and a
+  routed scan counter clean under `klt drc` / `klt lvs`;
+  `integration/README.md`). Six RVT drive cells are drawn (#409, decision 0019).
+  Their multifinger geometry fired no additional rule in the drive regression.
+  With the x1 inverter and buffer withheld, synthesis selected INVx2.
+  Drives of other functions and a second height remain open.
 - **A second track height.** First answer: which rules does a cell at another
   height reach that the 7.5-track set does not, weighed against the spec's
   reason for one height (sharing the `asap7sc7p5t` grid).
@@ -159,5 +166,6 @@ library; a timing-closure claim while no timing Liberty exists.
    rung after "integration design routed"? If a rung, what is it?
 3. The signoff record grades T2 "signoff-validated" unmet. Is T2 a goal for
    this block, given that it is layout, DRC and LVS against a predictive model?
-4. Which stretch item goes first when stretch starts: more drives, LVT/SLVT
-   variants, a scan flip-flop, a second track height, or timing Liberty?
+4. After the six RVT drive cells (#409), the LVT/SLVT variants (#410) and the
+   scan flip-flop (#411), which comes first: drives of other functions, a
+   second track height, or timing Liberty?

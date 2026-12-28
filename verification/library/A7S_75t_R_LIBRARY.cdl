@@ -186,6 +186,36 @@ MM1 Y B VSS VSS nmos_rvt w=162.0n l=20n nfin=6
 MM2 p1 A VDD VDD pmos_rvt w=162.0n l=20n nfin=6
 MM3 Y B p1 VDD pmos_rvt w=162.0n l=20n nfin=6
 .ENDS
+.SUBCKT SDFHQNx1_A7S_75t_R CLK D SE SI VDD VSS QN
+MM0 SEb SE VSS VSS nmos_rvt w=81.0n l=20n nfin=3
+MM1 SEb SE VDD VDD pmos_rvt w=81.0n l=20n nfin=3
+MM2 mxn D x_n1 VSS nmos_rvt w=81.0n l=20n nfin=3
+MM3 x_n1 SEb VSS VSS nmos_rvt w=81.0n l=20n nfin=3
+MM4 mxn SE x_n2 VSS nmos_rvt w=81.0n l=20n nfin=3
+MM5 x_n2 SI VSS VSS nmos_rvt w=81.0n l=20n nfin=3
+MM6 VDD D x_p1 VDD pmos_rvt w=81.0n l=20n nfin=3
+MM7 VDD SEb x_p1 VDD pmos_rvt w=81.0n l=20n nfin=3
+MM8 x_p1 SE mxn VDD pmos_rvt w=81.0n l=20n nfin=3
+MM9 x_p1 SI mxn VDD pmos_rvt w=81.0n l=20n nfin=3
+MM10 CLKb CLK VSS VSS nmos_rvt w=81.0n l=20n nfin=3
+MM11 CLKb CLK VDD VDD pmos_rvt w=81.0n l=20n nfin=3
+MM12 mxn CLKb m1 VSS nmos_rvt w=81.0n l=20n nfin=3
+MM13 mxn CLK m1 VDD pmos_rvt w=81.0n l=20n nfin=3
+MM14 m2 m1 VSS VSS nmos_rvt w=81.0n l=20n nfin=3
+MM15 m2 m1 VDD VDD pmos_rvt w=81.0n l=20n nfin=3
+MM16 m3 m2 VSS VSS nmos_rvt w=81.0n l=20n nfin=3
+MM17 m3 m2 VDD VDD pmos_rvt w=81.0n l=20n nfin=3
+MM18 m3 CLK m1 VSS nmos_rvt w=81.0n l=20n nfin=3
+MM19 m3 CLKb m1 VDD pmos_rvt w=81.0n l=20n nfin=3
+MM20 m3 CLK s1 VSS nmos_rvt w=81.0n l=20n nfin=3
+MM21 m3 CLKb s1 VDD pmos_rvt w=81.0n l=20n nfin=3
+MM22 s2 s1 VSS VSS nmos_rvt w=81.0n l=20n nfin=3
+MM23 s2 s1 VDD VDD pmos_rvt w=81.0n l=20n nfin=3
+MM24 QN s2 VSS VSS nmos_rvt w=81.0n l=20n nfin=3
+MM25 QN s2 VDD VDD pmos_rvt w=81.0n l=20n nfin=3
+MM26 QN CLKb s1 VSS nmos_rvt w=81.0n l=20n nfin=3
+MM27 QN CLK s1 VDD pmos_rvt w=81.0n l=20n nfin=3
+.ENDS
 .SUBCKT A7S_75t_R_LIBRARY VDD VSS
 XINVx1 INVx1_A VDD VSS INVx1_Y INVx1_A7S_75t_R
 XBUFx1 BUFx1_A VDD VSS BUFx1_Y BUFx1_A7S_75t_R
@@ -211,4 +241,5 @@ XBUFx2 BUFx2_A VDD VSS BUFx2_Y BUFx2_A7S_75t_R
 XBUFx4 BUFx4_A VDD VSS BUFx4_Y BUFx4_A7S_75t_R
 XNAND2x2 NAND2x2_A NAND2x2_B VDD VSS NAND2x2_Y NAND2x2_A7S_75t_R
 XNOR2x2 NOR2x2_A NOR2x2_B VDD VSS NOR2x2_Y NOR2x2_A7S_75t_R
+XSDFHQNx1 SDFHQNx1_CLK SDFHQNx1_D SDFHQNx1_SE SDFHQNx1_SI VDD VSS SDFHQNx1_QN SDFHQNx1_A7S_75t_R
 .ENDS

@@ -22,7 +22,7 @@ import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import check_family_gate_negctl as family_gate  # noqa: E402
+import check_family_gate_negctl as negctl  # noqa: E402
 import regression_cases as rc  # noqa: E402
 import regression_summary as rs  # noqa: E402
 import regression_verify as rv  # noqa: E402
@@ -87,6 +87,9 @@ class FakeKlt:
 
     def layers(self, src):
         return []
+
+    def vt_markers(self, src):
+        return {"markers": {}, "overlaps": []}
 
     def run(self, cmd, request):
         self.requests.append((cmd, copy.deepcopy(request)))
@@ -737,8 +740,8 @@ class RunRegressionTest(RegressionCheckout):
         self.assertEqual(rc.violating_rows({"violations": []}, labels), [])
 
     def test_family_gate_reduced_inventory_keeps_controls_for_retained_cells(self):
-        cfg = json.loads((family_gate.HERE / "cells.json").read_text())
-        reduced = family_gate.broken_config(cfg)
+        cfg = json.loads((negctl.HERE / "cells.json").read_text())
+        reduced = negctl.broken_config(cfg)
         retained = {cell["name"] for cell in reduced["cells"]}
         expected = [c for c in rc.expand_controls(cfg)
                     if c["base_cell"] in retained and not c.get("expect_rule", "").startswith("V3.")]
@@ -753,7 +756,7 @@ class RunRegressionTest(RegressionCheckout):
         self.assertEqual(manifest["overall"], "FAIL")
         invalid, valid = manifest["controls"]
         self.assertEqual(invalid["result"], "ERROR")
-        self.assertEqual(invalid["error"], "control ctl-drc: unknown base_cell 'absent'")
+        self.assertEqual(invalid["error"], "control ctl-drc: base_cell 'absent' is not a cell of cells.json")
         self.assertEqual(valid["result"], "CAUGHT")
 
     def test_family_coverage_lists_a_family_no_control_fires(self):
@@ -777,6 +780,32 @@ class RunRegressionTest(RegressionCheckout):
         self.assertTrue((rr.HERE / "records" / "r1" / "merged" / "drc.json").is_file())
         self.assertEqual(m["family_coverage"]["families_without_control"], ["FIN"])
         self.assertIn("NO CONTROL FIRES", (rr.HERE / "records" / "r1" / "summary.md").read_text())
+
+    def test_family_gate_grader_rejects_unrelated_cell_failures(self):
+        cfg = self.library_cfg()
+        cfg["spec_rule_families"] = ["M1", "V3"]
+        for i, (klt, failures) in enumerate((
+                (FakeKlt(), []),
+                (FakeKlt(bad_case="case1-row"), ["INVx1_D/case1-row: FAIL"]),
+                (FakeKlt(redrawn=b"changed"), ["INVx1_D/reproducible: FAIL"]),
+                (FakeKlt(grid="fail"), ["INVx1_D/case5-grid: FAIL"]))):
+            with self.subTest(failures=failures):
+                record = f"family{i}"
+                self.assertEqual(self.go(klt, cfg, record), 1)
+                manifest = self.manifest(record)
+                self.assertEqual(manifest["overall"], "FAIL")
+                self.assertEqual(manifest["family_coverage"]["families_without_control"], ["V3"])
+                self.assertEqual(negctl.unrelated_failures(manifest), failures)
+
+    def test_family_gate_grader_accepts_filler_with_passing_abutments(self):
+        cfg = self.library_cfg()
+        cfg["spec_rule_families"] = ["M1", "V3"]
+        cfg["cells"][1] = self.filler_cfg()["cells"][1]
+        self.assertEqual(self.go(self.StandaloneFail(), cfg), 1)
+        manifest = self.manifest()
+        self.assertEqual(manifest["family_coverage"]["families_without_control"], ["V3"])
+        self.assertEqual(self.filler_row()["drc"], "FAIL standalone / PASS abutted")
+        self.assertEqual(negctl.unrelated_failures(manifest), [])
 
     def test_recorded_observed_key_order_is_pinned_per_case_kind(self):
         """`summary.md` renders `observed` with `q()`, which does not sort keys, so the order is recorded evidence."""
@@ -1352,8 +1381,8 @@ class VerifyTest(RegressionCheckout):
         seen = {}
         build = rc.control_inputs
 
-        def spy(h, klt_, ctl, *files):
-            seen[ctl["id"]] = (h, files, build(h, klt_, ctl, *files))
+        def spy(h, klt_, ctl, *files, **ctx):
+            seen[ctl["id"]] = (h, files, build(h, klt_, ctl, *files, **ctx))
             return seen[ctl["id"]][2]
 
         with unittest.mock.patch.object(rc, "control_inputs", spy):
@@ -1418,6 +1447,54 @@ class VerifyTest(RegressionCheckout):
                 self.assertIn(f"records/r1/controls/{envelope}/drc.json", out)
                 ctl.update(saved)
 
+    def test_threshold_row_and_cut_control_replay_from_the_committed_cells(self):
+        """A threshold row's stream and a `drc_row_cut_box` control's cut copy and placed row are derived
+        inputs `--verify` regenerates before re-checking; an `lvs_threshold` control names committed files only."""
+        cfg = copy.deepcopy(self.cfg)
+        cfg["threshold_rows"] = [{"id": "mixed", "row": [["INV", "R0"], ["INV", "R0"], ["TAPD", "R0"]]}]
+        cfg["controls"] += [
+            {"id": "ctl-row", "kind": "drc_row_cut_box", "base_cell": "INV", "row": "mixed", "position": 1,
+             "layer": [98, 0], "cut_box_dbu": [1, 1, 2, 2], "expect_rule": "M1.S.2"},
+            {"id": "ctl-vt", "kind": "lvs_threshold", "base_cell": "INV", "reference_cell": "SHIPPED"},
+            {"id": "ctl-cut", "kind": "drc_cut_box", "base_cell": "INV", "layer": [98, 0], "cut_box_dbu": [1, 1, 2, 2],
+             "expect_rule": "M1.S.2"},
+        ]
+        self.cfg = cfg
+
+        class Klt(WiringFaultKlt, ThresholdKlt):  # the wiring faults and the class mismatch, hash-checked
+            pass
+
+        klt = Klt(redrawn=(rr.REPO / "layout" / "INV.gds").read_bytes())
+        self.assertEqual(self.live(klt, only=("INV",)), 0)
+        rec = rr.HERE / "records" / "live"
+        self.assertEqual([r["id"] for r in json.loads((rec / "manifest.json").read_text())["threshold_rows"]], ["mixed"])
+        self.envelope("threshold-rows/mixed/drc.json", ["verification/.work/mixed.gds"])
+        self.envelope("controls/ctl-row/drc.json", ["verification/.work/INV.ctl-row.placed.gds"])
+        self.envelope("controls/ctl-cut/drc.json", ["verification/.work/INV.ctl-cut.gds"])
+        self.envelope("controls/ctl-vt/lvs.json", ["layout/INV.gds", "verification/.pdk/lambdapdk-1/l.cdl"])
+        plan = rr.derived_plan(klt, rr.load_cells(self.write_cells()), rr.pdk_paths(cfg, rr.HERE / ".pdk"))
+        for out in ("verification/.work/mixed.gds", "verification/.work/INV.ctl-row.placed.gds", "verification/.work/INV.ctl-cut.gds"):
+            self.assertIn(out, plan, out)
+        recorded = {p: self.pin(p) for p in ("verification/.work/mixed.gds", "verification/.work/INV.ctl-row.placed.gds",
+                                              "verification/.work/INV.ctl-cut.gds")}
+        shutil.rmtree(rr.HERE / ".work")
+        rc, out, _err = self.go(klt)
+        self.assertEqual(rc, 0, out)
+        regen = {p for line in out.splitlines() if "[regen " in line for p in line.split("[regen ", 1)[1].rstrip("]").split(", ")}
+        self.assertEqual(regen, set(recorded))
+        self.assertEqual({path: self.pin(path) for path in recorded}, recorded)
+        # the cut copy is placed at the control's position, under its own name, beside the intact cells
+        placed = next(p for p in klt.placed if p[2] == "INV.ctl-row.placed.gds")
+        self.assertEqual(placed[1], [[("INV", "R0"), ("INV_CUT", "R0"), ("TAPD", "R0")]])
+        self.assertIn({"layer": [98, 0], "cut_box": [1, 1, 2, 2], "as": "INV_CUT"}, klt.injects)
+        # a changed cut recipe drifts the replay instead of passing silently
+        cfg["controls"][-1]["cut_box_dbu"] = [5, 5, 6, 6]
+        shutil.rmtree(rr.HERE / ".work")
+        rc, out, _err = self.go(klt)
+        self.assertEqual(rc, 1)
+        self.assertEqual(out.count("DRIFT"), 1)
+        self.assertIn("records/r1/controls/ctl-cut/drc.json", out)
+
     def test_requesting_either_nfin_input_builds_both_files(self):
         """The plan aliases a `lvs_nfin` control's stream and its CDL to one operation: asking for either writes both."""
         klt = HashCheckingKlt()
@@ -1461,6 +1538,62 @@ class VerifyTest(RegressionCheckout):
             rc, _out, _err = self.go(klt)
         self.assertEqual(calls, [rr.HERE / ".pdk"])
         self.assertEqual(rc, 0)
+
+
+class LeastEnclosureTest(unittest.TestCase):
+    """`klt_helper.least_enclosure` over stub EdgePairs: the enclosed edge's direction
+    decides sideways or at-the-ends, and each keeps its minimum."""
+
+    @staticmethod
+    def pair(distance, dx, dy):
+        class Edge:
+            def dx(self):
+                return dx
+
+            def dy(self):
+                return dy
+
+        class Pair:
+            second = Edge()
+
+            def distance(self):
+                return distance
+
+        return Pair()
+
+    def test_minimum_per_direction(self):
+        pairs = [self.pair(184, 0, 324), self.pair(72, 324, 0), self.pair(184, 0, -324), self.pair(108, -280, 0),
+                 self.pair(68, 0, -108)]
+        self.assertEqual(klt_helper.least_enclosure(pairs, 4), {"horizontal": 18, "vertical": 17})
+
+    def test_nothing_enclosed(self):
+        self.assertEqual(klt_helper.least_enclosure([], 4), {"horizontal": None, "vertical": None})
+
+    def test_a_diagonal_edge_counts_towards_neither(self):
+        self.assertEqual(klt_helper.least_enclosure([self.pair(40, 3, 4)], 4), {"horizontal": None, "vertical": None})
+
+
+class ThresholdRowSummaryTest(unittest.TestCase):
+    """`summary()` renders a threshold row's marker geometry (`observed.markers`, the `vt` output):
+    one line per VT layer with the least enclosure figures against the deck's rule values."""
+
+    def test_row_lines_name_the_figures_against_the_rules(self):
+        vt = {"markers": {"98/0": [{"bbox_nm": [162, 0, 594, 270], "area_nm2": 116640, "is_box": True}]},
+              "least_enclosure": {"98/0": {"active_covered": 6, "gate_passed": 14, "active_side_nm": 46, "active_end_nm": 27,
+                                            "gate_side_nm": 17, "gate_end_nm": 18}},
+              "overlaps": [{"layers": ["97/0", "98/0"], "area_nm2": 0}]}
+        bare = {"status": "clean", "rule_counts": {}, "markers": {"markers": {}, "overlaps": []}}
+        m = {"record_id": "r", "overall": "PASS", "klt_version": "0.10.0", "klayout_version": "0", "statement": "s",
+             "pdk": {"name": "p", "version": "1", "asap7_release": "r"}, "pdk_files_sha256": {},
+             "deck": {"path": "d", "rule_categories": 272}, "cells": [], "controls": [],
+             "drawn_rules_fired_by_controls": [], "drawn_rules_exercised_incidentally": [], "drawn_rules_unexercised": [],
+             "threshold_rows": [{"id": "mixed", "cells": ["D", "D_LVT"], "result": "PASS", "observed": dict(bare, markers=vt)},
+                                {"id": "bare", "cells": ["D"], "result": "PASS", "observed": bare}]}
+        text = rr.summary(m, [])
+        self.assertIn("- `mixed` 98/0 (LVT), x 162..594 nm: 6 ACTIVE covered, 14 gates passed; least enclosure "
+                      "46 nm (LVT.ACTIVE.EN.1 needs 46); 27 nm (LVT.ACTIVE.EN.2 needs 27); 17 nm (LVT.GATE.EX.1 needs 7); "
+                      "18 nm (LVT.GATE.EX.2 needs 7); shared area 0 nm^2 with 97/0", text)
+        self.assertNotIn("- `bare` 98/0", text)
 
 
 class KltHelperDeterminismTest(unittest.TestCase):
@@ -1671,6 +1804,23 @@ class InjectBoxTest(unittest.TestCase):
             with self.subTest(group=group), self.assertRaises(rr.SetupError):
                 rr.inject_spec({"id": "c", "shapes_dbu": [group]})
 
+    def test_inject_spec_cut_box(self):
+        self.assertEqual(rr.inject_spec({"id": "c", "layer": [98, 0], "cut_box_dbu": [1, 2, 3, 4]}),
+                         {"layer": [98, 0], "cut_box": [1, 2, 3, 4]})
+
+    def test_inject_spec_rejects_a_cut_with_an_added_box(self):
+        with self.assertRaises(rr.SetupError):
+            rr.inject_spec({"id": "c", "layer": [98, 0], "cut_box_dbu": [1, 2, 3, 4], "box_dbu": [1, 2, 3, 4]})
+
+    def test_helper_cuts_the_box_from_the_layer_and_renames_the_copy(self):
+        """klt_helper's `extract` cut branch against a stub klayout.db: the marker loses the strip, the copy is `as`."""
+        argv = ["extract", "D.gds", "D", str(self.out),
+                json.dumps({"layer": [98, 0], "cut_box": [608, 0, 648, 1080], "as": "D_CUT"})]
+        result = run_klt_helper(cut_db({"D": (0, 0, 648, 1080)}), argv)
+        self.assertEqual(result.created, ["D_CUT"])
+        self.assertEqual(result.copied, [((98, 0), (0, 0, 648, 1080))])  # copy_tree carried the marker over
+        self.assertEqual(result.layers[(98, 0)], [(0, 0, 608, 1080)])   # and the cut trimmed it
+
     def run_helper_extract(self, inject):
         """Run klt_helper.py's `extract` branch against a stub `klayout.db`.
 
@@ -1705,6 +1855,139 @@ class InjectBoxTest(unittest.TestCase):
     def test_helper_inserts_nothing_without_an_inject(self):
         self.assertEqual(self.run_helper_extract(None), [])
         self.assertTrue(self.out.is_file())
+
+
+def cut_db(markers):
+    """A stdlib-only `klayout.db` stub for klt_helper's `extract` cut branch.
+
+    `markers` maps a cell name -> the one box (dbu) the stream holds for it on
+    98/0. `Region` is rectangles only: a Shapes or a Box in, `-` is rectangle
+    difference, `each()` yields boxes that are their own bbox. Returns
+    (pkg, db, CutResult).
+    """
+    result = CutResult()
+
+    class Box:
+        def __init__(self, left, bottom, right, top):
+            self.left, self.bottom, self.right, self.top = left, bottom, right, top
+
+        def width(self):
+            return self.right - self.left
+
+        def height(self):
+            return self.top - self.bottom
+
+        def __iter__(self):
+            return iter((self.left, self.bottom, self.right, self.top))
+
+        def is_box(self):
+            return True
+
+        def bbox(self):
+            return self
+
+    def subtract(b, c):
+        if c.right <= b.left or c.left >= b.right or c.top <= b.bottom or c.bottom >= b.top:
+            return [b]
+        out = []
+        if c.left > b.left:
+            out.append(Box(b.left, b.bottom, c.left, b.top))
+        if c.right < b.right:
+            out.append(Box(c.right, b.bottom, b.right, b.top))
+        l, r = max(b.left, c.left), min(b.right, c.right)
+        if c.bottom > b.bottom:
+            out.append(Box(l, b.bottom, r, c.bottom))
+        if c.top < b.top:
+            out.append(Box(l, c.top, r, b.top))
+        return out
+
+    class Region:
+        def __init__(self, src):
+            self.boxes = [Box(*b) for b in src] if isinstance(src, Shapes) else [src]
+
+        def __sub__(self, cut):
+            new = Region.__new__(Region)
+            new.boxes = [piece for b in self.boxes for piece in subtract(b, cut.boxes[0])]
+            return new
+
+        def each(self):
+            return iter(self.boxes)
+
+    class Shapes:
+        def __init__(self, layer):
+            self.layer, self.items = layer, []
+
+        def __iter__(self):
+            return iter(self.items)
+
+        def insert(self, item):
+            self.items.append(Box(*item))
+
+        def clear(self):
+            self.items.clear()
+
+    class Cell:
+        def __init__(self, name):
+            self.name, self.by_layer = name, {}
+
+        def copy_tree(self, other):
+            for layer, sh in other.by_layer.items():
+                mine = self.shapes(layer)
+                mine.items = [Box(*b) for b in sh.items]
+                result.copied.extend((layer, tuple(b)) for b in mine.items)
+
+        def shapes(self, layer):
+            return self.by_layer.setdefault(layer, Shapes(layer))
+
+    class Layout:
+        def __init__(self):
+            self.dbu, self.cells = 0.00025, {}
+
+        def read(self, path):
+            name = Path(path).stem
+            if name not in markers:
+                sys.exit("cell not found in stream: " + name)
+            c = Cell(name)
+            c.shapes((98, 0)).insert(markers[name])
+            self.cells[name] = c
+
+        def cell(self, name):
+            return self.cells.get(name)
+
+        def create_cell(self, name):
+            c = Cell(name)
+            self.cells[name] = c
+            result.created.append(name)
+            return c
+
+        def layer(self, l, dt=0):
+            return (l, dt)
+
+        def write(self, out, opts=None):
+            assert opts is not None and opts.gds2_write_timestamps is False
+            Path(out).write_bytes(b"gds")
+            for layer, sh in self.cells[result.created[-1]].by_layer.items():
+                result.layers[layer] = [tuple(b) for b in sh.items]
+
+    class SaveLayoutOptions:
+        format = None
+        gds2_write_timestamps = True
+
+    db = types.ModuleType("klayout.db")
+    db.Layout, db.Box = Layout, Box
+    db.Region, db.SaveLayoutOptions = Region, SaveLayoutOptions
+    pkg = types.ModuleType("klayout")
+    pkg.db = db
+    return pkg, db, result
+
+
+class CutResult:
+    """What the `cut_db` stub recorded: the cell created, what copy_tree carried in, what was written out."""
+
+    def __init__(self):
+        self.created = []  # names passed to create_cell, in order
+        self.copied = []   # [(layer, box)] copy_tree moved into the created cell, before any cut
+        self.layers = {}   # layer -> [boxes] left in the created cell at write time
 
 
 class PlaceResult:
@@ -1947,6 +2230,249 @@ class HelperPlaceTest(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm:
             self.run_place(stub, [[["A", "R0"]], [["B", "R0"]]])
         self.assertIn("cells in a stack must share one height: B", str(cm.exception))
+
+
+class ThresholdKlt(FakeKlt):
+    """A klt whose extractor classes an LVT variant's devices `nmos_lvt`/`pmos_lvt` and whose
+    comparer reports the class difference when the reference is another cell's CDL."""
+
+    rvt_classes = False
+
+    def extract_report(self, gds, cell, netlist=None):
+        env, err = super().extract_report(gds, cell, netlist)
+        if "LVT" in cell and not self.rvt_classes:
+            for d in env["devices"]:
+                d["class"] = d["class"].replace("_rvt", "_lvt")
+        return env, err
+
+    def run(self, cmd, request):
+        env, err = super().run(cmd, request)
+        if cmd == "lvs" and request["reference"]["top"] != request["layout"]["top"]:
+            env = {"status": "mismatch", "category_counts": {"device.class": 1}, "mismatches": [
+                {"category": "device.class", "severity": "error", "property": None,
+                 "description": "matched device has a different device class on each side (layout: nmos_lvt, reference: nmos_rvt)",
+                 "device": {"layout": "$1", "reference": "MM0", "class": "nmos_lvt"}}]}
+        return env, err
+
+
+class ThresholdVariantTest(RegressionCheckout):
+    """The LVT/SLVT twins of a drawn cell (issue #410) and the controls and rows that go with them."""
+
+    def setUp(self):
+        super().setUp()
+        lvt_cdl = CDL.replace("INVx1_X", "D_LVT").replace("_rvt", "_lvt")
+        for sub, name, data in (("layout", "D.gds", b"drawn-gds"), ("layout", "D_LVT.gds", b"drawn-gds"),
+                                ("design", "D.cdl", CDL.replace("INVx1_X", "D").encode()),
+                                ("design", "D_LVT.cdl", lvt_cdl.encode()),
+                                ("design", "draw_D.py", b"# script"), ("design", "draw_D_LVT.py", b"# script")):
+            (self.tmp / sub).mkdir(exist_ok=True)
+            (self.tmp / sub / name).write_bytes(data)
+        self.cfg = {
+            "pdk": self.pdk, "lvs_options": {}, "cell_lvs_options": {"anchor_top_level_pins": True},
+            "library_neighbour": "D", "library_tap": "D",
+            "cells": [
+                {"name": "D", "source": "drawn", "gds": "layout/D.gds", "cdl": "design/D.cdl", "script": "design/draw_D.py"},
+                {"name": "D_LVT", "source": "drawn", "gds": "layout/D_LVT.gds", "cdl": "design/D_LVT.cdl",
+                 "script": "design/draw_D_LVT.py", "threshold": "LVT", "variant_of": "D", "neighbour": "D"},
+            ],
+            "threshold_rows": [{"id": "mixed", "row": [["D", "R0"], ["D_LVT", "R0"], ["D_LVT", "R0"]]},
+                               {"id": "lvt-only", "row": [["D_LVT", "MX"]]}],
+            "controls": [
+                {"id": "ctl-cut", "kind": "drc_cut_box", "base_cell": "D_LVT", "layer": [98, 0], "cut_box_dbu": [1, 1, 2, 2],
+                 "expect_rule": "M1.S.2"},
+                {"id": "ctl-vt", "kind": "lvs_threshold", "base_cell": "D_LVT", "reference_cell": "D"},
+                {"id": "ctl-row", "kind": "drc_row_cut_box", "base_cell": "D_LVT", "row": "mixed", "position": 2,
+                 "layer": [98, 0], "cut_box_dbu": [1, 1, 2, 2], "expect_rule": "M1.S.2"},
+            ],
+        }
+
+    def row(self, cell, record_id="r1"):
+        m = json.loads((rr.HERE / "records" / record_id / "manifest.json").read_text())
+        return next(c for c in m["cells"] if c["cell"] == cell), {c["id"]: c for c in m["controls"]}, m
+
+    def test_variant_takes_every_per_cell_check_under_its_threshold_classes(self):
+        klt = ThresholdKlt()
+        self.assertEqual(self.go(klt)[0], 0)
+        rvt, controls, m = self.row("D")
+        lvt = self.row("D_LVT")[0]
+        self.assertEqual((lvt["reproducible"], lvt["drc"], lvt["lvs"]), ("PASS", "PASS", "PASS"))
+        self.assertEqual(lvt["nfin_reconcile"]["observed"]["classes"], ["nmos_lvt", "pmos_lvt"])
+        self.assertEqual(lvt["nfin_reconcile"]["expected_classes"], ["nmos_lvt", "pmos_lvt"])
+        self.assertEqual(lvt["nfin_reconcile"]["result"], "PASS")
+        self.assertIsNone(rvt["nfin_reconcile"]["expected_classes"])
+        # abutment cases beside the RVT cell and the grid check, but no library pair or row-end case
+        self.assertEqual(len(lvt["cases"]), 1 + 16 + 1)
+        self.assertEqual({c["id"] for c in rvt["cases"]} - {c["id"] for c in lvt["cases"]}, {"case2-pairs", "case4-ends"})
+        self.assertTrue(all(c["result"] == "PASS" for c in lvt["cases"]))
+        # the library roster and the library stream are the RVT cells alone
+        self.assertEqual(m["library"]["cells"], ["D"])
+        library = next(p for p in klt.placed if p[2] == "A7S_75t_R_LIBRARY.gds")
+        self.assertEqual(library[1], [[("D", "R0")]])
+        merged = next(p for p in klt.placed if p[2] == "LIBRARY_CASES.gds")
+        self.assertNotIn("D_LVT", merged[0])
+        # an LVS fault control expands over the variant too, under an id that carries the threshold
+        cfg = dict(self.cfg, controls=[{"id": "lvs", "kind": "lvs_each_drawn", "variants": ["nfin+1"]}])
+        self.assertEqual([c["id"] for c in rc.expand_controls(cfg)], ["lvs-nfin+1-D", "lvs-nfin+1-D_LVT"])
+
+    def test_variant_extracted_under_another_class_fails_the_run(self):
+        class Rvt(ThresholdKlt):
+            rvt_classes = True  # the marker was not read: the layout still extracts as RVT
+
+        self.assertEqual(self.go(Rvt())[0], 1)
+        lvt, _controls, m = self.row("D_LVT")
+        self.assertEqual(lvt["nfin_reconcile"]["result"], "FAIL")
+        self.assertEqual(lvt["nfin_reconcile"]["observed"]["classes"], ["nmos_rvt", "pmos_rvt"])
+        self.assertEqual(m["overall"], "FAIL")
+
+    def test_cut_box_control_cuts_and_fires_only_where_the_clean_cell_is_silent(self):
+        klt = ThresholdKlt()
+        self.assertEqual(self.go(klt)[0], 0)
+        ctl = self.row("D_LVT")[1]["ctl-cut"]
+        self.assertEqual(ctl["result"], "CAUGHT")
+        self.assertFalse(ctl["fires_on_clean_cell"])
+        self.assertIn({"layer": [98, 0], "cut_box": [1, 1, 2, 2]}, klt.injects)
+        request = json.loads((rr.HERE / "records/r1/controls/ctl-cut/drc.request.json").read_text())
+        self.assertEqual(request["file"], "verification/.work/D_LVT.ctl-cut.gds")
+
+    def test_threshold_control_needs_a_device_class_error(self):
+        class NoClassEntry(ThresholdKlt):
+            def run(self, cmd, request):
+                env, err = super().run(cmd, request)
+                if cmd == "lvs" and env.get("mismatches"):
+                    env = dict(env, mismatches=[m for m in env["mismatches"] if m["category"] != "device.class"])
+                return env, err
+
+        self.assertEqual(self.go(NoClassEntry())[0], 1)
+        ctl = self.row("D_LVT")[1]["ctl-vt"]
+        self.assertEqual(ctl["result"], "MISSED")
+        self.assertEqual(ctl["observed"], {"status": "mismatch", "error_categories": [], "device_class": [],
+                                           "category_counts": {"device.class": 1}})
+
+    def test_threshold_control_compares_against_the_reference_cells_cdl(self):
+        klt = ThresholdKlt()
+        self.assertEqual(self.go(klt)[0], 0)
+        ctl = self.row("D_LVT")[1]["ctl-vt"]
+        self.assertEqual((ctl["result"], ctl["reference_cell"]), ("CAUGHT", "D"))
+        self.assertEqual(ctl["observed"]["device_class"], [{"layout": "$1", "reference": "MM0",
+                                                            "layout_class": "nmos_lvt", "reference_class": "nmos_rvt"}])
+        request = json.loads((rr.HERE / "records/r1/controls/ctl-vt/lvs.request.json").read_text())
+        self.assertEqual(request["layout"], {"file": "layout/D_LVT.gds", "deck": "asap7", "top": "D_LVT"})
+        self.assertEqual(request["reference"], {"netlist": "design/D.cdl", "top": "D"})
+
+    def test_threshold_control_needs_a_reference_cell_with_a_cdl(self):
+        cfg = copy.deepcopy(self.cfg)
+        cfg["controls"][1]["reference_cell"] = "NOWHERE"
+        self.assertEqual(self.go(ThresholdKlt(), cfg)[0], 1)
+        ctl = self.row("D_LVT")[1]["ctl-vt"]
+        self.assertEqual(ctl["result"], "ERROR")
+        self.assertIn("is not a cell of cells.json", ctl["error"])
+
+    def test_threshold_row_is_recorded_with_its_markers_and_a_failing_row_fails_the_run(self):
+        klt = ThresholdKlt()
+        self.assertEqual(self.go(klt)[0], 0)
+        row = self.row("D_LVT")[2]["threshold_rows"]
+        self.assertEqual([r["id"] for r in row], ["mixed", "lvt-only"])  # in cells.json order
+        mixed = row[0]
+        self.assertEqual((mixed["result"], mixed["cells"]), ("PASS", ["D", "D_LVT", "D_LVT"]))
+        self.assertEqual(mixed["observed"]["markers"], {"markers": {}, "overlaps": []})
+        placed = next(p for p in klt.placed if p[2] == "mixed.gds")
+        self.assertEqual(placed[1], [[("D", "R0"), ("D_LVT", "R0"), ("D_LVT", "R0")]])
+        self.assertEqual(set(placed[0]), {"D", "D_LVT"})
+        self.assertIn("## Mixed-threshold rows", (rr.HERE / "records/r1/summary.md").read_text())
+
+        self.assertEqual(self.go(ThresholdKlt(bad_case="mixed.gds"), record_id="r2")[0], 1)
+        row = self.row("D_LVT", "r2")[2]["threshold_rows"]
+        self.assertEqual([r["result"] for r in row], ["FAIL", "PASS"])
+
+    def test_row_cut_control_places_one_cut_copy_at_its_position(self):
+        klt = ThresholdKlt()
+        self.assertEqual(self.go(klt)[0], 0)
+        ctl = self.row("D_LVT")[1]["ctl-row"]
+        self.assertEqual((ctl["result"], ctl["row"], ctl["fires_on_clean_cell"]), ("CAUGHT", "mixed", False))
+        placed = next(p for p in klt.placed if p[2] == "D_LVT.ctl-row.placed.gds")
+        self.assertEqual(placed[1], [[("D", "R0"), ("D_LVT", "R0"), ("D_LVT_CUT", "R0")]])
+        self.assertEqual(placed[0]["D_LVT_CUT"], rr.HERE / ".work" / "D_LVT.ctl-row.gds")
+        self.assertEqual(placed[0]["D_LVT"], rr.REPO / "layout/D_LVT.gds")
+        self.assertIn({"layer": [98, 0], "cut_box": [1, 1, 2, 2], "as": "D_LVT_CUT"}, klt.injects)
+        request = json.loads((rr.HERE / "records/r1/controls/ctl-row/drc.request.json").read_text())
+        self.assertEqual(request["file"], "verification/.work/D_LVT.ctl-row.placed.gds")
+
+    def test_invalid_row_cut_positions_are_setup_errors_in_run_and_replay(self):
+        for i, position in enumerate((0, 3, -1, "2", True, None)):
+            with self.subTest(position=position):
+                cfg = copy.deepcopy(self.cfg)
+                cfg["controls"][2]["position"] = position
+                klt = ThresholdKlt()
+                record = f"invalid{i}"
+                self.assertEqual(self.go(klt, cfg, record)[0], 1)
+                ctl = self.row("D_LVT", record)[1]["ctl-row"]
+                self.assertEqual(ctl["result"], "ERROR")
+                self.assertIn("position", ctl["error"])
+                self.assertFalse(any(inject and inject.get("as") == "D_LVT_CUT" for inject in klt.injects))
+                self.assertFalse(any(p[2] == "D_LVT.ctl-row.placed.gds" for p in klt.placed))
+                paths = rr.pdk_paths(cfg, rr.HERE / ".pdk")
+                with self.assertRaisesRegex(rr.SetupError, "control ctl-row:.*position"):
+                    rr.derived_plan(klt, cfg, paths)
+
+    def test_row_cut_control_is_missed_when_the_intact_row_already_fires_its_rule(self):
+        """The same placement intact is the control's clean counterpart: a rule it already fires is no catch."""
+        self.assertEqual(self.go(ThresholdKlt(bad_case="mixed.gds"))[0], 1)
+        ctl = self.row("D_LVT")[1]["ctl-row"]
+        self.assertEqual((ctl["result"], ctl["fires_on_clean_cell"]), ("MISSED", True))
+
+    def test_row_cut_control_naming_an_unknown_row_is_an_error(self):
+        cfg = copy.deepcopy(self.cfg)
+        cfg["controls"][2]["row"] = "nowhere"
+        self.assertEqual(self.go(ThresholdKlt(), cfg)[0], 1)
+        ctl = self.row("D_LVT")[1]["ctl-row"]
+        self.assertEqual(ctl["result"], "ERROR")
+        self.assertIn("not a `threshold_rows` entry", ctl["error"])
+
+    def test_control_naming_an_unknown_base_cell_is_an_error_not_a_crash(self):
+        cfg = copy.deepcopy(self.cfg)
+        cfg["controls"][0]["base_cell"] = "NOWHERE"
+        self.assertEqual(self.go(ThresholdKlt(), cfg)[0], 1)
+        controls = self.row("D_LVT")[1]
+        self.assertEqual(controls["ctl-cut"]["result"], "ERROR")
+        self.assertIn("base_cell 'NOWHERE' is not a cell of cells.json", controls["ctl-cut"]["error"])
+        self.assertEqual(controls["ctl-row"]["result"], "CAUGHT")
+
+    def test_only_runs_the_rows_a_selected_cell_is_in(self):
+        """`--only D`: the row holding D runs, the row of variants alone is skipped, and so is every
+        control, since each names the variant."""
+        code, out = self.go(ThresholdKlt(), extra_only=["D"])
+        self.assertEqual(code, 0)
+        self.assertEqual([r["id"] for r in self.row("D")[2]["threshold_rows"]], ["mixed"])
+        self.assertEqual([c["id"] for c in self.row("D")[1]], [])
+
+    def go(self, klt, cfg=None, record_id="r1", extra_only=()):
+        cells = self.tmp / "cells.json"
+        cells.write_text(json.dumps(cfg or self.cfg))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = rr.main(["--cells", str(cells), "--record-id", record_id, "-j", "1",
+                            *[a for cell in extra_only for a in ("--only", cell)]], klt=klt)
+        return code, out.getvalue()
+
+    def test_expansion_and_row_helpers(self):
+        variant = dict(self.cfg["cells"][1])
+        self.assertTrue(rc.is_variant(variant))
+        self.assertFalse(rc.is_variant({**variant, "source": "shipped"}))
+        self.assertFalse(rc.is_variant(self.cfg["cells"][0]))
+        self.assertEqual(rc.cut_name("D_LVT"), "D_LVT_CUT")
+        self.assertEqual(rc.VT_LAYERS, {"LVT": [98, 0], "SLVT": [97, 0]})
+        cells = self.tmp / "cells.json"
+        cells.write_text(json.dumps(self.cfg))
+        cfg = rr.load_cells(cells)
+        paths = rr.pdk_paths(cfg, rr.HERE / ".pdk")
+        libs, entries = rc.threshold_row_libs(rr, cfg, paths, self.cfg["threshold_rows"][0])
+        self.assertEqual(entries, [("D", "R0"), ("D_LVT", "R0"), ("D_LVT", "R0")])
+        self.assertEqual(libs, {"D": rr.REPO / "layout/D.gds", "D_LVT": rr.REPO / "layout/D_LVT.gds"})
+        with self.assertRaises(rr.SetupError):
+            rc.threshold_row_libs(rr, cfg, paths, {"id": "x", "row": [["NOWHERE", "R0"]]})
+        self.assertEqual(rr.classes_ok(["nmos_lvt", "pmos_lvt"], ["pmos_lvt", "nmos_lvt"]), True)
+        self.assertEqual(rr.classes_ok(["nmos_rvt", "pmos_rvt"], ["pmos_lvt", "nmos_lvt"]), False)
+        self.assertEqual(rr.classes_ok(["nmos_rvt"], None), True)
 
 
 class ModuleBoundaryTest(unittest.TestCase):

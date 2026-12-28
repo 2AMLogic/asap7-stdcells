@@ -20,19 +20,25 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "corners"))
 import gds_bbox  # noqa: E402
+import summarize_seq  # noqa: E402
 
 SITE_M, HEIGHT_M = 54e-9, 270e-9
 COMB_SUM = "verification/corners/records/2026-11-07/run/summary.json"
 SEQ_SUM = "verification/corners/records/seq-2026-11-08/summary.json"
+SCAN_SUM = "verification/corners/records/scan-2026-12-28/summary.json"
 PEX_DIR = "verification/pex/records/2026-12-25"
 DRIVE_PEX_DIR = "verification/pex/records/2026-12-28"
 DRIVE_CELLS = ("INVx2", "INVx4", "BUFx2", "BUFx4", "NAND2x2", "NOR2x2")
 HIST = "sim/yosys_map_smoke.txt"
 CORNERS = ["tt/0.700V/25C", "ff/0.770V/0C", "ss/0.630V/100C"]
-CELLS = ["INVx1", "BUFx1", "NAND2x1", "NAND3x1", "NOR2x1", "NOR3x1", "AND2x1", "OR2x1",
+PEX_CELLS = ["INVx1", "BUFx1", "NAND2x1", "NAND3x1", "NOR2x1", "NOR3x1", "AND2x1", "OR2x1",
          "AOI21x1", "OAI21x1", "AOI22x1", "OAI22x1", "XOR2x1", "XNOR2x1", "DHLx1",
          "DFFHQNx1", "TIEHIx1", "TIELOx1", *DRIVE_CELLS]
+SCAN, *SCAN_INPUTS = summarize_seq.FAMILIES["scan"][0]
+CELLS = [*PEX_CELLS, SCAN]
+TIMING_ROWS = [*CELLS, *SCAN_INPUTS]
 AREA_LAYOUTS = {
     cell: f"layout/{cell}_A7S_75t_R.gds"
     for cell in CELLS + ["FILLER1", "FILLER2", "FILLER4", "TAP"]
@@ -51,7 +57,7 @@ def pex_report(cell):
 def input_paths(inputs):
     return ([*inputs["corner_record_commits"], HIST]
             + list(AREA_LAYOUTS.values())
-            + [pex_report(c) for c in CELLS])
+            + [pex_report(c) for c in PEX_CELLS])
 
 
 def pin(root, inputs_path):
@@ -76,7 +82,6 @@ def build(root, inputs):
             problems.append("%s: record missing" % p)
         elif sha(f) != h:
             problems.append("%s: hash drift (pinned %s, found %s)" % (p, h[:19], sha(f)[:19]))
-    seq = load(root, SEQ_SUM, problems)
     # --- area
     area = {}
     for c, rel in AREA_LAYOUTS.items():
@@ -92,11 +97,9 @@ def build(root, inputs):
             area[c] = None
             problems.append(f"{rel}: no valid 100/0 boundary ({e.__class__.__name__})")
     # --- corner records
-    rows = {}  # cell -> corner -> dict
-    for c in CELLS:
-        rows[c] = {}
+    rows = {name: {} for name in TIMING_ROWS}
     for source in inputs["corner_record_commits"]:
-        if source == SEQ_SUM:
+        if source in (SEQ_SUM, SCAN_SUM):
             continue
         comb = load(root, source, problems)
         if comb is None:
@@ -114,26 +117,18 @@ def build(root, inputs):
                 rows[c][r["corner"]] = {"src": source, "status": r["status"],
                                         "delay_ps": None if r["worst_arc_delay_s"] is None else r["worst_arc_delay_s"] * 1e12,
                                         "margin_ps": None if r["margin_s"] is None else r["margin_s"] * 1e12}
-    if seq:
-        if not seq.get("all_cells_pass") or not all(
-                x["flagged_at_all_corners"] for x in seq["negative_controls"].values()):
-            problems.append("%s: not all cells pass or a negative control not flagged" % SEQ_SUM)
-        for c, v in seq["cells"].items():
-            if c not in rows:
-                continue
-            if v["status"] != "pass":
-                problems.append("%s: %s status %s" % (SEQ_SUM, c, v["status"]))
-            for r in v["corners"]:
-                s = r["sweep"]
-                rows[c][r["corner"]] = {
-                    "src": SEQ_SUM, "status": r["status"],
-                    "delay_ps": r["worst_delay_s"] * 1e12,
-                    "setup_ps": max(s["r"]["setup_ps"], s["f"]["setup_ps"]),
-                    "hold_ps": max(s["r"]["hold_ps"], s["f"]["hold_ps"]),
-                    "margin_ps": min(r["delay_margin_s"] * 1e12, s["r"]["setup_margin_ps"],
-                                     s["r"]["hold_margin_ps"], s["f"]["setup_margin_ps"],
-                                     s["f"]["hold_margin_ps"])}
-    for c in CELLS:
+    for source, family in ((SEQ_SUM, "seq"), (SCAN_SUM, "scan")):
+        summary = load(root, source, problems)
+        if summary is None:
+            continue
+        if not summary["all_cells_pass"] or not summarize_seq.controls_flagged(summary, family):
+            problems.append(f"{source}: not all cells pass or a negative control not flagged")
+        try:
+            for name, corner, row in summarize_seq.timing_rows(summary, family):
+                rows[name][corner] = {**row, "src": source}
+        except ValueError as exc:
+            problems.append(f"{source}: {exc}")
+    for c in TIMING_ROWS:
         for k in CORNERS:
             r = rows[c].get(k)
             if r is None:
@@ -142,7 +137,7 @@ def build(root, inputs):
                 problems.append("%s at %s: record status %s" % (c, k, r["status"]))
     # --- pex
     pex = {}
-    for c in CELLS:
+    for c in PEX_CELLS:
         rel = pex_report(c)
         d = load(root, rel, problems)
         if d is None:
@@ -216,12 +211,12 @@ def report(r):
     w("")
     w("Worst recorded arc delay (comb: `worst_arc_delay_s`; sequential: clock-to-output), minimum "
       "margin against the decision budget (0011 comb 90 ps; 0012 clk->Q 90 ps, setup 45 ps, hold "
-      "35 ps; negative = fail). Setup/hold are the larger of the rise/fall sweep values. Each row is "
+      "35 ps; scan: decision 0018 per-pin budgets). SDFHQNx1, SDFHQNx1_si and SDFHQNx1_se report the D, SI and SE sweeps. Setup/hold are the larger of the rise/fall sweep values. Each row is "
       "one record entry, named in the Source column.")
     w("")
     w("| Cell | Corner | Delay (ps) | Setup (ps) | Hold (ps) | Min margin (ps) | Source |")
     w("|---|---|---|---|---|---|---|")
-    for c in CELLS:
+    for c in TIMING_ROWS:
         for k in CORNERS:
             x = r["rows"][c].get(k)
             if x is None:
@@ -237,11 +232,11 @@ def report(r):
     w("## Extracted-versus-schematic delta (TT)")
     w("")
     w("Largest absolute propagation-delay delta between the schematic and the klt pex extracted "
-      "result, tied-body run (testbench mode). Tie cells have no arc: `n/a`.")
+      "result, tied-body run (testbench mode). The 24 core and drive cells have PEX records. The scan flop has no recorded PEX run. Tie cells have no arc: `n/a`.")
     w("")
     w("| Cell | Status | Max abs delay delta (%) | Source |")
     w("|---|---|---|---|")
-    for c in CELLS:
+    for c in PEX_CELLS:
         p = r["pex"][c]
         w("| %s | %s |" % (c, "n/a | n/a | record missing" if p is None else
                            "%s | %s | `%s`" % (p[1], f1(p[2]), p[0])))
@@ -290,7 +285,7 @@ def envelope(r, report_text, inputs_hash):
         "schema_version": 1, "kind": "generic", "status": "pass" if ok else "fail",
         "t1_item": 8,
         "summary": ("T1 item 8 characterization report: %d cells x %d corners, area, delay/margin, "
-                    "extracted delta, power (not measured) and an Fmax bound; %s. Predictive model, "
+                    "extracted delta for the 24 core and drive cells, power (not measured) and an Fmax bound; %s. Predictive model, "
                     "no silicon, no timing closure." % (
                         len(CELLS), len(CORNERS),
                         "all pinned records present, unchanged and passing" if ok

@@ -6,8 +6,9 @@ regression when a rule family named in the spec has no control that fired. It
 only runs on a pass without `--only` (the control loop it reads is narrowed by
 `--only`), so this check drives such a pass over a reduced copy of cells.json
 (shipped cells plus the drawn INVx1 and TAP, 8 cells) from which every control
-expecting a V3.* rule has been removed. The pass must exit 1 and record
-exactly ['V3'] as the family without a control. The library stream the pass
+expecting a V3.* rule has been removed, along with every control and threshold
+row that names a cell left out. The pass must exit 1 and record
+exactly ['V3'] as the family without a control, with nothing else in it failing. The library stream the pass
 regenerates under verification/library/ is restored afterwards. If it exits 0, or names
 another family, the gate could silently never fire.
 
@@ -25,6 +26,9 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))  # -I does not add the script dir
+from regression_cases import cell_failures  # noqa: E402
+
 KEEP_DRAWN = {"INVx1_A7S_75t_R", "TAP_A7S_75t_R"}
 DROPPED_FAMILY = "V3"
 RECORD_ID = ".negctl-family-gate"
@@ -32,16 +36,37 @@ LIBRARY = HERE / "library"  # run_regression regenerates this; the reduced pass 
 
 
 def broken_config(cfg):
-    """cfg reduced to a few cells, minus every control that expects a DROPPED_FAMILY rule."""
+    """cfg reduced to a few cells, minus every control that expects a DROPPED_FAMILY rule.
+
+    What depends on a dropped cell goes with it: a `threshold_rows` entry that
+    places one, and a control whose `base_cell`, `reference_cell` or `row` is gone.
+    A control naming no cell (`lvs_each_drawn`) expands over the kept ones.
+    """
     cfg = json.loads(json.dumps(cfg))
     cfg["cells"] = [c for c in cfg["cells"] if c["source"] == "shipped" or c["name"] in KEEP_DRAWN]
-    retained = {cell["name"] for cell in cfg["cells"]}
-    cfg["controls"] = [
-        c for c in cfg["controls"]
-        if ("base_cell" not in c or c["base_cell"] in retained)
-        and not (c.get("expect_rule") or "").startswith(DROPPED_FAMILY + ".")
-    ]
+    cells = {c["name"] for c in cfg["cells"]}
+    cfg["threshold_rows"] = [r for r in cfg.get("threshold_rows", []) if all(name in cells for name, _ in r["row"])]
+    rows = {r["id"] for r in cfg["threshold_rows"]}
+    cfg["controls"] = [c for c in cfg["controls"]
+                       if not (c.get("expect_rule") or "").startswith(DROPPED_FAMILY + ".")
+                       and all(c[key] in cells for key in ("base_cell", "reference_cell") if key in c)
+                       and ("row" not in c or c["row"] in rows)]
     return cfg
+
+
+def unrelated_failures(manifest):
+    """What failed in the broken-config pass besides the family gate, as readable strings.
+
+    The pass is meant to FAIL for one reason only. Every cell, control, row
+    and stream must satisfy the same acceptance criteria as run_regression.
+    """
+    found = [failure for row in manifest.get("cells", []) for failure in cell_failures(row)]
+    found += [f"control {c['id']}: {c['result']}" for c in manifest.get("controls", [])
+              if c["result"] not in ("CAUGHT", "KNOWN-GAP")]
+    parts = list(manifest.get("threshold_rows", []))
+    parts += [manifest[key] for key in ("merged_stream", "library", "lef") if manifest.get(key)]
+    found += [f"{p.get('id') or p.get('lef')}: {p['result']}" for p in parts if p["result"] != "PASS"]
+    return found
 
 
 def main(argv=None):
@@ -84,6 +109,11 @@ def main(argv=None):
     if proc.returncode != 1 or manifest.get("overall") != "FAIL" or missing != [DROPPED_FAMILY]:
         print(f"FAIL: expected exit 1 / FAIL / families_without_control == [{DROPPED_FAMILY!r}]; "
               f"got exit {proc.returncode} / {manifest.get('overall')} / {missing}")
+        return 1
+    unrelated = unrelated_failures(manifest)
+    if unrelated:
+        print("FAIL: the broken-config pass also failed for reasons other than the family gate:\n  "
+              + "\n  ".join(unrelated))
         return 1
     print(f"OK: a pass with no {DROPPED_FAMILY} control exits 1 and names {DROPPED_FAMILY} as the family without a control")
     return 0

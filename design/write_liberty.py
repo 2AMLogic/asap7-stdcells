@@ -45,7 +45,7 @@ FUNC = {
 AREA_ONLY = ["FILLER1", "FILLER2", "FILLER4", "TAP"]
 # Never offered to abc; tie cells are reached through hilomap instead.
 DONT_USE = {"TIEHIx1", "TIELOx1"} | set(AREA_ONLY)
-SEQ = {"DFFHQNx1", "DHLx1"}
+SEQ = {"DFFHQNx1", "SDFHQNx1", "DHLx1"}
 OUTPUTS = {"Y", "H", "L", "Q", "QN"}
 
 
@@ -57,6 +57,10 @@ def cell_text(cell):
     if cell == "DFFHQNx1":
         # IQN holds the inverted captured D; QN is that state (CDL: QN = !D)
         out += ['    ff (IQN, IQ) {', '      clocked_on : "CLK";', '      next_state : "!D";', "    }"]
+    elif cell == "SDFHQNx1":
+        # IQN holds the inverted captured selection (CDL: QN = !(SE ? SI : D)); the
+        # shipped SDFHx1 states the same arc as "(!D * !SE) + (!D * !SI) + (SE * !SI)"
+        out += ['    ff (IQN, IQ) {', '      clocked_on : "CLK";', '      next_state : "(!D&!SE)|(!SI&SE)";', "    }"]
     elif cell == "DHLx1":
         out += ['    latch (IQ, IQN) {', '      enable : "CLK";', '      data_in : "D";', "    }"]
     if cell not in AREA_ONLY:
@@ -65,7 +69,7 @@ def cell_text(cell):
                 continue
             out.append("    pin (%s) {" % pin)
             if pin in OUTPUTS:
-                fn = FUNC.get(cell) or {"DFFHQNx1": "IQN", "DHLx1": "IQ"}[cell]
+                fn = FUNC.get(cell) or {"DFFHQNx1": "IQN", "SDFHQNx1": "IQN", "DHLx1": "IQ"}[cell]
                 out += ["      direction : output;", '      function : "%s";' % fn]
             else:
                 out.append("      direction : input;")

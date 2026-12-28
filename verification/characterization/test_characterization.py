@@ -47,7 +47,7 @@ class EnvelopeLogic(unittest.TestCase):
     def test_committed_records_pass(self):
         inventory = json.loads((REPO / "verification/cells.json").read_text())
         self.assertEqual(set(g.CELLS), {c["name"].removesuffix("_A7S_75t_R")
-                                      for c in inventory["cells"] if c["source"] == "drawn" and c["cdl"]})
+                                      for c in inventory["cells"] if c["cdl"] and c["source"] == "drawn" and c["name"].endswith("_A7S_75t_R")})
         st, problems = status(REPO)
         self.assertEqual((st, problems), ("pass", []))
 

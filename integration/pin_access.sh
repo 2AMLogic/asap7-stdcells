@@ -9,7 +9,23 @@ if [[ $# -lt 1 || $# -gt 2 ]]; then
 fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-if ! A7S_RTL="$here/pin_access.v" A7S_RTL_TOP=pin_access A7S_DONT_USE= \
+# The LVT/SLVT variant masters have no Liberty entry, so no mapping can place
+# them. Each is exempt from the inventory walk below only while its LEF MACRO
+# equals its routed RVT sibling's in everything but the name.
+python3 -I - "$here/../layout/A7S_75t_R.lef" >"$work/variants.log" <<'PY'
+import re, sys
+text = open(sys.argv[1]).read()
+macros = dict(re.findall(r"^MACRO (\S+)\n(.*?)^END \1$", text, re.M | re.S))
+for name, body in sorted(macros.items()):
+    m = re.fullmatch(r"(.+)_S?LVT", name)
+    if not m:
+        continue
+    base = m.group(1) + "_R"
+    if body.replace(name, base) != macros.get(base):
+        sys.exit(f"LEF MACRO {name} differs from {base}: route it in the fixture")
+    print(f"PIN_VARIANT {name} same LEF as {base}")
+PY
+if ! A7S_EXTRA_CELLS=SDFHQNx1 A7S_RTL="$here/pin_access.v" A7S_RTL_TOP=pin_access A7S_DONT_USE= \
      A7S_UTIL=25 A7S_OUT_DIR="$work" "$here/run_par.sh" "$@" >"$work/route.log" 2>&1; then
     tail -40 "$work/route.log" >&2
     exit 1
@@ -43,6 +59,8 @@ foreach instance [$block getInsts] {
 set count 0
 foreach lib [[ord::get_db] getLibs] {
     foreach master [$lib getMasters] {
+        # Checked above to share the RVT sibling's LEF.
+        if {[regexp {_S?LVT$} [$master getName]]} { continue }
         set pins {}
         foreach mterm [$master getMTerms] {
             if {[$mterm getSigType] in {POWER GROUND}} { continue }
@@ -72,5 +90,6 @@ if ! openroad -no_splash -exit "$work/check.tcl" >"$work/check.log" 2>&1; then
     cat "$work/check.log" >&2
     exit 1
 fi
+cat "$work/variants.log"
 grep -E '^PIN_(ACCESS|NET) ' "$work/check.log"
 grep -q '^PIN_ACCESS PASS ' "$work/check.log"

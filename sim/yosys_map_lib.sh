@@ -59,5 +59,7 @@ a7s_check_cells() {
     n=$((n + cnt))
   done < "$hist"
   if [ "$n" -le 0 ]; then A7S_CHECK_ERR="no cells mapped"; return 1; fi
-  echo "PASS: $n instances, all *_A7S_75t_R cells of the 24-cell set"
+  local -a allowed
+  read -r -a allowed <<< "$A7S_CELLS"
+  echo "PASS: $n instances, all *_A7S_75t_R cells of the ${#allowed[@]}-cell set"
 }

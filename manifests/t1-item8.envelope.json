@@ -3,24 +3,25 @@
  "kind": "generic",
  "status": "pass",
  "t1_item": 8,
- "summary": "T1 item 8 characterization report: 24 cells x 3 corners, area, delay/margin, extracted delta, power (not measured) and an Fmax bound; all pinned records present, unchanged and passing. Predictive model, no silicon, no timing closure.",
+ "summary": "T1 item 8 characterization report: 25 cells x 3 corners, area, delay/margin, extracted delta for the 24 core and drive cells, power (not measured) and an Fmax bound; all pinned records present, unchanged and passing. Predictive model, no silicon, no timing closure.",
  "corner_record_commits": {
   "verification/corners/records/2026-11-07/run/summary.json": "196cf40b",
   "verification/corners/records/drive-2026-12-28/run/summary.json": "c916c3a1",
-  "verification/corners/records/seq-2026-11-08/summary.json": "ecb84fd5"
+  "verification/corners/records/seq-2026-11-08/summary.json": "ecb84fd5",
+  "verification/corners/records/scan-2026-12-28/summary.json": "d9ee1bda"
  },
  "report": {
   "path": "verification/characterization/REPORT.md",
-  "content_hash": "sha256:fe49b8c7c85849052e4eecb9bdcf2fbe6b66e0b2ad984a95e671555959eeff67"
+  "content_hash": "sha256:abfb095a3a07cd3c54de9d83ffe22b1430399bde26b6a3021f15de85d5168a58"
  },
  "inputs": {
   "path": "verification/characterization/inputs.json",
-  "pinned_records": 56
+  "pinned_records": 58
  },
  "provenance": {
   "input": {
    "path": "verification/characterization/inputs.json",
-   "content_hash": "sha256:770a2dcd985aeb9d2771e9702f7d431075491e80cbd0a8a82083a5bcb924853c"
+   "content_hash": "sha256:14c8cf6ddaec074578bc656e2829f0c1d6c1b25a98253c03ecd29f6f77ad253c"
   }
  },
  "problems": []

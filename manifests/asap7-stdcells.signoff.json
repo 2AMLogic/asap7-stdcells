@@ -98,6 +98,18 @@
         },
         {
           "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1_se.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1_si.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
           "measurement": "TIEHIx1.functional_checks_pass"
         },
         {
@@ -206,6 +218,18 @@
         {
           "file": "manifests/t1-item5.envelope.json",
           "measurement": "OR2x1.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1_se.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1_si.klt_verdict_pass"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -320,6 +344,18 @@
         },
         {
           "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1_se.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1_si.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
           "measurement": "XNOR2x1.min_margin_ps"
         },
         {
@@ -361,13 +397,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:50d9c276de91f74d0cf63c4ef3b49371ffe48a7b5a01569ff7ff9f8fc29e7334",
+        "content_hash": "sha256:dfe0000ddd6140ac65aa848256abedc171d03f5e965277698d564045304d25ab",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:50d9c276de91f74d0cf63c4ef3b49371ffe48a7b5a01569ff7ff9f8fc29e7334",
+          "content_hash": "sha256:dfe0000ddd6140ac65aa848256abedc171d03f5e965277698d564045304d25ab",
           "input_verified": true,
           "members": [
             {
@@ -420,10 +456,26 @@
             },
             {
               "path": {
+                "path": "design/DFFHQNx1_A7S_75t_LVT.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:49428e49a5511ec6ce3c6c681b516ee9f3ea2ce39d4898d64418af60e366b513",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/DFFHQNx1_A7S_75t_R.cdl",
                 "scope": "repo"
               },
               "content_hash": "sha256:a9d8421bf25cb074303a90cb46e9a530f2ccde4df0ee410ca7597b8c6079ddb7",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/DFFHQNx1_A7S_75t_SLVT.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:7260358fd4b5a6a37cfef6cd68a88e4978fccff9a4c7b8fb5290b9cb6fc9159b",
               "status": "verified"
             },
             {
@@ -436,10 +488,26 @@
             },
             {
               "path": {
+                "path": "design/INVx1_A7S_75t_LVT.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:f8392a06182559a6210ade7fb3e4391865182c4ace93208711795e2b1ca622a1",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/INVx1_A7S_75t_R.cdl",
                 "scope": "repo"
               },
               "content_hash": "sha256:7f04577a450b9197cf2f1a639f5b480a23130693d7704ddc47f171f1a1a00fa7",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/INVx1_A7S_75t_SLVT.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:af1ca0b3d164283c32f8e7e7781693d5e0c0360d25c3765e3d46b15457bc21d5",
               "status": "verified"
             },
             {
@@ -460,10 +528,26 @@
             },
             {
               "path": {
+                "path": "design/NAND2x1_A7S_75t_LVT.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:5b9bd37daee29471e3eb961bed2a866dbf4edd4a17d2651de9658b4469372c95",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/NAND2x1_A7S_75t_R.cdl",
                 "scope": "repo"
               },
               "content_hash": "sha256:d6741c767fd57879f0ba0f15adae920795d94c1f94a487f1ad7b7673af07151c",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/NAND2x1_A7S_75t_SLVT.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:5e8216f062cd59023dab8f4166cb23e0f45fc743a0f916e22ed7974355112082",
               "status": "verified"
             },
             {
@@ -484,10 +568,26 @@
             },
             {
               "path": {
+                "path": "design/NOR2x1_A7S_75t_LVT.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:343755b099b2f51b78936c44e7661936a0a94e0ac829066bde722590832b8dc7",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/NOR2x1_A7S_75t_R.cdl",
                 "scope": "repo"
               },
               "content_hash": "sha256:3446e0767e29458055653788cc51c8f15d262bf662bc764760fce42518df36c5",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/NOR2x1_A7S_75t_SLVT.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:3ed4d70fe52476b367c2ad8e05bfe771020b77ac8b64d804b1b7a76fdf5ff03a",
               "status": "verified"
             },
             {
@@ -532,6 +632,14 @@
             },
             {
               "path": {
+                "path": "design/SDFHQNx1_A7S_75t_R.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:f50fdabb77daf2e6095a467a9fb627a2dada7f70a800b180629ba0929a2eaefa",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/TIEHIx1_A7S_75t_R.cdl",
                 "scope": "repo"
               },
@@ -567,7 +675,7 @@
                 "path": "design/a7s_common.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:cc9a24950a76a6f6dc3490fced49648508f569b369786e4a4c693705ace939e6",
+              "content_hash": "sha256:3926d80e78a457c492accccc02fef13cb78264dbfa7d35275d11f5dc6f26d534",
               "status": "verified"
             },
             {
@@ -583,7 +691,7 @@
                 "path": "design/cdl-freshness.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:fc6cf4e4f796bbbe5cbfb7f8faf29d18ab2e6113d5d7a779f5b737b28405ae76",
+              "content_hash": "sha256:463a2f416d58488abf92ee33d05d7f9e6acf64be6fdad619dfaca5685e9b68c4",
               "status": "verified"
             },
             {
@@ -599,7 +707,7 @@
                 "path": "design/check_cdl_function.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:859889f6b965d3e4d0508e343fdae909aa275780aa3360079253f9e1eef1c294",
+              "content_hash": "sha256:32b4dce6b713838959f7af597cf60c119e9cdd34154921ad9348e9c6a07188ab",
               "status": "verified"
             },
             {
@@ -652,10 +760,26 @@
             },
             {
               "path": {
+                "path": "design/draw_DFFHQNx1_A7S_75t_LVT.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:904b3f64d24127e9e76dc8e0df246df0ec0c33b738131f5e4e20324735444440",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/draw_DFFHQNx1_A7S_75t_R.py",
                 "scope": "repo"
               },
               "content_hash": "sha256:00c5d90551ab4aa05fc3c2f7b80eccdf5cee9fc8c78763263c40e6b2f3bdcb5a",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/draw_DFFHQNx1_A7S_75t_SLVT.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:8b892150091beb158614c281a06c46642283f5ead3576c4e77ed97fb7ebed0a3",
               "status": "verified"
             },
             {
@@ -692,10 +816,26 @@
             },
             {
               "path": {
+                "path": "design/draw_INVx1_A7S_75t_LVT.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:4e141fa7d63d6fe9666b21cc48a27cc9349718d1e884e861323af7edafa93992",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/draw_INVx1_A7S_75t_R.py",
                 "scope": "repo"
               },
               "content_hash": "sha256:8718423b9e1aa723d67bdfa0eeb631072f4e74266f7d719dd9cac3559ffdf168",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/draw_INVx1_A7S_75t_SLVT.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:3fcb5c67ce6c17ac4110949db8d3fd50fcb449252402cca11dbe2f0f90eea30a",
               "status": "verified"
             },
             {
@@ -716,10 +856,26 @@
             },
             {
               "path": {
+                "path": "design/draw_NAND2x1_A7S_75t_LVT.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:10a7ae5c20414bd7fed5615c14468726830b05b39fc0e43bbb2e081d4281934f",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/draw_NAND2x1_A7S_75t_R.py",
                 "scope": "repo"
               },
               "content_hash": "sha256:d04c6047434619ffa528a3418cb7e6bc8d4dad09626d29127e4c7863a0fd0eb9",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/draw_NAND2x1_A7S_75t_SLVT.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:bb0218ba6f6be56017b864b2dd9d3a24f95e1199131164460de9453735127d7a",
               "status": "verified"
             },
             {
@@ -740,10 +896,26 @@
             },
             {
               "path": {
+                "path": "design/draw_NOR2x1_A7S_75t_LVT.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:c1c39a7560a3555272b46f6d69b7a14b451b98b398015e6313d17de938af7009",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/draw_NOR2x1_A7S_75t_R.py",
                 "scope": "repo"
               },
               "content_hash": "sha256:76825dabe938c170d4c38fff9ba9fbde7b82491e0e3f3b3f803cba35a76784e9",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/draw_NOR2x1_A7S_75t_SLVT.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:ac2f476f63e752dbdc31c15cf8892e3706993ffc19edaa3cc3c1c6e618294773",
               "status": "verified"
             },
             {
@@ -788,10 +960,34 @@
             },
             {
               "path": {
+                "path": "design/draw_SDFHQNx1_A7S_75t_R.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:a997bf0fcaab4ce2285c4d16c1b1aa56a85310811b294e46aadda0319d70b1ec",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/draw_TAP_A7S_75t_LVT.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:39008ab746abcdd76997032a9799b2655c14878f8fd8e65fec1342326c5a362a",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/draw_TAP_A7S_75t_R.py",
                 "scope": "repo"
               },
               "content_hash": "sha256:e7c61f3f5b6e3c5b646258bcd2fb5385fd773c42997a41c774ec5b968607cad1",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/draw_TAP_A7S_75t_SLVT.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:5ea2c61b27819354b0337d59279548bca9d95026d97ffc7b70cfed98f209538d",
               "status": "verified"
             },
             {
@@ -831,7 +1027,7 @@
                 "path": "manifests/t1-item1-inventory.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:38e280b2cc61547262a5010a6d6a9efe2d0c2bbf8a11d456d0cd1d1159552c8b",
+              "content_hash": "sha256:76e94aaacab91ec0925ad005c00c94b23ed84c0ae562b9b45841f27a4d3c481b",
               "status": "verified"
             },
             {
@@ -839,18 +1035,18 @@
                 "path": "spec/stdcells.md",
                 "scope": "repo"
               },
-              "content_hash": "sha256:ad4f23c53a434a03cff671d3375d6bbf790b448cb74683fa7ecf75cd5e48d915",
+              "content_hash": "sha256:113a3ef30bc958a1499d3b1939abc9135c13480657fd45f401da5a939cbf94c4",
               "status": "verified"
             }
           ],
-          "summary": "T1 item 1 (Design sources): 82/82 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 1 (Design sources): 111/111 attestation checks passed (klt signoff --attest)",
           "source": "manifests/t1-item1-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 82,
-            "passed_count": 82,
-            "description": "Design sources for a hand-captured full-custom cell library: the hand-written CDL of every device-bearing cell (the netlist), the scripted draw sources, and the spec they implement. Each CDL is hash-bound to its draw script (design/cdl-freshness.json) and checked switch-level against the spec function. Cells without a draw script yet are recorded as such; their layouts are tracked separately."
+            "check_count": 111,
+            "passed_count": 111,
+            "description": "Design sources for a hand-captured full-custom cell library: the hand-written CDL of every device-bearing cell (the netlist), the scripted draw sources, and the spec they implement. Each CDL is hash-bound to its draw script (design/cdl-freshness.json) and checked switch-level against the spec function. Cells without a draw script yet are recorded as such; their layouts are tracked separately. The LVT/SLVT variant draw scripts and CDLs of issue #410 are inventoried the same way."
           }
         }
       }
@@ -870,7 +1066,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:dd98b6b2d6bde78ed79383f4a2223e2f0e259a5918c85a5a5a33144fb9acddad",
+        "content_hash": "sha256:b7198782cea262ae1b1327a4f2dadc8606971589486078bccca8605c3cd321e7",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -879,7 +1075,7 @@
             "path": "verification/library/A7S_75t_R_LIBRARY.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:dd98b6b2d6bde78ed79383f4a2223e2f0e259a5918c85a5a5a33144fb9acddad",
+          "content_hash": "sha256:b7198782cea262ae1b1327a4f2dadc8606971589486078bccca8605c3cd321e7",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 4/4 attestation checks passed (klt signoff --attest)",
           "source": "verification/library/A7S_75t_R_LIBRARY.gds",
@@ -888,7 +1084,7 @@
             "inventory_schema_version": 1,
             "check_count": 4,
             "passed_count": 4,
-            "description": "Layout evidence for the full target cell set. The attested stream is verification/library/A7S_75t_R_LIBRARY.gds (every drawn cell in one row). The check redraws every layout/<CELL>.gds from design/draw_<CELL>.py and compares bytes, and fails on a GDS without a script or a script without a GDS."
+            "description": "Layout evidence for the full target cell set. The attested stream is verification/library/A7S_75t_R_LIBRARY.gds (the RVT library cells in one row). The check redraws every layout/<CELL>.gds from design/draw_<CELL>.py and compares bytes, and fails on a GDS without a script or a script without a GDS."
           }
         }
       }
@@ -904,11 +1100,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/records/20261228T031754Z-klt0.10.0/merged/drc.json",
+        "file": "verification/records/20261228T1915Z-combined-klt0.10.0/merged/drc.json",
         "command": null,
         "kind": "drc",
         "check_status": "clean",
-        "content_hash": "sha256:de2f2cdd62cebefac5d4cebc3eb719902b35a0ebe338f6f1061ca9f54e6ecd57",
+        "content_hash": "sha256:8927641794146ae2501549d199e182199799d52f8b7e81c79e5166af6ef5ebc4",
         "input_verified": null,
         "exit_status": 0,
         "coverage": {
@@ -929,11 +1125,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/records/20261228T031754Z-klt0.10.0/library/lvs.json",
+        "file": "verification/records/20261228T1915Z-combined-klt0.10.0/library/lvs.json",
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:dd98b6b2d6bde78ed79383f4a2223e2f0e259a5918c85a5a5a33144fb9acddad",
+        "content_hash": "sha256:b7198782cea262ae1b1327a4f2dadc8606971589486078bccca8605c3cd321e7",
         "input_verified": true,
         "exit_status": 0
       }
@@ -955,10 +1151,10 @@
         "command": null,
         "kind": "model-run",
         "check_status": "pass",
-        "content_hash": "sha256:63f67fbafa72ee0daff8804c12691866effef1a2897e0a2233589d6c7948bb46",
+        "content_hash": "sha256:2e28ed20d42a7fc96828f2bf20569c947ecb82b789bc237a0255b04c1fe458a9",
         "input_verified": true,
         "exit_status": 0,
-        "method": "TT 0.70 V 25 C / FF 0.77 V 0 C / SS 0.63 V 100 C ngspice transient runs of the extracted, pre-layout BSIM-CMG netlists of the drawn cells (klt sim batch reports, decisions 0011 and 0012). A predictive-model run on a predictive PDK; not a measured part",
+        "method": "ngspice transient simulations of RVT cell netlists at TT 0.70 V 25 C, FF 0.77 V 0 C and SS 0.63 V 100 C. Budgets follow decision 0011 for combinational cells, 0012 for the latch and plain flop, and 0018 for scan pin sweeps. All values are predictive-model results.",
         "executed_by_klt": false
       },
       "citations_graded": [
@@ -971,7 +1167,7 @@
           ],
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:63f67fbafa72ee0daff8804c12691866effef1a2897e0a2233589d6c7948bb46",
+          "content_hash": "sha256:2e28ed20d42a7fc96828f2bf20569c947ecb82b789bc237a0255b04c1fe458a9",
           "input_verified": true
         }
       ],
@@ -992,10 +1188,10 @@
           "command": null,
           "kind": "model-run",
           "check_status": "pass",
-          "content_hash": "sha256:63f67fbafa72ee0daff8804c12691866effef1a2897e0a2233589d6c7948bb46",
+          "content_hash": "sha256:2e28ed20d42a7fc96828f2bf20569c947ecb82b789bc237a0255b04c1fe458a9",
           "input_verified": true,
           "exit_status": 0,
-          "method": "TT 0.70 V 25 C / FF 0.77 V 0 C / SS 0.63 V 100 C ngspice transient runs of the extracted, pre-layout BSIM-CMG netlists of the drawn cells (klt sim batch reports, decisions 0011 and 0012). A predictive-model run on a predictive PDK; not a measured part",
+          "method": "ngspice transient simulations of RVT cell netlists at TT 0.70 V 25 C, FF 0.77 V 0 C and SS 0.63 V 100 C. Budgets follow decision 0011 for combinational cells, 0012 for the latch and plain flop, and 0018 for scan pin sweeps. All values are predictive-model results.",
           "executed_by_klt": false
         }
       ]
@@ -2327,7 +2523,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:770a2dcd985aeb9d2771e9702f7d431075491e80cbd0a8a82083a5bcb924853c",
+        "content_hash": "sha256:14c8cf6ddaec074578bc656e2829f0c1d6c1b25a98253c03ecd29f6f77ad253c",
         "input_verified": true,
         "exit_status": 0,
         "attestation": {
@@ -2443,11 +2639,11 @@
             "exit_status": 0
           },
           {
-            "file": "verification/records/20261228T031754Z-klt0.10.0/library/lvs.json",
+            "file": "verification/records/20261228T1915Z-combined-klt0.10.0/library/lvs.json",
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:dd98b6b2d6bde78ed79383f4a2223e2f0e259a5918c85a5a5a33144fb9acddad",
+            "content_hash": "sha256:b7198782cea262ae1b1327a4f2dadc8606971589486078bccca8605c3cd321e7",
             "input_verified": true,
             "exit_status": 0
           }

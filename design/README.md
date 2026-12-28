@@ -13,11 +13,31 @@ Source of truth for the drawn cells.
 | `check_cdl_fresh_negctl.py` | Negative control for the freshness rule: runs `check_cdl_fresh.py --root` over broken scratch copies and requires one case per clause to be flagged, including the device-less allowance, and drives the `--update` re-pairing path over the same copies, asserting on the resulting `cdl-freshness.json`. A rule that never fires is a finding, not a pass. Run with `python3 -I`; needs no PDK. |
 
 Cells with a CDL: the 24 device-bearing cells of the spec cell table (1-18,
-`INVx1` through `TIELOx1`, plus the six x2/x4 drive cells 23-28 of decision 0018;
+`INVx1` through `TIELOx1`, plus the six x2/x4 drive cells 23-28 of decision 0019;
 `FILLER*` and `TAP` have no devices). The
 12-cell fallback set and `NAND3x1`, `NOR3x1`, `AOI22x1`, `OAI22x1` have draw
-scripts (see below); the other six are drawn under #36.
+scripts (see below); the other six are drawn under #36. The scan stretch is also
+drawn: `SDFHQNx1_A7S_75t_R`, the scan flip-flop of issue #411 (28 devices,
+`QN = !(SE ? SI : D)` captured on CLK rising). It is `DFFHQNx1` with one AOI22
+mux ahead of the master latch, folded so that no output inverter is needed: the
+master stores the inverted selection and the slave samples `m3` instead of `m2`.
+41 sites (2214 nm) against 42 for `DFFHQNx1` + `INVx1` + `AOI22x1` + `INVx1`
+(2268 nm); the shipped `SDFHx1_ASAP7_75t_R` is 25 sites (1350 nm). Its corner
+budgets are decision 0018.
 
+**Threshold variants (issue #410).** `draw_<CELL>_A7S_75t_{LVT,SLVT}.py` for
+`INVx1`, `NAND2x1`, `NOR2x1`, `DFFHQNx1` and `TAP` draws the RVT cell's own
+`build` and adds one shape: the threshold marker (`a7s_common.vt_marker`, LVT
+98/0 or SLVT 97/0, `spec/stdcells.md` "Threshold flavours") over the whole
+boundary rectangle. Nothing else differs from the RVT geometry, labels
+included; the base scripts are untouched and still reproduce their GDS byte
+for byte. The variant CDLs are the RVT CDLs with every device class
+`nmos_lvt`/`pmos_lvt` or `nmos_slvt`/`pmos_slvt`, the class klt's extractor
+reads off the marker; `check_cdl_function.py` grades them with their cell's
+check, and `cdl-freshness.json` pairs each with its script (the two `TAP`
+variants device-less). The LEF carries one MACRO per variant, as for any
+`layout/*.gds`; the structural Liberty and the library streams do not, since
+no synthesis maps to a variant yet.
 **Freshness rule.** `cdl-freshness.json` records, per drawn cell, the sha256 of
 the CDL and of its draw script as last reviewed together. A recorded null hash
 asserts that the file does not exist and is not expected to: `cdl_sha256` is

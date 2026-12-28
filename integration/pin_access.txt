@@ -1,17 +1,17 @@
 == tools ==
-openroad: 26Q3-1510-g6cb3f2b704
+openroad: 26Q4-4932-g463a21e510
 yosys:    Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)
 == inputs (sha256) ==
 asap7_tech.lef [pinned lambdapdk v0.2.17]                      830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2
 tracks.tcl [pinned lambdapdk v0.2.17]                          efa53ebb9b009d917c2b6dd1c8422fc982c39f1473b0a1adc8868f7c9c3115c5
-layout/A7S_75t_R.lef                                           265f003215f0418dab6f08aeae917b0304aee60424c74667e9cdbc8452b91703
-layout/A7S_75t_R_structural.lib                                20dccbf67f29abe86685b4d3e3f96e2172ad1f32da91dc8448220432b8082c51
-integration/pin_access.v                                       b74ed3a625af250acd9f007d6f687a07bea38f2738fdc35d7de9461fad7cb355
+layout/A7S_75t_R.lef                                           58f3dd44b150b02f34c08530a242c252ff065e9cd933be6c85c2ffee7387ccf9
+layout/A7S_75t_R_structural.lib                                f6f04e41cd8e264b51625f5df7873b8e28bd1200f1a6a4af1fd75df9250208d7
+integration/pin_access.v                                       75c62c7b6ceeba521bc79e94042ea49d022feb3a78c468b45df008e4575f9dfc
 integration/par_counter8.tcl                                   b18afe9df5b251cb06564cbc79ec244a1273076bd91aff9e711cfde9d644f976
 == yosys mapping (scratch; re-run of the sim/ mapping, not a committed artifact) ==
 design:   integration/pin_access.v (top pin_access)
 dont_use: (none)
-mapped netlist (scratch)                                       e4e74db7dfe8f16ca8ba3093ebb9a7b813ac59a9a8c5ac125828776aaf7a4c1a
+mapped netlist (scratch)                                       04ecff5deafdc783fa14b88468bc3639ff60ee6934dea926037cc73f0d2ca7a5
 == cell-name assertion (spec item 1) ==
       1 AND2x1_A7S_75t_R
       1 AOI21x1_A7S_75t_R
@@ -33,17 +33,28 @@ mapped netlist (scratch)                                       e4e74db7dfe8f16ca
       1 OAI21x1_A7S_75t_R
       1 OAI22x1_A7S_75t_R
       1 OR2x1_A7S_75t_R
+      1 SDFHQNx1_A7S_75t_R
       1 TIEHIx1_A7S_75t_R
       1 TIELOx1_A7S_75t_R
       1 XNOR2x1_A7S_75t_R
       1 XOR2x1_A7S_75t_R
-PASS: 24 instances, all *_A7S_75t_R cells of the 24-cell set
+PASS: 25 instances, all *_A7S_75t_R cells of the 25-cell set
 == openroad place and route (utilisation 25%) ==
 A7S_STAGE_OK detailed_route
 A7S_RESULT unrouted_nets 0
 A7S_RESULT routing_drc_violations 0
 PAR_VERDICT routed-clean
 PAR_EXIT 0
+PIN_VARIANT DFFHQNx1_A7S_75t_LVT same LEF as DFFHQNx1_A7S_75t_R
+PIN_VARIANT DFFHQNx1_A7S_75t_SLVT same LEF as DFFHQNx1_A7S_75t_R
+PIN_VARIANT INVx1_A7S_75t_LVT same LEF as INVx1_A7S_75t_R
+PIN_VARIANT INVx1_A7S_75t_SLVT same LEF as INVx1_A7S_75t_R
+PIN_VARIANT NAND2x1_A7S_75t_LVT same LEF as NAND2x1_A7S_75t_R
+PIN_VARIANT NAND2x1_A7S_75t_SLVT same LEF as NAND2x1_A7S_75t_R
+PIN_VARIANT NOR2x1_A7S_75t_LVT same LEF as NOR2x1_A7S_75t_R
+PIN_VARIANT NOR2x1_A7S_75t_SLVT same LEF as NOR2x1_A7S_75t_R
+PIN_VARIANT TAP_A7S_75t_LVT same LEF as TAP_A7S_75t_R
+PIN_VARIANT TAP_A7S_75t_SLVT same LEF as TAP_A7S_75t_R
 PIN_ACCESS AND2x1_A7S_75t_R A B Y
 PIN_ACCESS AOI21x1_A7S_75t_R A1 A2 B Y
 PIN_ACCESS AOI22x1_A7S_75t_R A1 A2 B1 B2 Y
@@ -64,6 +75,7 @@ PIN_ACCESS NOR3x1_A7S_75t_R A B C Y
 PIN_ACCESS OAI21x1_A7S_75t_R A1 A2 B Y
 PIN_ACCESS OAI22x1_A7S_75t_R A1 A2 B1 B2 Y
 PIN_ACCESS OR2x1_A7S_75t_R A B Y
+PIN_ACCESS SDFHQNx1_A7S_75t_R CLK D QN SE SI
 PIN_ACCESS TIEHIx1_A7S_75t_R H
 PIN_ACCESS TIELOx1_A7S_75t_R L
 PIN_ACCESS XNOR2x1_A7S_75t_R A B Y
@@ -73,4 +85,4 @@ PIN_NET NOR2x1_A7S_75t_R u_nor2 Y nor2_y
 PIN_NET XNOR2x1_A7S_75t_R u_xnor A xor_y
 PIN_NET XOR2x1_A7S_75t_R u_xor A oai21_y
 PIN_NET XOR2x1_A7S_75t_R u_xor Y xor_y
-PIN_ACCESS PASS 70 pins across 24 masters
+PIN_ACCESS PASS 75 pins across 25 masters

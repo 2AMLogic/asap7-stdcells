@@ -3,9 +3,9 @@
 `klt signoff` accepts, for item 5, a `kind: model-run` envelope whose
 `measurements[]` carry the spec row they grade (`docs/cli/signoff.md`, "Model-run
 evidence"). The combinational/tie sweep (decision 0011, issue #83) and the
-sequential sweep (decision 0012, issue #86) are `klt sim` batch runs whose reports
+sequential sweeps (decisions 0012 and 0018) are `klt sim` batch runs whose reports
 are committed, but those requests carry no `spec_row` tags, so this script reduces
-the two `summary.json` files (which are themselves reductions of klt's per-corner
+the `summary.json` files (which are themselves reductions of klt's per-corner
 verdicts) into one tagged envelope. klt does not re-execute it
 (`executed_by_klt: false`); the sources and their hashes are listed in
 `verification/corners/item5-sources.json`, which the envelope's
@@ -19,7 +19,7 @@ Rows (declared under `spec_rows."5"` in the manifest):
 Level and capture controls must flag at every corner. The timing control must
 exceed the delay budget at one or more corners with all logic levels intact.
 
-usage: make_item5_envelope.py [--inventory cells.json] <comb-summary.json> [<comb-summary.json> ...] <seq-summary.json> <envelope-out> <sources-out>
+usage: make_item5_envelope.py [--inventory cells.json] [--scan scan-summary.json] <comb-summary.json> [<comb-summary.json> ...] <seq-summary.json> <envelope-out> <sources-out>
 
 Every combinational summary is one recorded sweep at decision 0011's corners (the
 2026-11-07 sweep of the x1 cells; later sweeps add cells, issue #409). A sweep that
@@ -31,6 +31,12 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE))
+import summarize_seq  # noqa: E402
+from regression_cases import library_cells  # noqa: E402
 
 
 def sha(p):
@@ -50,27 +56,11 @@ def comb_rows(summary):
             }
 
 
-def seq_rows(summary):
-    for name, v in summary["cells"].items():
-        if name.endswith("_negctl"):
-            continue
-        for r in v["corners"]:
-            ms = [r["delay_margin_s"] * 1e12 if r["delay_margin_s"] is not None else None]
-            for pol in ("r", "f"):
-                s = r["sweep"][pol]
-                ms += [s["setup_margin_ps"], s["hold_margin_ps"]]
-            margin = None if any(m is None for m in ms) else min(ms)
-            yield name, r["corner"], {
-                "function": not r["captures_failed"],
-                "verdict": r["status"] == "pass",
-                "margin_ps": margin,
-            }
-
-
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inventory", type=Path, default=Path("verification/cells.json"),
-                        help="device-bearing drawn inventory for the library being graded")
+                        help="inventory of the device-bearing RVT library cells")
+    parser.add_argument("--scan", type=Path, help="decision-0018 per-pin scan summary")
     parser.add_argument("comb", type=Path, nargs="+")
     parser.add_argument("sequential", type=Path)
     parser.add_argument("envelope", type=Path)
@@ -78,10 +68,11 @@ def main(argv):
     args = parser.parse_args([str(a) for a in argv])
     comb_ps, seq_p, env_p, src_p = args.comb, args.sequential, args.envelope, args.sources
     inventory = json.loads(args.inventory.read_text())
-    expected = {c["name"].removesuffix("_A7S_75t_R") for c in inventory["cells"]
-                if c["source"] == "drawn" and c.get("cdl")}
+    expected = {c["name"].removesuffix("_A7S_75t_R") for c in library_cells(inventory) if c.get("cdl")}
     combs = [json.loads(Path(p).read_text()) for p in comb_ps]
-    seq = json.loads(Path(seq_p).read_text())
+    sequential = {"seq": json.loads(seq_p.read_text())}
+    if args.scan:
+        sequential["scan"] = json.loads(args.scan.read_text())
     rows = {}  # (cell, corner) -> dict
     for comb in combs:
         for name, corner, d in comb_rows(comb):
@@ -96,12 +87,17 @@ def main(argv):
                 d["function"] &= previous["function"]
                 d["verdict"] &= previous["verdict"]
             rows[key] = d
-    for name, corner, d in seq_rows(seq):
-        rows[(name, corner)] = d
+    for family, summary in sequential.items():
+        for name, corner, d in summarize_seq.timing_rows(summary, family):
+            rows[(name, corner)] = {"function": d["function"], "verdict": d["status"] == "pass",
+                                    "margin_ps": d["margin_ps"]}
     cells = sorted({c for c, _ in rows})
     corners = ("tt/0.700V/25C", "ff/0.770V/0C", "ss/0.630V/100C")
-    missing = sorted(expected - set(cells))
-    unexpected = sorted(set(cells) - expected)
+    # The three scan requests grade distinct pins on one physical cell.
+    scan, *scan_inputs = summarize_seq.FAMILIES["scan"][0]
+    covered = {scan if c in scan_inputs else c for c in cells}
+    missing = sorted(expected - covered)
+    unexpected = sorted(covered - expected)
     for cell in cells:
         if {k for c, k in rows if c == cell} != set(corners):
             raise SystemExit(f"{cell}: expected TT, FF and SS nominal records")
@@ -131,7 +127,9 @@ def main(argv):
     timing_controls = [comb["timing_control"] for comb in combs if "timing_control" in comb]
     timing_present = all("timing_control" in comb for comb in combs if "INVx1_slow" in comb["cells"])
     controls = {"combinational": next((c for c in level_controls if c["present"]), level_controls[0]),
-                "sequential": seq["negative_controls"]}
+                "sequential": sequential["seq"]["negative_controls"]}
+    if args.scan:
+        controls["scan"] = sequential["scan"]["negative_controls"]
     if len(level_controls) > 1:
         controls["combinational_runs"] = level_controls
     if timing_controls:
@@ -139,17 +137,17 @@ def main(argv):
     flagged = (any(c["present"] for c in level_controls)
                and all(c["flagged_at_all_corners"] for c in level_controls if c["present"])
                and timing_present and all(c["present"] and c["flagged"] for c in timing_controls)
-               and all(v["flagged_at_all_corners"] for v in seq["negative_controls"].values()))
+               and all(summarize_seq.controls_flagged(s, f) for f, s in sequential.items()))
     all_pass = all(m["status"] == "pass" for m in meas)
     env = {
         "schema_version": 1,
         "kind": "model-run",
         "status": "pass" if all_pass and flagged and not (missing or unexpected) else "fail",
         "coverage": {"missing_cells": missing, "unexpected_cells": unexpected},
-        "method": ("TT 0.70 V 25 C / FF 0.77 V 0 C / SS 0.63 V 100 C ngspice transient runs of "
-                   "the extracted, pre-layout BSIM-CMG netlists of the drawn cells (klt sim batch "
-                   "reports, decisions 0011 and 0012). A predictive-model run on a predictive "
-                   "PDK; not a measured part"),
+        "method": ("ngspice transient simulations of RVT cell netlists at TT 0.70 V 25 C, "
+                   "FF 0.77 V 0 C and SS 0.63 V 100 C. Budgets follow decision 0011 for "
+                   "combinational cells, 0012 for the latch and plain flop, and 0018 for scan "
+                   "pin sweeps. All values are predictive-model results."),
         "measurements": meas,
         "corners": [{"corner_id": k, "status": "pass" if all(
             m["status"] == "pass" for m in per_corner[k]) else "fail",
@@ -158,10 +156,13 @@ def main(argv):
         "provenance": {"input": {"path": "verification/corners/item5-sources.json",
                                  "content_hash": None}},
     }
+    source_paths = [*comb_ps, seq_p]
+    if args.scan:
+        source_paths.append(args.scan)
     sources = {
         "note": "inputs of the item-5 model-run envelope; regenerate with make_item5_envelope.py",
         "inventory": {"path": str(args.inventory), "content_hash": sha(args.inventory)},
-        "sources": [{"path": str(Path(p)), "content_hash": sha(p)} for p in (*comb_ps, seq_p)],
+        "sources": [{"path": str(Path(p)), "content_hash": sha(p)} for p in source_paths],
     }
     Path(src_p).write_text(json.dumps(sources, indent=1) + "\n")
     env["provenance"]["input"]["content_hash"] = sha(src_p)
