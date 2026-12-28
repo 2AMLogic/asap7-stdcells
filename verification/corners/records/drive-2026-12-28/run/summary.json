@@ -1,0 +1,373 @@
+{
+ "schema": "asap7-stdcells.corners/1",
+ "cells": {
+  "BUFx2": {
+   "status": "pass",
+   "job_id": "klt-sim-863964a70c05",
+   "budget_s": 9e-11,
+   "corners": [
+    {
+     "corner": "tt/0.700V/25C",
+     "status": "pass",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 1.087772007e-11,
+     "margin_s": 7.912227993e-11
+    },
+    {
+     "corner": "ff/0.770V/0C",
+     "status": "pass",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 8.50170614e-12,
+     "margin_s": 8.149829386e-11
+    },
+    {
+     "corner": "ss/0.630V/100C",
+     "status": "pass",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 1.506165859e-11,
+     "margin_s": 7.493834141e-11
+    }
+   ]
+  },
+  "BUFx4": {
+   "status": "pass",
+   "job_id": "klt-sim-65fd63e6b173",
+   "budget_s": 9e-11,
+   "corners": [
+    {
+     "corner": "tt/0.700V/25C",
+     "status": "pass",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 9.381594533e-12,
+     "margin_s": 8.0618405467e-11
+    },
+    {
+     "corner": "ff/0.770V/0C",
+     "status": "pass",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 7.421561324e-12,
+     "margin_s": 8.2578438676e-11
+    },
+    {
+     "corner": "ss/0.630V/100C",
+     "status": "pass",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 1.279999142e-11,
+     "margin_s": 7.720000858e-11
+    }
+   ]
+  },
+  "INVx1": {
+   "status": "pass",
+   "job_id": "klt-sim-1f7c446bb84d",
+   "budget_s": 9e-11,
+   "corners": [
+    {
+     "corner": "tt/0.700V/25C",
+     "status": "pass",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 9.364788677e-12,
+     "margin_s": 8.063521132299999e-11
+    },
+    {
+     "corner": "ff/0.770V/0C",
+     "status": "pass",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 6.941017137e-12,
+     "margin_s": 8.3058982863e-11
+    },
+    {
+     "corner": "ss/0.630V/100C",
+     "status": "pass",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 1.359234456e-11,
+     "margin_s": 7.640765544000001e-11
+    }
+   ]
+  },
+  "INVx1_negctl": {
+   "status": "fail",
+   "job_id": "klt-sim-05bbf16ba75f",
+   "budget_s": 9e-11,
+   "corners": [
+    {
+     "corner": "tt/0.700V/25C",
+     "status": "fail",
+     "levels_checked": 3,
+     "levels_failed": [
+      "lvl_001"
+     ],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 4.824944266e-11,
+     "margin_s": 4.175055734e-11
+    },
+    {
+     "corner": "ff/0.770V/0C",
+     "status": "fail",
+     "levels_checked": 3,
+     "levels_failed": [
+      "lvl_001"
+     ],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 2.405198624e-11,
+     "margin_s": 6.594801376e-11
+    },
+    {
+     "corner": "ss/0.630V/100C",
+     "status": "fail",
+     "levels_checked": 3,
+     "levels_failed": [
+      "lvl_001"
+     ],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 7.794012328e-11,
+     "margin_s": 1.2059876720000004e-11
+    }
+   ]
+  },
+  "INVx1_slow": {
+   "status": "fail",
+   "job_id": "klt-sim-f6dd91dc6241",
+   "budget_s": 9e-11,
+   "corners": [
+    {
+     "corner": "tt/0.700V/25C",
+     "status": "fail",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [
+      "tpd_001",
+      "tpd_002"
+     ],
+     "worst_arc_delay_s": 1.332667422e-10,
+     "margin_s": -4.326674220000001e-11
+    },
+    {
+     "corner": "ff/0.770V/0C",
+     "status": "fail",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [
+      "tpd_001",
+      "tpd_002"
+     ],
+     "worst_arc_delay_s": 1.027788342e-10,
+     "margin_s": -1.2778834199999999e-11
+    },
+    {
+     "corner": "ss/0.630V/100C",
+     "status": "fail",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [
+      "tpd_001",
+      "tpd_002"
+     ],
+     "worst_arc_delay_s": 1.914204457e-10,
+     "margin_s": -1.014204457e-10
+    }
+   ]
+  },
+  "INVx2": {
+   "status": "pass",
+   "job_id": "klt-sim-5398bd7547e0",
+   "budget_s": 9e-11,
+   "corners": [
+    {
+     "corner": "tt/0.700V/25C",
+     "status": "pass",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 6.383044713e-12,
+     "margin_s": 8.3616955287e-11
+    },
+    {
+     "corner": "ff/0.770V/0C",
+     "status": "pass",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 4.964588488e-12,
+     "margin_s": 8.5035411512e-11
+    },
+    {
+     "corner": "ss/0.630V/100C",
+     "status": "pass",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 8.716652429e-12,
+     "margin_s": 8.1283347571e-11
+    }
+   ]
+  },
+  "INVx4": {
+   "status": "pass",
+   "job_id": "klt-sim-06e1faa1bc67",
+   "budget_s": 9e-11,
+   "corners": [
+    {
+     "corner": "tt/0.700V/25C",
+     "status": "pass",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 4.847615852e-12,
+     "margin_s": 8.5152384148e-11
+    },
+    {
+     "corner": "ff/0.770V/0C",
+     "status": "pass",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 3.73600483e-12,
+     "margin_s": 8.626399517e-11
+    },
+    {
+     "corner": "ss/0.630V/100C",
+     "status": "pass",
+     "levels_checked": 3,
+     "levels_failed": [],
+     "arcs_measured": 2,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 6.229124982e-12,
+     "margin_s": 8.3770875018e-11
+    }
+   ]
+  },
+  "NAND2x2": {
+   "status": "pass",
+   "job_id": "klt-sim-1307700f6357",
+   "budget_s": 9e-11,
+   "corners": [
+    {
+     "corner": "tt/0.700V/25C",
+     "status": "pass",
+     "levels_checked": 9,
+     "levels_failed": [],
+     "arcs_measured": 4,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 8.473110076e-12,
+     "margin_s": 8.152688992399999e-11
+    },
+    {
+     "corner": "ff/0.770V/0C",
+     "status": "pass",
+     "levels_checked": 9,
+     "levels_failed": [],
+     "arcs_measured": 4,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 6.354755228e-12,
+     "margin_s": 8.3645244772e-11
+    },
+    {
+     "corner": "ss/0.630V/100C",
+     "status": "pass",
+     "levels_checked": 9,
+     "levels_failed": [],
+     "arcs_measured": 4,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 1.217003601e-11,
+     "margin_s": 7.782996399e-11
+    }
+   ]
+  },
+  "NOR2x2": {
+   "status": "pass",
+   "job_id": "klt-sim-c696b3e33972",
+   "budget_s": 9e-11,
+   "corners": [
+    {
+     "corner": "tt/0.700V/25C",
+     "status": "pass",
+     "levels_checked": 9,
+     "levels_failed": [],
+     "arcs_measured": 4,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 1.058115974e-11,
+     "margin_s": 7.941884026e-11
+    },
+    {
+     "corner": "ff/0.770V/0C",
+     "status": "pass",
+     "levels_checked": 9,
+     "levels_failed": [],
+     "arcs_measured": 4,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 7.5791598e-12,
+     "margin_s": 8.24208402e-11
+    },
+    {
+     "corner": "ss/0.630V/100C",
+     "status": "pass",
+     "levels_checked": 9,
+     "levels_failed": [],
+     "arcs_measured": 4,
+     "arcs_over_budget": [],
+     "worst_arc_delay_s": 1.582218092e-11,
+     "margin_s": 7.417781908e-11
+    }
+   ]
+  }
+ },
+ "negative_control": {
+  "cell": "INVx1_negctl",
+  "expected_fail": "lvl_001",
+  "present": true,
+  "flagged_at_all_corners": true
+ },
+ "timing_control": {
+  "cell": "INVx1_slow",
+  "present": true,
+  "flagged": true,
+  "corners_over_budget": [
+   "tt/0.700V/25C",
+   "ff/0.770V/0C",
+   "ss/0.630V/100C"
+  ],
+  "levels_intact": true
+ },
+ "timing_finding": null,
+ "all_cells_pass": true,
+ "finding": null
+}
