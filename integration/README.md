@@ -130,6 +130,15 @@ verdict — the counter8 refusal is about the cells it instantiates — therefor
 describes that earlier library: a run on the repaired one would answer a
 different question.
 
+**The integration records cite the LEF before the threshold variants.** Their
+`signoff.json` inputs name `layout/A7S_75t_R.lef` as
+`a2ecfddb17d161880f531471467538c62644f46cbebc6117cbc72c1af82d2148`. Issue #410
+regenerated the LEF with one MACRO per LVT/SLVT variant; the 22 MACROs the
+counter instantiates are byte-identical in it (the variants sit in name order
+among them), and the SITE header and the closing `END LIBRARY` are unchanged.
+The counter was not re-routed: it maps to no variant, so its record stands on
+the cells it names.
+
 To reproduce it, check out `782f1e11` and run the `flowctl_par.sh | tee` line
 from the re-run block above, with the tools and PDK the record names: OpenROAD
 26Q3-1510-g6cb3f2b704, Yosys 0.67+post (git b8e7da6f), and the pinned

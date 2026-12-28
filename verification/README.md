@@ -191,6 +191,65 @@ a cell changed. The GDS is written with `gds2_write_timestamps = False`
 stable across runs and KLayout's write timestamp cannot manufacture a diff:
 the file is committed, and `--verify` re-checks it like any committed input.
 
+## Threshold variants (issue #410)
+
+A drawn cell with `threshold` (`LVT` or `SLVT`) and `variant_of` is a threshold
+twin of another drawn cell: the same geometry with the PDK's threshold marker
+(LVT 98/0, SLVT 97/0) over the boundary rectangle (`design/a7s_common.py`,
+`vt_marker`). Ten are drawn: `INVx1`, `NAND2x1`, `NOR2x1`, `DFFHQNx1` and `TAP`
+as `_A7S_75t_LVT` and `_A7S_75t_SLVT`. The run treats one like any drawn cell
+for everything per-cell (redraw, DRC, LVS with pin anchoring, the abutment
+cases 1 and 3 beside the RVT `INVx1`, case 5) and keeps it out of the library's
+pair cases, merged stream and library streams: no synthesis maps to a variant,
+so the 22-cell library evidence is unchanged. Two things are specific to it:
+
+- `nfin-reconcile` also requires the extracted device classes to be exactly
+  `nmos_<vt>`/`pmos_<vt>`: the marker is what klt's extractor reads
+  (`FinFETFlavour`), so a variant that extracts as RVT fails the run.
+- `lvs_each_drawn` expands over the variants too, under ids that carry the
+  threshold (`lvs-nfin+1-INVx1_LVT`).
+
+`threshold_rows` in `cells.json` are rows mixing thresholds that must be clean.
+One `klt drc` per row is recorded under `<record>/threshold-rows/<id>/` with
+the marker geometry beside it (`klt_helper.py vt`): `observed.markers`, the
+merged marker polygons of each VT layer, so a same-threshold seam shows as one
+polygon spanning both cells; `observed.least_enclosure`, how those merged
+boundaries meet the deck's enclosure rules, measured on the placed stream by the
+deck's own enclosing metric (`projection`, Table 3.7.1): the least enclosure of
+every ACTIVE the marker covers, sideways (`<VT>.ACTIVE.EN.1`, 46 nm) and at the
+ends (`.EN.2`, 27 nm), and the least extension past every gate it passes
+(`<VT>.GATE.EX.1`/`.2`, 7 nm); and `observed.overlaps`, the area each pair of VT
+layers shares, which `VT.AUX.2` forbids. `mixed-threshold-row` is RVT `INVx1` |
+LVT `TAP` | LVT `INVx1` | LVT `INVx1` | SLVT `INVx1` | SLVT `TAP` | RVT `INVx1`:
+same-threshold seams at x 270, 432 and 756 nm, different-threshold boundaries at
+x 162, 594 and 864 nm; its LVT polygon spans x 162..594 and its SLVT polygon
+x 594..864 nm, each at 46 nm and 27 nm of its ACTIVE (the clean cell is drawn on
+both limits) and 17 and 18 nm past its outermost gates, sharing 0 nm^2.
+`verification/test_threshold_variants.py` (klt's interpreter) checks the same
+figures from the committed GDS. `--only` runs a row when any of its cells was
+selected.
+
+Control kinds for the threshold rules (`cells.json` `controls`):
+
+- `drc_cut_box`: like `drc_inject_box`, but `cut_box_dbu` is removed from
+  `layer` on a copy of `base_cell`. A threshold rule's clean case is a marker
+  that must enclose ACTIVE (46 nm sideways, 27 nm vertically) or pass a gate
+  (7 nm), and the broken case is that marker trimmed, which no added shape
+  makes without tripping other layers' rules. Each of `LVT` and `SLVT` has
+  `active-side-enclosure` (8 nm off the right edge),
+  `active-end-enclosure` (8 nm off the top), `gate-side-extension` and
+  `gate-end-extension` (the `drawn-nselect-gate-*` boxes on the twin) and
+  `height` (a 40 nm island, `drc_inject_box`); `vt-overlap` draws an SLVT
+  marker over the LVT inverter. With `drawn-lvt-width` and `drawn-slvt-width`
+  that is every `LVT.*`, `SLVT.*` and `VT.AUX.2` rule of the deck.
+- `lvs_threshold`: `base_cell`'s layout against the CDL of `reference_cell`,
+  the same cell at another threshold. Caught only by a `mismatch` with an
+  error-severity `device.class` entry; the classes on both sides are recorded.
+- `drc_row_cut_box`: a copy of `base_cell` with `cut_box_dbu` removed from
+  `layer` is extracted under the name `<base_cell>_CUT` and placed at
+  `position` of the threshold row `row` in place of the intact cell. Caught
+  when `expect_rule` fires there and is absent from the recorded clean row.
+
 ## Re-checking a record
 
 `--verify` walks a committed record's `drc.json`/`lvs.json` envelopes and runs

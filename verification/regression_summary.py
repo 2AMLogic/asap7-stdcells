@@ -8,6 +8,11 @@ def q(v):
     return json.dumps(v, separators=(",", ":"))
 
 
+VT_NAME = {"97/0": "SLVT", "98/0": "LVT", "110/0": "SRAMVT"}
+VT_ENCLOSURE_RULES = (("active_side_nm", "ACTIVE.EN.1", 46), ("active_end_nm", "ACTIVE.EN.2", 27),
+                      ("gate_side_nm", "GATE.EX.1", 7), ("gate_end_nm", "GATE.EX.2", 7))
+
+
 def summary(m, rows):
     def drc_cols(r):
         env = r.get("drc_envelope")
@@ -75,6 +80,11 @@ def summary(m, rows):
             n = r["nfin_reconcile"]
             o = n.get("observed") or {}
             lines.append(f"| {r['cell']} | {n['result']} | {q(o.get('extract', n.get('error')))} | {q(o.get('cdl', ''))} |")
+    variants = [r for r in recon if (r["nfin_reconcile"] or {}).get("expected_classes")]
+    if variants:
+        lines += ["", "Threshold variants (issue #410) extract under exactly their marker's device classes, fin counts unchanged "
+                  "from the RVT cell (`nfin-reconcile`, `expected_classes`): "
+                  + "; ".join(f"{r['cell']} `{', '.join((r['nfin_reconcile'].get('observed') or {}).get('classes') or [])}`" for r in variants) + "."]
     structural = [r for r in rows if r.get("structure")]
     if structural:
         lines += ["", "## Fill and tap structural check (zero extracted devices, expected layer set)", "",
@@ -97,6 +107,26 @@ def summary(m, rows):
                   f"- cells checked: {len(cells)}, failing: {', '.join(n for n, c in cells.items() if c['result'] != 'PASS') or 'none'}"]
         if lf.get("error"):
             lines.append(f"- error: {lf['error']}")
+    if m.get("threshold_rows"):
+        lines += ["", "## Mixed-threshold rows (issue #410; one `klt drc` per row, markers from `klt_helper.py vt`)", "",
+                  "Each row mixes RVT cells (no marker) with LVT (98/0) and SLVT (97/0) twins: a same-threshold seam is two "
+                  "markers that merge into one polygon, a different-threshold boundary is two that touch with zero shared "
+                  "area (VT.AUX.2). `markers` lists the merged polygons per layer, `overlaps` the area each pair shares, and "
+                  "`least_enclosure` how the merged marker boundaries meet the deck's enclosure rules, by the deck's own "
+                  "enclosing metric (`projection`) on the placed stream: the least enclosure of every ACTIVE the marker "
+                  "covers and the least extension past every gate it passes, sideways and at the ends.", "",
+                  "| row | cells | result | observed |", "|---|---|---|---|"]
+        for r in m["threshold_rows"]:
+            lines.append(f"| {r['id']} | {', '.join(r['cells'])} | {r['result']} | {q(r.get('observed') or r.get('error'))} |")
+            vt = (r.get("observed") or {}).get("markers") or {}
+            for key, least in sorted((vt.get("least_enclosure") or {}).items()):
+                name = VT_NAME.get(key, key)
+                spans = ", ".join(f"x {p['bbox_nm'][0]}..{p['bbox_nm'][2]} nm" for p in vt.get("markers", {}).get(key, []))
+                shared = ", ".join(f"{o['area_nm2']} nm^2 with {o['layers'][1] if o['layers'][0] == key else o['layers'][0]}"
+                                   for o in vt.get("overlaps", []) if key in o["layers"]) or "none"
+                met = [f"{least[a]} nm ({name}.{rule} needs {d})" for a, rule, d in VT_ENCLOSURE_RULES if least.get(a) is not None]
+                lines.append(f"- `{r['id']}` {key} ({name}), {spans}: {least.get('active_covered')} ACTIVE covered, "
+                             f"{least.get('gate_passed')} gates passed; least enclosure {'; '.join(met)}; shared area {shared}")
     lines += ["", "## Negative controls (must be CAUGHT)", "", "| control | base cell | result | observed |", "|---|---|---|---|"]
     for c in m["controls"]:
         lines.append(f"| {c['id']} | {c['base_cell']} | {c['result']} | {q(c.get('observed') or c.get('error'))} |")
