@@ -2364,6 +2364,15 @@ class ThresholdVariantTest(RegressionCheckout):
         self.assertEqual(ctl["result"], "ERROR")
         self.assertIn("not a `threshold_rows` entry", ctl["error"])
 
+    def test_control_naming_an_unknown_base_cell_is_an_error_not_a_crash(self):
+        cfg = copy.deepcopy(self.cfg)
+        cfg["controls"][0]["base_cell"] = "NOWHERE"
+        self.assertEqual(self.go(ThresholdKlt(), cfg)[0], 1)
+        controls = self.row("D_LVT")[1]
+        self.assertEqual(controls["ctl-cut"]["result"], "ERROR")
+        self.assertIn("base_cell 'NOWHERE' is not a cell of cells.json", controls["ctl-cut"]["error"])
+        self.assertEqual(controls["ctl-row"]["result"], "CAUGHT")
+
     def test_only_runs_the_rows_a_selected_cell_is_in(self):
         """`--only D`: the row holding D runs, the row of variants alone is skipped, and so is every
         control, since each names the variant."""

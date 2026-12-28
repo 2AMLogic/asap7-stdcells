@@ -102,6 +102,8 @@ def derived_plan(h, klt, cfg, paths, needed=()):
         plan[out] = place_into(out, libs, [entries])
     rows_by_id = {r["id"]: r for r in cfg.get("threshold_rows", [])}
     for ctl in _rc.expand_controls(cfg):
+        if ctl["base_cell"] not in by_name:
+            raise h.SetupError(f"control {ctl['id']}: base_cell {ctl['base_cell']!r} is not a cell of cells.json")
         base = by_name[ctl["base_cell"]]
         reference = _rc.reference_cdl(h, cfg, paths, ctl) if ctl["kind"] == "lvs_threshold" else None
         if ctl["kind"] == "drc_row_cut_box" and ctl["row"] not in rows_by_id:

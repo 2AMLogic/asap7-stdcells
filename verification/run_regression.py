@@ -783,11 +783,12 @@ def run(args, klt=None):
         return control_inputs(klt, ctl, base_gds, base_cdl, reference_cdl=reference, row=row)
 
     def _run_control(ctl):
-        base = by_name[ctl["base_cell"]]
-        base_gds, base_cdl = cell_files(base, paths)
         out = record / "controls" / ctl["id"]
         res = {"id": ctl["id"], "kind": ctl["kind"], "base_cell": ctl["base_cell"], "result": "ERROR"}
         try:
+            if ctl["base_cell"] not in by_name:
+                raise SetupError(f"control {ctl['id']}: base_cell {ctl['base_cell']!r} is not a cell of cells.json")
+            base_gds, base_cdl = cell_files(by_name[ctl["base_cell"]], paths)
             if ctl["kind"] in ("drc_inject_box", "drc_cut_box", "drc_abutted", "drc_row_cut_box"):
                 name = ctl["base_cell"]
                 expect_rule = ctl["expect_rule"]
