@@ -1,0 +1,11 @@
+# DFFHQNx1-2slew: ngspice stepping narration of the constraint bracket deck
+
+Lines between the solver banner and the initial transient solution
+of the bracket deck's ngspice log (klt characterize --keep-artifacts).
+
+```
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Initial Transient Solution
+```
