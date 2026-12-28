@@ -1,45 +1,27 @@
 {
  "schema_version": 1,
  "kind": "generic",
- "status": "fail",
+ "status": "pass",
  "t1_item": 8,
- "summary": "T1 item 8 characterization report: 24 cells x 3 corners, area, delay/margin, extracted delta, power (not measured) and an Fmax bound; 18 problem(s), first: no corner record for INVx2 at tt/0.700V/25C. Predictive model, no silicon, no timing closure.",
+ "summary": "T1 item 8 characterization report: 24 cells x 3 corners, area, delay/margin, extracted delta, power (not measured) and an Fmax bound; all pinned records present, unchanged and passing. Predictive model, no silicon, no timing closure.",
  "corner_record_commits": {
   "verification/corners/records/2026-11-07/run/summary.json": "196cf40b",
+  "verification/corners/records/drive-2026-12-28/run/summary.json": "c916c3a1",
   "verification/corners/records/seq-2026-11-08/summary.json": "ecb84fd5"
  },
  "report": {
   "path": "verification/characterization/REPORT.md",
-  "content_hash": "sha256:6c4e13e3a77e32eead7923792ae389ae8be751a5b7cb9012456b652d20bb6b2d"
+  "content_hash": "sha256:fe49b8c7c85849052e4eecb9bdcf2fbe6b66e0b2ad984a95e671555959eeff67"
  },
  "inputs": {
   "path": "verification/characterization/inputs.json",
-  "pinned_records": 55
+  "pinned_records": 56
  },
  "provenance": {
   "input": {
    "path": "verification/characterization/inputs.json",
-   "content_hash": "sha256:a68b5dd0e265f81cedae7513c9eccb867c49800dcf8d20ccaf159257db551aa1"
+   "content_hash": "sha256:770a2dcd985aeb9d2771e9702f7d431075491e80cbd0a8a82083a5bcb924853c"
   }
  },
- "problems": [
-  "no corner record for INVx2 at tt/0.700V/25C",
-  "no corner record for INVx2 at ff/0.770V/0C",
-  "no corner record for INVx2 at ss/0.630V/100C",
-  "no corner record for INVx4 at tt/0.700V/25C",
-  "no corner record for INVx4 at ff/0.770V/0C",
-  "no corner record for INVx4 at ss/0.630V/100C",
-  "no corner record for BUFx2 at tt/0.700V/25C",
-  "no corner record for BUFx2 at ff/0.770V/0C",
-  "no corner record for BUFx2 at ss/0.630V/100C",
-  "no corner record for BUFx4 at tt/0.700V/25C",
-  "no corner record for BUFx4 at ff/0.770V/0C",
-  "no corner record for BUFx4 at ss/0.630V/100C",
-  "no corner record for NAND2x2 at tt/0.700V/25C",
-  "no corner record for NAND2x2 at ff/0.770V/0C",
-  "no corner record for NAND2x2 at ss/0.630V/100C",
-  "no corner record for NOR2x2 at tt/0.700V/25C",
-  "no corner record for NOR2x2 at ff/0.770V/0C",
-  "no corner record for NOR2x2 at ss/0.630V/100C"
- ]
+ "problems": []
 }

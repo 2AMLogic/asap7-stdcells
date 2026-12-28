@@ -175,13 +175,13 @@ Reproduce the sequential record with
 
 ## Drive variants at nominal load
 
-The six new cells still need passing TT, FF and SS reports at 1.44 fF.
-The first batch run returned only one nominal cell within its capacity window.
-The [December 28 submission](records/drive-2026-12-28/attempt1/batch-set.json)
-records a second attempt with klt 0.10.0. The submitting host lacked the
-`batch-runner-submit` profile. All nine requests were refused before launch.
-Their [decks, requests and tool versions](records/drive-2026-12-28/attempt1/)
-are available for inspection. Run the following on a configured batch host:
+[The record](records/drive-2026-12-28/run/summary.md) covers the six x2/x4
+cells, INVx1 and its two controls at TT, FF and SS with 1.44 fF, on the batch
+fleet with klt 0.10.0. All six variants and INVx1 pass at every corner, and
+both controls fire at every corner. An earlier
+[submission](records/drive-2026-12-28/attempt1/batch-set.json) from a host
+without the `batch-runner-submit` profile was refused before launch and is
+kept. To reproduce:
 
 ```sh
 KLT_SRC=<klayout-tools-checkout> \
@@ -190,11 +190,8 @@ verification/corners/run.sh <empty-scratch-dir>
 ```
 
 Item 5 compares its nominal records with the drawn CDL inventory in
-`verification/cells.json`. It currently lists six missing cells. Item 8
-lists the 18 missing cell/corner results and includes area and TT PEX for all
-24 device-bearing cells. A completed batch run belongs in a fresh dated
-record directory. Include its summary when rebuilding the item-5 envelope
-and in the item-8 corner source list.
+`verification/cells.json`. Item 8 includes delay, area and TT PEX for all 24
+device-bearing cells.
 
 ## Matched drive comparison at 2.88 fF
 

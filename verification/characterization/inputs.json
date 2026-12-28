@@ -2,10 +2,12 @@
  "note": "pins of every record characterization/generate.py reads; regenerate with --pin",
  "corner_record_commits": {
   "verification/corners/records/2026-11-07/run/summary.json": "196cf40b",
+  "verification/corners/records/drive-2026-12-28/run/summary.json": "c916c3a1",
   "verification/corners/records/seq-2026-11-08/summary.json": "ecb84fd5"
  },
  "pins": {
   "verification/corners/records/2026-11-07/run/summary.json": "sha256:4169495d274746598d557f44431749e186985b44e811d51c8832e16cf5d1503b",
+  "verification/corners/records/drive-2026-12-28/run/summary.json": "sha256:20b850cd0253d61476ffabe232c3f96dadbee7fa20ff84039717d394f88b33b4",
   "verification/corners/records/seq-2026-11-08/summary.json": "sha256:d88c91c0aa2d351eb870fcf9a5d846538c8bba132e01a9085a7ea4462f5adf69",
   "sim/yosys_map_smoke.txt": "sha256:f1cdb8ce4a1a974c04ff0906a4ef71cf38403238a819468aeac8cd0d6ffcf875",
   "layout/INVx1_A7S_75t_R.gds": "sha256:be3a49ca6bd1bed2bbfb1c764f0c132a21296fa60dd620e3fd38dbe4217149dd",

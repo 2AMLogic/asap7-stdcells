@@ -132,10 +132,11 @@ of INVx1 is 15.25 ps, INVx2 is 9.36 ps and INVx4 is 6.38 ps. The
 [rise and fall results](../../verification/corners/README.md#matched-drive-comparison-at-288-ff)
 come from pre-layout ngspice runs under decision 0002's model adaptation.
 
-**Nominal corner coverage.** The six variants still need complete TT/FF/SS
-batch reports at 1.44 fF. The December 28 submissions encountered fleet
-capacity and submit-profile failures. The item-5 envelope and item-8 report
-record the missing coverage.
+**Nominal corner coverage.** All six variants pass their level checks and the
+90 ps delay budget at TT, FF and SS at 1.44 fF
+([record](../../verification/corners/records/drive-2026-12-28/run/summary.md),
+klt 0.10.0 on the batch fleet). The item-5 envelope and item-8 report include
+these results.
 
 Post-layout (`klt pex`, TT, testbench mode): every new cell's tied run is `pass`
 with the controls flagged; `verification/pex/records/2026-12-28/` and

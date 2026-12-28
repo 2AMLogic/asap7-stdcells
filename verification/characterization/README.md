@@ -13,7 +13,7 @@ python3 verification/characterization/test_characterization.py
 
 Each input is pinned by SHA-256 in `inputs.json`. The corner summaries also name the commits that first recorded them. Inputs include
 the GDS 100/0 cell boundaries (area), the combinational and sequential corner
-summaries (decisions 0011, 0012), the 24 klt pex `tied.json` records (December 25 and 28), and the
+summaries (decisions 0011, 0012, including the x2/x4 drive record), the 24 klt pex `tied.json` records (December 25 and 28), and the
 committed counter8 mapping histogram `sim/yosys_map_smoke.txt` (Fmax bound).
 
 The envelope is `fail` if a pinned record is missing, differs from its pin, or

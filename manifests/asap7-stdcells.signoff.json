@@ -34,6 +34,14 @@
         },
         {
           "file": "manifests/t1-item5.envelope.json",
+          "measurement": "BUFx2.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "BUFx4.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
           "measurement": "DFFHQNx1.functional_checks_pass"
         },
         {
@@ -46,7 +54,19 @@
         },
         {
           "file": "manifests/t1-item5.envelope.json",
+          "measurement": "INVx2.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "INVx4.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
           "measurement": "NAND2x1.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "NAND2x2.functional_checks_pass"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -55,6 +75,10 @@
         {
           "file": "manifests/t1-item5.envelope.json",
           "measurement": "NOR2x1.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "NOR2x2.functional_checks_pass"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -121,6 +145,14 @@
         },
         {
           "file": "manifests/t1-item5.envelope.json",
+          "measurement": "BUFx2.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "BUFx4.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
           "measurement": "DFFHQNx1.klt_verdict_pass"
         },
         {
@@ -133,7 +165,19 @@
         },
         {
           "file": "manifests/t1-item5.envelope.json",
+          "measurement": "INVx2.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "INVx4.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
           "measurement": "NAND2x1.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "NAND2x2.klt_verdict_pass"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -142,6 +186,10 @@
         {
           "file": "manifests/t1-item5.envelope.json",
           "measurement": "NOR2x1.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "NOR2x2.klt_verdict_pass"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -208,6 +256,14 @@
         },
         {
           "file": "manifests/t1-item5.envelope.json",
+          "measurement": "BUFx2.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "BUFx4.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
           "measurement": "DFFHQNx1.min_margin_ps"
         },
         {
@@ -220,7 +276,19 @@
         },
         {
           "file": "manifests/t1-item5.envelope.json",
+          "measurement": "INVx2.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "INVx4.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
           "measurement": "NAND2x1.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "NAND2x2.min_margin_ps"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -229,6 +297,10 @@
         {
           "file": "manifests/t1-item5.envelope.json",
           "measurement": "NOR2x1.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "NOR2x2.min_margin_ps"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -257,14 +329,11 @@
       ]
     }
   ],
-  "tier": null,
+  "tier": "T1",
   "t1_item_count": 11,
   "build_t1_item_count": 11,
-  "t1_met_count": 8,
+  "t1_met_count": 10,
   "t1_not_applicable_count": 1,
-  "unmet_reason_counts": {
-    "check_failed": 2
-  },
   "source_doc": "docs/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:6df22f04827861ce3f33e4a8753e1bcee7c78c79fdd806e2d04802efab2f05ca",
   "build": {
@@ -878,10 +947,20 @@
       "notes": [
         "Both require the spec table itself to be ratified \u2014 verdicts against a draft spec are provisional by construction."
       ],
-      "status": "unmet",
-      "reason": "check_failed",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null,
+      "citation": {
+        "file": "manifests/t1-item5.envelope.json",
+        "command": null,
+        "kind": "model-run",
+        "check_status": "pass",
+        "content_hash": "sha256:63f67fbafa72ee0daff8804c12691866effef1a2897e0a2233589d6c7948bb46",
+        "input_verified": true,
+        "exit_status": 0,
+        "method": "TT 0.70 V 25 C / FF 0.77 V 0 C / SS 0.63 V 100 C ngspice transient runs of the extracted, pre-layout BSIM-CMG netlists of the drawn cells (klt sim batch reports, decisions 0011 and 0012). A predictive-model run on a predictive PDK; not a measured part",
+        "executed_by_klt": false
+      },
       "citations_graded": [
         {
           "citation": "manifests/t1-item5.envelope.json",
@@ -890,47 +969,36 @@
             "pvt-corners",
             "timing-margin"
           ],
-          "status": "unmet",
-          "reason": "check_failed",
-          "content_hash": "sha256:9148e26160026355cf966a1bd55ec47c1cf8be7fe3e1069dc270ef931fc60c82",
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:63f67fbafa72ee0daff8804c12691866effef1a2897e0a2233589d6c7948bb46",
           "input_verified": true
         }
       ],
-      "detail": {
-        "cited_evidence": {
+      "row_coverage": {
+        "failed_rows": [],
+        "uncovered_rows": [],
+        "declared_gaps": [],
+        "unratified_rows": [],
+        "row_sources": {
+          "cell-set": "derived",
+          "pvt-corners": "derived",
+          "timing-margin": "derived"
+        }
+      },
+      "citations": [
+        {
           "file": "manifests/t1-item5.envelope.json",
           "command": null,
           "kind": "model-run",
-          "check_status": "fail",
-          "content_hash": "sha256:9148e26160026355cf966a1bd55ec47c1cf8be7fe3e1069dc270ef931fc60c82",
+          "check_status": "pass",
+          "content_hash": "sha256:63f67fbafa72ee0daff8804c12691866effef1a2897e0a2233589d6c7948bb46",
           "input_verified": true,
           "exit_status": 0,
           "method": "TT 0.70 V 25 C / FF 0.77 V 0 C / SS 0.63 V 100 C ngspice transient runs of the extracted, pre-layout BSIM-CMG netlists of the drawn cells (klt sim batch reports, decisions 0011 and 0012). A predictive-model run on a predictive PDK; not a measured part",
           "executed_by_klt": false
-        },
-        "content_hash_pin": "stale",
-        "hash_check": {
-          "field": "provenance.input.content_hash",
-          "expected": "sha256:3e0ea6f86adc8b36b757465b15089bbd1bd59835b32faa6bed4c4ff47c82402b",
-          "actual": "sha256:9148e26160026355cf966a1bd55ec47c1cf8be7fe3e1069dc270ef931fc60c82",
-          "match": false
-        },
-        "compared_against": "verification/corners/item5-sources.json",
-        "pin_is_envelope_file_hash": true,
-        "hint": "the pinned content_hash is the sha256 of the evidence envelope file manifests/t1-item5.envelope.json itself; content_hash must be the sha256 of the input artifact verification/corners/item5-sources.json (provenance.input.content_hash), not the hash of the evidence envelope file",
-        "failed_citations": [
-          "manifests/t1-item5.envelope.json"
-        ],
-        "failed_rows": [
-          "cell-set",
-          "pvt-corners",
-          "timing-margin"
-        ],
-        "uncovered_rows": [],
-        "declared_gaps": [],
-        "unratified_rows": [],
-        "row_sources": {}
-      }
+        }
+      ]
     },
     {
       "tier": "T1",
@@ -2251,30 +2319,20 @@
       "partition": null,
       "text": "one aggregated, current artifact summarizing per-spec-row performance across conditions, with the evidence record each verdict rests on (#309 tracks the aggregation tool). For a digital or mixed-signal digital partition this includes Fmax, area, and power across the corner set, not just functional pass/fail. Unlike every other T1 item, this one names no specific `klt` verb for its evidence, which may be a hand-assembled record (e.g. a committed Markdown characterization report) rather than one `klt` verb's own JSON output. `klt signoff --attest 8 --inventory FILE` (issue #4311) produces the generic envelope mechanically \u2014 report present, each spec row cited, each cited envelope present and passing its own `--check`, and for a digital partition Fmax/area/power bound per corner \u2014 and a met citation discloses whether the tool produced it; a bare hand-written envelope still grades. `klt signoff --manifest` grades it via an opt-in **generic evidence envelope** (`\"kind\": \"generic\"`, issue #1152) \u2014 a minimal, hand-rolled JSON wrapper asserting `status: \"pass\"|\"fail\"` for whatever record backs it. Item 8 is the only T1 item that accepts a *bare* generic envelope. Items 1, 2, 9 and 10 accept only the artifact-anchored form (issue #2718), and items 3\u20137 and 11 reject the generic kind entirely: see `docs/cli/signoff.md`'s \"Generic evidence (opt-in, non-`klt`-native)\" section for the envelope shape. The full opt-in kind -> item mapping (including kinds whose scope is currently empty) is published by `klt signoff --describe-grader` and the `klt signoff --help` epilog.",
       "notes": [],
-      "status": "unmet",
-      "reason": "check_failed",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null,
-      "detail": {
-        "cited_evidence": {
-          "file": "manifests/t1-item8.envelope.json",
-          "command": null,
-          "kind": "generic",
-          "check_status": "fail",
-          "content_hash": "sha256:a68b5dd0e265f81cedae7513c9eccb867c49800dcf8d20ccaf159257db551aa1",
-          "input_verified": true,
-          "exit_status": 0
-        },
-        "content_hash_pin": "stale",
-        "hash_check": {
-          "field": "provenance.input.content_hash",
-          "expected": "sha256:03598d6f37cbfb5dc58592fa064b77aaa3765f4a033ec11946193f5ee7e1e789",
-          "actual": "sha256:a68b5dd0e265f81cedae7513c9eccb867c49800dcf8d20ccaf159257db551aa1",
-          "match": false
-        },
-        "compared_against": "verification/characterization/inputs.json",
-        "pin_is_envelope_file_hash": true,
-        "hint": "the pinned content_hash is the sha256 of the evidence envelope file manifests/t1-item8.envelope.json itself; content_hash must be the sha256 of the input artifact verification/characterization/inputs.json (provenance.input.content_hash), not the hash of the evidence envelope file"
+      "citation": {
+        "file": "manifests/t1-item8.envelope.json",
+        "command": null,
+        "kind": "generic",
+        "check_status": "pass",
+        "content_hash": "sha256:770a2dcd985aeb9d2771e9702f7d431075491e80cbd0a8a82083a5bcb924853c",
+        "input_verified": true,
+        "exit_status": 0,
+        "attestation": {
+          "tool_produced": false
+        }
       }
     },
     {
