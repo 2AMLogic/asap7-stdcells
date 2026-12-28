@@ -24,7 +24,7 @@
 #   1. re-runs the Yosys mapping of sim/counter8.v onto the structural Liberty
 #      into a scratch dir (nothing under sim/ on main is a gate-level netlist,
 #      and committing one would be a second copy of a derived artifact),
-#   2. asserts the mapped netlist instantiates only cells 1-18 of this library
+#   2. asserts the mapped netlist instantiates only cells of this library
 #      by name (spec item 1 / AC item 4),
 #   3. prints `openroad -version` and the sha256 of every input,
 #   4. runs integration/par_counter8.tcl stage by stage and asserts on its
@@ -116,7 +116,7 @@ done
 W="$(mktemp -d)"
 trap 'rm -rf "$W"' EXIT
 
-# The 18-cell list, the Yosys mapping and the cell-name assertion are shared with
+# The cell list, the Yosys mapping and the cell-name assertion are shared with
 # sim/yosys_map_smoke.sh (sim/yosys_map_lib.sh): the P&R flow must not quietly
 # widen the set or map differently from the simulation flow.
 [ -r "$ROOT/sim/yosys_map_lib.sh" ] || bad "cannot read $ROOT/sim/yosys_map_lib.sh"

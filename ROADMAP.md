@@ -114,7 +114,11 @@ DRC/LVS-clean, is met.
   under no single slew convention, and (decision 0002 point 4) whether
   `klt characterize` can produce clock-to-Q, setup and hold arcs at all.
 - **Stretch cells** (`x2`/`x4` drives, LVT and SLVT variants, scan flip-flop).
-  First answer: which set exercises the most currently unexercised rules?
+  The `x2`/`x4` drives of the inverter, buffer, NAND2 and NOR2 are drawn and
+  verified (#409, decision 0018); their multifinger geometry fired no rule the
+  `x1` cells did not. Remaining: drives of the other functions, LVT/SLVT
+  variants, scan flip-flop. First answer: which set exercises the most currently
+  unexercised rules?
 - **A second track height.** First answer: which rules does a cell at another
   height reach that the 7.5-track set does not, weighed against the spec's
   reason for one height (sharing the `asap7sc7p5t` grid).

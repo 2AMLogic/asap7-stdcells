@@ -1,5 +1,5 @@
 # shellcheck shell=bash disable=SC2034
-# Shared Yosys mapping recipe and 18-cell assertion. SOURCE this file; it runs
+# Shared Yosys mapping recipe and 24-cell assertion. SOURCE this file; it runs
 # nothing by itself. Used by sim/yosys_map_smoke.sh and integration/run_par.sh
 # so the simulation and place-and-route flows cannot drift apart (they are
 # documented to reproduce the same mapping; see integration/README.md). Each
@@ -8,10 +8,10 @@
 #
 # integration/negctl_par.sh copies this file into its scratch tree.
 
-# The 18 cells of the target set, by name. Deliberately an explicit list and
+# The 18 cells of the target set plus the six x2/x4 drive variants (issue #409), by name. Deliberately an explicit list and
 # NOT derived from the Liberty under test: the assertion must catch a Liberty
 # (or a mapping) that quietly widens the set.
-A7S_CELLS="INVx1 BUFx1 NAND2x1 NAND3x1 NOR2x1 NOR3x1 AND2x1 OR2x1 AOI21x1 OAI21x1 AOI22x1 OAI22x1 XOR2x1 XNOR2x1 DHLx1 DFFHQNx1 TIEHIx1 TIELOx1"
+A7S_CELLS="INVx1 INVx2 INVx4 BUFx1 BUFx2 BUFx4 NAND2x1 NAND2x2 NAND3x1 NOR2x1 NOR2x2 NOR3x1 AND2x1 OR2x1 AOI21x1 OAI21x1 AOI22x1 OAI22x1 XOR2x1 XNOR2x1 DHLx1 DFFHQNx1 TIEHIx1 TIELOx1"
 
 # a7s_yosys_map <rtl> <top> <liberty> <outdir> <renamed-top> [abc-extra-args] [post-script]
 #   Maps <rtl> onto <liberty> only. Writes <outdir>/mapped.v (top renamed to
@@ -42,7 +42,7 @@ $post
 
 # a7s_check_cells <netlist> <hist-file>
 #   Writes the instantiated-type histogram to <hist-file> and prints it. Every
-#   instantiated type must be <cell of the 18-cell set>_A7S_75t_R, and there
+#   instantiated type must be <cell of the 24-cell set>_A7S_75t_R, and there
 #   must be at least one. Returns 0 and prints a PASS line, or returns 1 with
 #   the reason in A7S_CHECK_ERR (the caller prints it its own way and exits).
 a7s_check_cells() {
@@ -59,5 +59,5 @@ a7s_check_cells() {
     n=$((n + cnt))
   done < "$hist"
   if [ "$n" -le 0 ]; then A7S_CHECK_ERR="no cells mapped"; return 1; fi
-  echo "PASS: $n instances, all *_A7S_75t_R cells of the 18-cell set"
+  echo "PASS: $n instances, all *_A7S_75t_R cells of the 24-cell set"
 }

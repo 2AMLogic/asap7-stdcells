@@ -1,10 +1,10 @@
 {
  "note": "pins of every record characterization/generate.py reads; regenerate with --pin",
- "records_taken_at_commit": "541c141",
+ "records_taken_at_commit": "60d3e048",
  "pins": {
   "verification/corners/records/2026-11-07/run/summary.json": "sha256:4169495d274746598d557f44431749e186985b44e811d51c8832e16cf5d1503b",
   "verification/corners/records/seq-2026-11-08/summary.json": "sha256:d88c91c0aa2d351eb870fcf9a5d846538c8bba132e01a9085a7ea4462f5adf69",
-  "sim/yosys_map_smoke.txt": "sha256:a04dd1968e1c019297bc75ad9738b5382a6a3a22e25c81c1c6c83933d8109c2d",
+  "sim/yosys_map_smoke.txt": "sha256:f1cdb8ce4a1a974c04ff0906a4ef71cf38403238a819468aeac8cd0d6ffcf875",
   "layout/INVx1_A7S_75t_R.gds": "sha256:be3a49ca6bd1bed2bbfb1c764f0c132a21296fa60dd620e3fd38dbe4217149dd",
   "layout/BUFx1_A7S_75t_R.gds": "sha256:444555a2953ab1ba89c52c4821ea1276d1bb7ab86c67826e6d47977d3152a57c",
   "layout/NAND2x1_A7S_75t_R.gds": "sha256:ca225773ada0018220aafb6c433194ea111e2e1e0ba37a26eccd2f5c979dcf37",

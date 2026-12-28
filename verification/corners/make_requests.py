@@ -39,6 +39,7 @@ usage: make_requests.py <layout-dir> <hspice-card-dir> <bsimcmg.osdi> <workdir>
            [--single-corner tt] [cell ...]
 """
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -57,7 +58,11 @@ CORNERS = [  # (process section, VDD volts, temperature C)
     ("ff", 0.77, 0),
     ("ss", 0.63, 100),
 ]
-LOAD_F = 1.44e-15  # output load (a shipped load-grid point)
+# Output load: decision 0011's 1.44 fF (a shipped load-grid point), or the
+# A7S_LOAD_F override (farads) for a recorded matched-load comparison
+# (issue #409: the x2/x4 drive cells against their x1 counterparts). The
+# drivers never set it; the 2026-11-07 and seq-2026-11-08 records ran at 1.44 fF.
+LOAD_F = float(os.environ.get("A7S_LOAD_F", "1.44e-15"))
 SLEW_S = 10e-12  # input transition, 0 -> 100% of the ramp
 STEP_S = 250e-12  # one input vector held this long
 SETTLE_S = 500e-12  # initial settle before the first transition

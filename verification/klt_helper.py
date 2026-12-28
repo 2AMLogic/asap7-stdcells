@@ -84,7 +84,10 @@ def main(argv=None):
         o.write(out, save_opts())
     elif a[0] == "place":
         # Build a top cell of abutted rows: spec = {top, libs: {cell: gds}, rows: [[[cell, orient], ...], ...]}
-        spec, out = json.loads(a[1]), a[2]
+        # The spec comes on stdin (`-`): the merged stream of a 28-cell library is a JSON
+        # document over the kernel's argv length limit. An inline JSON argument is still
+        # accepted for the small streams the self-tests place.
+        spec, out = (json.load(sys.stdin) if a[1] == "-" else json.loads(a[1])), a[2]
         o = db.Layout()
         o.dbu = 0.00025
         top = o.create_cell(spec["top"])

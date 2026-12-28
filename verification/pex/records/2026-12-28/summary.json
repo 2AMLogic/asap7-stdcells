@@ -1,0 +1,1196 @@
+{
+ "schema": "asap7-stdcells.pex-summary/1",
+ "corner": "TT 0.70 V 25 C",
+ "cells": [
+  {
+   "cell": "BUFx2_A7S_75t_R",
+   "cdl_sha256": "sha256:95559f7483a017d75d2d2ae3cff9d8c021a7887abae812b9d19fb8f0908e51d5",
+   "extract_only": {
+    "body_bias": {
+     "status": "unbiased",
+     "unbiased_device_count": 2,
+     "unbiased_nets": [
+      "\\$6"
+     ],
+     "unbiased_pmos_body_nets": [
+      {
+       "device": "$3",
+       "net": "\\$6"
+      },
+      {
+       "device": "$4",
+       "net": "\\$6"
+      }
+     ]
+    },
+    "exit_code": 4
+   },
+   "untied": {
+    "exit_code": 1,
+    "status": "error",
+    "body_bias_status": "unbiased",
+    "unbiased_nets": [
+     "\\$6"
+    ],
+    "tied": null,
+    "model_mismatch": null,
+    "rows": [
+     {
+      "spec_row": "chk_0",
+      "schematic_value": 1.05782e-07,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_1",
+      "schematic_value": 0.7,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_2",
+      "schematic_value": 0.7,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_3",
+      "schematic_value": 1.05756e-07,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "tpd_A_r2r_750",
+      "schematic_value": 9.56621e-12,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "tpd_A_f2f_1000",
+      "schematic_value": 9.99626e-12,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     }
+    ],
+    "error": null
+   },
+   "tied": {
+    "exit_code": 0,
+    "status": "pass",
+    "body_bias_status": "tied",
+    "unbiased_nets": [
+     "\\$6"
+    ],
+    "tied": [
+     {
+      "extracted_net": "\\$6",
+      "schematic_net": "VDD",
+      "source": "declared"
+     }
+    ],
+    "model_mismatch": null,
+    "rows": [
+     {
+      "spec_row": "chk_0",
+      "schematic_value": 1.05782e-07,
+      "extracted_value": 1.07482e-07,
+      "delta_pct": 1.607,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_1",
+      "schematic_value": 0.7,
+      "extracted_value": 0.7,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_2",
+      "schematic_value": 0.7,
+      "extracted_value": 0.7,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_3",
+      "schematic_value": 1.05756e-07,
+      "extracted_value": 1.0743e-07,
+      "delta_pct": 1.583,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_A_r2r_750",
+      "schematic_value": 9.56621e-12,
+      "extracted_value": 9.66863e-12,
+      "delta_pct": 1.071,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_A_f2f_1000",
+      "schematic_value": 9.99626e-12,
+      "extracted_value": 1.00958e-11,
+      "delta_pct": 0.996,
+      "status": "pass"
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "cell": "BUFx4_A7S_75t_R",
+   "cdl_sha256": "sha256:a2ea58d330ba9a13ba1b4d58167cb1cf4e2a47daa5c8d2bb027892fe4d7199da",
+   "extract_only": {
+    "body_bias": {
+     "status": "unbiased",
+     "unbiased_device_count": 2,
+     "unbiased_nets": [
+      "\\$19"
+     ],
+     "unbiased_pmos_body_nets": [
+      {
+       "device": "$3",
+       "net": "\\$19"
+      },
+      {
+       "device": "$4",
+       "net": "\\$19"
+      }
+     ]
+    },
+    "exit_code": 4
+   },
+   "untied": {
+    "exit_code": 1,
+    "status": "error",
+    "body_bias_status": "unbiased",
+    "unbiased_nets": [
+     "\\$19"
+    ],
+    "tied": null,
+    "model_mismatch": null,
+    "rows": [
+     {
+      "spec_row": "chk_0",
+      "schematic_value": 1.05774e-07,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_1",
+      "schematic_value": 0.7,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_2",
+      "schematic_value": 0.7,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_3",
+      "schematic_value": 1.05765e-07,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "tpd_A_r2r_750",
+      "schematic_value": 8.36084e-12,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "tpd_A_f2f_1000",
+      "schematic_value": 8.8662e-12,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     }
+    ],
+    "error": null
+   },
+   "tied": {
+    "exit_code": 0,
+    "status": "pass",
+    "body_bias_status": "tied",
+    "unbiased_nets": [
+     "\\$19"
+    ],
+    "tied": [
+     {
+      "extracted_net": "\\$19",
+      "schematic_net": "VDD",
+      "source": "declared"
+     }
+    ],
+    "model_mismatch": null,
+    "rows": [
+     {
+      "spec_row": "chk_0",
+      "schematic_value": 1.05774e-07,
+      "extracted_value": 1.12892e-07,
+      "delta_pct": 6.729,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_1",
+      "schematic_value": 0.7,
+      "extracted_value": 0.7,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_2",
+      "schematic_value": 0.7,
+      "extracted_value": 0.7,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_3",
+      "schematic_value": 1.05765e-07,
+      "extracted_value": 1.05693e-07,
+      "delta_pct": -0.068,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_A_r2r_750",
+      "schematic_value": 8.36084e-12,
+      "extracted_value": 8.51175e-12,
+      "delta_pct": 1.805,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_A_f2f_1000",
+      "schematic_value": 8.8662e-12,
+      "extracted_value": 9.01933e-12,
+      "delta_pct": 1.727,
+      "status": "pass"
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "cell": "INVx2_A7S_75t_R",
+   "cdl_sha256": "sha256:3b1e7c137630e557a2efdf2c564160b661e04ac1c3f26ff32e6a0e1a053d36f5",
+   "extract_only": {
+    "body_bias": {
+     "status": "unbiased",
+     "unbiased_device_count": 1,
+     "unbiased_nets": [
+      "\\$5"
+     ],
+     "unbiased_pmos_body_nets": [
+      {
+       "device": "$2",
+       "net": "\\$5"
+      }
+     ]
+    },
+    "exit_code": 4
+   },
+   "untied": {
+    "exit_code": 4,
+    "status": "error",
+    "body_bias_status": "unbiased",
+    "unbiased_nets": [
+     "\\$5"
+    ],
+    "tied": null,
+    "model_mismatch": null,
+    "rows": [
+     {
+      "spec_row": "chk_0",
+      "schematic_value": null,
+      "extracted_value": 0.7,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_1",
+      "schematic_value": null,
+      "extracted_value": 1.07645e-07,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_2",
+      "schematic_value": null,
+      "extracted_value": 1.07645e-07,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_3",
+      "schematic_value": null,
+      "extracted_value": 0.7,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "tpd_A_r2f_750",
+      "schematic_value": null,
+      "extracted_value": 5.02881e-12,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "tpd_A_f2r_1000",
+      "schematic_value": null,
+      "extracted_value": 5.48987e-12,
+      "delta_pct": null,
+      "status": "error"
+     }
+    ],
+    "error": "klt: warning: resolved klayout engine version '0.30.14' differs from klayout==0.30.13, the version this klayout-tools build/commit was tested against -- report content may differ from a report generated with klayout==0.30.13: DRC/LVS report counts (deck content hash, rules_skipped, category_counts, ...) with the verdict itself unaffected; an extracted netlist's device parameters and parasitic R/C (issue #7824). To reproduce the exact engine: `uv tool install \"klayout-tools==0.10.0\" --with klayout==0.30.13` -- see docs/json-contract.md's \"Shared `provenance` block\".\nklt pex: 6 of 6 delta rows errored; first cause (schematic side, stage unknown, timeout): ngspice did not complete within 900.0s, killed"
+   },
+   "tied": {
+    "exit_code": 0,
+    "status": "pass",
+    "body_bias_status": "tied",
+    "unbiased_nets": [
+     "\\$5"
+    ],
+    "tied": [
+     {
+      "extracted_net": "\\$5",
+      "schematic_net": "VDD",
+      "source": "declared"
+     }
+    ],
+    "model_mismatch": null,
+    "rows": [
+     {
+      "spec_row": "chk_0",
+      "schematic_value": 0.7,
+      "extracted_value": 0.7,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_1",
+      "schematic_value": 1.05773e-07,
+      "extracted_value": 1.07644e-07,
+      "delta_pct": 1.769,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_2",
+      "schematic_value": 1.05773e-07,
+      "extracted_value": 1.07644e-07,
+      "delta_pct": 1.769,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_3",
+      "schematic_value": 0.7,
+      "extracted_value": 0.7,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_A_r2f_750",
+      "schematic_value": 5.00131e-12,
+      "extracted_value": 5.02891e-12,
+      "delta_pct": 0.552,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_A_f2r_1000",
+      "schematic_value": 5.4593e-12,
+      "extracted_value": 5.48987e-12,
+      "delta_pct": 0.56,
+      "status": "pass"
+     }
+    ],
+    "error": "klt: warning: resolved klayout engine version '0.30.14' differs from klayout==0.30.13, the version this klayout-tools build/commit was tested against -- report content may differ from a report generated with klayout==0.30.13: DRC/LVS report counts (deck content hash, rules_skipped, category_counts, ...) with the verdict itself unaffected; an extracted netlist's device parameters and parasitic R/C (issue #7824). To reproduce the exact engine: `uv tool install \"klayout-tools==0.10.0\" --with klayout==0.30.13` -- see docs/json-contract.md's \"Shared `provenance` block\"."
+   }
+  },
+  {
+   "cell": "INVx4_A7S_75t_R",
+   "cdl_sha256": "sha256:667d62c47ef6ecf0585493eb8228443bbe762a3b5545be60644b6de4e5147866",
+   "extract_only": {
+    "body_bias": {
+     "status": "unbiased",
+     "unbiased_device_count": 1,
+     "unbiased_nets": [
+      "\\$15"
+     ],
+     "unbiased_pmos_body_nets": [
+      {
+       "device": "$2",
+       "net": "\\$15"
+      }
+     ]
+    },
+    "exit_code": 4
+   },
+   "untied": {
+    "exit_code": 0,
+    "status": "pass",
+    "body_bias_status": "unbiased",
+    "unbiased_nets": [
+     "\\$14"
+    ],
+    "tied": null,
+    "model_mismatch": null,
+    "rows": [
+     {
+      "spec_row": "chk_0",
+      "schematic_value": 0.7,
+      "extracted_value": 0.7,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_1",
+      "schematic_value": 1.05774e-07,
+      "extracted_value": 1.14661e-07,
+      "delta_pct": 8.402,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_2",
+      "schematic_value": 1.05774e-07,
+      "extracted_value": 1.14661e-07,
+      "delta_pct": 8.402,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_3",
+      "schematic_value": 0.7,
+      "extracted_value": 0.7,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_A_r2f_750",
+      "schematic_value": 3.86637e-12,
+      "extracted_value": 3.96129e-12,
+      "delta_pct": 2.455,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_A_f2r_1000",
+      "schematic_value": 4.26984e-12,
+      "extracted_value": 4.37098e-12,
+      "delta_pct": 2.369,
+      "status": "pass"
+     }
+    ],
+    "error": null
+   },
+   "tied": {
+    "exit_code": 0,
+    "status": "pass",
+    "body_bias_status": "tied",
+    "unbiased_nets": [
+     "\\$14"
+    ],
+    "tied": [
+     {
+      "extracted_net": "\\$14",
+      "schematic_net": "VDD",
+      "source": "declared"
+     }
+    ],
+    "model_mismatch": null,
+    "rows": [
+     {
+      "spec_row": "chk_0",
+      "schematic_value": 0.7,
+      "extracted_value": 0.7,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_1",
+      "schematic_value": 1.05774e-07,
+      "extracted_value": 1.1466e-07,
+      "delta_pct": 8.401,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_2",
+      "schematic_value": 1.05774e-07,
+      "extracted_value": 1.1466e-07,
+      "delta_pct": 8.401,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_3",
+      "schematic_value": 0.7,
+      "extracted_value": 0.7,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_A_r2f_750",
+      "schematic_value": 3.86637e-12,
+      "extracted_value": 3.96129e-12,
+      "delta_pct": 2.455,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_A_f2r_1000",
+      "schematic_value": 4.26984e-12,
+      "extracted_value": 4.37099e-12,
+      "delta_pct": 2.369,
+      "status": "pass"
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "cell": "NAND2x2_A7S_75t_R",
+   "cdl_sha256": "sha256:daedf8a27f1454aa9c0d6a83f7e54ac7e96e89570a63fa45d51da93c68ee5cb8",
+   "extract_only": {
+    "body_bias": {
+     "status": "unbiased",
+     "unbiased_device_count": 2,
+     "unbiased_nets": [
+      "\\$16"
+     ],
+     "unbiased_pmos_body_nets": [
+      {
+       "device": "$3",
+       "net": "\\$16"
+      },
+      {
+       "device": "$4",
+       "net": "\\$16"
+      }
+     ]
+    },
+    "exit_code": 4
+   },
+   "untied": {
+    "exit_code": 4,
+    "status": "error",
+    "body_bias_status": "unbiased",
+    "unbiased_nets": [
+     "\\$16"
+    ],
+    "tied": null,
+    "model_mismatch": null,
+    "rows": [
+     {
+      "spec_row": "chk_0",
+      "schematic_value": null,
+      "extracted_value": 0.7,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_1",
+      "schematic_value": null,
+      "extracted_value": 0.7,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_2",
+      "schematic_value": null,
+      "extracted_value": 4.3202e-07,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_3",
+      "schematic_value": null,
+      "extracted_value": 0.699978,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_4",
+      "schematic_value": null,
+      "extracted_value": 4.31721e-07,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_5",
+      "schematic_value": null,
+      "extracted_value": 0.699978,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_6",
+      "schematic_value": null,
+      "extracted_value": 4.32021e-07,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_7",
+      "schematic_value": null,
+      "extracted_value": 0.7,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "tpd_A_r2f_1250",
+      "schematic_value": null,
+      "extracted_value": 7.25402e-12,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "tpd_A_f2r_1500",
+      "schematic_value": null,
+      "extracted_value": 6.32441e-12,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "tpd_B_r2f_2000",
+      "schematic_value": null,
+      "extracted_value": 7.02895e-12,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "tpd_B_f2r_2250",
+      "schematic_value": null,
+      "extracted_value": 5.76018e-12,
+      "delta_pct": null,
+      "status": "error"
+     }
+    ],
+    "error": "klt: warning: resolved klayout engine version '0.30.14' differs from klayout==0.30.13, the version this klayout-tools build/commit was tested against -- report content may differ from a report generated with klayout==0.30.13: DRC/LVS report counts (deck content hash, rules_skipped, category_counts, ...) with the verdict itself unaffected; an extracted netlist's device parameters and parasitic R/C (issue #7824). To reproduce the exact engine: `uv tool install \"klayout-tools==0.10.0\" --with klayout==0.30.13` -- see docs/json-contract.md's \"Shared `provenance` block\".\nklt pex: 12 of 12 delta rows errored; first cause (schematic side, stage unknown, timeout): ngspice did not complete within 900.0s, killed"
+   },
+   "tied": {
+    "exit_code": 0,
+    "status": "pass",
+    "body_bias_status": "tied",
+    "unbiased_nets": [
+     "\\$16"
+    ],
+    "tied": [
+     {
+      "extracted_net": "\\$16",
+      "schematic_net": "VDD",
+      "source": "declared"
+     }
+    ],
+    "model_mismatch": null,
+    "rows": [
+     {
+      "spec_row": "chk_0",
+      "schematic_value": 0.7,
+      "extracted_value": 0.7,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_1",
+      "schematic_value": 0.7,
+      "extracted_value": 0.7,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_2",
+      "schematic_value": 4.23094e-07,
+      "extracted_value": 4.32018e-07,
+      "delta_pct": 2.109,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_3",
+      "schematic_value": 0.699979,
+      "extracted_value": 0.699978,
+      "delta_pct": -0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_4",
+      "schematic_value": 4.23094e-07,
+      "extracted_value": 4.31717e-07,
+      "delta_pct": 2.038,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_5",
+      "schematic_value": 0.699979,
+      "extracted_value": 0.699978,
+      "delta_pct": -0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_6",
+      "schematic_value": 4.23094e-07,
+      "extracted_value": 4.32018e-07,
+      "delta_pct": 2.109,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_7",
+      "schematic_value": 0.7,
+      "extracted_value": 0.7,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_A_r2f_1250",
+      "schematic_value": 7.12929e-12,
+      "extracted_value": 7.25402e-12,
+      "delta_pct": 1.75,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_A_f2r_1500",
+      "schematic_value": 6.25316e-12,
+      "extracted_value": 6.32442e-12,
+      "delta_pct": 1.14,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_B_r2f_2000",
+      "schematic_value": 6.93e-12,
+      "extracted_value": 7.02895e-12,
+      "delta_pct": 1.428,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_B_f2r_2250",
+      "schematic_value": 5.69718e-12,
+      "extracted_value": 5.76018e-12,
+      "delta_pct": 1.106,
+      "status": "pass"
+     }
+    ],
+    "error": "klt: warning: resolved klayout engine version '0.30.14' differs from klayout==0.30.13, the version this klayout-tools build/commit was tested against -- report content may differ from a report generated with klayout==0.30.13: DRC/LVS report counts (deck content hash, rules_skipped, category_counts, ...) with the verdict itself unaffected; an extracted netlist's device parameters and parasitic R/C (issue #7824). To reproduce the exact engine: `uv tool install \"klayout-tools==0.10.0\" --with klayout==0.30.13` -- see docs/json-contract.md's \"Shared `provenance` block\"."
+   }
+  },
+  {
+   "cell": "NOR2x2_A7S_75t_R",
+   "cdl_sha256": "sha256:2e4de273c3be02a3bb8ba4deb1b40a785e6309a5f193ec02419699d34b868970",
+   "extract_only": {
+    "body_bias": {
+     "status": "unbiased",
+     "unbiased_device_count": 2,
+     "unbiased_nets": [
+      "\\$16"
+     ],
+     "unbiased_pmos_body_nets": [
+      {
+       "device": "$3",
+       "net": "\\$16"
+      },
+      {
+       "device": "$4",
+       "net": "\\$16"
+      }
+     ]
+    },
+    "exit_code": 4
+   },
+   "untied": {
+    "exit_code": 4,
+    "status": "error",
+    "body_bias_status": "unbiased",
+    "unbiased_nets": [
+     "\\$16"
+    ],
+    "tied": null,
+    "model_mismatch": null,
+    "rows": [
+     {
+      "spec_row": "chk_0",
+      "schematic_value": null,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_1",
+      "schematic_value": null,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_2",
+      "schematic_value": null,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_3",
+      "schematic_value": null,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_4",
+      "schematic_value": null,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_5",
+      "schematic_value": null,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_6",
+      "schematic_value": null,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "chk_7",
+      "schematic_value": null,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "tpd_A_r2f_1250",
+      "schematic_value": null,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "tpd_A_f2r_1500",
+      "schematic_value": null,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "tpd_B_r2f_2000",
+      "schematic_value": null,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     },
+     {
+      "spec_row": "tpd_B_f2r_2250",
+      "schematic_value": null,
+      "extracted_value": null,
+      "delta_pct": null,
+      "status": "error"
+     }
+    ],
+    "error": "klt: warning: resolved klayout engine version '0.30.14' differs from klayout==0.30.13, the version this klayout-tools build/commit was tested against -- report content may differ from a report generated with klayout==0.30.13: DRC/LVS report counts (deck content hash, rules_skipped, category_counts, ...) with the verdict itself unaffected; an extracted netlist's device parameters and parasitic R/C (issue #7824). To reproduce the exact engine: `uv tool install \"klayout-tools==0.10.0\" --with klayout==0.30.13` -- see docs/json-contract.md's \"Shared `provenance` block\".\nklt pex: 12 of 12 delta rows errored; first cause (schematic side, stage unknown, timeout): ngspice did not complete within 900.0s, killed"
+   },
+   "tied": {
+    "exit_code": 0,
+    "status": "pass",
+    "body_bias_status": "tied",
+    "unbiased_nets": [
+     "\\$16"
+    ],
+    "tied": [
+     {
+      "extracted_net": "\\$16",
+      "schematic_net": "VDD",
+      "source": "declared"
+     }
+    ],
+    "model_mismatch": null,
+    "rows": [
+     {
+      "spec_row": "chk_0",
+      "schematic_value": 0.699999,
+      "extracted_value": 0.699999,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_1",
+      "schematic_value": 1.53396e-05,
+      "extracted_value": 1.64475e-05,
+      "delta_pct": 7.222,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_2",
+      "schematic_value": 1.64955e-09,
+      "extracted_value": 1.93383e-09,
+      "delta_pct": 17.234,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_3",
+      "schematic_value": 1.05773e-07,
+      "extracted_value": 1.07989e-07,
+      "delta_pct": 2.095,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_4",
+      "schematic_value": 1.53396e-05,
+      "extracted_value": 1.64475e-05,
+      "delta_pct": 7.222,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_5",
+      "schematic_value": 0.699999,
+      "extracted_value": 0.699999,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_6",
+      "schematic_value": 1.05773e-07,
+      "extracted_value": 1.07998e-07,
+      "delta_pct": 2.104,
+      "status": "pass"
+     },
+     {
+      "spec_row": "chk_7",
+      "schematic_value": 0.699999,
+      "extracted_value": 0.699999,
+      "delta_pct": 0.0,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_A_r2f_1250",
+      "schematic_value": 5.63627e-12,
+      "extracted_value": 5.69591e-12,
+      "delta_pct": 1.058,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_A_f2r_1500",
+      "schematic_value": 8.77749e-12,
+      "extracted_value": 8.93099e-12,
+      "delta_pct": 1.749,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_B_r2f_2000",
+      "schematic_value": 5.22145e-12,
+      "extracted_value": 5.27192e-12,
+      "delta_pct": 0.967,
+      "status": "pass"
+     },
+     {
+      "spec_row": "tpd_B_f2r_2250",
+      "schematic_value": 8.25804e-12,
+      "extracted_value": 8.37303e-12,
+      "delta_pct": 1.392,
+      "status": "pass"
+     }
+    ],
+    "error": "klt: warning: resolved klayout engine version '0.30.14' differs from klayout==0.30.13, the version this klayout-tools build/commit was tested against -- report content may differ from a report generated with klayout==0.30.13: DRC/LVS report counts (deck content hash, rules_skipped, category_counts, ...) with the verdict itself unaffected; an extracted netlist's device parameters and parasitic R/C (issue #7824). To reproduce the exact engine: `uv tool install \"klayout-tools==0.10.0\" --with klayout==0.30.13` -- see docs/json-contract.md's \"Shared `provenance` block\"."
+   }
+  }
+ ],
+ "negative_controls": [
+  {
+   "id": "nand2-open-input-A",
+   "broken": "input A disconnected from both gates",
+   "v0_shape_deleted": 5,
+   "extracted_netlist_changed": true,
+   "tied_status": "fail",
+   "tied_rows": [
+    {
+     "spec_row": "chk_0",
+     "schematic_value": 0.7,
+     "extracted_value": 0.7,
+     "delta_pct": 0.0,
+     "status": "pass"
+    },
+    {
+     "spec_row": "chk_1",
+     "schematic_value": 0.7,
+     "extracted_value": 0.7,
+     "delta_pct": 0.0,
+     "status": "pass"
+    },
+    {
+     "spec_row": "chk_2",
+     "schematic_value": 4.23093e-07,
+     "extracted_value": 0.0420467,
+     "delta_pct": 9937833.268,
+     "status": "pass"
+    },
+    {
+     "spec_row": "chk_3",
+     "schematic_value": 0.699979,
+     "extracted_value": 0.0420464,
+     "delta_pct": -93.993,
+     "status": "fail"
+    },
+    {
+     "spec_row": "chk_4",
+     "schematic_value": 4.23093e-07,
+     "extracted_value": 0.0420459,
+     "delta_pct": 9937644.184,
+     "status": "pass"
+    },
+    {
+     "spec_row": "chk_5",
+     "schematic_value": 0.699979,
+     "extracted_value": 0.0420456,
+     "delta_pct": -93.993,
+     "status": "fail"
+    },
+    {
+     "spec_row": "chk_6",
+     "schematic_value": 4.23093e-07,
+     "extracted_value": 0.0419546,
+     "delta_pct": 9916065.004,
+     "status": "pass"
+    },
+    {
+     "spec_row": "chk_7",
+     "schematic_value": 0.7,
+     "extracted_value": 0.7,
+     "delta_pct": 0.0,
+     "status": "pass"
+    },
+    {
+     "spec_row": "tpd_A_r2f_1250",
+     "schematic_value": 1.0218e-11,
+     "extracted_value": 7.66355e-10,
+     "delta_pct": 7400.049,
+     "status": "pass"
+    },
+    {
+     "spec_row": "tpd_A_f2r_1500",
+     "schematic_value": 8.33289e-12,
+     "extracted_value": 2.57139e-10,
+     "delta_pct": 2985.832,
+     "status": "pass"
+    },
+    {
+     "spec_row": "tpd_B_r2f_2000",
+     "schematic_value": 1.00436e-11,
+     "extracted_value": 1.63554e-11,
+     "delta_pct": 62.844,
+     "status": "pass"
+    },
+    {
+     "spec_row": "tpd_B_f2r_2250",
+     "schematic_value": 7.81885e-12,
+     "extracted_value": 7.14042e-12,
+     "delta_pct": -8.677,
+     "status": "pass"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "id": "nand2-open-output-Y",
+   "broken": "output Y split: one pull-up drain left on a floating node",
+   "v0_shape_deleted": 4,
+   "extracted_netlist_changed": true,
+   "tied_status": "error",
+   "tied_rows": [
+    {
+     "spec_row": "chk_0",
+     "schematic_value": 0.7,
+     "extracted_value": 0.0,
+     "delta_pct": -100.0,
+     "status": "fail"
+    },
+    {
+     "spec_row": "chk_1",
+     "schematic_value": 0.7,
+     "extracted_value": 1.28212e-07,
+     "delta_pct": -100.0,
+     "status": "fail"
+    },
+    {
+     "spec_row": "chk_2",
+     "schematic_value": 4.23093e-07,
+     "extracted_value": 6.46676e-09,
+     "delta_pct": -98.472,
+     "status": "pass"
+    },
+    {
+     "spec_row": "chk_3",
+     "schematic_value": 0.699979,
+     "extracted_value": -0.0213295,
+     "delta_pct": -103.047,
+     "status": "fail"
+    },
+    {
+     "spec_row": "chk_4",
+     "schematic_value": 4.23093e-07,
+     "extracted_value": 6.43312e-09,
+     "delta_pct": -98.48,
+     "status": "pass"
+    },
+    {
+     "spec_row": "chk_5",
+     "schematic_value": 0.699979,
+     "extracted_value": -0.0213295,
+     "delta_pct": -103.047,
+     "status": "fail"
+    },
+    {
+     "spec_row": "chk_6",
+     "schematic_value": 4.23093e-07,
+     "extracted_value": 6.4682e-09,
+     "delta_pct": -98.471,
+     "status": "pass"
+    },
+    {
+     "spec_row": "chk_7",
+     "schematic_value": 0.7,
+     "extracted_value": -0.0379949,
+     "delta_pct": -105.428,
+     "status": "fail"
+    },
+    {
+     "spec_row": "tpd_A_r2f_1250",
+     "schematic_value": 1.0218e-11,
+     "extracted_value": null,
+     "delta_pct": null,
+     "status": "error"
+    },
+    {
+     "spec_row": "tpd_A_f2r_1500",
+     "schematic_value": 8.33289e-12,
+     "extracted_value": null,
+     "delta_pct": null,
+     "status": "error"
+    },
+    {
+     "spec_row": "tpd_B_r2f_2000",
+     "schematic_value": 1.00436e-11,
+     "extracted_value": null,
+     "delta_pct": null,
+     "status": "error"
+    },
+    {
+     "spec_row": "tpd_B_f2r_2250",
+     "schematic_value": 7.81885e-12,
+     "extracted_value": null,
+     "delta_pct": null,
+     "status": "error"
+    }
+   ],
+   "flagged": true
+  }
+ ]
+}

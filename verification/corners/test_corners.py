@@ -17,12 +17,14 @@ regenerate those records byte-for-byte from the committed reports.
 import contextlib
 import io
 import json
+import os
 import re
 import shutil
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -234,6 +236,9 @@ class SummariseTest(unittest.TestCase):
 
 
 CORNER_IDS = ["tt/0.700V/25C", "ff/0.770V/0C", "ss/0.630V/100C"]
+# The six x2/x4 drive cells of issue #409 and the x1 cells they are compared with.
+X2X4 = {"INVx2", "INVx4", "BUFx2", "BUFx4", "NAND2x2", "NOR2x2"}
+X1_COUNTERPARTS = {"INVx1", "BUFx1", "NAND2x1", "NOR2x1"}
 
 
 def check_record(test, rec, s, cells, budget_key, worst_key, margin_key, measured_key):
@@ -263,9 +268,14 @@ class RecordsTest(unittest.TestCase):
                 s = json.loads((run / "summary.json").read_text())
                 self.assertEqual(s["schema"], sm.SCHEMA)
                 # 2026-11-07 ran the 16 cells and the level control; the timing
-                # control's record (#90) re-ran the INVx1 family only.
+                # control's record (#90) re-ran the INVx1 family only. The x2/x4
+                # drive sweep (#409) ran the six new cells with the INVx1 family,
+                # and the matched-load comparison the four x1 counterparts too.
                 full = set(mr.CELLS) | {sm.NEGCTL}
-                self.assertIn(set(s["cells"]), (full, full | {sm.SLOW}, {"INVx1", sm.NEGCTL, sm.SLOW}))
+                inv_family = {"INVx1", sm.NEGCTL, sm.SLOW}
+                legacy = full - X2X4   # the cell set before the x2/x4 drive cells existed
+                self.assertIn(set(s["cells"]), (full, full | {sm.SLOW}, inv_family, legacy, legacy | {sm.SLOW},
+                                                X2X4 | inv_family, X2X4 | X1_COUNTERPARTS | inv_family))
                 check_record(self, run, s, s["cells"], budget_key="budget_s",
                              worst_key="worst_arc_delay_s", margin_key="margin_s",
                              measured_key="arcs_measured")
@@ -423,7 +433,13 @@ class SeqRecordsTest(unittest.TestCase):
         for c in e["corners"]:
             self.assertEqual(len(c["measurements"]), len(e["measurements"]))
         names = {m["name"].split(".")[0] for m in e["measurements"]}
-        self.assertEqual(names, set(mr.CELLS) | set(ss.CELLS))
+        # every cell with a committed corner record, and nothing else: the x2/x4
+        # drive cells (#409) join the envelope when their sweep is committed
+        swept = {c for run in RECORDS
+                 for c in json.loads((run / "summary.json").read_text())["cells"]
+                 if c not in (sm.NEGCTL, sm.SLOW)} | set(ss.CELLS)
+        self.assertEqual(names, swept)
+        self.assertFalse(swept - set(mr.CELLS) - set(ss.CELLS), swept - set(mr.CELLS) - set(ss.CELLS))
         self.assertTrue(env5.sha(root / "verification/corners/item5-sources.json")
                         == e["provenance"]["input"]["content_hash"])
 
@@ -482,8 +498,11 @@ class RequestEnvelopeTest(unittest.TestCase):
     """
     OSDI = "scratch/sim/osdi/bsimcmg.osdi"
 
-    def generate(self, half, netlist_for, *extra):
-        """Run `half.main()` under the klt stand-ins and return the request bytes by tag."""
+    def generate(self, half, netlist_for, *extra, load=None):
+        """Run `half.main()` under the klt stand-ins and return the request bytes by tag.
+
+        `load` sets A7S_LOAD_F, the output-load override a matched-load comparison
+        record was generated with (#409); None is decision 0011's 1.44 fF."""
 
         def extract_netlist(gds, top):
             base = Path(gds).stem.removesuffix("_A7S_75t_R")
@@ -495,21 +514,34 @@ class RequestEnvelopeTest(unittest.TestCase):
         work = Path(tmp) / "run"
         argv = [str(Path(tmp) / "layout"), str(write_model_cards(tmp)), self.OSDI, str(work),
                 *extra]
-        with contextlib.redirect_stdout(io.StringIO()):
+        env = {"A7S_LOAD_F": load} if load else {}
+        with mock.patch.dict(os.environ, env, clear=False), contextlib.redirect_stdout(io.StringIO()):
             half.main(argv)
         return {p.name.removesuffix(".request.json"): p.read_bytes()
                 for p in work.glob("*.request.json")}
 
+    @staticmethod
+    def record_load(rec):
+        """The output load a committed record ran at: the Cload value its testbenches carry."""
+        text = next(rec.glob("*.tb.spice")).read_text()
+        return re.search(r"^Cload y 0 (\S+)", text, re.M).group(1)
+
     def test_regenerates_every_committed_request_byte_for_byte(self):
         got = {"comb": self.generate(mr, comb_netlist), "seq": self.generate(msq, seq_netlist)}
+        # A comparison record generated under A7S_LOAD_F (#409) regenerates under its own load.
+        for rec in RECORDS:
+            load = self.record_load(rec)
+            if load != mr.fmt(mr.LOAD_F):
+                got[("comb", load)] = self.generate(mr, comb_netlist, load=load)
         n = 0
         for half, recs in (("comb", RECORDS), ("seq", SEQ_RECORDS)):
             for rec in recs:
+                key = ("comb", self.record_load(rec)) if half == "comb" and ("comb", self.record_load(rec)) in got else half
                 for path in sorted(rec.glob("*.request.json")):
                     tag = path.name.removesuffix(".request.json")
                     with self.subTest(request=str(path)):
-                        self.assertIn(tag, got[half], "generator no longer writes it")
-                        self.assertEqual(got[half][tag], path.read_bytes())
+                        self.assertIn(tag, got[key], "generator no longer writes it")
+                        self.assertEqual(got[key][tag], path.read_bytes())
                     n += 1
         self.assertGreater(n, 0, "no committed *.request.json to compare against")
 

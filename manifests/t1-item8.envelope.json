@@ -4,10 +4,10 @@
  "status": "pass",
  "t1_item": 8,
  "summary": "T1 item 8 characterization report: 18 cells x 3 corners, area, delay/margin, extracted delta, power (not measured) and an Fmax bound; all pinned records present, unchanged and passing. Predictive model, no silicon, no timing closure.",
- "records_taken_at_commit": "541c141",
+ "records_taken_at_commit": "60d3e048",
  "report": {
   "path": "verification/characterization/REPORT.md",
-  "content_hash": "sha256:9e66b18b087ebc65fb3a3c807ba374c273d3482f55593bcda04d9f3e453f807f"
+  "content_hash": "sha256:01aa4fcbf6f73658b5272f30e72624980f39dd56f9972f9c92b2749016844394"
  },
  "inputs": {
   "path": "verification/characterization/inputs.json",
@@ -16,7 +16,7 @@
  "provenance": {
   "input": {
    "path": "verification/characterization/inputs.json",
-   "content_hash": "sha256:ce19e1de08030ba26653cae62ae504a814f49bdfbeb6bdb7be4005925e37cbda"
+   "content_hash": "sha256:d7972e2cb5be653ec1e5cc99629bbaf3c34cd169dad7ab5298290489b13ddbea"
   }
  },
  "problems": []

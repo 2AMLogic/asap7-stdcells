@@ -301,3 +301,30 @@ def oai22_block(t, gates):
     gates()
     link(t, 72, [36, 216, 432])         # x_n1
     link(t, 180, [36, 144, 432])        # Y
+
+
+# ---- multifinger blocks (the x2/x4 drive cells) -----------------------------
+def span_contact(d, row, k, side):
+    """Source/drain contact of one-gate diffusion span `k` (live gate at site 2k+1,
+    cut dummy gates at 2k and 2k+2, ACTIVE 25 nm past the gate on each side).
+    `side` "L" is the 25 nm region left of the gate (SDT centred at 54 + 108 k,
+    V0 at x = 36 + 108 k); "R" the region right of it (SDT centred at 108 + 108 k,
+    V0 at the same x). Both V0 x origins are multiples of 36 nm, so the M1 above
+    each contact stays on the track grid."""
+    x0 = 36 + 108 * k if side == "L" else 108 + 108 * k
+    contact54(d, row, x0 + 18 if side == "L" else x0, x0)
+
+
+def sd_bar(d, row, x0, x1):
+    """M1 bar over a diffusion break at the source/drain height, tying the equal
+    nets either side of it (ACTIVE.S.2A): x0..x1 at y 36..54 (N) or 216..234 (P)."""
+    m1(d, x0, V0_Y[row][0], x1, V0_Y[row][1])
+
+
+def gate_row(d, gates, row, extra=()):
+    """Gate contacts on gates `gates` (sites), each with a V1 on M2 row `row`
+    (108 or 144), and one M2 link over all of them and over the stripe vias `extra`
+    (x origins), so the whole net is one M2 wire."""
+    for j in gates:
+        gate_link(d, j, row=row)
+    link(d, row, sorted([gx(j) - 9 for j in gates] + list(extra)))

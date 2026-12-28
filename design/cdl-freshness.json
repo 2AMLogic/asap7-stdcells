@@ -15,6 +15,14 @@
     "cdl_sha256": "44d6c5874ed69c18c1d1df77541ddd4abc2fc7068c3df3ad19a10c75c391e308",
     "script_sha256": "06f124f48377428c542be07ca981634dc912e088bcd8009b6978ce4759a641c6"
   },
+  "BUFx2_A7S_75t_R": {
+    "cdl_sha256": "95559f7483a017d75d2d2ae3cff9d8c021a7887abae812b9d19fb8f0908e51d5",
+    "script_sha256": "c5a6a6c3813936c12bba470205cc9af2d5b010c9dd6923b2327766056ba557d2"
+  },
+  "BUFx4_A7S_75t_R": {
+    "cdl_sha256": "a2ea58d330ba9a13ba1b4d58167cb1cf4e2a47daa5c8d2bb027892fe4d7199da",
+    "script_sha256": "2c0dde21fae3b6e48de5ae95820cd40a63665ab71558f6b7ebdb5eadf04061bc"
+  },
   "DFFHQNx1_A7S_75t_R": {
     "cdl_sha256": "a9d8421bf25cb074303a90cb46e9a530f2ccde4df0ee410ca7597b8c6079ddb7",
     "script_sha256": "00c5d90551ab4aa05fc3c2f7b80eccdf5cee9fc8c78763263c40e6b2f3bdcb5a"
@@ -39,9 +47,21 @@
     "cdl_sha256": "7f04577a450b9197cf2f1a639f5b480a23130693d7704ddc47f171f1a1a00fa7",
     "script_sha256": "8718423b9e1aa723d67bdfa0eeb631072f4e74266f7d719dd9cac3559ffdf168"
   },
+  "INVx2_A7S_75t_R": {
+    "cdl_sha256": "3b1e7c137630e557a2efdf2c564160b661e04ac1c3f26ff32e6a0e1a053d36f5",
+    "script_sha256": "b1128498ed618cffc3a04f85b00be3e1973fe3a2407a450d5be0febc85765df1"
+  },
+  "INVx4_A7S_75t_R": {
+    "cdl_sha256": "667d62c47ef6ecf0585493eb8228443bbe762a3b5545be60644b6de4e5147866",
+    "script_sha256": "e5c4af041a5bc77f1a458bdf54c98719f993dea4b3a48027c113142c15dd97fd"
+  },
   "NAND2x1_A7S_75t_R": {
     "cdl_sha256": "d6741c767fd57879f0ba0f15adae920795d94c1f94a487f1ad7b7673af07151c",
     "script_sha256": "d04c6047434619ffa528a3418cb7e6bc8d4dad09626d29127e4c7863a0fd0eb9"
+  },
+  "NAND2x2_A7S_75t_R": {
+    "cdl_sha256": "daedf8a27f1454aa9c0d6a83f7e54ac7e96e89570a63fa45d51da93c68ee5cb8",
+    "script_sha256": "08719eb001bb3ea3303dfdfffc4b296435c446e46e653746a5616f824bfa96ba"
   },
   "NAND3x1_A7S_75t_R": {
     "cdl_sha256": "252eb323cf45942e76a021861da5773c9a9bb8e06bc58f0c40bc2740794b5814",
@@ -50,6 +70,10 @@
   "NOR2x1_A7S_75t_R": {
     "cdl_sha256": "3446e0767e29458055653788cc51c8f15d262bf662bc764760fce42518df36c5",
     "script_sha256": "76825dabe938c170d4c38fff9ba9fbde7b82491e0e3f3b3f803cba35a76784e9"
+  },
+  "NOR2x2_A7S_75t_R": {
+    "cdl_sha256": "2e4de273c3be02a3bb8ba4deb1b40a785e6309a5f193ec02419699d34b868970",
+    "script_sha256": "4026931498c55fd8cde57bb1c4d058f7d730803986824c42849e9a6a77a3991d"
   },
   "NOR3x1_A7S_75t_R": {
     "cdl_sha256": "887521358d2dbfce1b48e6c856e5bf65468be72a4b2cfe8351e3da752db0f660",

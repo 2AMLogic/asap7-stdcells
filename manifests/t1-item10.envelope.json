@@ -31,7 +31,7 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:5a51a1810e26d0e410522b941a52191702bbb307a404d6012280d3d5da7839b0"
+        "content_hash": "sha256:5afc060ac965d540147bb64474e6c50392af16ff1f1a3680a7c234cb4e8a8512"
       },
       {
         "check": "present",
@@ -66,7 +66,7 @@
         "role": "hygiene",
         "path": "design/write_liberty.py",
         "passed": true,
-        "content_hash": "sha256:747f2294f932fc9c6f10fb93ff97958a6ce2a8cc794408ac660e8fc22164bc79"
+        "content_hash": "sha256:e03034f5fe5bfea80e3b3f8d5aa463e56d99efc32bfd1a8cbb4d45e2b28dc40a"
       },
       {
         "check": "present",
@@ -94,7 +94,7 @@
         "role": "hygiene",
         "path": "spec/stdcells.md",
         "passed": true,
-        "content_hash": "sha256:0a9a773c97811a0f3a8d0c77cf867a3bc40aef66623a5ed5560e806156bee117"
+        "content_hash": "sha256:ad4f23c53a434a03cff671d3375d6bbf790b448cb74683fa7ecf75cd5e48d915"
       },
       {
         "check": "present",

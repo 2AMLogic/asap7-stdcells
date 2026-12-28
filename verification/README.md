@@ -126,9 +126,9 @@ one the run:
   `INVx1` in the mirrored orientation (`inv`) or the same cell mirrored
   (`self`), above or below;
 - runs case 2 (`case2-pairs`): the cell as the left cell A of every ordered pair
-  (A, B) for all 22 drawn B, as one row per B, `INVx1 | A | B | INVx1`, rows set
-  off by an empty row, in one stream and one `klt drc` request per A. The 22
-  streams together are the 484 ordered pairs; a violation is attributed to its
+  (A, B) for all 28 drawn B, as one row per B, `INVx1 | A | B | INVx1`, rows set
+  off by an empty row, in one stream and one `klt drc` request per A. The 28
+  streams together are the 784 ordered pairs; a violation is attributed to its
   pair from the marker box (`observed.violating_rows`). Case 4 (`case4-ends`):
   rows `TAP | cell | TAP`, `TAP | cell` and `cell | TAP` in one stream;
 - runs the scripted grid and boundary checks (case 5, `case5-grid/checks.json`):

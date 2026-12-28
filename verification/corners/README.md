@@ -173,3 +173,28 @@ margin >= 0 against the decision budgets), per cell. The other rows of
 `manifests/spec-rows.json` are not simulation-gradable and are covered by other items.
 Reproduce the sequential record with
 `OSDI_PREBUILT=<osdi> KLT_SRC=<klayout-tools checkout> verification/corners/run_seq.sh <empty-dir>`.
+
+## x2/x4 drive cells (issue #409): sweep submitted, no record yet
+
+`CELLS="INVx1 INVx2 INVx4 BUFx2 BUFx4 NAND2x2 NOR2x2" run.sh <empty-dir>`
+generates the decision-0011 sweep of the six drive cells with the `INVx1`
+family (so the level and timing controls ride along), and
+`A7S_LOAD_F=2.88e-15 CELLS="INVx1 INVx2 INVx4 BUFx1 BUFx2 BUFx4 NAND2x1 NAND2x2 NOR2x1 NOR2x2" run.sh <empty-dir>`
+the matched higher-load comparison of the six cells and their `x1`
+counterparts (2.88 fF, twice the 1.44 fF of decision 0011; same 10 ps input
+transition, 0.10/0.90 levels, 90 ps budget, corners and model setup).
+`A7S_LOAD_F` is the generator's only load override; unset, it writes the
+1.44 fF every committed record ran at, and the self-test regenerates a
+load-comparison record under the load its own testbenches carry.
+
+Both sweeps were submitted on 2026-12-28 with
+`klt sim --batch-set --wait-for-capacity 600`. The fleet accepted every job
+but launched almost none within the wait (`not_launched`, jobs still
+`pending` after 600 s and 40 capacity retries; only `BUFx4` of the first
+sweep and three of the comparison came back), so no complete record exists
+and nothing is committed under `records/` for these cells. The run is not
+repeated locally (the grid goes to the fleet). When the fleet has capacity,
+the two commands above regenerate the requests byte for byte and the
+summariser writes the record; until then the x2/x4 cells have no item-5
+corner evidence and `manifests/t1-item5.envelope.json` covers the 22 cells
+of the two earlier records only.

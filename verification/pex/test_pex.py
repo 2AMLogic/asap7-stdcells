@@ -23,7 +23,15 @@ import check_pex_records as chk  # noqa: E402
 import pex_testbench as pm  # noqa: E402
 
 REC = HERE / "records" / "2026-12-25"
+# The x2/x4 drive cells (issue #409) were extracted in their own dated record;
+# their unchanged neighbours keep the 2026-12-25 one.
+X2X4 = {"INVx2", "INVx4", "BUFx2", "BUFx4", "NAND2x2", "NOR2x2"}
+X2X4_REC = HERE / "records" / "2026-12-28"
 STALE_REC = HERE / "records" / "2026-11-07"
+
+
+def rec_for(cell):
+    return X2X4_REC if cell in X2X4 else REC
 
 
 class Plans(unittest.TestCase):
@@ -63,9 +71,13 @@ class Records(unittest.TestCase):
     def test_committed_records_pass(self):
         self.assertEqual(chk.check(REC), [])
 
+    @unittest.skipUnless(X2X4_REC.is_dir(), "no x2/x4 record")
+    def test_committed_x2x4_record_passes(self):
+        self.assertEqual(chk.check(X2X4_REC), [])
+
     def test_records_use_testbench_mode(self):
         for cell in pm.CELLS:
-            doc = json.loads((REC / cell / "tied.json").read_text())
+            doc = json.loads((rec_for(cell) / cell / "tied.json").read_text())
             self.assertEqual(doc["measurement"]["mode"], "testbench", cell)
 
     def test_checker_names_stale_cells(self):

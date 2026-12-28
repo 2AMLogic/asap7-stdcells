@@ -1,0 +1,13 @@
+* BUFx4_A7S_75t_R: Y = A. Hand-written; the topology drawn in
+* design/draw_BUFx4_A7S_75t_R.py (two inverters in series on shared diffusion).
+* The input stage has two parallel three-fin fingers per device (NFIN=6, twice
+* the BUFx1 input stage); the output stage has four (NFIN=12, four times the
+* BUFx1 output stage). w follows the shipped CDL convention for the same fin
+* count (27 nm fin pitch + 7 nm fin width). Predictive-PDK netlist; nothing
+* here is a measured part.
+.SUBCKT BUFx4_A7S_75t_R A VDD VSS Y
+MM0 n1 A VSS VSS nmos_rvt w=162.0n l=20n nfin=6
+MM1 n1 A VDD VDD pmos_rvt w=162.0n l=20n nfin=6
+MM2 Y n1 VSS VSS nmos_rvt w=324.0n l=20n nfin=12
+MM3 Y n1 VDD VDD pmos_rvt w=324.0n l=20n nfin=12
+.ENDS

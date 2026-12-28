@@ -635,7 +635,7 @@ class References(unittest.TestCase):
 
     def test_cdl_subckts(self):
         got = streamout.parse_cdl_subckts(CDL)
-        self.assertEqual(len(got), 19)
+        self.assertEqual(len(got), 25)  # 24 device-bearing cells + the library top (issue #409)
         self.assertEqual(got["INVx1_A7S_75t_R"]["pins"], ["A", "VDD", "VSS", "Y"])
         self.assertEqual(got["DFFHQNx1_A7S_75t_R"]["pins"], ["CLK", "D", "VDD", "VSS", "QN"])
         self.assertEqual(len(got["DFFHQNx1_A7S_75t_R"]["lines"]), 18)

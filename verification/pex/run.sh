@@ -34,8 +34,10 @@ PM="$PDKROOT/asap7/base/spice/hspice/7nm_TT_160803.pm"
 sim_env_osdi
 
 # 3. Every cell (run_pex.py adapts the TT cards and does the klt pex runs).
+#    PEX_CELLS="INVx2 ..." narrows the sweep to those cells (the controls always
+#    run); PEX_TIMEOUT_S raises the per-corner simulation timeout on a loaded host.
 cd "$REPO"
-"$KLT_PY" -I "$HERE/run_pex.py" "$SCRATCH" "$PM" "$OSDI" "$RECORDS" \
+"$KLT_PY" -I "$HERE/run_pex.py" "$SCRATCH" "$PM" "$OSDI" "$RECORDS" ${PEX_CELLS:-} \
   || echo "run_pex.py: a negative control was NOT flagged (exit $?)" >&2
 
 # 4. Tool versions.

@@ -19,7 +19,12 @@ Rows (declared under `spec_rows."5"` in the manifest):
 The negative controls are not graded rows; the envelope is `fail` unless every
 control is flagged at every corner.
 
-usage: make_item5_envelope.py <comb-summary.json> <seq-summary.json> <envelope-out> <sources-out>
+usage: make_item5_envelope.py <comb-summary.json> [<comb-summary.json> ...] <seq-summary.json> <envelope-out> <sources-out>
+
+Every combinational summary is one recorded sweep at decision 0011's corners (the
+2026-11-07 sweep of the x1 cells; later sweeps add cells, issue #409). A sweep that
+carries the level control must have it flagged at every corner, and at least one must
+carry it; the first sweep's control is the one the envelope reports.
 """
 import hashlib
 import json
@@ -62,10 +67,16 @@ def seq_rows(summary):
 
 
 def main(argv):
-    comb_p, seq_p, env_p, src_p = argv
-    comb, seq = json.loads(Path(comb_p).read_text()), json.loads(Path(seq_p).read_text())
+    *comb_ps, seq_p, env_p, src_p = argv
+    combs = [json.loads(Path(p).read_text()) for p in comb_ps]
+    seq = json.loads(Path(seq_p).read_text())
     rows = {}  # (cell, corner) -> dict
-    for name, corner, d in list(comb_rows(comb)) + list(seq_rows(seq)):
+    for comb in combs:
+        for name, corner, d in comb_rows(comb):
+            if (name, corner) in rows and rows[(name, corner)] != d:
+                raise SystemExit(f"{name}/{corner}: two sweeps disagree")
+            rows[(name, corner)] = d
+    for name, corner, d in seq_rows(seq):
         rows[(name, corner)] = d
     cells = sorted({c for c, _ in rows})
     corners = sorted({k for _, k in rows}, key=lambda x: ("tt", "ff", "ss").index(x.split("/")[0]))
@@ -91,10 +102,12 @@ def main(argv):
         if all(rows[(c, k)]["margin_ps"] is not None for k in corners):
             add(c, "timing-margin", "min_margin_ps", {"min": 0.0},
                 lambda d: round(d["margin_ps"], 3), lambda d: d["margin_ps"] >= 0)
-    controls = {"combinational": comb["negative_control"],
+    controls = {"combinational": combs[0]["negative_control"],
                 "sequential": seq["negative_controls"]}
-    flagged = comb["negative_control"]["flagged_at_all_corners"] and all(
-        v["flagged_at_all_corners"] for v in seq["negative_controls"].values())
+    comb_controls = [c["negative_control"] for c in combs]
+    flagged = (any(c["present"] for c in comb_controls)
+               and all(c["flagged_at_all_corners"] for c in comb_controls if c["present"])
+               and all(v["flagged_at_all_corners"] for v in seq["negative_controls"].values()))
     all_pass = all(m["status"] == "pass" for m in meas)
     env = {
         "schema_version": 1,
@@ -114,7 +127,7 @@ def main(argv):
     }
     sources = {
         "note": "inputs of the item-5 model-run envelope; regenerate with make_item5_envelope.py",
-        "sources": [{"path": str(Path(p)), "content_hash": sha(p)} for p in (comb_p, seq_p)],
+        "sources": [{"path": str(Path(p)), "content_hash": sha(p)} for p in (*comb_ps, seq_p)],
     }
     Path(src_p).write_text(json.dumps(sources, indent=1) + "\n")
     env["provenance"]["input"]["content_hash"] = sha(src_p)
