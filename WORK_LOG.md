@@ -9,8 +9,16 @@ triage role. Newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-29
+
+- **PR #429**: Run the library and routed-counter LVS without flattening
+- **PR #427**: chore(loom): resync installed Loom to v0.20.203
+- **PR #423**: chore(loom): resync installed Loom to v0.20.200
+
 ### 2026-12-28
 
+- **PR #421**: docs: Guide document maintenance update
+- **PR #422**: chore(loom): resync installed Loom to v0.20.199
 - **PR #420**: chore(loom): resync installed Loom to v0.20.196
 - **PR #418**: Draw a scan flip-flop (SDFHQNx1) and route the scan counter
 - **PR #415**: Draw LVT and SLVT variants of five cells and add controls for their threshold rules
