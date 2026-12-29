@@ -1040,7 +1040,7 @@ class ControlVerdicts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             record = Path(directory)
             path = record / "signoff.json"
-            manifest = dict(identity, kind="counter8-routed-drc-lvs")
+            manifest = dict(identity, kind="counter8_routed-drc-lvs")  # as the driver writes it
             path.write_text(json.dumps(manifest))
             negctl.check_record(record, identity)
             for field in identity:
