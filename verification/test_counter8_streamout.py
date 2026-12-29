@@ -1040,7 +1040,7 @@ class ControlVerdicts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             record = Path(directory)
             path = record / "signoff.json"
-            manifest = dict(identity, kind="counter8_routed-drc-lvs")  # as the driver writes it
+            manifest = dict(identity, kind=run_drc_lvs.STEM + "-drc-lvs")
             path.write_text(json.dumps(manifest))
             negctl.check_record(record, identity)
             for field in identity:
@@ -1064,7 +1064,7 @@ class ControlVerdicts(unittest.TestCase):
             with self.subTest(field=field), tempfile.TemporaryDirectory() as directory:
                 record = Path(directory)
                 path = record / "signoff.json"
-                manifest = json.dumps(dict(identity, kind="counter8-routed-drc-lvs"))
+                manifest = json.dumps(dict(identity, kind=run_drc_lvs.STEM + "-drc-lvs"))
                 path.write_text(manifest)
                 changed = dict(base[field], provenance=dict(provenance, deck={"content_hash": "changed"}))
                 regenerated = run_drc_lvs.baseline_identity({}, dict(base, **{field: changed}))
