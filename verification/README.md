@@ -268,6 +268,11 @@ Records from before the switch to named DRC tops still refer to per-cell GDS
 copies under `.work/`. For those records, `--verify` regenerates the copies
 and uses the extracted filler to rebuild its abutment inputs.
 
+The [superseded drive-cell record](records/20261228T004715Z-klt0.10.0/README.md)
+stores its per-cell and control reports in a checksummed archive. Pass the
+record directory to `--verify` as usual. It expands the reports in scratch
+and checks each member against the checksum manifest before replaying them.
+
 Exit 0 means every envelope in the record re-checked `ok`. Exit 1 means at
 least one drifted — a changed cell, a moved deck, a mutated reference — and is
 the expected result on records committed before the deterministic library GDS

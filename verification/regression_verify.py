@@ -8,8 +8,14 @@ script.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
+import hashlib
 import json
 from pathlib import Path
+import shutil
+import tarfile
+import tempfile
+import zlib
 
 import regression_cases as _rc
 
@@ -113,6 +119,52 @@ def derived_plan(h, klt, cfg, paths, needed=()):
     return plan
 
 
+@contextmanager
+def record_tree(h, record):
+    """Expose loose and archived reports together for the lifetime of a replay."""
+    archive = record / "raw-reports.tar.gz"
+    checksums = record / "raw-reports.sha256"
+    if not (archive.exists() or checksums.exists()):
+        yield record
+        return
+
+    # klt resolves scope=repo inputs from the envelope's own location.
+    work = h.HERE / ".work"
+    work.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="replay-", dir=work) as scratch:
+        root = Path(scratch)
+        try:
+            expected = {}
+            for line in checksums.read_text().splitlines():
+                digest, name = line.split("  ", 1)
+                if name in expected:
+                    raise ValueError(f"duplicate checksum for {name}")
+                expected[name] = digest
+            if not expected:
+                raise ValueError("empty checksum manifest")
+            shutil.copytree(record, root, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns(archive.name, checksums.name))
+            with tarfile.open(archive, "r:gz") as reports:
+                for member in reports:
+                    name = Path(member.name)
+                    if (not member.isfile() or name.is_absolute() or ".." in name.parts
+                            or name.as_posix() != member.name):
+                        raise ValueError(f"invalid report path or type: {member.name}")
+                    data = reports.extractfile(member).read()
+                    if expected.pop(member.name, None) != hashlib.sha256(data).hexdigest():
+                        raise ValueError(f"unexpected, duplicate or changed report: {member.name}")
+                    target = root / name
+                    if target.exists() and target.read_bytes() != data:
+                        raise ValueError(f"loose report differs from archive: {member.name}")
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(data)
+            if expected:
+                raise ValueError(f"missing archived report: {min(expected)}")
+        except (OSError, EOFError, tarfile.TarError, ValueError, zlib.error) as e:
+            raise h.SetupError(f"cannot unpack {h.rel(archive)}: {e}") from e
+        yield root
+
+
 def verify(h, args, klt=None):
     """Re-check a committed record with `klt drc|lvs --check` (hash drift only).
 
@@ -126,22 +178,28 @@ def verify(h, args, klt=None):
     the check loop itself; each envelope names what was regenerated for it.
     """
     klt = klt or h.Klt(args.klt)
-    record = Path(args.verify)
-    envs = []  # (cmd, envelope, input paths): the decoded JSON is dropped here
+    record = Path(args.verify).resolve()
+    with record_tree(h, record) as root:
+        return _verify_inputs(h, args, klt, record, root)
+
+
+def _verify_inputs(h, args, klt, record, root):
+    envs = []  # (cmd, envelope, displayed path, input paths)
     needed = {}  # input path -> first referring envelope, in read order
-    for env in sorted(record.rglob("*.json")):
+    for env in sorted(root.rglob("*.json")):
         cmd = env.name.split(".")[0]
         if cmd not in ("drc", "lvs") or env.name.endswith(".request.json"):
             continue
+        display = record / env.relative_to(root)
         try:
             obj = json.loads(env.read_text())
         except (OSError, ValueError) as e:
-            raise h.SetupError(f"cannot read envelope {h.rel(env)}: {e}")
+            raise h.SetupError(f"cannot read envelope {h.rel(display)}: {e}")
         paths = env_input_paths(obj)
         del obj  # release the decoded envelope before the next decode
-        envs.append((cmd, env, paths))
+        envs.append((cmd, env, display, paths))
         for p in paths:
-            needed.setdefault(p, env)
+            needed.setdefault(p, display)
     if not envs:
         print(f"no drc/lvs envelopes under {h.rel(record)}; nothing re-checked")
         return 0
@@ -167,10 +225,10 @@ def verify(h, args, klt=None):
             regen[p] = True
             print(f"regen {p}")
     bad = 0
-    for cmd, env, paths in envs:
+    for cmd, env, display, paths in envs:
         rc = klt.check(cmd, env)
         hit = sorted(p for p in paths if p in regen)
         note = f" [regen {', '.join(hit)}]" if hit else ""
-        print(f"{'ok   ' if rc == 0 else 'DRIFT'} {h.rel(env)}{note}")
+        print(f"{'ok   ' if rc == 0 else 'DRIFT'} {h.rel(display)}{note}")
         bad += rc != 0
     return 1 if bad else 0
