@@ -1,0 +1,24 @@
+* extracted by klt extract --deck asap7
+
+* cell AOI21x1_A7S_75t_R
+* pin A1
+* pin A2
+* pin B
+* pin VDD
+* pin VSS
+* pin Y
+* pin vsubs
+.SUBCKT AOI21x1_A7S_75t_R A1 A2 B VDD VSS Y vsubs
+* device instance $1 r0 *1 0,0.018 nmos_rvt
+N_1 VSS B Y vsubs nmos_rvt L=0.02U NFIN=3
+* device instance $2 r0 *1 0,0.018 nmos_rvt
+N_2 _4 A1 VSS vsubs nmos_rvt L=0.02U NFIN=3
+* device instance $3 r0 *1 0,0.018 nmos_rvt
+N_3 Y A2 _4 vsubs nmos_rvt L=0.02U NFIN=3
+* device instance $4 r0 *1 0,0.018 pmos_rvt
+N_4 _3 B Y VDD pmos_rvt L=0.02U NFIN=3
+* device instance $5 r0 *1 0,0.018 pmos_rvt
+N_5 VDD A1 _3 VDD pmos_rvt L=0.02U NFIN=3
+* device instance $6 r0 *1 0,0.018 pmos_rvt
+N_6 _3 A2 VDD VDD pmos_rvt L=0.02U NFIN=3
+.ENDS AOI21x1_A7S_75t_R
