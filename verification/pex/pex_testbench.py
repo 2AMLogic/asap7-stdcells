@@ -51,7 +51,8 @@ SUFFIX = "_A7S_75t_R"
 # the table is shared with make_requests.py (design/a7s_logic.py). The order
 # below is this script's own run order, not the shared table's.
 COMB_ORDER = ("INVx1", "BUFx1", "NAND2x1", "NOR2x1", "AND2x1", "OR2x1", "XOR2x1",
-              "XNOR2x1", "NAND3x1", "NOR3x1", "AOI21x1", "OAI21x1", "AOI22x1", "OAI22x1")
+              "XNOR2x1", "NAND3x1", "NOR3x1", "AOI21x1", "OAI21x1", "AOI22x1", "OAI22x1",
+              "INVx2", "INVx4", "BUFx2", "BUFx4", "NAND2x2", "NOR2x2")
 COMB = {c: logic.CELLS[c] for c in COMB_ORDER}
 SEQ = ("DHLx1", "DFFHQNx1")
 TIES = {c: (logic.CELLS[c][1], logic.CELLS[c][2]({})) for c in logic.TIES}

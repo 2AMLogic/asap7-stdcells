@@ -1,0 +1,18 @@
+yosys: Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)
+iverilog: Icarus Verilog version 13.0 (stable) (v13_0)
+liberty: layout/A7S_75t_R_structural.lib sha256 f6f04e41cd8e264b51625f5df7873b8e28bd1200f1a6a4af1fd75df9250208d7
+abc -dont_use (explicit structural selection): INVx1_A7S_75t_R BUFx1_A7S_75t_R
+mapped-cell histogram:
+      1 AND2x1_A7S_75t_R
+      3 AOI21x1_A7S_75t_R
+      8 DFFHQNx1_A7S_75t_R
+      9 INVx2_A7S_75t_R
+      1 NAND2x1_A7S_75t_R
+      4 NAND3x1_A7S_75t_R
+      8 NOR2x1_A7S_75t_R
+      9 NOR3x1_A7S_75t_R
+      1 OAI21x1_A7S_75t_R
+PASS: 44 instances, all *_A7S_75t_R cells of the 24-cell set
+PASS: 1 of the 6 x2/x4 cells instantiated
+SIM PASS: 1500 cycles, mapped netlist equals RTL
+PASS: negative control (corrupted INVx2 model) is caught by the simulation

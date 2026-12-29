@@ -126,9 +126,9 @@ one the run:
   `INVx1` in the mirrored orientation (`inv`) or the same cell mirrored
   (`self`), above or below;
 - runs case 2 (`case2-pairs`): the cell as the left cell A of every ordered pair
-  (A, B) for all 22 drawn B, as one row per B, `INVx1 | A | B | INVx1`, rows set
-  off by an empty row, in one stream and one `klt drc` request per A. The 22
-  streams together are the 484 ordered pairs; a violation is attributed to its
+  (A, B) for all 29 RVT library cells B, as one row per B, `INVx1 | A | B | INVx1`, rows set
+  off by an empty row, in one stream and one `klt drc` request per A. The 29
+  streams together are the 841 ordered pairs; a violation is attributed to its
   pair from the marker box (`observed.violating_rows`). Case 4 (`case4-ends`):
   rows `TAP | cell | TAP`, `TAP | cell` and `cell | TAP` in one stream;
 - runs the scripted grid and boundary checks (case 5, `case5-grid/checks.json`):
@@ -143,10 +143,9 @@ one the run:
   request uses the 272 default categories.
 
 After the cells, a run with no `--only` builds one top cell `LIBRARY_CASES` that
-holds cases 1-4 of every drawn cell (924 cases on 2200 rows, each case set off
-by an empty row) and runs one `klt drc` request on it: `<record>/merged/drc.json`,
+holds cases 1-4 of every RVT library cell, each case set off by an empty row, and runs one `klt drc` request on it: `<record>/merged/drc.json`,
 the library-wide envelope for T1 item 3. `klt drc` has no grid or batch mode, so
-this is one single-unit request, not a loop of 484 runs. The manifest and summary
+the merged result comes from one request. The manifest and summary
 carry its `coverage.layers_in_stream_without_rules`, `coverage.rules_skipped` and
 `coverage.deck_scope` verbatim, and the rows of any violation.
 
@@ -271,6 +270,11 @@ output line names the envelopes whose inputs were regenerated
 Records from before the switch to named DRC tops still refer to per-cell GDS
 copies under `.work/`. For those records, `--verify` regenerates the copies
 and uses the extracted filler to rebuild its abutment inputs.
+
+The [superseded drive-cell record](records/20261228T004715Z-klt0.10.0/README.md)
+stores its per-cell and control reports in a checksummed archive. Pass the
+record directory to `--verify` as usual. It expands the reports in scratch
+and checks each member against the checksum manifest before replaying them.
 
 Exit 0 means every envelope in the record re-checked `ok`. Exit 1 means at
 least one drifted — a changed cell, a moved deck, a mutated reference — and is

@@ -1,0 +1,59 @@
+* extracted by klt extract --deck asap7
+
+* cell INVx1_A7S_75t_R
+* pin A
+* pin VDD
+* pin VSS
+* pin Y
+* pin vsubs
+.SUBCKT INVx1_A7S_75t_R A VDD VSS Y vsubs
+* device instance $1 r0 *1 0,0.018 nmos_rvt
+N_1 Y A VSS vsubs nmos_rvt L=0.02U NFIN=3
+* device instance $2 r0 *1 0,0.018 pmos_rvt
+N_2 Y A VDD VDD pmos_rvt L=0.02U NFIN=3
+.ENDS INVx1_A7S_75t_R
+.SUBCKT INVx1_slow_A7S_75t_R A VDD VSS Y vsubs
+Xs0 A VDD VSS c1 vsubs INVx1_A7S_75t_R
+Xs1 c1 VDD VSS c2 vsubs INVx1_A7S_75t_R
+Xs2 c2 VDD VSS c3 vsubs INVx1_A7S_75t_R
+Xs3 c3 VDD VSS c4 vsubs INVx1_A7S_75t_R
+Xs4 c4 VDD VSS c5 vsubs INVx1_A7S_75t_R
+Xs5 c5 VDD VSS c6 vsubs INVx1_A7S_75t_R
+Xs6 c6 VDD VSS c7 vsubs INVx1_A7S_75t_R
+Xs7 c7 VDD VSS c8 vsubs INVx1_A7S_75t_R
+Xs8 c8 VDD VSS c9 vsubs INVx1_A7S_75t_R
+Xs9 c9 VDD VSS c10 vsubs INVx1_A7S_75t_R
+Xs10 c10 VDD VSS c11 vsubs INVx1_A7S_75t_R
+Xs11 c11 VDD VSS c12 vsubs INVx1_A7S_75t_R
+Xs12 c12 VDD VSS c13 vsubs INVx1_A7S_75t_R
+Xs13 c13 VDD VSS c14 vsubs INVx1_A7S_75t_R
+Xs14 c14 VDD VSS c15 vsubs INVx1_A7S_75t_R
+Xs15 c15 VDD VSS c16 vsubs INVx1_A7S_75t_R
+Xs16 c16 VDD VSS c17 vsubs INVx1_A7S_75t_R
+Xs17 c17 VDD VSS c18 vsubs INVx1_A7S_75t_R
+Xs18 c18 VDD VSS c19 vsubs INVx1_A7S_75t_R
+Xs19 c19 VDD VSS c20 vsubs INVx1_A7S_75t_R
+Xs20 c20 VDD VSS c21 vsubs INVx1_A7S_75t_R
+Xs21 c21 VDD VSS c22 vsubs INVx1_A7S_75t_R
+Xs22 c22 VDD VSS c23 vsubs INVx1_A7S_75t_R
+Xs23 c23 VDD VSS c24 vsubs INVx1_A7S_75t_R
+Xs24 c24 VDD VSS c25 vsubs INVx1_A7S_75t_R
+Xs25 c25 VDD VSS c26 vsubs INVx1_A7S_75t_R
+Xs26 c26 VDD VSS c27 vsubs INVx1_A7S_75t_R
+Xs27 c27 VDD VSS c28 vsubs INVx1_A7S_75t_R
+Xs28 c28 VDD VSS c29 vsubs INVx1_A7S_75t_R
+Xs29 c29 VDD VSS c30 vsubs INVx1_A7S_75t_R
+Xs30 c30 VDD VSS c31 vsubs INVx1_A7S_75t_R
+Xs31 c31 VDD VSS c32 vsubs INVx1_A7S_75t_R
+Xs32 c32 VDD VSS c33 vsubs INVx1_A7S_75t_R
+Xs33 c33 VDD VSS c34 vsubs INVx1_A7S_75t_R
+Xs34 c34 VDD VSS c35 vsubs INVx1_A7S_75t_R
+Xs35 c35 VDD VSS c36 vsubs INVx1_A7S_75t_R
+Xs36 c36 VDD VSS c37 vsubs INVx1_A7S_75t_R
+Xs37 c37 VDD VSS c38 vsubs INVx1_A7S_75t_R
+Xs38 c38 VDD VSS c39 vsubs INVx1_A7S_75t_R
+Xs39 c39 VDD VSS c40 vsubs INVx1_A7S_75t_R
+Xs40 c40 VDD VSS c41 vsubs INVx1_A7S_75t_R
+Xs41 c41 VDD VSS c42 vsubs INVx1_A7S_75t_R
+Xs42 c42 VDD VSS Y vsubs INVx1_A7S_75t_R
+.ENDS

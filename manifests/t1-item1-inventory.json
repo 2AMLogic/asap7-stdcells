@@ -13,6 +13,8 @@
     "design/draw_AOI21x1_A7S_75t_R.py",
     "design/draw_AOI22x1_A7S_75t_R.py",
     "design/draw_BUFx1_A7S_75t_R.py",
+    "design/draw_BUFx2_A7S_75t_R.py",
+    "design/draw_BUFx4_A7S_75t_R.py",
     "design/draw_DFFHQNx1_A7S_75t_LVT.py",
     "design/draw_DFFHQNx1_A7S_75t_R.py",
     "design/draw_DFFHQNx1_A7S_75t_SLVT.py",
@@ -23,17 +25,22 @@
     "design/draw_INVx1_A7S_75t_LVT.py",
     "design/draw_INVx1_A7S_75t_R.py",
     "design/draw_INVx1_A7S_75t_SLVT.py",
+    "design/draw_INVx2_A7S_75t_R.py",
+    "design/draw_INVx4_A7S_75t_R.py",
     "design/draw_NAND2x1_A7S_75t_LVT.py",
     "design/draw_NAND2x1_A7S_75t_R.py",
     "design/draw_NAND2x1_A7S_75t_SLVT.py",
+    "design/draw_NAND2x2_A7S_75t_R.py",
     "design/draw_NAND3x1_A7S_75t_R.py",
     "design/draw_NOR2x1_A7S_75t_LVT.py",
     "design/draw_NOR2x1_A7S_75t_R.py",
     "design/draw_NOR2x1_A7S_75t_SLVT.py",
+    "design/draw_NOR2x2_A7S_75t_R.py",
     "design/draw_NOR3x1_A7S_75t_R.py",
     "design/draw_OAI21x1_A7S_75t_R.py",
     "design/draw_OAI22x1_A7S_75t_R.py",
     "design/draw_OR2x1_A7S_75t_R.py",
+    "design/draw_SDFHQNx1_A7S_75t_R.py",
     "design/draw_TAP_A7S_75t_LVT.py",
     "design/draw_TAP_A7S_75t_R.py",
     "design/draw_TAP_A7S_75t_SLVT.py",
@@ -41,8 +48,7 @@
     "design/draw_TIELOx1_A7S_75t_R.py",
     "design/draw_XNOR2x1_A7S_75t_R.py",
     "design/draw_XOR2x1_A7S_75t_R.py",
-    "spec/stdcells.md",
-    "design/draw_SDFHQNx1_A7S_75t_R.py"
+    "spec/stdcells.md"
   ],
   "derived": [
     {
@@ -80,6 +86,28 @@
     },
     {
       "path": "design/BUFx1_A7S_75t_R.cdl",
+      "generator": "hand-written CDL, hash-bound to draw script",
+      "check": {
+        "argv": [
+          "sh",
+          "-c",
+          "python3 -I design/check_cdl_fresh.py && python3 -I design/check_cdl_function.py"
+        ]
+      }
+    },
+    {
+      "path": "design/BUFx2_A7S_75t_R.cdl",
+      "generator": "hand-written CDL, hash-bound to draw script",
+      "check": {
+        "argv": [
+          "sh",
+          "-c",
+          "python3 -I design/check_cdl_fresh.py && python3 -I design/check_cdl_function.py"
+        ]
+      }
+    },
+    {
+      "path": "design/BUFx4_A7S_75t_R.cdl",
       "generator": "hand-written CDL, hash-bound to draw script",
       "check": {
         "argv": [
@@ -167,6 +195,28 @@
       }
     },
     {
+      "path": "design/INVx2_A7S_75t_R.cdl",
+      "generator": "hand-written CDL, hash-bound to draw script",
+      "check": {
+        "argv": [
+          "sh",
+          "-c",
+          "python3 -I design/check_cdl_fresh.py && python3 -I design/check_cdl_function.py"
+        ]
+      }
+    },
+    {
+      "path": "design/INVx4_A7S_75t_R.cdl",
+      "generator": "hand-written CDL, hash-bound to draw script",
+      "check": {
+        "argv": [
+          "sh",
+          "-c",
+          "python3 -I design/check_cdl_fresh.py && python3 -I design/check_cdl_function.py"
+        ]
+      }
+    },
+    {
       "path": "design/NAND2x1_A7S_75t_LVT.cdl",
       "generator": "hand-written CDL (the RVT CDL under another threshold's device classes), hash-bound to draw script",
       "check": {
@@ -191,6 +241,17 @@
     {
       "path": "design/NAND2x1_A7S_75t_SLVT.cdl",
       "generator": "hand-written CDL (the RVT CDL under another threshold's device classes), hash-bound to draw script",
+      "check": {
+        "argv": [
+          "sh",
+          "-c",
+          "python3 -I design/check_cdl_fresh.py && python3 -I design/check_cdl_function.py"
+        ]
+      }
+    },
+    {
+      "path": "design/NAND2x2_A7S_75t_R.cdl",
+      "generator": "hand-written CDL, hash-bound to draw script",
       "check": {
         "argv": [
           "sh",
@@ -235,6 +296,17 @@
     {
       "path": "design/NOR2x1_A7S_75t_SLVT.cdl",
       "generator": "hand-written CDL (the RVT CDL under another threshold's device classes), hash-bound to draw script",
+      "check": {
+        "argv": [
+          "sh",
+          "-c",
+          "python3 -I design/check_cdl_fresh.py && python3 -I design/check_cdl_function.py"
+        ]
+      }
+    },
+    {
+      "path": "design/NOR2x2_A7S_75t_R.cdl",
+      "generator": "hand-written CDL, hash-bound to draw script",
       "check": {
         "argv": [
           "sh",

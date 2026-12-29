@@ -41,9 +41,9 @@ pins had lost every candidate crossing under the old obstruction rule.
    full 18 nm cut footprint against the M1 stripe and foreign M2 at the track
    crossing. OpenROAD checks enclosure, spacing and access in a placed design.
    The counter run exercises `DFFHQNx1/D` on eight instances. For library-wide
-   evidence, `integration/pin_access.sh` routes a fixture with all 61 signal pins
-   on the 19 signal-bearing RVT masters (56 on 18 before the scan flip-flop,
-   #411; LVT/SLVT masters are covered by LEF identity with their RVT sibling)
+   evidence, `integration/pin_access.sh` routes a fixture with all 75 signal pins
+   on the 25 signal-bearing RVT masters (61 on 19 before the six drive cells,
+   #409; LVT/SLVT masters are covered by LEF identity with their RVT sibling)
    through the same detailed router. It reopens
    the routed DEF and checks coverage against the LEF. The per-pin record is
    `integration/pin_access.txt`. Coverage is for that placement and track grid.

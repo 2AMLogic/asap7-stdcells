@@ -1,0 +1,13 @@
+* NOR2x2_A7S_75t_R: Y = !(A | B). Hand-written; the topology drawn in
+* design/draw_NOR2x2_A7S_75t_R.py (NMOS parallel, PMOS series VDD-A-p1-B-Y,
+* each device two parallel three-fin fingers). Every device is NFIN=6, twice
+* the three-fin NOR2x1 devices, which NOR2x1 keeps; the series stack is widened
+* with the pull-down. w follows the shipped CDL convention for the same fin
+* count (27 nm fin pitch + 7 nm fin width, 6 fins).
+* Predictive-PDK netlist; nothing here is a measured part.
+.SUBCKT NOR2x2_A7S_75t_R A B VDD VSS Y vsubs
+NM0 Y A VSS VSS nmos_rvt L=20n NFIN=6
+NM1 Y B VSS VSS nmos_rvt L=20n NFIN=6
+NM2 p1 A VDD VDD pmos_rvt L=20n NFIN=6
+NM3 Y B p1 VDD pmos_rvt L=20n NFIN=6
+.ENDS

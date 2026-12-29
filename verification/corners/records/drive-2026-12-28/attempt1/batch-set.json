@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 9,
+  "max_in_flight": 4,
+  "submitted": 0,
+  "refused": 9,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "scratch/BUFx2.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: aws s3 cp (5 input(s)) failed (exit 255): The config profile (batch-runner-submit) could not be found",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 1,
+      "request": "scratch/BUFx4.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: aws s3 cp (5 input(s)) failed (exit 255): The config profile (batch-runner-submit) could not be found",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 2,
+      "request": "scratch/INVx1.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: aws s3 cp (5 input(s)) failed (exit 255): The config profile (batch-runner-submit) could not be found",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 3,
+      "request": "scratch/INVx1_negctl.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: aws s3 cp (5 input(s)) failed (exit 255): The config profile (batch-runner-submit) could not be found",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 4,
+      "request": "scratch/INVx1_slow.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: aws s3 cp (5 input(s)) failed (exit 255): The config profile (batch-runner-submit) could not be found",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 5,
+      "request": "scratch/INVx2.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: aws s3 cp (5 input(s)) failed (exit 255): The config profile (batch-runner-submit) could not be found",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 6,
+      "request": "scratch/INVx4.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: aws s3 cp (5 input(s)) failed (exit 255): The config profile (batch-runner-submit) could not be found",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 7,
+      "request": "scratch/NAND2x2.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: aws s3 cp (5 input(s)) failed (exit 255): The config profile (batch-runner-submit) could not be found",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 8,
+      "request": "scratch/NOR2x2.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: aws s3 cp (5 input(s)) failed (exit 255): The config profile (batch-runner-submit) could not be found",
+        "code": null
+      },
+      "shards": []
+    }
+  ]
+}

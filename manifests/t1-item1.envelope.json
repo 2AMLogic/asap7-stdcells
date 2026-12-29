@@ -3,35 +3,35 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 1,
-  "summary": "T1 item 1 (Design sources): 93/93 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 1 (Design sources): 111/111 attestation checks passed (klt signoff --attest)",
   "source": "manifests/t1-item1-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 93,
-    "passed_count": 93,
+    "check_count": 111,
+    "passed_count": 111,
     "checks": [
       {
         "check": "present",
         "role": "source",
         "path": "design/a7s_common.py",
         "passed": true,
-        "content_hash": "sha256:0ec0645e13053858137f8b7da873cf55333bbf2974d8dd2461fc9023f09a595b"
+        "content_hash": "sha256:3926d80e78a457c492accccc02fef13cb78264dbfa7d35275d11f5dc6f26d534"
       },
       {
         "check": "present",
         "role": "source",
         "path": "design/a7s_logic.py",
         "passed": true,
-        "content_hash": "sha256:c98258b6771228cab9d127896f70dd0f12504768e52c54fc80987a5539daa67d"
+        "content_hash": "sha256:7135d7eee0d7b8df178a810f6a1e571432f6bab4262030bfb55b410050d46689"
       },
       {
         "check": "present",
         "role": "source",
         "path": "design/cdl-freshness.json",
         "passed": true,
-        "content_hash": "sha256:666525f2c15a615eafa60d78c24c6403c76c2b644d4c9491b344b8810bc5fd9f"
+        "content_hash": "sha256:463a2f416d58488abf92ee33d05d7f9e6acf64be6fdad619dfaca5685e9b68c4"
       },
       {
         "check": "present",
@@ -45,7 +45,7 @@
         "role": "source",
         "path": "design/check_cdl_function.py",
         "passed": true,
-        "content_hash": "sha256:4e91642da408d976c8b5d0d8d016261c14d0eb5307044845bbe1040c444b6b7a"
+        "content_hash": "sha256:32b4dce6b713838959f7af597cf60c119e9cdd34154921ad9348e9c6a07188ab"
       },
       {
         "check": "present",
@@ -74,6 +74,20 @@
         "path": "design/draw_BUFx1_A7S_75t_R.py",
         "passed": true,
         "content_hash": "sha256:06f124f48377428c542be07ca981634dc912e088bcd8009b6978ce4759a641c6"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/draw_BUFx2_A7S_75t_R.py",
+        "passed": true,
+        "content_hash": "sha256:c5a6a6c3813936c12bba470205cc9af2d5b010c9dd6923b2327766056ba557d2"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/draw_BUFx4_A7S_75t_R.py",
+        "passed": true,
+        "content_hash": "sha256:2c0dde21fae3b6e48de5ae95820cd40a63665ab71558f6b7ebdb5eadf04061bc"
       },
       {
         "check": "present",
@@ -148,6 +162,20 @@
       {
         "check": "present",
         "role": "source",
+        "path": "design/draw_INVx2_A7S_75t_R.py",
+        "passed": true,
+        "content_hash": "sha256:b1128498ed618cffc3a04f85b00be3e1973fe3a2407a450d5be0febc85765df1"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/draw_INVx4_A7S_75t_R.py",
+        "passed": true,
+        "content_hash": "sha256:e5c4af041a5bc77f1a458bdf54c98719f993dea4b3a48027c113142c15dd97fd"
+      },
+      {
+        "check": "present",
+        "role": "source",
         "path": "design/draw_NAND2x1_A7S_75t_LVT.py",
         "passed": true,
         "content_hash": "sha256:10a7ae5c20414bd7fed5615c14468726830b05b39fc0e43bbb2e081d4281934f"
@@ -165,6 +193,13 @@
         "path": "design/draw_NAND2x1_A7S_75t_SLVT.py",
         "passed": true,
         "content_hash": "sha256:bb0218ba6f6be56017b864b2dd9d3a24f95e1199131164460de9453735127d7a"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/draw_NAND2x2_A7S_75t_R.py",
+        "passed": true,
+        "content_hash": "sha256:08719eb001bb3ea3303dfdfffc4b296435c446e46e653746a5616f824bfa96ba"
       },
       {
         "check": "present",
@@ -193,6 +228,13 @@
         "path": "design/draw_NOR2x1_A7S_75t_SLVT.py",
         "passed": true,
         "content_hash": "sha256:ac2f476f63e752dbdc31c15cf8892e3706993ffc19edaa3cc3c1c6e618294773"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/draw_NOR2x2_A7S_75t_R.py",
+        "passed": true,
+        "content_hash": "sha256:4026931498c55fd8cde57bb1c4d058f7d730803986824c42849e9a6a77a3991d"
       },
       {
         "check": "present",
@@ -283,7 +325,7 @@
         "role": "source",
         "path": "spec/stdcells.md",
         "passed": true,
-        "content_hash": "sha256:109f45e5c126bedfe751235fd84594c434e8c5cbe3fa6e2259eb4f6eb8e315a7"
+        "content_hash": "sha256:113a3ef30bc958a1499d3b1939abc9135c13480657fd45f401da5a939cbf94c4"
       },
       {
         "check": "present",
@@ -312,6 +354,20 @@
         "path": "design/BUFx1_A7S_75t_R.cdl",
         "passed": true,
         "content_hash": "sha256:44d6c5874ed69c18c1d1df77541ddd4abc2fc7068c3df3ad19a10c75c391e308"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/BUFx2_A7S_75t_R.cdl",
+        "passed": true,
+        "content_hash": "sha256:95559f7483a017d75d2d2ae3cff9d8c021a7887abae812b9d19fb8f0908e51d5"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/BUFx4_A7S_75t_R.cdl",
+        "passed": true,
+        "content_hash": "sha256:a2ea58d330ba9a13ba1b4d58167cb1cf4e2a47daa5c8d2bb027892fe4d7199da"
       },
       {
         "check": "present",
@@ -365,6 +421,20 @@
       {
         "check": "present",
         "role": "derived",
+        "path": "design/INVx2_A7S_75t_R.cdl",
+        "passed": true,
+        "content_hash": "sha256:3b1e7c137630e557a2efdf2c564160b661e04ac1c3f26ff32e6a0e1a053d36f5"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/INVx4_A7S_75t_R.cdl",
+        "passed": true,
+        "content_hash": "sha256:667d62c47ef6ecf0585493eb8228443bbe762a3b5545be60644b6de4e5147866"
+      },
+      {
+        "check": "present",
+        "role": "derived",
         "path": "design/NAND2x1_A7S_75t_LVT.cdl",
         "passed": true,
         "content_hash": "sha256:5b9bd37daee29471e3eb961bed2a866dbf4edd4a17d2651de9658b4469372c95"
@@ -382,6 +452,13 @@
         "path": "design/NAND2x1_A7S_75t_SLVT.cdl",
         "passed": true,
         "content_hash": "sha256:5e8216f062cd59023dab8f4166cb23e0f45fc743a0f916e22ed7974355112082"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/NAND2x2_A7S_75t_R.cdl",
+        "passed": true,
+        "content_hash": "sha256:daedf8a27f1454aa9c0d6a83f7e54ac7e96e89570a63fa45d51da93c68ee5cb8"
       },
       {
         "check": "present",
@@ -410,6 +487,13 @@
         "path": "design/NOR2x1_A7S_75t_SLVT.cdl",
         "passed": true,
         "content_hash": "sha256:3ed4d70fe52476b367c2ad8e05bfe771020b77ac8b64d804b1b7a76fdf5ff03a"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/NOR2x2_A7S_75t_R.cdl",
+        "passed": true,
+        "content_hash": "sha256:2e4de273c3be02a3bb8ba4deb1b40a785e6309a5f193ec02419699d34b868970"
       },
       {
         "check": "present",
@@ -533,6 +617,34 @@
       {
         "check": "command",
         "role": "freshness",
+        "target": "design/BUFx2_A7S_75t_R.cdl",
+        "generator": "hand-written CDL, hash-bound to draw script",
+        "argv": [
+          "sh",
+          "-c",
+          "python3 -I design/check_cdl_fresh.py && python3 -I design/check_cdl_function.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/BUFx4_A7S_75t_R.cdl",
+        "generator": "hand-written CDL, hash-bound to draw script",
+        "argv": [
+          "sh",
+          "-c",
+          "python3 -I design/check_cdl_fresh.py && python3 -I design/check_cdl_function.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
         "target": "design/DFFHQNx1_A7S_75t_LVT.cdl",
         "generator": "hand-written CDL (the RVT CDL under another threshold's device classes), hash-bound to draw script",
         "argv": [
@@ -631,6 +743,34 @@
       {
         "check": "command",
         "role": "freshness",
+        "target": "design/INVx2_A7S_75t_R.cdl",
+        "generator": "hand-written CDL, hash-bound to draw script",
+        "argv": [
+          "sh",
+          "-c",
+          "python3 -I design/check_cdl_fresh.py && python3 -I design/check_cdl_function.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/INVx4_A7S_75t_R.cdl",
+        "generator": "hand-written CDL, hash-bound to draw script",
+        "argv": [
+          "sh",
+          "-c",
+          "python3 -I design/check_cdl_fresh.py && python3 -I design/check_cdl_function.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
         "target": "design/NAND2x1_A7S_75t_LVT.cdl",
         "generator": "hand-written CDL (the RVT CDL under another threshold's device classes), hash-bound to draw script",
         "argv": [
@@ -661,6 +801,20 @@
         "role": "freshness",
         "target": "design/NAND2x1_A7S_75t_SLVT.cdl",
         "generator": "hand-written CDL (the RVT CDL under another threshold's device classes), hash-bound to draw script",
+        "argv": [
+          "sh",
+          "-c",
+          "python3 -I design/check_cdl_fresh.py && python3 -I design/check_cdl_function.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/NAND2x2_A7S_75t_R.cdl",
+        "generator": "hand-written CDL, hash-bound to draw script",
         "argv": [
           "sh",
           "-c",
@@ -717,6 +871,20 @@
         "role": "freshness",
         "target": "design/NOR2x1_A7S_75t_SLVT.cdl",
         "generator": "hand-written CDL (the RVT CDL under another threshold's device classes), hash-bound to draw script",
+        "argv": [
+          "sh",
+          "-c",
+          "python3 -I design/check_cdl_fresh.py && python3 -I design/check_cdl_function.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/NOR2x2_A7S_75t_R.cdl",
+        "generator": "hand-written CDL, hash-bound to draw script",
         "argv": [
           "sh",
           "-c",
@@ -894,6 +1062,20 @@
         },
         {
           "path": {
+            "path": "design/BUFx2_A7S_75t_R.cdl",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:95559f7483a017d75d2d2ae3cff9d8c021a7887abae812b9d19fb8f0908e51d5"
+        },
+        {
+          "path": {
+            "path": "design/BUFx4_A7S_75t_R.cdl",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:a2ea58d330ba9a13ba1b4d58167cb1cf4e2a47daa5c8d2bb027892fe4d7199da"
+        },
+        {
+          "path": {
             "path": "design/DFFHQNx1_A7S_75t_LVT.cdl",
             "scope": "repo"
           },
@@ -943,6 +1125,20 @@
         },
         {
           "path": {
+            "path": "design/INVx2_A7S_75t_R.cdl",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:3b1e7c137630e557a2efdf2c564160b661e04ac1c3f26ff32e6a0e1a053d36f5"
+        },
+        {
+          "path": {
+            "path": "design/INVx4_A7S_75t_R.cdl",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:667d62c47ef6ecf0585493eb8228443bbe762a3b5545be60644b6de4e5147866"
+        },
+        {
+          "path": {
             "path": "design/NAND2x1_A7S_75t_LVT.cdl",
             "scope": "repo"
           },
@@ -961,6 +1157,13 @@
             "scope": "repo"
           },
           "content_hash": "sha256:5e8216f062cd59023dab8f4166cb23e0f45fc743a0f916e22ed7974355112082"
+        },
+        {
+          "path": {
+            "path": "design/NAND2x2_A7S_75t_R.cdl",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:daedf8a27f1454aa9c0d6a83f7e54ac7e96e89570a63fa45d51da93c68ee5cb8"
         },
         {
           "path": {
@@ -989,6 +1192,13 @@
             "scope": "repo"
           },
           "content_hash": "sha256:3ed4d70fe52476b367c2ad8e05bfe771020b77ac8b64d804b1b7a76fdf5ff03a"
+        },
+        {
+          "path": {
+            "path": "design/NOR2x2_A7S_75t_R.cdl",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:2e4de273c3be02a3bb8ba4deb1b40a785e6309a5f193ec02419699d34b868970"
         },
         {
           "path": {
@@ -1058,21 +1268,21 @@
             "path": "design/a7s_common.py",
             "scope": "repo"
           },
-          "content_hash": "sha256:0ec0645e13053858137f8b7da873cf55333bbf2974d8dd2461fc9023f09a595b"
+          "content_hash": "sha256:3926d80e78a457c492accccc02fef13cb78264dbfa7d35275d11f5dc6f26d534"
         },
         {
           "path": {
             "path": "design/a7s_logic.py",
             "scope": "repo"
           },
-          "content_hash": "sha256:c98258b6771228cab9d127896f70dd0f12504768e52c54fc80987a5539daa67d"
+          "content_hash": "sha256:7135d7eee0d7b8df178a810f6a1e571432f6bab4262030bfb55b410050d46689"
         },
         {
           "path": {
             "path": "design/cdl-freshness.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:666525f2c15a615eafa60d78c24c6403c76c2b644d4c9491b344b8810bc5fd9f"
+          "content_hash": "sha256:463a2f416d58488abf92ee33d05d7f9e6acf64be6fdad619dfaca5685e9b68c4"
         },
         {
           "path": {
@@ -1086,7 +1296,7 @@
             "path": "design/check_cdl_function.py",
             "scope": "repo"
           },
-          "content_hash": "sha256:4e91642da408d976c8b5d0d8d016261c14d0eb5307044845bbe1040c444b6b7a"
+          "content_hash": "sha256:32b4dce6b713838959f7af597cf60c119e9cdd34154921ad9348e9c6a07188ab"
         },
         {
           "path": {
@@ -1115,6 +1325,20 @@
             "scope": "repo"
           },
           "content_hash": "sha256:06f124f48377428c542be07ca981634dc912e088bcd8009b6978ce4759a641c6"
+        },
+        {
+          "path": {
+            "path": "design/draw_BUFx2_A7S_75t_R.py",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:c5a6a6c3813936c12bba470205cc9af2d5b010c9dd6923b2327766056ba557d2"
+        },
+        {
+          "path": {
+            "path": "design/draw_BUFx4_A7S_75t_R.py",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:2c0dde21fae3b6e48de5ae95820cd40a63665ab71558f6b7ebdb5eadf04061bc"
         },
         {
           "path": {
@@ -1188,6 +1412,20 @@
         },
         {
           "path": {
+            "path": "design/draw_INVx2_A7S_75t_R.py",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:b1128498ed618cffc3a04f85b00be3e1973fe3a2407a450d5be0febc85765df1"
+        },
+        {
+          "path": {
+            "path": "design/draw_INVx4_A7S_75t_R.py",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:e5c4af041a5bc77f1a458bdf54c98719f993dea4b3a48027c113142c15dd97fd"
+        },
+        {
+          "path": {
             "path": "design/draw_NAND2x1_A7S_75t_LVT.py",
             "scope": "repo"
           },
@@ -1206,6 +1444,13 @@
             "scope": "repo"
           },
           "content_hash": "sha256:bb0218ba6f6be56017b864b2dd9d3a24f95e1199131164460de9453735127d7a"
+        },
+        {
+          "path": {
+            "path": "design/draw_NAND2x2_A7S_75t_R.py",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:08719eb001bb3ea3303dfdfffc4b296435c446e46e653746a5616f824bfa96ba"
         },
         {
           "path": {
@@ -1234,6 +1479,13 @@
             "scope": "repo"
           },
           "content_hash": "sha256:ac2f476f63e752dbdc31c15cf8892e3706993ffc19edaa3cc3c1c6e618294773"
+        },
+        {
+          "path": {
+            "path": "design/draw_NOR2x2_A7S_75t_R.py",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:4026931498c55fd8cde57bb1c4d058f7d730803986824c42849e9a6a77a3991d"
         },
         {
           "path": {
@@ -1324,17 +1576,17 @@
             "path": "manifests/t1-item1-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:bdae098313ae01ecf7d3fc592a70960db1b95c58675ef552a19ff628faf6bfe9"
+          "content_hash": "sha256:76e94aaacab91ec0925ad005c00c94b23ed84c0ae562b9b45841f27a4d3c481b"
         },
         {
           "path": {
             "path": "spec/stdcells.md",
             "scope": "repo"
           },
-          "content_hash": "sha256:109f45e5c126bedfe751235fd84594c434e8c5cbe3fa6e2259eb4f6eb8e315a7"
+          "content_hash": "sha256:113a3ef30bc958a1499d3b1939abc9135c13480657fd45f401da5a939cbf94c4"
         }
       ],
-      "content_hash": "sha256:cf27f7dd45b8c895435f761451f4176bbaa196bdb757350774ba1f913a1a5eef"
+      "content_hash": "sha256:dfe0000ddd6140ac65aa848256abedc171d03f5e965277698d564045304d25ab"
     }
   }
 }

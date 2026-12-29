@@ -122,8 +122,10 @@ DRC/LVS-clean, is met.
   device classes. The scan flip-flop is drawn (#411: `SDFHQNx1_A7S_75t_R`, 41
   sites, DRC/LVS clean with its controls, decision-0018 corner record, and a
   routed scan counter clean under `klt drc` / `klt lvs`;
-  `integration/README.md`). Drives and a second height are next; no synthesis
-  maps to a variant yet.
+  `integration/README.md`). Six RVT drive cells are drawn (#409, decision 0019).
+  Their multifinger geometry fired no additional rule in the drive regression.
+  With the x1 inverter and buffer withheld, synthesis selected INVx2.
+  Drives of other functions and a second height remain open.
 - **A second track height.** First answer: which rules does a cell at another
   height reach that the 7.5-track set does not, weighed against the spec's
   reason for one height (sharing the `asap7sc7p5t` grid).
@@ -161,6 +163,6 @@ library; a timing-closure claim while no timing Liberty exists.
    rung after "integration design routed"? If a rung, what is it?
 3. The signoff record grades T2 "signoff-validated" unmet. Is T2 a goal for
    this block, given that it is layout, DRC and LVS against a predictive model?
-4. Which stretch item goes first when stretch starts: more drives, a scan
-   flip-flop, a second track height, or timing Liberty? (LVT/SLVT variants are
-   drawn, #410.)
+4. After the six RVT drive cells (#409), the LVT/SLVT variants (#410) and the
+   scan flip-flop (#411), which comes first: drives of other functions, a
+   second track height, or timing Liberty?

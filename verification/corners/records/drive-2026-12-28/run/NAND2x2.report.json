@@ -1,0 +1,1455 @@
+{
+ "schema_version": 3,
+ "netlist": {
+  "path": null,
+  "scope": "external"
+ },
+ "status": "pass",
+ "corner_count": 3,
+ "passed": 3,
+ "failed": 0,
+ "errored": 0,
+ "inconclusive": 0,
+ "diagnostic_counts": {
+  "by_code": {},
+  "by_severity": {},
+  "corners_with_diagnostics": 0
+ },
+ "metrics": {
+  "sim__corner__count": 3,
+  "sim__corner__passed_count": 3,
+  "sim__corner__failed_count": 0,
+  "sim__corner__errored_count": 0,
+  "sim__corner__inconclusive_count": 0
+ },
+ "environment": {
+  "engine": "ngspice",
+  "engine_version": "47",
+  "ngspice_binary": "ngspice",
+  "engine_build": {
+   "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******",
+   "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+   "probe": "ok",
+   "reason": null
+  },
+  "ngspice_init": {
+   "source": "runner",
+   "lines": null,
+   "sha256": null
+  },
+  "models_lib": {
+   "path": null,
+   "scope": "external"
+  },
+  "models_lib_sha256": "ed21e96383c01c41e9b00a442c08d7bf9daebed057206788526c1115c1418d4f",
+  "models_lib_sha256_scope": "client",
+  "netlist_sha256": "d3904c56690d5aaf9f45008d0e5b9b23dfda8583f42e34cb8b8a01fb603ef03b",
+  "netlist_sha256_scope": "staged",
+  "netlist_closure": [
+   {
+    "path": null,
+    "scope": "external",
+    "sha256": "d3904c56690d5aaf9f45008d0e5b9b23dfda8583f42e34cb8b8a01fb603ef03b"
+   },
+   {
+    "path": null,
+    "scope": "external",
+    "sha256": "259ee71b21409b27b7f6a9eeb3049a5bf19a963c5ec336baa62be63187f0e80b"
+   }
+  ],
+  "netlist_closure_scope": "staged",
+  "netlist_identity": "sha256:17ca8f13765bc1857fc7e238181edc6a01b95f4bc49be77a7e3b6ad36e4d1257",
+  "osdi_preload": [
+   {
+    "name": "bsimcmg.osdi",
+    "path": null,
+    "scope": "external",
+    "sha256": "4e755d14e901a84600124be5cb73e36302117b6cfc694e52ffc17640945cd9e3"
+   }
+  ],
+  "staged_model_inputs": [
+   {
+    "name": "asap7_bsimcmg.lib",
+    "field": "models.lib",
+    "kind": "library",
+    "sha256": "ed21e96383c01c41e9b00a442c08d7bf9daebed057206788526c1115c1418d4f",
+    "rewritten": false,
+    "source_sha256": "ed21e96383c01c41e9b00a442c08d7bf9daebed057206788526c1115c1418d4f"
+   },
+   {
+    "name": "bsimcmg.osdi",
+    "field": "options.osdi_preload[0]",
+    "kind": "osdi",
+    "sha256": "4e755d14e901a84600124be5cb73e36302117b6cfc694e52ffc17640945cd9e3",
+    "rewritten": false,
+    "source_sha256": "4e755d14e901a84600124be5cb73e36302117b6cfc694e52ffc17640945cd9e3"
+   }
+  ],
+  "remote": {
+   "provider": "aws-batch-fleet",
+   "job_id": "klt-sim-1307700f6357",
+   "image_profile": "sim",
+   "region": "us-east-1",
+   "instance_id": "i-02063d34f7b3caa1a",
+   "instance_type": "c7i.4xlarge",
+   "availability_zone": "us-east-1c",
+   "ami_id": "ami-001472b34c8e75632",
+   "lifecycle": "spot",
+   "spot": true,
+   "state": "done",
+   "exit_code": "0",
+   "concurrency": "1",
+   "physical_cores": "8",
+   "elapsed_seconds": 25,
+   "client_submitted_at": "2026-12-28T04:44:42.200636Z",
+   "client_launched_at": "2026-12-28T04:51:32.222359Z",
+   "client_status_terminal_at": "2026-12-28T04:52:05.424195Z",
+   "client_collected_at": "2026-12-28T04:52:06.256908Z",
+   "runner_netlist_closure": [
+    {
+     "sha256": "ff641f1c276685a78f673a023cc01d8e1578e5d9c9201c5f1cec243e25bae7f1"
+    },
+    {
+     "sha256": "259ee71b21409b27b7f6a9eeb3049a5bf19a963c5ec336baa62be63187f0e80b"
+    }
+   ],
+   "netlist_closure_verified_by": "worker",
+   "runner_klt_version": "0.10.0",
+   "client_klt_version": "0.10.0",
+   "runner_compatibility": "match",
+   "runner_request_features": {
+    "required": [
+     "stimulus",
+     "options.ngspice_init",
+     "options.osdi_preload",
+     "options.stage_model_inputs"
+    ],
+    "missing": [],
+    "status": "supported"
+   },
+   "worker_environment": {
+    "capture": "ok",
+    "simulator": {
+     "requested_binary": "ngspice",
+     "binary_source": "PATH",
+     "selected_path": "ngspice",
+     "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+     "version_probe": "ok",
+     "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e"
+    },
+    "pdk": {
+     "variant": null,
+     "root": "/opt/pdk",
+     "stamp_scheme": null,
+     "stamp_sha256": null,
+     "stamp_text": null,
+     "models_staged": true,
+     "stamp_scope": "image",
+     "install": null,
+     "store_layout": null
+    },
+    "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+    "omp_num_threads": null,
+    "image_manifest": null,
+    "model_inputs": [
+     {
+      "name": "asap7_bsimcmg.lib",
+      "sha256": "ed21e96383c01c41e9b00a442c08d7bf9daebed057206788526c1115c1418d4f"
+     },
+     {
+      "name": "bsimcmg.osdi",
+      "sha256": "4e755d14e901a84600124be5cb73e36302117b6cfc694e52ffc17640945cd9e3"
+     }
+    ],
+    "diagnostics": [],
+    "pdk_stamp_comparison": {
+     "basis": "staged_model_inputs",
+     "status": "match"
+    },
+    "ngspice_init": {
+     "source": "request",
+     "lines": [
+      "set num_threads=1",
+      "set measureprec=9"
+     ],
+     "sha256": "sha256:fe6df38f754d4e09680d35cb4e0e2c48174780333b3c7abe236167b54b3cc039"
+    },
+    "threads_per_worker": 1,
+    "engine_build_comparison": {
+     "status": "match",
+     "digest": "mismatch"
+    }
+   },
+   "runner_model_inputs": [
+    {
+     "name": "asap7_bsimcmg.lib",
+     "sha256": "ed21e96383c01c41e9b00a442c08d7bf9daebed057206788526c1115c1418d4f"
+    },
+    {
+     "name": "bsimcmg.osdi",
+     "sha256": "4e755d14e901a84600124be5cb73e36302117b6cfc694e52ffc17640945cd9e3"
+    }
+   ],
+   "runner_models_lib_sha256": "ed21e96383c01c41e9b00a442c08d7bf9daebed057206788526c1115c1418d4f",
+   "runner_corner_section_libs": null,
+   "runner_osdi_preload": [
+    {
+     "name": "bsimcmg.osdi",
+     "sha256": "4e755d14e901a84600124be5cb73e36302117b6cfc694e52ffc17640945cd9e3"
+    }
+   ],
+   "job_ceiling": {
+    "basis": "conservative_serial_bound",
+    "unit_count": 3,
+    "job_unit_count": 3,
+    "per_unit_timeout_s": 600,
+    "overhead_s": 120.0,
+    "job_bound_s": 1920.0,
+    "max_job_seconds": 3600.0,
+    "max_job_seconds_source": "fleet_config",
+    "exceeds_ceiling": false,
+    "check": "warn",
+    "max_units_per_job": 5,
+    "recommended_hosts": 1,
+    "image_profile": "sim"
+   },
+   "models_lib_comparison": {
+    "status": "not_comparable",
+    "reason": "models_staged"
+   }
+  },
+  "engine_host": "worker",
+  "client_ngspice_binary": "ngspice",
+  "client_engine_build": {
+   "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******",
+   "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+   "probe": "ok",
+   "reason": null
+  },
+  "backend": {
+   "resolved": "batch",
+   "source": "flag",
+   "requested": "batch"
+  },
+  "stimulus": {
+   "supply_relative": true,
+   "corners": [
+    {
+     "corner_id": "tt/0.700V/25C",
+     "signals": [
+      {
+       "source": "Va",
+       "node": "in_a",
+       "ref": "0",
+       "initial": 0.0,
+       "skew_s": 0.0,
+       "events": [
+        {
+         "t_s": 5e-10,
+         "t_applied_s": 5e-10,
+         "level": 0.7,
+         "edge": "rise",
+         "transition_s": 1e-11,
+         "level_spec": {
+          "frac_of": "vsup",
+          "fraction": 1.0
+         }
+        },
+        {
+         "t_s": 7.500000000000001e-10,
+         "t_applied_s": 7.500000000000001e-10,
+         "level": 0.0,
+         "edge": "fall",
+         "transition_s": 1e-11
+        },
+        {
+         "t_s": 1.25e-09,
+         "t_applied_s": 1.25e-09,
+         "level": 0.7,
+         "edge": "rise",
+         "transition_s": 1e-11,
+         "level_spec": {
+          "frac_of": "vsup",
+          "fraction": 1.0
+         }
+        },
+        {
+         "t_s": 2e-09,
+         "t_applied_s": 2e-09,
+         "level": 0.0,
+         "edge": "fall",
+         "transition_s": 1e-11
+        }
+       ],
+       "pwl": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         5e-10,
+         0.0
+        ],
+        [
+         5.1e-10,
+         0.7
+        ],
+        [
+         7.500000000000001e-10,
+         0.7
+        ],
+        [
+         7.600000000000001e-10,
+         0.0
+        ],
+        [
+         1.25e-09,
+         0.0
+        ],
+        [
+         1.26e-09,
+         0.7
+        ],
+        [
+         2e-09,
+         0.7
+        ],
+        [
+         2.0100000000000003e-09,
+         0.0
+        ]
+       ]
+      },
+      {
+       "source": "Vb",
+       "node": "in_b",
+       "ref": "0",
+       "initial": 0.0,
+       "skew_s": 0.0,
+       "events": [
+        {
+         "t_s": 1e-09,
+         "t_applied_s": 1e-09,
+         "level": 0.7,
+         "edge": "rise",
+         "transition_s": 1e-11,
+         "level_spec": {
+          "frac_of": "vsup",
+          "fraction": 1.0
+         }
+        },
+        {
+         "t_s": 1.5000000000000002e-09,
+         "t_applied_s": 1.5000000000000002e-09,
+         "level": 0.0,
+         "edge": "fall",
+         "transition_s": 1e-11
+        },
+        {
+         "t_s": 1.75e-09,
+         "t_applied_s": 1.75e-09,
+         "level": 0.7,
+         "edge": "rise",
+         "transition_s": 1e-11,
+         "level_spec": {
+          "frac_of": "vsup",
+          "fraction": 1.0
+         }
+        },
+        {
+         "t_s": 2.2500000000000003e-09,
+         "t_applied_s": 2.2500000000000003e-09,
+         "level": 0.0,
+         "edge": "fall",
+         "transition_s": 1e-11
+        }
+       ],
+       "pwl": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         1e-09,
+         0.0
+        ],
+        [
+         1.01e-09,
+         0.7
+        ],
+        [
+         1.5000000000000002e-09,
+         0.7
+        ],
+        [
+         1.5100000000000002e-09,
+         0.0
+        ],
+        [
+         1.75e-09,
+         0.0
+        ],
+        [
+         1.76e-09,
+         0.7
+        ],
+        [
+         2.2500000000000003e-09,
+         0.7
+        ],
+        [
+         2.2600000000000005e-09,
+         0.0
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "corner_id": "ff/0.770V/0C",
+     "signals": [
+      {
+       "source": "Va",
+       "node": "in_a",
+       "ref": "0",
+       "initial": 0.0,
+       "skew_s": 0.0,
+       "events": [
+        {
+         "t_s": 5e-10,
+         "t_applied_s": 5e-10,
+         "level": 0.77,
+         "edge": "rise",
+         "transition_s": 1e-11,
+         "level_spec": {
+          "frac_of": "vsup",
+          "fraction": 1.0
+         }
+        },
+        {
+         "t_s": 7.500000000000001e-10,
+         "t_applied_s": 7.500000000000001e-10,
+         "level": 0.0,
+         "edge": "fall",
+         "transition_s": 1e-11
+        },
+        {
+         "t_s": 1.25e-09,
+         "t_applied_s": 1.25e-09,
+         "level": 0.77,
+         "edge": "rise",
+         "transition_s": 1e-11,
+         "level_spec": {
+          "frac_of": "vsup",
+          "fraction": 1.0
+         }
+        },
+        {
+         "t_s": 2e-09,
+         "t_applied_s": 2e-09,
+         "level": 0.0,
+         "edge": "fall",
+         "transition_s": 1e-11
+        }
+       ],
+       "pwl": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         5e-10,
+         0.0
+        ],
+        [
+         5.1e-10,
+         0.77
+        ],
+        [
+         7.500000000000001e-10,
+         0.77
+        ],
+        [
+         7.600000000000001e-10,
+         0.0
+        ],
+        [
+         1.25e-09,
+         0.0
+        ],
+        [
+         1.26e-09,
+         0.77
+        ],
+        [
+         2e-09,
+         0.77
+        ],
+        [
+         2.0100000000000003e-09,
+         0.0
+        ]
+       ]
+      },
+      {
+       "source": "Vb",
+       "node": "in_b",
+       "ref": "0",
+       "initial": 0.0,
+       "skew_s": 0.0,
+       "events": [
+        {
+         "t_s": 1e-09,
+         "t_applied_s": 1e-09,
+         "level": 0.77,
+         "edge": "rise",
+         "transition_s": 1e-11,
+         "level_spec": {
+          "frac_of": "vsup",
+          "fraction": 1.0
+         }
+        },
+        {
+         "t_s": 1.5000000000000002e-09,
+         "t_applied_s": 1.5000000000000002e-09,
+         "level": 0.0,
+         "edge": "fall",
+         "transition_s": 1e-11
+        },
+        {
+         "t_s": 1.75e-09,
+         "t_applied_s": 1.75e-09,
+         "level": 0.77,
+         "edge": "rise",
+         "transition_s": 1e-11,
+         "level_spec": {
+          "frac_of": "vsup",
+          "fraction": 1.0
+         }
+        },
+        {
+         "t_s": 2.2500000000000003e-09,
+         "t_applied_s": 2.2500000000000003e-09,
+         "level": 0.0,
+         "edge": "fall",
+         "transition_s": 1e-11
+        }
+       ],
+       "pwl": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         1e-09,
+         0.0
+        ],
+        [
+         1.01e-09,
+         0.77
+        ],
+        [
+         1.5000000000000002e-09,
+         0.77
+        ],
+        [
+         1.5100000000000002e-09,
+         0.0
+        ],
+        [
+         1.75e-09,
+         0.0
+        ],
+        [
+         1.76e-09,
+         0.77
+        ],
+        [
+         2.2500000000000003e-09,
+         0.77
+        ],
+        [
+         2.2600000000000005e-09,
+         0.0
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "corner_id": "ss/0.630V/100C",
+     "signals": [
+      {
+       "source": "Va",
+       "node": "in_a",
+       "ref": "0",
+       "initial": 0.0,
+       "skew_s": 0.0,
+       "events": [
+        {
+         "t_s": 5e-10,
+         "t_applied_s": 5e-10,
+         "level": 0.63,
+         "edge": "rise",
+         "transition_s": 1e-11,
+         "level_spec": {
+          "frac_of": "vsup",
+          "fraction": 1.0
+         }
+        },
+        {
+         "t_s": 7.500000000000001e-10,
+         "t_applied_s": 7.500000000000001e-10,
+         "level": 0.0,
+         "edge": "fall",
+         "transition_s": 1e-11
+        },
+        {
+         "t_s": 1.25e-09,
+         "t_applied_s": 1.25e-09,
+         "level": 0.63,
+         "edge": "rise",
+         "transition_s": 1e-11,
+         "level_spec": {
+          "frac_of": "vsup",
+          "fraction": 1.0
+         }
+        },
+        {
+         "t_s": 2e-09,
+         "t_applied_s": 2e-09,
+         "level": 0.0,
+         "edge": "fall",
+         "transition_s": 1e-11
+        }
+       ],
+       "pwl": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         5e-10,
+         0.0
+        ],
+        [
+         5.1e-10,
+         0.63
+        ],
+        [
+         7.500000000000001e-10,
+         0.63
+        ],
+        [
+         7.600000000000001e-10,
+         0.0
+        ],
+        [
+         1.25e-09,
+         0.0
+        ],
+        [
+         1.26e-09,
+         0.63
+        ],
+        [
+         2e-09,
+         0.63
+        ],
+        [
+         2.0100000000000003e-09,
+         0.0
+        ]
+       ]
+      },
+      {
+       "source": "Vb",
+       "node": "in_b",
+       "ref": "0",
+       "initial": 0.0,
+       "skew_s": 0.0,
+       "events": [
+        {
+         "t_s": 1e-09,
+         "t_applied_s": 1e-09,
+         "level": 0.63,
+         "edge": "rise",
+         "transition_s": 1e-11,
+         "level_spec": {
+          "frac_of": "vsup",
+          "fraction": 1.0
+         }
+        },
+        {
+         "t_s": 1.5000000000000002e-09,
+         "t_applied_s": 1.5000000000000002e-09,
+         "level": 0.0,
+         "edge": "fall",
+         "transition_s": 1e-11
+        },
+        {
+         "t_s": 1.75e-09,
+         "t_applied_s": 1.75e-09,
+         "level": 0.63,
+         "edge": "rise",
+         "transition_s": 1e-11,
+         "level_spec": {
+          "frac_of": "vsup",
+          "fraction": 1.0
+         }
+        },
+        {
+         "t_s": 2.2500000000000003e-09,
+         "t_applied_s": 2.2500000000000003e-09,
+         "level": 0.0,
+         "edge": "fall",
+         "transition_s": 1e-11
+        }
+       ],
+       "pwl": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         1e-09,
+         0.0
+        ],
+        [
+         1.01e-09,
+         0.63
+        ],
+        [
+         1.5000000000000002e-09,
+         0.63
+        ],
+        [
+         1.5100000000000002e-09,
+         0.0
+        ],
+        [
+         1.75e-09,
+         0.0
+        ],
+        [
+         1.76e-09,
+         0.63
+        ],
+        [
+         2.2500000000000003e-09,
+         0.63
+        ],
+        [
+         2.2600000000000005e-09,
+         0.0
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "coverage": {
+  "corners_simulated": 3,
+  "measurements_declared": 13,
+  "measurements_with_limits": 13,
+  "unrecognized_limit_keys": [],
+  "schema_version": 1,
+  "known": true,
+  "checked": [
+   "limit:[0,\"tt/0.700V/25C\",\"lvl_000\",\"min\"]",
+   "limit:[0,\"tt/0.700V/25C\",\"lvl_001\",\"min\"]",
+   "limit:[0,\"tt/0.700V/25C\",\"lvl_002\",\"min\"]",
+   "limit:[0,\"tt/0.700V/25C\",\"lvl_003\",\"min\"]",
+   "limit:[0,\"tt/0.700V/25C\",\"lvl_004\",\"max\"]",
+   "limit:[0,\"tt/0.700V/25C\",\"lvl_005\",\"min\"]",
+   "limit:[0,\"tt/0.700V/25C\",\"lvl_006\",\"max\"]",
+   "limit:[0,\"tt/0.700V/25C\",\"lvl_007\",\"min\"]",
+   "limit:[0,\"tt/0.700V/25C\",\"lvl_008\",\"min\"]",
+   "limit:[0,\"tt/0.700V/25C\",\"tpd_004\",\"max\"]",
+   "limit:[0,\"tt/0.700V/25C\",\"tpd_005\",\"max\"]",
+   "limit:[0,\"tt/0.700V/25C\",\"tpd_006\",\"max\"]",
+   "limit:[0,\"tt/0.700V/25C\",\"tpd_007\",\"max\"]",
+   "limit:[1,\"ff/0.770V/0C\",\"lvl_000\",\"min\"]",
+   "limit:[1,\"ff/0.770V/0C\",\"lvl_001\",\"min\"]",
+   "limit:[1,\"ff/0.770V/0C\",\"lvl_002\",\"min\"]",
+   "limit:[1,\"ff/0.770V/0C\",\"lvl_003\",\"min\"]",
+   "limit:[1,\"ff/0.770V/0C\",\"lvl_004\",\"max\"]",
+   "limit:[1,\"ff/0.770V/0C\",\"lvl_005\",\"min\"]",
+   "limit:[1,\"ff/0.770V/0C\",\"lvl_006\",\"max\"]",
+   "limit:[1,\"ff/0.770V/0C\",\"lvl_007\",\"min\"]",
+   "limit:[1,\"ff/0.770V/0C\",\"lvl_008\",\"min\"]",
+   "limit:[1,\"ff/0.770V/0C\",\"tpd_004\",\"max\"]",
+   "limit:[1,\"ff/0.770V/0C\",\"tpd_005\",\"max\"]",
+   "limit:[1,\"ff/0.770V/0C\",\"tpd_006\",\"max\"]",
+   "limit:[1,\"ff/0.770V/0C\",\"tpd_007\",\"max\"]",
+   "limit:[2,\"ss/0.630V/100C\",\"lvl_000\",\"min\"]",
+   "limit:[2,\"ss/0.630V/100C\",\"lvl_001\",\"min\"]",
+   "limit:[2,\"ss/0.630V/100C\",\"lvl_002\",\"min\"]",
+   "limit:[2,\"ss/0.630V/100C\",\"lvl_003\",\"min\"]",
+   "limit:[2,\"ss/0.630V/100C\",\"lvl_004\",\"max\"]",
+   "limit:[2,\"ss/0.630V/100C\",\"lvl_005\",\"min\"]",
+   "limit:[2,\"ss/0.630V/100C\",\"lvl_006\",\"max\"]",
+   "limit:[2,\"ss/0.630V/100C\",\"lvl_007\",\"min\"]",
+   "limit:[2,\"ss/0.630V/100C\",\"lvl_008\",\"min\"]",
+   "limit:[2,\"ss/0.630V/100C\",\"tpd_004\",\"max\"]",
+   "limit:[2,\"ss/0.630V/100C\",\"tpd_005\",\"max\"]",
+   "limit:[2,\"ss/0.630V/100C\",\"tpd_006\",\"max\"]",
+   "limit:[2,\"ss/0.630V/100C\",\"tpd_007\",\"max\"]"
+  ],
+  "skipped": [],
+  "inapplicable": [],
+  "unknown": [],
+  "nothing_checked": false,
+  "nothing_checked_reasons": []
+ },
+ "provenance": {
+  "klt_version": "0.10.0",
+  "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+  "klt_reinstall_spec": "klayout-tools==0.10.0",
+  "klayout_version": "0.30.14",
+  "pdk": null,
+  "deck": {
+   "name": "asap7_bsimcmg.lib",
+   "content_hash": "sha256:ed21e96383c01c41e9b00a442c08d7bf9daebed057206788526c1115c1418d4f",
+   "released": false
+  },
+  "input": {
+   "content_hash": "sha256:d3904c56690d5aaf9f45008d0e5b9b23dfda8583f42e34cb8b8a01fb603ef03b",
+   "role": "netlist"
+  }
+ },
+ "measurements": [
+  {
+   "name": "lvl_000",
+   "unit": "VDD",
+   "limits": {
+    "min": 0.9
+   },
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 0.9999993805,
+    "margin": 0.09999938050000001
+   },
+   "min": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 0.9999993805
+   },
+   "max": {
+    "corner_id": "ff/0.770V/0C",
+    "value": 0.9999999521
+   }
+  },
+  {
+   "name": "lvl_001",
+   "unit": "VDD",
+   "limits": {
+    "min": 0.9
+   },
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 0.999997035,
+    "margin": 0.09999703500000001
+   },
+   "min": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 0.999997035
+   },
+   "max": {
+    "corner_id": "ff/0.770V/0C",
+    "value": 0.9999998836
+   }
+  },
+  {
+   "name": "lvl_002",
+   "unit": "VDD",
+   "limits": {
+    "min": 0.9
+   },
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 0.9999823293,
+    "margin": 0.09998232929999995
+   },
+   "min": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 0.9999823293
+   },
+   "max": {
+    "corner_id": "ff/0.770V/0C",
+    "value": 0.9999953975
+   }
+  },
+  {
+   "name": "lvl_003",
+   "unit": "VDD",
+   "limits": {
+    "min": 0.9
+   },
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 0.9999360345,
+    "margin": 0.09993603449999999
+   },
+   "min": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 0.9999360345
+   },
+   "max": {
+    "corner_id": "ff/0.770V/0C",
+    "value": 0.999981767
+   }
+  },
+  {
+   "name": "lvl_004",
+   "unit": "VDD",
+   "limits": {
+    "max": 0.1
+   },
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 2.345044009e-05,
+    "margin": 0.09997654955991
+   },
+   "min": {
+    "corner_id": "ff/0.770V/0C",
+    "value": 1.369870278e-07
+   },
+   "max": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 2.345044009e-05
+   }
+  },
+  {
+   "name": "tpd_004",
+   "unit": "s",
+   "limits": {
+    "max": 9e-11
+   },
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 1.217003601e-11,
+    "margin": 7.782996399e-11
+   },
+   "min": {
+    "corner_id": "ff/0.770V/0C",
+    "value": 6.309934704e-12
+   },
+   "max": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 1.217003601e-11
+   }
+  },
+  {
+   "name": "lvl_005",
+   "unit": "VDD",
+   "limits": {
+    "min": 0.9
+   },
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 0.9999970351,
+    "margin": 0.09999703510000002
+   },
+   "min": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 0.9999970351
+   },
+   "max": {
+    "corner_id": "ff/0.770V/0C",
+    "value": 0.9999998838
+   }
+  },
+  {
+   "name": "tpd_005",
+   "unit": "s",
+   "limits": {
+    "max": 9e-11
+   },
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 9.091314309e-12,
+    "margin": 8.0908685691e-11
+   },
+   "min": {
+    "corner_id": "ff/0.770V/0C",
+    "value": 5.158059111e-12
+   },
+   "max": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 9.091314309e-12
+   }
+  },
+  {
+   "name": "lvl_006",
+   "unit": "VDD",
+   "limits": {
+    "max": 0.1
+   },
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 2.345044009e-05,
+    "margin": 0.09997654955991
+   },
+   "min": {
+    "corner_id": "ff/0.770V/0C",
+    "value": 1.369870277e-07
+   },
+   "max": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 2.345044009e-05
+   }
+  },
+  {
+   "name": "tpd_006",
+   "unit": "s",
+   "limits": {
+    "max": 9e-11
+   },
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 1.171243794e-11,
+    "margin": 7.828756206e-11
+   },
+   "min": {
+    "corner_id": "ff/0.770V/0C",
+    "value": 6.354755228e-12
+   },
+   "max": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 1.171243794e-11
+   }
+  },
+  {
+   "name": "lvl_007",
+   "unit": "VDD",
+   "limits": {
+    "min": 0.9
+   },
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 0.9999337031,
+    "margin": 0.09993370309999994
+   },
+   "min": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 0.9999337031
+   },
+   "max": {
+    "corner_id": "ff/0.770V/0C",
+    "value": 0.9999815503
+   }
+  },
+  {
+   "name": "tpd_007",
+   "unit": "s",
+   "limits": {
+    "max": 9e-11
+   },
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 9.767123022e-12,
+    "margin": 8.0232876978e-11
+   },
+   "min": {
+    "corner_id": "ff/0.770V/0C",
+    "value": 5.616526332e-12
+   },
+   "max": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 9.767123022e-12
+   }
+  },
+  {
+   "name": "lvl_008",
+   "unit": "VDD",
+   "limits": {
+    "min": 0.9
+   },
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 0.9999999529,
+    "margin": 0.09999995289999997
+   },
+   "min": {
+    "corner_id": "ss/0.630V/100C",
+    "value": 0.9999999529
+   },
+   "max": {
+    "corner_id": "tt/0.700V/25C",
+    "value": 0.9999999625
+   }
+  }
+ ],
+ "corners": [
+  {
+   "corner_id": "tt/0.700V/25C",
+   "process": "tt",
+   "supply_v": {
+    "vsup": 0.7
+   },
+   "temperature_c": 25,
+   "status": "pass",
+   "runtime_s": 0.166,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "lvl_000",
+     "value": 0.9999999416,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09999994160000003
+    },
+    {
+     "name": "lvl_001",
+     "value": 0.9999998094,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09999980939999997
+    },
+    {
+     "name": "lvl_002",
+     "value": 0.9999924924,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09999249239999997
+    },
+    {
+     "name": "lvl_003",
+     "value": 0.9999705045,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.0999705045
+    },
+    {
+     "name": "lvl_004",
+     "value": 6.044193564e-07,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09999939558064361
+    },
+    {
+     "name": "tpd_004",
+     "value": 8.473110076e-12,
+     "unit": "s",
+     "status": "pass",
+     "margin": 8.152688992399999e-11
+    },
+    {
+     "name": "lvl_005",
+     "value": 0.9999998095,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09999980949999998
+    },
+    {
+     "name": "tpd_005",
+     "value": 6.641425561e-12,
+     "unit": "s",
+     "status": "pass",
+     "margin": 8.3358574439e-11
+    },
+    {
+     "name": "lvl_006",
+     "value": 6.044193563e-07,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.0999993955806437
+    },
+    {
+     "name": "tpd_006",
+     "value": 8.305330989e-12,
+     "unit": "s",
+     "status": "pass",
+     "margin": 8.1694669011e-11
+    },
+    {
+     "name": "lvl_007",
+     "value": 0.9999699094,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09996990939999995
+    },
+    {
+     "name": "tpd_007",
+     "value": 7.176304956e-12,
+     "unit": "s",
+     "status": "pass",
+     "margin": 8.2823695044e-11
+    },
+    {
+     "name": "lvl_008",
+     "value": 0.9999999625,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09999996249999998
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": null,
+    "raw": null,
+    "waveform": null,
+    "deck": null
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ff/0.770V/0C",
+   "process": "ff",
+   "supply_v": {
+    "vsup": 0.77
+   },
+   "temperature_c": 0,
+   "status": "pass",
+   "runtime_s": 0.167,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "lvl_000",
+     "value": 0.9999999521,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09999995210000001
+    },
+    {
+     "name": "lvl_001",
+     "value": 0.9999998836,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.0999998836
+    },
+    {
+     "name": "lvl_002",
+     "value": 0.9999953975,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09999539749999997
+    },
+    {
+     "name": "lvl_003",
+     "value": 0.999981767,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09998176699999994
+    },
+    {
+     "name": "lvl_004",
+     "value": 1.369870278e-07,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.0999998630129722
+    },
+    {
+     "name": "tpd_004",
+     "value": 6.309934704e-12,
+     "unit": "s",
+     "status": "pass",
+     "margin": 8.369006529599999e-11
+    },
+    {
+     "name": "lvl_005",
+     "value": 0.9999998838,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09999988380000002
+    },
+    {
+     "name": "tpd_005",
+     "value": 5.158059111e-12,
+     "unit": "s",
+     "status": "pass",
+     "margin": 8.4841940889e-11
+    },
+    {
+     "name": "lvl_006",
+     "value": 1.369870277e-07,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09999986301297231
+    },
+    {
+     "name": "tpd_006",
+     "value": 6.354755228e-12,
+     "unit": "s",
+     "status": "pass",
+     "margin": 8.3645244772e-11
+    },
+    {
+     "name": "lvl_007",
+     "value": 0.9999815503,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.0999815503
+    },
+    {
+     "name": "tpd_007",
+     "value": 5.616526332e-12,
+     "unit": "s",
+     "status": "pass",
+     "margin": 8.4383473668e-11
+    },
+    {
+     "name": "lvl_008",
+     "value": 0.9999999573,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.0999999573
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": null,
+    "raw": null,
+    "waveform": null,
+    "deck": null
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ss/0.630V/100C",
+   "process": "ss",
+   "supply_v": {
+    "vsup": 0.63
+   },
+   "temperature_c": 100,
+   "status": "pass",
+   "runtime_s": 0.169,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "lvl_000",
+     "value": 0.9999993805,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09999938050000001
+    },
+    {
+     "name": "lvl_001",
+     "value": 0.999997035,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09999703500000001
+    },
+    {
+     "name": "lvl_002",
+     "value": 0.9999823293,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09998232929999995
+    },
+    {
+     "name": "lvl_003",
+     "value": 0.9999360345,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09993603449999999
+    },
+    {
+     "name": "lvl_004",
+     "value": 2.345044009e-05,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09997654955991
+    },
+    {
+     "name": "tpd_004",
+     "value": 1.217003601e-11,
+     "unit": "s",
+     "status": "pass",
+     "margin": 7.782996399e-11
+    },
+    {
+     "name": "lvl_005",
+     "value": 0.9999970351,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09999703510000002
+    },
+    {
+     "name": "tpd_005",
+     "value": 9.091314309e-12,
+     "unit": "s",
+     "status": "pass",
+     "margin": 8.0908685691e-11
+    },
+    {
+     "name": "lvl_006",
+     "value": 2.345044009e-05,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09997654955991
+    },
+    {
+     "name": "tpd_006",
+     "value": 1.171243794e-11,
+     "unit": "s",
+     "status": "pass",
+     "margin": 7.828756206e-11
+    },
+    {
+     "name": "lvl_007",
+     "value": 0.9999337031,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09993370309999994
+    },
+    {
+     "name": "tpd_007",
+     "value": 9.767123022e-12,
+     "unit": "s",
+     "status": "pass",
+     "margin": 8.0232876978e-11
+    },
+    {
+     "name": "lvl_008",
+     "value": 0.9999999529,
+     "unit": "VDD",
+     "status": "pass",
+     "margin": 0.09999995289999997
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": null,
+    "raw": null,
+    "waveform": null,
+    "deck": null
+   },
+   "monte_carlo": null
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "batch_ngspice_init_unverified",
+   "severity": "warning",
+   "feature": "options.ngspice_init",
+   "simulator_application": "unverified",
+   "jobs": [
+    {
+     "job_id": "klt-sim-1307700f6357",
+     "fleet_index": null,
+     "request_identity": "digest_reported"
+    }
+   ],
+   "message": "Worker reports do not confirm that ngspice applied options.ngspice_init. Jobs marked digest_reported reported the requested init contents. For jobs marked unverified, the request identity is also unknown."
+  }
+ ]
+}

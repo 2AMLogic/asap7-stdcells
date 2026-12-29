@@ -2,7 +2,8 @@
 
 Cell behaviour re-measured on the parasitic-extracted layout netlist and diffed
 against the CDL schematic, one corner (TT, 0.70 V, 25 C, local backend), for the
-18 device-bearing drawn cells. Everything here is a tool result against the
+18 device-bearing core cells in `records/2026-12-25` and six RVT drive cells
+in `records/2026-12-28`. The scan flop and LVT/SLVT variants have no PEX record. Everything here is a tool result against the
 predictive ASAP7 BSIM-CMG model; nothing is a measured part. TAP and FILLER
 cells draw no devices and are not run.
 
@@ -159,3 +160,33 @@ has not quantified.
 pinned by its `provenance.input.content_hash` (the layout stream hash, as klt
 requires). The earlier signoff record is superseded by regenerating
 `manifests/asap7-stdcells.signoff.json`; items other than 7 are unchanged.
+
+## x2/x4 drive cells (records/2026-12-28, issue #409)
+
+The six drive variants of decision 0019, same method and corner as above, run with
+`PEX_CELLS="INVx2 INVx4 BUFx2 BUFx4 NAND2x2 NOR2x2" verification/pex/run.sh <scratch> <records>`
+on a loaded host (`PEX_TIMEOUT_S=900`, `PEX_JOBS=6`: the per-corner simulation
+timeout raised from 120 s because the first attempt's ngspice runs were killed at
+120 s under a host load of about 70; the limits and the comparison are unchanged,
+and six cells ran at once). The two `NAND2x1` negative controls ran in the same
+sweep and are flagged (`nand2-open-input-A` `fail`, `nand2-open-output-Y`
+`error`, both with the extracted netlist changed). `INVx4`, `BUFx2` and `BUFx4`
+were re-run after their Y tie moved from M1 bars to an M2 link (the case-5 pin
+check needs every labelled pin to be one 18 nm stripe); the re-run's three cells
+replace the first attempt's in this record. `check_pex_records.py` passes and the
+self-test checks this record beside 2026-12-25.
+
+| cell | `body_bias` drawn layout | unbiased devices | `body_bias` of the run of record | worst tpd delta | untied run |
+|---|---|---|---|---|---|
+| INVx2 | unbiased | 1 | tied | 0.560% | error |
+| INVx4 | unbiased | 1 | tied | 2.455% | pass |
+| BUFx2 | unbiased | 1 | tied | 1.071% | error |
+| BUFx4 | unbiased | 1 | tied | 1.805% | error |
+| NAND2x2 | unbiased | 1 | tied | 1.750% | error |
+| NOR2x2 | unbiased | 1 | tied | 1.749% | error |
+
+The multifinger cells carry longer internal nets (the gate links over two or four
+fingers, the Y ties), so their extracted-versus-schematic deltas (0.56% to 2.46%)
+sit above the 0.34%-1.73% band of the `x1` cells; every tied run is `pass`. The
+caveats above (declared tie standing in for `TAP`, coarse lumped RC, predictive
+model) apply unchanged.

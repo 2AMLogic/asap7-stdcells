@@ -168,8 +168,8 @@ reopens the routed DEF, checks connectivity with OpenROAD's
 LEF appears on a routed net. The LVT and SLVT masters have no Liberty entry and
 cannot be mapped; the driver exempts each only after checking that its LEF MACRO
 equals its RVT sibling's in everything but the name (a `PIN_VARIANT` row), and
-exits 1 otherwise. `pin_access.txt` lists all 61 signal pins on
-19 masters, including the six from #122. It also records a `PIN_NET` row (master, DEF instance, pin, routed net) for
+exits 1 otherwise. `pin_access.txt` lists all 75 signal pins on
+25 masters, including the six from #122. It also records a `PIN_NET` row (master, DEF instance, pin, routed net) for
 the five #122 terminals counter8 does not exercise. The route has zero unrouted nets and
 zero routing-DRC violations. The tap and three fillers have only supply pins.
 
@@ -206,7 +206,7 @@ Single local runs; nothing went to a batch fleet.
 
 **Hierarchical LVS (2026-12-29, #424).** The LVS rows above were taken with
 both sides flattened. The driver now sets neither flatten option. On the same
-routed DEF and pin, [the 2026-12-29 record](records/20261229T183121Z-klt0.10.0/findings.md)
+routed DEF and pin, [the 2026-12-29 record](records/20261229T203440Z-klt0.10.0/findings.md)
 reports `match` against the post-route netlist and `mismatch` (43 errors)
 against the VDD-per-rail one. Its device and net counts are per circuit, so
 they are not comparable with the flattened figures. The body check is not made

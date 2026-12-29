@@ -1,0 +1,29 @@
+| cell | corner | verdict | levels failed | arcs | worst delay (ps) | margin (ps) | job |
+|---|---|---|---|---|---|---|---|
+| BUFx2 | tt/0.700V/25C | pass | 0/3 | 2 | 10.88 | 79.12 | klt-sim-863964a70c05 |
+| BUFx2 | ff/0.770V/0C | pass | 0/3 | 2 | 8.50 | 81.50 | klt-sim-863964a70c05 |
+| BUFx2 | ss/0.630V/100C | pass | 0/3 | 2 | 15.06 | 74.94 | klt-sim-863964a70c05 |
+| BUFx4 | tt/0.700V/25C | pass | 0/3 | 2 | 9.38 | 80.62 | klt-sim-65fd63e6b173 |
+| BUFx4 | ff/0.770V/0C | pass | 0/3 | 2 | 7.42 | 82.58 | klt-sim-65fd63e6b173 |
+| BUFx4 | ss/0.630V/100C | pass | 0/3 | 2 | 12.80 | 77.20 | klt-sim-65fd63e6b173 |
+| INVx1 | tt/0.700V/25C | pass | 0/3 | 2 | 9.36 | 80.64 | klt-sim-1f7c446bb84d |
+| INVx1 | ff/0.770V/0C | pass | 0/3 | 2 | 6.94 | 83.06 | klt-sim-1f7c446bb84d |
+| INVx1 | ss/0.630V/100C | pass | 0/3 | 2 | 13.59 | 76.41 | klt-sim-1f7c446bb84d |
+| INVx1_negctl | tt/0.700V/25C | fail | 1/3 | 2 | 48.25 | 41.75 | klt-sim-05bbf16ba75f |
+| INVx1_negctl | ff/0.770V/0C | fail | 1/3 | 2 | 24.05 | 65.95 | klt-sim-05bbf16ba75f |
+| INVx1_negctl | ss/0.630V/100C | fail | 1/3 | 2 | 77.94 | 12.06 | klt-sim-05bbf16ba75f |
+| INVx1_slow | tt/0.700V/25C | fail | 0/3 | 2 | 133.27 | -43.27 | klt-sim-f6dd91dc6241 |
+| INVx1_slow | ff/0.770V/0C | fail | 0/3 | 2 | 102.78 | -12.78 | klt-sim-f6dd91dc6241 |
+| INVx1_slow | ss/0.630V/100C | fail | 0/3 | 2 | 191.42 | -101.42 | klt-sim-f6dd91dc6241 |
+| INVx2 | tt/0.700V/25C | pass | 0/3 | 2 | 6.38 | 83.62 | klt-sim-5398bd7547e0 |
+| INVx2 | ff/0.770V/0C | pass | 0/3 | 2 | 4.96 | 85.04 | klt-sim-5398bd7547e0 |
+| INVx2 | ss/0.630V/100C | pass | 0/3 | 2 | 8.72 | 81.28 | klt-sim-5398bd7547e0 |
+| INVx4 | tt/0.700V/25C | pass | 0/3 | 2 | 4.85 | 85.15 | klt-sim-06e1faa1bc67 |
+| INVx4 | ff/0.770V/0C | pass | 0/3 | 2 | 3.74 | 86.26 | klt-sim-06e1faa1bc67 |
+| INVx4 | ss/0.630V/100C | pass | 0/3 | 2 | 6.23 | 83.77 | klt-sim-06e1faa1bc67 |
+| NAND2x2 | tt/0.700V/25C | pass | 0/9 | 4 | 8.47 | 81.53 | klt-sim-1307700f6357 |
+| NAND2x2 | ff/0.770V/0C | pass | 0/9 | 4 | 6.35 | 83.65 | klt-sim-1307700f6357 |
+| NAND2x2 | ss/0.630V/100C | pass | 0/9 | 4 | 12.17 | 77.83 | klt-sim-1307700f6357 |
+| NOR2x2 | tt/0.700V/25C | pass | 0/9 | 4 | 10.58 | 79.42 | klt-sim-c696b3e33972 |
+| NOR2x2 | ff/0.770V/0C | pass | 0/9 | 4 | 7.58 | 82.42 | klt-sim-c696b3e33972 |
+| NOR2x2 | ss/0.630V/100C | pass | 0/9 | 4 | 15.82 | 74.18 | klt-sim-c696b3e33972 |
