@@ -136,7 +136,7 @@
         "role": "testbench",
         "path": "verification/regression_summary.py",
         "passed": true,
-        "content_hash": "sha256:2454b7853a6debd222eed1c0a4c85ba198ab3c02ed7b442f623edfe470db9c88"
+        "content_hash": "sha256:c70a0e4f4aa223fef5267689dfea11ddff718d0a7c8c56556676f4812f3342f2"
       },
       {
         "check": "present",
@@ -171,7 +171,7 @@
         "role": "testbench",
         "path": "verification/test_run_regression.py",
         "passed": true,
-        "content_hash": "sha256:59a84a51d7406339cddbae68ea84ab87369cfd5c9327efda162379613a84313f"
+        "content_hash": "sha256:d72c7d10c17d4be5ec5fc0b297f96948d4d5c078ca19bef8d1a38c37f703f57a"
       },
       {
         "check": "command",
