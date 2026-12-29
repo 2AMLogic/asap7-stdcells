@@ -34,3 +34,8 @@
 # input content. The uninterrupted replacement has different layout hashes in
 # 25 pair-case and 15 control envelopes. All DRC and LVS verdicts agree.
 20261228T004715Z-klt0.10.0 20261228T031754Z-klt0.10.0
+#
+# The first WELL and upper-metal control record ran before the six drive
+# variants from #416 merged. Its library stream and CDL name older inputs.
+# The replacement runs all 45 configured cells and 313 controls together.
+20261229T193946Z-klt0.10.0 20261229T231219Z-klt0.10.0
