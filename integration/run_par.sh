@@ -23,7 +23,7 @@
 #                  synthesising A7S_RTL (the scan counter, integration/run_scan_par.sh:
 #                  the mapped counter with its registers replaced). With it, A7S_RTL_TOP
 #                  names that netlist's module.
-#   A7S_EXTRA_CELLS  cells beyond the 18-cell set the netlist may instantiate, by
+#   A7S_EXTRA_CELLS  cells beyond the core and drive set the netlist may instantiate, by
 #                  name (the scan counter: SDFHQNx1). The cell-name assertion is
 #                  widened by exactly this list and nothing else.
 #
@@ -31,7 +31,7 @@
 #   1. re-runs the Yosys mapping of sim/counter8.v onto the structural Liberty
 #      into a scratch dir (nothing under sim/ on main is a gate-level netlist,
 #      and committing one would be a second copy of a derived artifact),
-#   2. asserts the mapped netlist instantiates only cells 1-18 of this library
+#   2. asserts the mapped netlist instantiates only cells of this library
 #      by name (spec item 1 / AC item 4),
 #   3. prints `openroad -version` and the sha256 of every input,
 #   4. runs integration/par_counter8.tcl stage by stage and asserts on its
@@ -125,7 +125,7 @@ done
 W="$(mktemp -d)"
 trap 'rm -rf "$W"' EXIT
 
-# The 18-cell list, the Yosys mapping and the cell-name assertion are shared with
+# The cell list, the Yosys mapping and the cell-name assertion are shared with
 # sim/yosys_map_smoke.sh (sim/yosys_map_lib.sh): the P&R flow must not quietly
 # widen the set or map differently from the simulation flow.
 [ -r "$ROOT/sim/yosys_map_lib.sh" ] || bad "cannot read $ROOT/sim/yosys_map_lib.sh"
@@ -164,7 +164,7 @@ printf '%-62s %s\n' "mapped netlist (scratch)" "$(sha256sum "$W/mapped.v" | cut 
 
 echo "== cell-name assertion (spec item 1) =="
 # A7S_EXTRA_CELLS widens the explicit list by name, for a design that is allowed
-# one cell beyond the 18 (asserted here, never inferred from the Liberty).
+# additional cells such as the scan flop. The roster is independent of the Liberty.
 A7S_CELLS="$A7S_CELLS${EXTRA_CELLS:+ $EXTRA_CELLS}"
 a7s_check_cells "$W/mapped.v" "$W/hist.txt" || bad "$A7S_CHECK_ERR in the mapped netlist"
 

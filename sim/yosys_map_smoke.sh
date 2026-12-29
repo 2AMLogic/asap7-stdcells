@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Map sim/counter8.v onto the structural Liberty only, assert the mapped netlist
-# holds nothing but cells 1-18 of this library (by name), then simulate the
+# holds nothing but cells of this library (by name), then simulate the
 # mapped netlist against the RTL in lock step. Exit 0 only if all of it holds.
 # Scratch output goes to a mktemp dir; the committed record is sim/yosys_map_smoke.txt
 # (tee it: sim/yosys_map_smoke.sh | tee sim/yosys_map_smoke.txt).

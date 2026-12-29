@@ -128,6 +128,41 @@ def reduce_report(report, trials_doc):
             "corners": rows_out}
 
 
+def timing_rows(summary, family):
+    """Yield one row per required pin request and corner, keeping its own budgets."""
+    names, controls = FAMILIES[family]
+    unexpected = summary["cells"].keys() - set(names) - set(controls)
+    if unexpected:
+        raise ValueError(f"unexpected {family} requests: {sorted(unexpected)}")
+    for name in names:
+        if name not in summary["cells"]:
+            raise ValueError(f"missing {family} corner request {name}")
+        request = summary["cells"][name]
+        for r in request["corners"]:
+            rise, fall = r["sweep"]["r"], r["sweep"]["f"]
+            setup = (rise["setup_ps"], fall["setup_ps"])
+            hold = (rise["hold_ps"], fall["hold_ps"])
+            margins = [r["delay_margin_s"] * 1e12 if r["delay_margin_s"] is not None else None]
+            margins.extend(edge[key] for edge in (rise, fall) for key in ("setup_margin_ps", "hold_margin_ps"))
+            margin = min(margins) if None not in margins else None
+            function = r["captures_checked"] > 0 and not r["captures_failed"]
+            passed = (function and request["status"] == r["status"] == "pass"
+                      and not r["budget_trials_failed"] and margin is not None and margin >= 0)
+            yield name, r["corner"], {
+                "status": "pass" if passed else "fail", "function": function,
+                "delay_ps": None if r["worst_delay_s"] is None else r["worst_delay_s"] * 1e12,
+                "margin_ps": margin,
+                "setup_ps": max(setup) if None not in setup else None,
+                "hold_ps": max(hold) if None not in hold else None,
+            }
+
+
+def controls_flagged(summary, family):
+    controls = summary["negative_controls"]
+    return all(controls.get(name, {}).get("present") and controls[name]["flagged_at_all_corners"]
+               for name in FAMILIES[family][1])
+
+
 def main(argv):
     global CELLS, NEGCTLS
     out, work, rec = Path(argv[0]), Path(argv[1]), Path(argv[2])

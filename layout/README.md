@@ -8,7 +8,7 @@ The harness checks that re-running the script gives the same bytes.
 Cells so far: `INVx1`, `BUFx1`, `NAND2x1`, `NOR2x1`, `AND2x1`, `OR2x1`,
 `AOI21x1`, `OAI21x1`, `FILLER1`, `FILLER2`, `FILLER4`, `TAP` (all
 `_A7S_75t_R`), the 12-cell fallback set, plus `NAND3x1`, `NOR3x1`, `AOI22x1`,
-`OAI22x1`, `TIEHIx1`, `TIELOx1`, `XOR2x1`, `XNOR2x1`, `DHLx1` and `DFFHQNx1` (#36, all 22 target cells), plus the ten
+`OAI22x1`, `TIEHIx1`, `TIELOx1`, `XOR2x1`, `XNOR2x1`, `DHLx1` and `DFFHQNx1` (#36, all 22 target cells), plus the scan flip-flop (#411), six RVT drive cells (#409, decision 0019) and ten
 threshold variants of issue #410 (`INVx1`, `NAND2x1`, `NOR2x1`, `DFFHQNx1` and
 `TAP` as `_A7S_75t_LVT` and `_A7S_75t_SLVT`: the RVT cell under an LVT 98/0 or
 SLVT 97/0 marker, nothing else changed). Predictive-PDK layout only; never
@@ -39,11 +39,35 @@ All five acceptance cases of `spec/stdcells.md` run for every drawn cell:
   No cell, case or control has a verdict different from the 2026-11-16 record.
   The two records items 3, 4 and 11 cited before are listed in
   `verification/records/SUPERSEDED.txt`.
-- The library-wide envelope `merged/drc.json` (one `klt drc` request on one stream
+- **Record of 2026-12-28 (#409, the x2/x4 drive cells).**
+  `verification/records/20261228T031754Z-klt0.10.0/` is taken under the same klt
+  `0.10.0` and deck on the 28 drawn cells: the 22 of the core set and the six
+  drive variants `INVx2`, `INVx4`, `BUFx2`, `BUFx4`, `NAND2x2`, `NOR2x2`
+  (decision 0019). All five cases are clean for every cell, 28 x 28 = 784 ordered
+  pairs; the merged stream holds 1344 cases in 3136 rows and is `clean` with
+  272 of 272 rule categories observed (stream sha256
+  `de2f2cdd62cebefac5d4cebc3eb719902b35a0ebe338f6f1061ca9f54e6ecd57`); the library LVS
+  is `match` over 140 devices and 116 nets. Every new cell: DRC clean, LVS `match` with its signal
+  pins anchored, `klt extract` fin counts equal to its CDL, the four
+  `lvs_each_drawn` controls CAUGHT, and one geometry-breaking control
+  (`drawn-<cell>-m1-width`, `M1.W.1`) that fires only on the broken copy. Rule ids
+  fired by controls: 139 against 137 in the 2026-12-25 record; the two additions
+  are `FIN.GRID.1` and `GATE.GRID.1`, fired by the deck-opt-in grid controls that
+  #377 added after that record was taken, deliberately and not by the new cells
+  (whose controls fire `M1.W.1` and incidentally `M1.S.4`/`M1.S.5`, all already
+  fired). 135 rule ids remain unexercised, the same set. 210 controls, all CAUGHT.
+  This run records the drive cells before integration with the scan and
+  threshold variants. The earlier run reused verdicts after an interruption and is listed in `verification/records/SUPERSEDED.txt`.
+- **Combined RVT library (2026-12-28).** Items 3, 4 and 11 cite the
+  [merged DRC](../verification/records/20261228T1915Z-combined-klt0.10.0/merged/drc.json)
+  and [library LVS](../verification/records/20261228T1915Z-combined-klt0.10.0/library/lvs.json).
+  All 841 ordered pairs of the 29 RVT cells are represented in the 1,421
+  merged cases (3,306 rows). DRC reports zero violations. LVS matches 168
+  devices, 132 nets and two pins.
+- In the 2026-12-07 record, the library-wide envelope `merged/drc.json` (one `klt drc` request on one stream
   with cases 1-4 of every cell, 924 cases) has `status: clean`, `violation_count`
-  0, `coverage_assertion` 272 expected and 272 observed. It is the item 3
-  evidence. Its input stream is the scratch `verification/.work/LIBRARY_CASES.gds`
-  (not committed); the manifest pins it by content hash
+  0, `coverage_assertion` 272 expected and 272 observed. Its input stream is the scratch `verification/.work/LIBRARY_CASES.gds`
+  (not committed), then pinned by content hash
   `sha256:20f279594b19723952aa9b58544fa473959d3fb04375756612cc32a8342f6b2b`.
 - Coverage fields of that envelope, quoted: `coverage.layers_in_stream_without_rules`
   `[]`, `coverage.rules_skipped` `[]`, `coverage.deck_scope` `[]`. The envelope also
@@ -53,10 +77,10 @@ All five acceptance cases of `spec/stdcells.md` run for every drawn cell:
 - Negative controls: every family the spec lists (`WELL`, `FIN`, `GATE`, `ACTIVE`,
   `GCUT`, `NSELECT`/`PSELECT`/`SLVT`/`LVT`, `SDT`, `LISD`, `LIG`, `V0`, `M1`-`M3`,
   `V1`-`V3`) has at least one CAUGHT control. 199 deck rules still have none that
-  fires them and are listed as unexercised in the record's `summary.md`.
+  fires them in the 2026-12-07 record and are listed in its `summary.md`.
 - `klt signoff` (pinned `klayout-tools==0.10.0`) grades item 3 `met` on that
   envelope. Item 2 is attested with `klt signoff --attest 2` on the committed library
-  stream `verification/library/A7S_75t_R_LIBRARY.gds` (all 22 drawn cells), plus the
+  stream `verification/library/A7S_75t_R_LIBRARY.gds` (all 29 RVT cells), plus the
   inventory check `design/check_gds_fresh.py`, which redraws every `layout/<CELL>.gds`
   from its script and compares bytes. The check needs an interpreter that can
   `import klayout.db` under `-I`: it resolves one before the redraw loop
@@ -69,9 +93,6 @@ All five acceptance cases of `spec/stdcells.md` run for every drawn cell:
   `python3 -m venv /tmp/v && /tmp/v/bin/pip install klayout && PATH=/tmp/v/bin:$PATH python3 -I design/check_gds_fresh.py`)
   instead of a `DRAWFAIL` per cell. `--attest 2` takes one stream, so it attests the
   library stream, not each cell. The grader reports item 2 `met`.
-- Item 4 and item 11's second citation name the library `lvs.json` of the same
-  record: `match` on the committed library GDS (120 devices, 98 nets and 2 pins,
-  all matched).
 
 ## LVS and the `finfet_bulk` warnings
 
@@ -108,9 +129,8 @@ gate-level-verilog reference).
 | XNOR2x1_A7S_75t_R | 6 | 6 |
 | XOR2x1_A7S_75t_R | 6 | 6 |
 
-Library form (T1 item 4): `verification/library/A7S_75t_R_LIBRARY.gds` holds
-all 22 cells in one row against `A7S_75t_R_LIBRARY.cdl`; `library/lvs.json` in
-the same record is `match` over 120 devices and 98 nets, with the same two
+In the 22-cell core record, the library stream held one row against
+`A7S_75t_R_LIBRARY.cdl`. Its `library/lvs.json` matched 120 devices and 98 nets, with the same two
 `finfet_bulk` warnings (60 devices per polarity) and two `topology.flattened`
 warnings (both sides are flattened, see `verification/README.md`).
 Predictive-PDK tool results only.

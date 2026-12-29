@@ -7,9 +7,11 @@ views only; nothing here is a measured part, and no timing number appears.
 |---|---|
 | `counter8.v` | RTL of the integration design: 8-bit synchronous up-counter, enable, synchronous clear (clear wins). |
 | `counter8_tb.v` | Lock-step testbench: RTL against the mapped netlist, 1500 cycles of fixed pseudo-random stimulus including a wrap 255 -> 0 and rare clears. |
-| `yosys_map_smoke.sh` | `synth`, `dfflibmap`, `abc -liberty` against `layout/A7S_75t_R_structural.lib` only, `hilomap` to the tie cells; asserts every instance is one of the 18 cells by name; simulates with Icarus Verilog using models Yosys reads from the same Liberty; then a negative control (a corrupted AOI21x1 model must make the simulation fail). |
-| `yosys_map_lib.sh` | Sourced, not run: the Yosys mapping recipe (including the ABC terminal-width workaround) and the explicit 18-cell name assertion, shared by `yosys_map_smoke.sh` and `integration/run_par.sh` so the two flows cannot drift. |
+| `yosys_map_smoke.sh` | `synth`, `dfflibmap`, `abc -liberty` against `layout/A7S_75t_R_structural.lib` only, `hilomap` to the tie cells; asserts every instance is one of the 24 cells by name; simulates with Icarus Verilog using models Yosys reads from the same Liberty; then a negative control (a corrupted AOI21x1 model must make the simulation fail). |
+| `yosys_map_lib.sh` | Sourced, not run: the Yosys mapping recipe (including the ABC terminal-width workaround) and the explicit 24-cell name assertion (cells 1-18 plus the six x2/x4 drive cells of issue #409), shared by `yosys_map_smoke.sh` and `integration/run_par.sh` so the two flows cannot drift. |
 | `yosys_map_smoke.txt` | Recorded run of the script (tool versions, Liberty sha256, cell histogram, simulation result). |
+| `yosys_map_x2x4.sh` | The same recipe with `INVx1` and `BUFx1` withheld from abc (`-dont_use`, an explicit structural selection, since the structural Liberty has no timing for abc to prefer a drive by); asserts at least one x2/x4 cell is instantiated, simulates against the RTL, and a negative control (a corrupted INVx2 model must fail the simulation). Issue #409. |
+| `yosys_map_x2x4.txt` | Recorded run of that script. |
 | `check_liberty.txt` | Recorded run of `design/check_liberty.py` (function/area/no-timing checks and its negative controls). |
 | `scan_shift.sh`, `scan_shift.txt` | The scan counter of issue #411: the plain mapping asserted free of `SDFHQNx1`, its eight registers replaced by `SDFHQNx1` in one chain (`integration/scan_replace.py`), simulated with `counter8_scan_tb.v` (SE = 0 equals the RTL; SE = 1 shifts a pattern in and out), and the broken-chain negative control. Recorded run. |
 | `counter8_scan_tb.v` | Scan counter testbench: lock-step with the RTL at SE = 0 over the `counter8_tb` stimulus, then a pattern through the chain checked against a reference inverting chain every cycle. |
@@ -21,7 +23,13 @@ Re-run: `sim/yosys_map_smoke.sh | tee sim/yosys_map_smoke.txt`. Tools: Yosys
 
 The counter maps onto 41 cells of six types (8 `DFFHQNx1`, 8 `AOI21x1`, 5
 `OAI21x1`, 4 `NAND3x1`, 6 `NOR3x1`, 10 `INVx1`), all `*_A7S_75t_R` and all in
-cells 1-18. Synchronous clear needs no special flop. `dfflibmap` binds the
+cells 1-18. With the 28-cell Liberty the ordinary mapping is unchanged and picks
+no x2/x4 cell: abc, given area and no delay, never chooses the larger drive.
+`yosys_map_x2x4.txt` is the forced selection: with `INVx1_A7S_75t_R` and
+`BUFx1_A7S_75t_R` withheld, the counter maps onto 44 cells of nine types with
+9 `INVx2`, simulates equal to the RTL for 1500 cycles, and the corrupted-model
+control still fails. The withheld list is the whole of the selection; nothing
+else constrains abc, and no timing or capacitance was supplied. Synchronous clear needs no special flop. `dfflibmap` binds the
 `DFFHQNx1` `ff` group (`next_state : "!D"`, output `QN = IQN`) without help.
 The tie cells are `dont_use` for `abc` and reachable only through `hilomap`;
 this counter needs none. The mapped netlist equals the RTL over the recorded

@@ -14,6 +14,7 @@ import json
 import os
 import shutil
 import sys
+import tarfile
 import tempfile
 import threading
 import types
@@ -739,6 +740,26 @@ class RunRegressionTest(RegressionCheckout):
         self.assertEqual(rc.violating_rows(env, labels), ["A/case4-tap-left"])
         self.assertEqual(rc.violating_rows({"violations": []}, labels), [])
 
+    def test_family_gate_reduced_inventory_keeps_controls_for_retained_cells(self):
+        cfg = json.loads((negctl.HERE / "cells.json").read_text())
+        reduced = negctl.broken_config(cfg)
+        retained = {cell["name"] for cell in reduced["cells"]}
+        expected = [c for c in rc.expand_controls(cfg)
+                    if c["base_cell"] in retained and not c.get("expect_rule", "").startswith("V3.")]
+        self.assertEqual(rc.expand_controls(reduced), expected)
+        families = {c["expect_rule"].split(".")[0] for c in expected if "expect_rule" in c}
+        self.assertEqual(set(cfg["spec_rule_families"]) - families, {"V3"})
+
+    def test_unknown_control_base_is_recorded_as_an_error(self):
+        self.cfg["controls"][0]["base_cell"] = "absent"
+        self.assertEqual(self.go(FakeKlt()), 1)
+        manifest = json.loads((rr.HERE / "records" / "r1" / "manifest.json").read_text())
+        self.assertEqual(manifest["overall"], "FAIL")
+        invalid, valid = manifest["controls"]
+        self.assertEqual(invalid["result"], "ERROR")
+        self.assertEqual(invalid["error"], "control ctl-drc: base_cell 'absent' is not a cell of cells.json")
+        self.assertEqual(valid["result"], "CAUGHT")
+
     def test_family_coverage_lists_a_family_no_control_fires(self):
         cov = rc.family_coverage({"spec_rule_families": ["FIN", "M1", "V1"]}, ["FIN.W.1", "M1.S.1", "M1.W.1"])
         self.assertEqual(cov["families"]["M1"], ["M1.S.1", "M1.W.1"])
@@ -1214,6 +1235,47 @@ class VerifyTest(RegressionCheckout):
             rc = rr.main(["--cells", str(cells), "--verify", str(self.record)], klt=klt)
         return rc, out.getvalue(), err.getvalue()
 
+    def archive_report(self, path):
+        name = path.relative_to(self.record).as_posix()
+        with tarfile.open(self.record / "raw-reports.tar.gz", "w:gz") as reports:
+            reports.add(path, arcname=name)
+        checksums = self.record / "raw-reports.sha256"
+        checksums.write_text(f"{rr.sha256_file(path)}  {name}\n")
+        path.unlink()
+        return checksums
+
+    def test_verify_replays_loose_and_archived_envelopes(self):
+        self.envelope("merged/drc.json", ["layout/TAPD.gds"])
+        control = self.envelope("controls/inv/lvs.json", ["layout/INV.gds", "design/INV.cdl"])
+        self.archive_report(control)
+        rc, out, err = self.go(HashCheckingKlt())
+        self.assertEqual(rc, 0, err)
+        self.assertIn("ok    verification/records/r1/merged/drc.json", out)
+        self.assertIn("ok    verification/records/r1/controls/inv/lvs.json", out)
+
+        (self.tmp / "design/INV.cdl").write_text("changed input\n")
+        rc, out, err = self.go(HashCheckingKlt())
+        self.assertEqual(rc, 1, err)
+        self.assertIn("DRIFT verification/records/r1/controls/inv/lvs.json", out)
+        self.assertFalse(control.exists())
+
+    def test_incomplete_or_corrupt_archive_fails_before_replay(self):
+        self.envelope("merged/drc.json", ["layout/TAPD.gds"])
+        checksums = self.archive_report(self.envelope("INV/drc.json", ["layout/INV.gds"]))
+        original = checksums.read_text()
+        for inventory in (original + "0" * 64 + "  missing.json\n", "0" * 64 + original[64:]):
+            with self.subTest(inventory=inventory):
+                checksums.write_text(inventory)
+                klt = HashCheckingKlt()
+                rc, _, err = self.go(klt)
+                self.assertEqual(rc, 2, err)
+                self.assertIn("cannot unpack", err)
+                self.assertEqual(klt.checked, [])
+        checksums.write_text(original)
+        (self.record / "raw-reports.tar.gz").unlink()
+        rc, _, err = self.go(HashCheckingKlt())
+        self.assertEqual(rc, 2, err)
+
     def live(self, klt, record_id="live", only=("SHIPPEDV",)):
         """`run()` on the cells in `only` and their controls: the live inputs a record's envelopes hash."""
         cells = self.write_cells()
@@ -1518,6 +1580,18 @@ class VerifyTest(RegressionCheckout):
             rc, _out, _err = self.go(klt)
         self.assertEqual(calls, [rr.HERE / ".pdk"])
         self.assertEqual(rc, 0)
+
+
+class ArchivedDriveRecordTest(unittest.TestCase):
+    def test_preserves_reviewed_files_and_replay_inventory(self):
+        record = Path(__file__).resolve().parent / "records" / "20261228T004715Z-klt0.10.0"
+        # SHA-256 of the per-file checksum list made from the 1,784 loose
+        # cell/control files at d51c0c32, before they were packed.
+        self.assertEqual(rr.sha256_file(record / "raw-reports.sha256"),
+                         "f88c5c4b91b355c111d72850670383d24d6bcb8ba5df54dce29f4f50207c8cba")
+        with rv.record_tree(rr, record) as root:
+            self.assertEqual(len(list(root.rglob("drc.json"))), 726)
+            self.assertEqual(len(list(root.rglob("lvs.json"))), 127)
 
 
 class LeastEnclosureTest(unittest.TestCase):

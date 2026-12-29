@@ -585,6 +585,13 @@ def cell_files(cell, paths):
     return _rc.cell_files(_host(), cell, paths)
 
 
+def control_base_files(ctl, by_name, paths):
+    name = ctl["base_cell"]
+    if name not in by_name:
+        raise SetupError(f"control {ctl['id']}: base_cell {name!r} is not a cell of cells.json")
+    return cell_files(by_name[name], paths)
+
+
 def control_inputs(klt, ctl, base_gds, base_cdl, reference_cdl=None, row=None):
     return _rc.control_inputs(_host(), klt, ctl, base_gds, base_cdl, reference_cdl=reference_cdl, row=row)
 
@@ -775,9 +782,7 @@ def run(args, klt=None):
         out = record / "controls" / ctl["id"]
         res = {"id": ctl["id"], "kind": ctl["kind"], "base_cell": ctl["base_cell"], "result": "ERROR"}
         try:
-            if ctl["base_cell"] not in by_name:
-                raise SetupError(f"control {ctl['id']}: base_cell {ctl['base_cell']!r} is not a cell of cells.json")
-            base_gds, base_cdl = cell_files(by_name[ctl["base_cell"]], paths)
+            base_gds, base_cdl = control_base_files(ctl, by_name, paths)
             if ctl["kind"] in ("drc_inject_box", "drc_cut_box", "drc_abutted", "drc_row_cut_box"):
                 name = ctl["base_cell"]
                 expect_rule = ctl["expect_rule"]

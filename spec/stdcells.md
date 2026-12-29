@@ -145,12 +145,21 @@ to `NAND2x1` and does not ratify a drive convention for those nine cells.
 | 20 | `FILLER2` | 2 sites of fill | yes |
 | 21 | `FILLER4` | 4 sites of fill | yes |
 | 22 | `TAP` | well and substrate tap with boundary treatment, no logic | yes |
+| 23 | `INVx2` | Y = !A, two three-fin fingers per device (stretch, decision 0019) | |
+| 24 | `INVx4` | Y = !A, four three-fin fingers per device (stretch, decision 0019) | |
+| 25 | `BUFx2` | Y = A, output stage two fingers, input stage one (stretch, decision 0019) | |
+| 26 | `BUFx4` | Y = A, output stage four fingers, input stage two (stretch, decision 0019) | |
+| 27 | `NAND2x2` | Y = !(A & B), two three-fin fingers per device (stretch, decision 0019) | |
+| 28 | `NOR2x2` | Y = !(A \| B), two three-fin fingers per device (stretch, decision 0019) | |
 
 Fallback set: 12 cells (1, 2, 3, 5, 7, 8, 9, 10, 19, 20, 21, 22). Stretch adds
 a scan flip-flop, `x2`/`x4` drives, and LVT/SLVT variants; none starts before
-cells 1–22 are DRC/LVS-clean. The scan flip-flop is drawn as
-`SDFHQNx1_A7S_75t_R` (issue #411, decision 0018): a stretch cell beside the
-22, not a 23rd row of this table; the cell list above is unchanged.
+cells 1–22 are DRC/LVS-clean. Cells 23–28 implement the drive stretch after
+the core set was clean (2026-12-25 record). [Decision 0019](decisions/0019-x2-x4-drive-variants-folded-fingers.md)
+fixes their sizing, finger placement and width against the shipped library.
+The scan flip-flop, `SDFHQNx1_A7S_75t_R` (issue #411, decision 0018),
+is an additional RVT stretch cell outside the table. The DRC and LVS
+acceptance below applies across the 29 RVT cells (841 ordered neighbour pairs).
 
 The names follow the shipped convention but carry the `A7S` tag so a mixed
 design can never confuse this library's cell with the shipped cell of the same

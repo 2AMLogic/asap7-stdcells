@@ -15,7 +15,7 @@
         "check": "stream_readable",
         "role": "layout",
         "passed": true,
-        "content_hash": "sha256:9f5e6a369072d511fc60da8cf8e5018db2c93b41f7f6593d48c0c40d0bf71744"
+        "content_hash": "sha256:b7198782cea262ae1b1327a4f2dadc8606971589486078bccca8605c3cd321e7"
       },
       {
         "check": "top_cell_non_empty",
@@ -45,13 +45,13 @@
         "passed": true
       }
     ],
-    "description": "Layout evidence for the full target cell set. The attested stream is verification/library/A7S_75t_R_LIBRARY.gds (every drawn cell in one row). The check redraws every layout/<CELL>.gds from design/draw_<CELL>.py and compares bytes, and fails on a GDS without a script or a script without a GDS.",
+    "description": "Layout evidence for the full target cell set. The attested stream is verification/library/A7S_75t_R_LIBRARY.gds (the RVT library cells in one row). The check redraws every layout/<CELL>.gds from design/draw_<CELL>.py and compares bytes, and fails on a GDS without a script or a script without a GDS.",
     "inventory": {
       "path": {
         "path": "manifests/t1-item2-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:f063cc1a585a6d29c0989caf06fad7626e21f4f8596cbb0b03d75b53536442f0",
+      "content_hash": "sha256:57db1bf31649d6677a37087582e5e2d4f038ac96d76f370792b7c0c1fb446ac3",
       "schema_version": 1
     }
   },
@@ -67,7 +67,7 @@
         "path": "verification/library/A7S_75t_R_LIBRARY.gds",
         "scope": "repo"
       },
-      "content_hash": "sha256:9f5e6a369072d511fc60da8cf8e5018db2c93b41f7f6593d48c0c40d0bf71744"
+      "content_hash": "sha256:b7198782cea262ae1b1327a4f2dadc8606971589486078bccca8605c3cd321e7"
     }
   }
 }
