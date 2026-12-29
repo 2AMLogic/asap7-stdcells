@@ -282,7 +282,7 @@ def check_record(record, identity):
         manifest = json.loads((record / "signoff.json").read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise driver.SetupError("cannot read signoff.json in %s: %s" % (record, exc)) from exc
-    if not isinstance(manifest, dict) or manifest.get("kind") != "counter8-routed-drc-lvs":
+    if not isinstance(manifest, dict) or manifest.get("kind") != driver.STEM + "-drc-lvs":
         raise driver.SetupError("%s does not contain a routed counter8 baseline" % record)
     for field, expected in identity.items():
         if manifest.get(field) != expected:

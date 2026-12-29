@@ -179,11 +179,14 @@ cell of each kind.
 A full run also builds `verification/library/A7S_75t_R_LIBRARY.gds` (every drawn
 cell in one row, `VDD`/`VSS` labelled on the top cell) and
 `A7S_75t_R_LIBRARY.cdl` (each cell's `.SUBCKT` plus a top that instantiates each
-once) and runs `klt lvs` on them as `<record>/library/lvs.json`. Both sides are
-flattened (`flatten_layout`, `flatten_reference`; klt reports
-`topology.flattened`), because klt names sub-cell nets only inside the sub-cell
-and `finfet_bulk` needs the rails on the top circuit
-(2AMLogic/klayout-tools#4514). That envelope is the evidence cited for item 4.
+once) and runs `klt lvs` on them as `<record>/library/lvs.json`. The compare is
+hierarchical: each cell's extracted circuit against its `.SUBCKT`, with
+`finfet_bulk` applied per circuit (2AMLogic/klayout-tools#4514, in the pinned
+klt). Neither side is flattened. A library LVS envelope is the evidence cited
+for item 4; the manifest names which record's. In a hierarchical compare klt's
+`body_verification` inspects only the top circuit, which draws no device, so it
+reads `unchecked` and no `device.body_unverified` warning is emitted
+(2AMLogic/klayout-tools#12083). That is a check not made, not a pass.
 The two files are derived and regenerated on every full run; a diff there means
 a cell changed. The GDS is written with `gds2_write_timestamps = False`
 (the same deterministic options as the cell draw scripts), so its bytes are

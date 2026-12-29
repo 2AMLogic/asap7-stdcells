@@ -89,9 +89,6 @@ sections below is the first of the open direction questions.
 None of these has a local issue yet. Before retiring a harness workaround,
 check that the pinned `klt` includes the corresponding upstream fix.
 
-- **Hierarchical library LVS** (klayout-tools#4514). Done when
-  `library/lvs.json`, and the routed counter's LVS, match without
-  `flatten_layout` / `flatten_reference`, or the remaining reason is recorded.
 - **Tool-side grid-origin check** beside the scripted one (klayout-tools#4082).
   Done when both agree on every drawn cell and on the `grid_offset` controls.
 - **Drop the per-cell copy step** (klayout-tools#3788) and the probe's own unit

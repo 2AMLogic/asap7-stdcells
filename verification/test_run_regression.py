@@ -782,6 +782,18 @@ class RunRegressionTest(RegressionCheckout):
         self.assertEqual(m["family_coverage"]["families_without_control"], ["FIN"])
         self.assertIn("NO CONTROL FIRES", (rr.HERE / "records" / "r1" / "summary.md").read_text())
 
+    def test_library_summary_does_not_claim_a_compare_mode_for_a_flattened_run(self):
+        # The options come from cells.json, so the summary cannot know the compare was hierarchical.
+        cfg = self.library_cfg()
+        cfg["lvs_options"] = {"flatten_layout": True, "flatten_reference": True}
+        klt = FakeKlt()
+        self.go(klt, cfg)
+        self.assertTrue(any(cmd == "lvs" and r["options"].get("flatten_layout") and r["options"].get("flatten_reference")
+                            for cmd, r in klt.requests))
+        text = (rr.HERE / "records" / "r1" / "summary.md").read_text()
+        self.assertIn("## Library LVS", text)
+        self.assertNotIn("hierarch", text)
+
     def test_family_gate_grader_rejects_unrelated_cell_failures(self):
         cfg = self.library_cfg()
         cfg["spec_rule_families"] = ["M1", "V3"]
@@ -2533,7 +2545,7 @@ class ModuleBoundaryTest(unittest.TestCase):
     """Module boundary after the #285/#288/#298 split."""
 
     PURE_HELPERS = (
-        "ORIENTS", "FLIPPED", "LIBRARY_TOP", "LIBRARY_OPTIONS",
+        "ORIENTS", "FLIPPED", "LIBRARY_TOP",
         "abutment_cases", "self_row", "pair_rows", "end_rows", "merged_rows",
         "violating_rows", "drc_observed", "family_coverage", "expand_controls",
         "env_input_paths", "is_derived_input", "version_tuple", "control_known_gap",

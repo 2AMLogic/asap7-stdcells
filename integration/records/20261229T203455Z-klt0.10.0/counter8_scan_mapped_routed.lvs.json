@@ -1,0 +1,1219 @@
+{
+  "body_verification": {
+    "device_classes": [],
+    "device_count": 0,
+    "finding_count": 0,
+    "findings": [],
+    "inspected_count": 0,
+    "reason": "no MOS device was eligible for the body check: the layout's top circuit extracted no 'nmos_rvt' or 'pmos_rvt' device, under either the deck's generic class names or their compare_mos_flavour-suffixed variants (e.g. 'nmos_rvt__<flavour>'), so there was no body terminal to inspect and this run verified nothing about the device bodies",
+    "status": "unchecked"
+  },
+  "category_counts": {
+    "device.finfet_bulk_tied": 12
+  },
+  "category_error_counts": {},
+  "constant_nets_applied": null,
+  "counts": {
+    "devices": {
+      "layout": 0,
+      "matched": 54,
+      "reference": 0
+    },
+    "nets": {
+      "layout": 48,
+      "matched": 102,
+      "reference": 48
+    },
+    "pins": {
+      "layout": 15,
+      "matched": 50,
+      "reference": 14
+    }
+  },
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "resistor"
+  ],
+  "device_parameter_coverage": [
+    {
+      "class": "nmos_rvt",
+      "compared": [
+        "L",
+        "NFIN"
+      ],
+      "device_kind": "mos",
+      "layout_devices": 27,
+      "not_compared": [
+        {
+          "parameter": "W",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "FINGERS",
+          "reason": "secondary"
+        }
+      ],
+      "reference_devices": 27
+    },
+    {
+      "class": "pmos_rvt",
+      "compared": [
+        "L",
+        "NFIN"
+      ],
+      "device_kind": "mos",
+      "layout_devices": 27,
+      "not_compared": [
+        {
+          "parameter": "W",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "FINGERS",
+          "reason": "secondary"
+        }
+      ],
+      "reference_devices": 27
+    }
+  ],
+  "engine": "klayout",
+  "environment": {
+    "engine": "klayout",
+    "engine_version": "0.30.14",
+    "extracted_netlist": null,
+    "layout_sha256": "0762588a4ccc2a05be9d505174d58d9efedc749f3db37e289879fb04e7cb132f",
+    "netgen_binary": null,
+    "reference_sha256": "68f824cc4585f72ffeb06808ac3d8f8677e947d0ff1079e6d6442f91e7c9ea1b"
+  },
+  "error_count": 0,
+  "hints_applied": null,
+  "ignored_layers": [
+    {
+      "datatype": 0,
+      "layer": 100,
+      "shapes": 10
+    },
+    {
+      "datatype": 5,
+      "layer": 235,
+      "shapes": 1
+    }
+  ],
+  "layout": {
+    "path": "integration/.work/counter8_scan_mapped_routed.gds",
+    "scope": "repo"
+  },
+  "mismatch_count": 12,
+  "mismatches": [
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the nmos bulk net 'vsubs' onto layout net 'VSS' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "vsubs",
+        "circuit": "NAND3x1_A7S_75t_R",
+        "device_classes": [
+          "nmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VSS",
+        "polarity": "nmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the pmos bulk net '$9' onto layout net 'VDD' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "$9",
+        "circuit": "NAND3x1_A7S_75t_R",
+        "device_classes": [
+          "pmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VDD",
+        "polarity": "pmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the nmos bulk net 'vsubs' onto layout net 'VSS' on 1 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "vsubs",
+        "circuit": "INVx1_A7S_75t_R",
+        "device_classes": [
+          "nmos_rvt"
+        ],
+        "device_count": 1,
+        "net": "VSS",
+        "polarity": "nmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the pmos bulk net '$5' onto layout net 'VDD' on 1 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "$5",
+        "circuit": "INVx1_A7S_75t_R",
+        "device_classes": [
+          "pmos_rvt"
+        ],
+        "device_count": 1,
+        "net": "VDD",
+        "polarity": "pmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the nmos bulk net 'vsubs' onto layout net 'VSS' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "vsubs",
+        "circuit": "OAI21x1_A7S_75t_R",
+        "device_classes": [
+          "nmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VSS",
+        "polarity": "nmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the pmos bulk net '$9' onto layout net 'VDD' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "$9",
+        "circuit": "OAI21x1_A7S_75t_R",
+        "device_classes": [
+          "pmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VDD",
+        "polarity": "pmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the nmos bulk net 'vsubs' onto layout net 'VSS' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "vsubs",
+        "circuit": "NOR3x1_A7S_75t_R",
+        "device_classes": [
+          "nmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VSS",
+        "polarity": "nmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the pmos bulk net '$9' onto layout net 'VDD' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "$9",
+        "circuit": "NOR3x1_A7S_75t_R",
+        "device_classes": [
+          "pmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VDD",
+        "polarity": "pmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the nmos bulk net 'vsubs' onto layout net 'VSS' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "vsubs",
+        "circuit": "AOI21x1_A7S_75t_R",
+        "device_classes": [
+          "nmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VSS",
+        "polarity": "nmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the pmos bulk net '$9' onto layout net 'VDD' on 3 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "$9",
+        "circuit": "AOI21x1_A7S_75t_R",
+        "device_classes": [
+          "pmos_rvt"
+        ],
+        "device_count": 3,
+        "net": "VDD",
+        "polarity": "pmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the nmos bulk net 'vsubs' onto layout net 'VSS' on 14 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "vsubs",
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "device_classes": [
+          "nmos_rvt"
+        ],
+        "device_count": 14,
+        "net": "VSS",
+        "polarity": "nmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    },
+    {
+      "category": "device.finfet_bulk_tied",
+      "circuit": null,
+      "description": "options.finfet_bulk joined the pmos bulk net '$48' onto layout net 'VDD' on 14 device(s) before comparing -- the bulk connectivity is a caller assertion, not geometry read from the layout",
+      "details": {
+        "bulk_net": "$48",
+        "circuit": "SDFHQNx1_A7S_75t_R",
+        "device_classes": [
+          "pmos_rvt"
+        ],
+        "device_count": 14,
+        "net": "VDD",
+        "polarity": "pmos",
+        "status": "joined"
+      },
+      "device": null,
+      "instance": null,
+      "net": null,
+      "property": null,
+      "severity": "warning",
+      "side": "layout",
+      "subcircuit": null
+    }
+  ],
+  "mismatches_omitted": false,
+  "net_correspondence": [
+    {
+      "layout": "A",
+      "layout_id": 3,
+      "pin": true,
+      "reference": "A",
+      "reference_id": 0
+    },
+    {
+      "layout": "A",
+      "layout_id": 9,
+      "pin": true,
+      "reference": "A",
+      "reference_id": 4
+    },
+    {
+      "layout": "A",
+      "layout_id": 17,
+      "pin": true,
+      "reference": "A",
+      "reference_id": 12
+    },
+    {
+      "layout": "A1",
+      "layout_id": 26,
+      "pin": true,
+      "reference": "A1",
+      "reference_id": 20
+    },
+    {
+      "layout": "A1",
+      "layout_id": 34,
+      "pin": true,
+      "reference": "A1",
+      "reference_id": 28
+    },
+    {
+      "layout": "A2",
+      "layout_id": 27,
+      "pin": true,
+      "reference": "A2",
+      "reference_id": 21
+    },
+    {
+      "layout": "A2",
+      "layout_id": 35,
+      "pin": true,
+      "reference": "A2",
+      "reference_id": 29
+    },
+    {
+      "layout": "B",
+      "layout_id": 10,
+      "pin": true,
+      "reference": "B",
+      "reference_id": 5
+    },
+    {
+      "layout": "B",
+      "layout_id": 18,
+      "pin": true,
+      "reference": "B",
+      "reference_id": 13
+    },
+    {
+      "layout": "B",
+      "layout_id": 25,
+      "pin": true,
+      "reference": "B",
+      "reference_id": 22
+    },
+    {
+      "layout": "B",
+      "layout_id": 33,
+      "pin": true,
+      "reference": "B",
+      "reference_id": 30
+    },
+    {
+      "layout": "C",
+      "layout_id": 11,
+      "pin": true,
+      "reference": "C",
+      "reference_id": 6
+    },
+    {
+      "layout": "C",
+      "layout_id": 19,
+      "pin": true,
+      "reference": "C",
+      "reference_id": 14
+    },
+    {
+      "layout": "CLK",
+      "layout_id": 47,
+      "pin": true,
+      "reference": "CLK",
+      "reference_id": 36
+    },
+    {
+      "layout": "clk",
+      "layout_id": 56,
+      "pin": true,
+      "reference": "CLK",
+      "reference_id": 54
+    },
+    {
+      "layout": "\\$11",
+      "layout_id": 46,
+      "pin": false,
+      "reference": "CLKB",
+      "reference_id": 48
+    },
+    {
+      "layout": "clr",
+      "layout_id": 73,
+      "pin": true,
+      "reference": "CLR",
+      "reference_id": 55
+    },
+    {
+      "layout": "D",
+      "layout_id": 44,
+      "pin": true,
+      "reference": "D",
+      "reference_id": 37
+    },
+    {
+      "layout": "en",
+      "layout_id": 87,
+      "pin": true,
+      "reference": "EN",
+      "reference_id": 56
+    },
+    {
+      "layout": "\\$2",
+      "layout_id": 37,
+      "pin": false,
+      "reference": "M1",
+      "reference_id": 49
+    },
+    {
+      "layout": "\\$4",
+      "layout_id": 39,
+      "pin": false,
+      "reference": "M2",
+      "reference_id": 50
+    },
+    {
+      "layout": "\\$3",
+      "layout_id": 38,
+      "pin": false,
+      "reference": "M3",
+      "reference_id": 51
+    },
+    {
+      "layout": "\\$8",
+      "layout_id": 43,
+      "pin": false,
+      "reference": "MXN",
+      "reference_id": 44
+    },
+    {
+      "layout": "\\$2",
+      "layout_id": 29,
+      "pin": false,
+      "reference": "N1",
+      "reference_id": 34
+    },
+    {
+      "layout": "\\$4",
+      "layout_id": 23,
+      "pin": false,
+      "reference": "N1",
+      "reference_id": 26
+    },
+    {
+      "layout": "\\$3",
+      "layout_id": 22,
+      "pin": false,
+      "reference": "P1",
+      "reference_id": 27
+    },
+    {
+      "layout": "\\$5",
+      "layout_id": 32,
+      "pin": false,
+      "reference": "P1",
+      "reference_id": 35
+    },
+    {
+      "layout": "QN",
+      "layout_id": 48,
+      "pin": true,
+      "reference": "QN",
+      "reference_id": 42
+    },
+    {
+      "layout": "q[0]",
+      "layout_id": 92,
+      "pin": true,
+      "reference": "Q[0]",
+      "reference_id": 57
+    },
+    {
+      "layout": "q[1]",
+      "layout_id": 91,
+      "pin": true,
+      "reference": "Q[1]",
+      "reference_id": 58
+    },
+    {
+      "layout": "q[2]",
+      "layout_id": 79,
+      "pin": true,
+      "reference": "Q[2]",
+      "reference_id": 59
+    },
+    {
+      "layout": "q[3]",
+      "layout_id": 75,
+      "pin": true,
+      "reference": "Q[3]",
+      "reference_id": 60
+    },
+    {
+      "layout": "q[4]",
+      "layout_id": 81,
+      "pin": true,
+      "reference": "Q[4]",
+      "reference_id": 61
+    },
+    {
+      "layout": "q[5]",
+      "layout_id": 80,
+      "pin": true,
+      "reference": "Q[5]",
+      "reference_id": 62
+    },
+    {
+      "layout": "q[6]",
+      "layout_id": 95,
+      "pin": true,
+      "reference": "Q[6]",
+      "reference_id": 63
+    },
+    {
+      "layout": "q[7]",
+      "layout_id": 100,
+      "pin": true,
+      "reference": "Q[7]",
+      "reference_id": 64
+    },
+    {
+      "layout": "\\$5",
+      "layout_id": 40,
+      "pin": false,
+      "reference": "S1",
+      "reference_id": 52
+    },
+    {
+      "layout": "\\$14",
+      "layout_id": 49,
+      "pin": false,
+      "reference": "S2",
+      "reference_id": 53
+    },
+    {
+      "layout": "SE",
+      "layout_id": 42,
+      "pin": true,
+      "reference": "SE",
+      "reference_id": 38
+    },
+    {
+      "layout": "se",
+      "layout_id": 59,
+      "pin": true,
+      "reference": "SE",
+      "reference_id": 65
+    },
+    {
+      "layout": "\\$6",
+      "layout_id": 41,
+      "pin": false,
+      "reference": "SEB",
+      "reference_id": 43
+    },
+    {
+      "layout": "SI",
+      "layout_id": 45,
+      "pin": true,
+      "reference": "SI",
+      "reference_id": 39
+    },
+    {
+      "layout": "si",
+      "layout_id": 101,
+      "pin": true,
+      "reference": "SI",
+      "reference_id": 66
+    },
+    {
+      "layout": "so",
+      "layout_id": 98,
+      "pin": true,
+      "reference": "SO",
+      "reference_id": 67
+    },
+    {
+      "layout": "VDD",
+      "layout_id": 2,
+      "pin": true,
+      "reference": "VDD",
+      "reference_id": 1
+    },
+    {
+      "layout": "VDD",
+      "layout_id": 8,
+      "pin": true,
+      "reference": "VDD",
+      "reference_id": 7
+    },
+    {
+      "layout": "VDD",
+      "layout_id": 14,
+      "pin": true,
+      "reference": "VDD",
+      "reference_id": 15
+    },
+    {
+      "layout": "VDD",
+      "layout_id": 24,
+      "pin": true,
+      "reference": "VDD",
+      "reference_id": 23
+    },
+    {
+      "layout": "VDD",
+      "layout_id": 28,
+      "pin": true,
+      "reference": "VDD",
+      "reference_id": 31
+    },
+    {
+      "layout": "VDD",
+      "layout_id": 52,
+      "pin": true,
+      "reference": "VDD",
+      "reference_id": 40
+    },
+    {
+      "layout": "\\$2",
+      "layout_id": 55,
+      "pin": false,
+      "reference": "VDD",
+      "reference_id": 69
+    },
+    {
+      "layout": "VSS|vsubs",
+      "layout_id": 0,
+      "pin": true,
+      "reference": "VSS",
+      "reference_id": 2
+    },
+    {
+      "layout": "VSS|vsubs",
+      "layout_id": 5,
+      "pin": true,
+      "reference": "VSS",
+      "reference_id": 8
+    },
+    {
+      "layout": "VSS|vsubs",
+      "layout_id": 16,
+      "pin": true,
+      "reference": "VSS",
+      "reference_id": 16
+    },
+    {
+      "layout": "VSS|vsubs",
+      "layout_id": 21,
+      "pin": true,
+      "reference": "VSS",
+      "reference_id": 24
+    },
+    {
+      "layout": "VSS|vsubs",
+      "layout_id": 31,
+      "pin": true,
+      "reference": "VSS",
+      "reference_id": 32
+    },
+    {
+      "layout": "VSS|vsubs",
+      "layout_id": 36,
+      "pin": true,
+      "reference": "VSS",
+      "reference_id": 41
+    },
+    {
+      "layout": "vsubs",
+      "layout_id": 54,
+      "pin": true,
+      "reference": "VSS",
+      "reference_id": 70
+    },
+    {
+      "layout": "\\$15",
+      "layout_id": 50,
+      "pin": false,
+      "reference": "X_N1",
+      "reference_id": 45
+    },
+    {
+      "layout": "\\$16",
+      "layout_id": 51,
+      "pin": false,
+      "reference": "X_N2",
+      "reference_id": 46
+    },
+    {
+      "layout": "\\$33",
+      "layout_id": 53,
+      "pin": false,
+      "reference": "X_P1",
+      "reference_id": 47
+    },
+    {
+      "layout": "Y",
+      "layout_id": 1,
+      "pin": true,
+      "reference": "Y",
+      "reference_id": 3
+    },
+    {
+      "layout": "Y",
+      "layout_id": 4,
+      "pin": true,
+      "reference": "Y",
+      "reference_id": 9
+    },
+    {
+      "layout": "Y",
+      "layout_id": 12,
+      "pin": true,
+      "reference": "Y",
+      "reference_id": 17
+    },
+    {
+      "layout": "Y",
+      "layout_id": 20,
+      "pin": true,
+      "reference": "Y",
+      "reference_id": 25
+    },
+    {
+      "layout": "Y",
+      "layout_id": 30,
+      "pin": true,
+      "reference": "Y",
+      "reference_id": 33
+    },
+    {
+      "layout": "\\$2",
+      "layout_id": 13,
+      "pin": false,
+      "reference": "Y_N1",
+      "reference_id": 18
+    },
+    {
+      "layout": "\\$4",
+      "layout_id": 15,
+      "pin": false,
+      "reference": "Y_N2",
+      "reference_id": 19
+    },
+    {
+      "layout": "\\$3",
+      "layout_id": 6,
+      "pin": false,
+      "reference": "Y_P1",
+      "reference_id": 10
+    },
+    {
+      "layout": "\\$4",
+      "layout_id": 7,
+      "pin": false,
+      "reference": "Y_P2",
+      "reference_id": 11
+    },
+    {
+      "layout": "\\$30",
+      "layout_id": 83,
+      "pin": false,
+      "reference": "_00_",
+      "reference_id": 72
+    },
+    {
+      "layout": "\\$8",
+      "layout_id": 61,
+      "pin": false,
+      "reference": "_02_",
+      "reference_id": 73
+    },
+    {
+      "layout": "\\$9",
+      "layout_id": 62,
+      "pin": false,
+      "reference": "_03_",
+      "reference_id": 74
+    },
+    {
+      "layout": "\\$11",
+      "layout_id": 64,
+      "pin": false,
+      "reference": "_04_",
+      "reference_id": 75
+    },
+    {
+      "layout": "\\$5",
+      "layout_id": 58,
+      "pin": false,
+      "reference": "_05_",
+      "reference_id": 76
+    },
+    {
+      "layout": "\\$21",
+      "layout_id": 74,
+      "pin": false,
+      "reference": "_06_",
+      "reference_id": 77
+    },
+    {
+      "layout": "\\$33",
+      "layout_id": 86,
+      "pin": false,
+      "reference": "_07_",
+      "reference_id": 68
+    },
+    {
+      "layout": "\\$40",
+      "layout_id": 93,
+      "pin": false,
+      "reference": "_08_",
+      "reference_id": 86
+    },
+    {
+      "layout": "\\$4",
+      "layout_id": 57,
+      "pin": false,
+      "reference": "_09_",
+      "reference_id": 88
+    },
+    {
+      "layout": "\\$10",
+      "layout_id": 63,
+      "pin": false,
+      "reference": "_10_",
+      "reference_id": 90
+    },
+    {
+      "layout": "\\$14",
+      "layout_id": 67,
+      "pin": false,
+      "reference": "_11_",
+      "reference_id": 92
+    },
+    {
+      "layout": "\\$7",
+      "layout_id": 60,
+      "pin": false,
+      "reference": "_12_",
+      "reference_id": 94
+    },
+    {
+      "layout": "\\$32",
+      "layout_id": 85,
+      "pin": false,
+      "reference": "_13_",
+      "reference_id": 96
+    },
+    {
+      "layout": "\\$46",
+      "layout_id": 99,
+      "pin": false,
+      "reference": "_14_",
+      "reference_id": 99
+    },
+    {
+      "layout": "\\$37",
+      "layout_id": 90,
+      "pin": false,
+      "reference": "_15_",
+      "reference_id": 101
+    },
+    {
+      "layout": "\\$36",
+      "layout_id": 89,
+      "pin": false,
+      "reference": "_16_",
+      "reference_id": 71
+    },
+    {
+      "layout": "\\$15",
+      "layout_id": 68,
+      "pin": false,
+      "reference": "_17_",
+      "reference_id": 78
+    },
+    {
+      "layout": "\\$25",
+      "layout_id": 78,
+      "pin": false,
+      "reference": "_18_",
+      "reference_id": 79
+    },
+    {
+      "layout": "\\$19",
+      "layout_id": 72,
+      "pin": false,
+      "reference": "_19_",
+      "reference_id": 80
+    },
+    {
+      "layout": "\\$16",
+      "layout_id": 69,
+      "pin": false,
+      "reference": "_20_",
+      "reference_id": 81
+    },
+    {
+      "layout": "\\$13",
+      "layout_id": 66,
+      "pin": false,
+      "reference": "_21_",
+      "reference_id": 82
+    },
+    {
+      "layout": "\\$23",
+      "layout_id": 76,
+      "pin": false,
+      "reference": "_22_",
+      "reference_id": 83
+    },
+    {
+      "layout": "\\$35",
+      "layout_id": 88,
+      "pin": false,
+      "reference": "_23_",
+      "reference_id": 84
+    },
+    {
+      "layout": "\\$31",
+      "layout_id": 84,
+      "pin": false,
+      "reference": "_24_",
+      "reference_id": 85
+    },
+    {
+      "layout": "\\$24",
+      "layout_id": 77,
+      "pin": false,
+      "reference": "_25_",
+      "reference_id": 87
+    },
+    {
+      "layout": "\\$12",
+      "layout_id": 65,
+      "pin": false,
+      "reference": "_26_",
+      "reference_id": 89
+    },
+    {
+      "layout": "\\$17",
+      "layout_id": 70,
+      "pin": false,
+      "reference": "_27_",
+      "reference_id": 91
+    },
+    {
+      "layout": "\\$18",
+      "layout_id": 71,
+      "pin": false,
+      "reference": "_28_",
+      "reference_id": 93
+    },
+    {
+      "layout": "\\$41",
+      "layout_id": 94,
+      "pin": false,
+      "reference": "_29_",
+      "reference_id": 95
+    },
+    {
+      "layout": "\\$43",
+      "layout_id": 96,
+      "pin": false,
+      "reference": "_30_",
+      "reference_id": 97
+    },
+    {
+      "layout": "\\$44",
+      "layout_id": 97,
+      "pin": false,
+      "reference": "_31_",
+      "reference_id": 98
+    },
+    {
+      "layout": "\\$29",
+      "layout_id": 82,
+      "pin": false,
+      "reference": "_32_",
+      "reference_id": 100
+    }
+  ],
+  "options": {
+    "anchor_top_level_pins": null,
+    "combine_devices": false,
+    "combine_devices_max_attempts": 5,
+    "combine_devices_per_circuit": null,
+    "compare_mos_flavour": false,
+    "compare_parameters": null,
+    "finfet_bulk": {
+      "nmos": "VSS",
+      "pmos": "VDD"
+    },
+    "flatten_layout": false,
+    "flatten_reference": false,
+    "ignore_mos_bulk": false,
+    "netgen_setup": null,
+    "normalize_stacks": false,
+    "parameter_tolerance": null,
+    "power_connectivity": null,
+    "strict_top_level_pin_count": false,
+    "supply_nets": [
+      "GND",
+      "VCC",
+      "VDD",
+      "VGND",
+      "VPWR",
+      "VSS"
+    ]
+  },
+  "parameter_tolerance": null,
+  "pin_set_difference": {
+    "deck_synthesized_layout_pins": [
+      "vsubs"
+    ],
+    "layout_only_pins": [],
+    "layout_only_pins_count": 0,
+    "layout_only_pins_truncated": false,
+    "reference_only_pins": [],
+    "reference_only_pins_count": 0,
+    "reference_only_pins_truncated": false
+  },
+  "power_connectivity": {
+    "excluded_pins": [],
+    "expected_nets": null,
+    "finding_count": 0,
+    "findings": [],
+    "instance_count": 0,
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "reason": "reference.form is 'plain-element', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
+    "status": "unchecked",
+    "substrate_pin_method": null,
+    "unchecked_expected_pins": [],
+    "well_pin_method": null
+  },
+  "provenance": {
+    "deck": {
+      "content_hash": "sha256:5c58a50e5f6a9099810b3fde37eaa8d93b0897653cb6597a831baac1f5ebee76",
+      "name": "asap7",
+      "released": true
+    },
+    "input": {
+      "content_hash": "sha256:0762588a4ccc2a05be9d505174d58d9efedc749f3db37e289879fb04e7cb132f",
+      "role": "layout"
+    },
+    "klayout_version": "0.30.14",
+    "klayout_version_mismatch": true,
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klt_version": "0.10.0",
+    "pdk": null
+  },
+  "reference": {
+    "path": "integration/.work/counter8_scan_mapped_routed.cdl",
+    "scope": "repo"
+  },
+  "reference_top": "COUNTER8_SCAN_MAPPED",
+  "schema_version": 3,
+  "status": "match",
+  "top": "counter8_scan_mapped",
+  "top_level_pin_anchoring": {
+    "anchored_pin_count": 0,
+    "enabled": false
+  },
+  "warnings": []
+}

@@ -95,7 +95,7 @@ def summary(m, rows):
     if m.get("library"):
         lib = m["library"]
         lines += ["", "## Library LVS (item 4 form: merged stream vs library CDL)", "",
-                  f"- result: **{lib['result']}** over {len(lib['cells'])} drawn cells, flattened on both sides",
+                  f"- result: **{lib['result']}** over {len(lib['cells'])} drawn cells",
                   f"- observed: `{q(lib.get('observed') or lib.get('error'))}`",
                   f"- stream and CDL sha256: `{q(lib['files_sha256'])}`"]
     if m.get("lef"):

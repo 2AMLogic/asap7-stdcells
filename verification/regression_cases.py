@@ -428,7 +428,6 @@ def control_known_gap(ctl, deck_rules, klt_version):
 
 
 LIBRARY_TOP = "A7S_75t_R_LIBRARY"
-LIBRARY_OPTIONS = {"flatten_layout": True, "flatten_reference": True}
 
 
 def library_cdl(h, cells):
@@ -475,13 +474,12 @@ def write_library_streams(h, klt, cfg):
 def run_library(h, klt, cfg, out):
     """Item-4 envelope form: one stream with every drawn cell in a row against the library CDL.
 
-    Both sides are flattened (`flatten_layout`,
-    `flatten_reference`, disclosed by klt as `topology.flattened`), because klt names sub-cell
-    nets only inside the sub-cell and finfet_bulk needs VDD/VSS on the top circuit.
+    The compare is hierarchical: each cell's `.SUBCKT` against its extracted circuit, with
+    `finfet_bulk` applied per circuit (klt 0.10.0, klayout-tools#4514). Neither side is flattened.
     """
     cells = library_cells(cfg)
     gds, cdl = write_library_streams(h, klt, cfg)
-    request = h.lvs_request(gds, cdl, LIBRARY_TOP, {**cfg["lvs_options"], **LIBRARY_OPTIONS})
+    request = h.lvs_request(gds, cdl, LIBRARY_TOP, cfg["lvs_options"])
     env, err = h.run_one(klt, "lvs", request, out, "lvs")
     res = {"id": "library-lvs", "kind": "library_lvs", "result": h.verdict_lvs(env), "cells": [c["name"] for c in cells],
            "files_sha256": {"gds": h.sha256_file(gds), "cdl": h.sha256_file(cdl)}}
