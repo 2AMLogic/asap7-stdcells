@@ -1024,7 +1024,7 @@ class DriverHelpers(unittest.TestCase):
         self.assertEqual(run_drc_lvs.lvs_request(gds, cdl, "counter8_mapped"), {
             "layout": {"file": "integration/.work/counter8_routed.gds", "deck": "asap7", "top": "counter8_mapped"},
             "reference": {"netlist": "integration/.work/counter8_routed.cdl", "top": "counter8_mapped"},
-            "options": {"finfet_bulk": {"nmos": "VSS", "pmos": "VDD"}, "flatten_layout": True, "flatten_reference": True}})
+            "options": {"finfet_bulk": {"nmos": "VSS", "pmos": "VDD"}}})
 
 
 class ControlVerdicts(unittest.TestCase):

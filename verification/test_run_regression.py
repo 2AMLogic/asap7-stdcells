@@ -2459,7 +2459,7 @@ class ModuleBoundaryTest(unittest.TestCase):
     """Module boundary after the #285/#288/#298 split."""
 
     PURE_HELPERS = (
-        "ORIENTS", "FLIPPED", "LIBRARY_TOP", "LIBRARY_OPTIONS",
+        "ORIENTS", "FLIPPED", "LIBRARY_TOP",
         "abutment_cases", "self_row", "pair_rows", "end_rows", "merged_rows",
         "violating_rows", "drc_observed", "family_coverage", "expand_controls",
         "env_input_paths", "is_derived_input", "version_tuple", "control_known_gap",
