@@ -17,7 +17,7 @@
         "role": "hygiene",
         "path": ".github/workflows/signoff.yml",
         "passed": true,
-        "content_hash": "sha256:a92ff20bbdc99dea12532c1a3019c79a0ba023071c2139ba51cddb22ffa8c8b2"
+        "content_hash": "sha256:bd8ab107725ebbe51d9d322bfc3d42131ce833f03fe4228fdb6e011236114985"
       },
       {
         "check": "present",
@@ -31,7 +31,7 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:5a51a1810e26d0e410522b941a52191702bbb307a404d6012280d3d5da7839b0"
+        "content_hash": "sha256:e2dab77d7ae764f79cf231b3499728e42ac5f697baff96a432aced62fec2ee51"
       },
       {
         "check": "present",
@@ -66,14 +66,14 @@
         "role": "hygiene",
         "path": "design/write_liberty.py",
         "passed": true,
-        "content_hash": "sha256:4fe280d5b0e52f8cd7940d65935ab506f0fa17865b5cf3700542cd2a1af347c8"
+        "content_hash": "sha256:dcd78f7223a6bb5974833ade7c2a052b16d59d3f2d5d3318d8b314f0addf3f6c"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "spec/README.md",
         "passed": true,
-        "content_hash": "sha256:0e63e45d9af35ef367584108bb81f9fc206233c7147be1a8800d61867e2e0823"
+        "content_hash": "sha256:35c5a1f852c7d424375e7c503c3d8ce6bacd7a7dcf8eef2c1271f6207414ee0b"
       },
       {
         "check": "present",
@@ -94,7 +94,7 @@
         "role": "hygiene",
         "path": "spec/stdcells.md",
         "passed": true,
-        "content_hash": "sha256:109f45e5c126bedfe751235fd84594c434e8c5cbe3fa6e2259eb4f6eb8e315a7"
+        "content_hash": "sha256:113a3ef30bc958a1499d3b1939abc9135c13480657fd45f401da5a939cbf94c4"
       },
       {
         "check": "present",

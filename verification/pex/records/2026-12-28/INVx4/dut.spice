@@ -1,0 +1,10 @@
+* INVx4_A7S_75t_R: Y = !A. Hand-written; the topology drawn in
+* design/draw_INVx4_A7S_75t_R.py (four parallel three-fin fingers per device,
+* shared source and drain diffusion). Each device is NFIN=12, four times the
+* INVx1 unit-drive count (spec/stdcells.md); w follows the shipped CDL
+* convention for the same fin count (27 nm fin pitch + 7 nm fin width, 12 fins).
+* Predictive-PDK netlist; nothing here is a measured part.
+.SUBCKT INVx4_A7S_75t_R A VDD VSS Y vsubs
+NM0 VSS A Y VSS nmos_rvt L=20n NFIN=12
+NM1 Y A VDD VDD pmos_rvt L=20n NFIN=12
+.ENDS

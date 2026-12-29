@@ -66,6 +66,26 @@ library (A7S_75t_R_structural) {
       function : "A";
     }
   }
+  cell (BUFx2_A7S_75t_R) {
+    area : 0.102060;
+    pin (A) {
+      direction : input;
+    }
+    pin (Y) {
+      direction : output;
+      function : "A";
+    }
+  }
+  cell (BUFx4_A7S_75t_R) {
+    area : 0.189540;
+    pin (A) {
+      direction : input;
+    }
+    pin (Y) {
+      direction : output;
+      function : "A";
+    }
+  }
   cell (DFFHQNx1_A7S_75t_R) {
     area : 0.393660;
     ff (IQN, IQ) {
@@ -124,8 +144,41 @@ library (A7S_75t_R_structural) {
       function : "!A";
     }
   }
+  cell (INVx2_A7S_75t_R) {
+    area : 0.072900;
+    pin (A) {
+      direction : input;
+    }
+    pin (Y) {
+      direction : output;
+      function : "!A";
+    }
+  }
+  cell (INVx4_A7S_75t_R) {
+    area : 0.131220;
+    pin (A) {
+      direction : input;
+    }
+    pin (Y) {
+      direction : output;
+      function : "!A";
+    }
+  }
   cell (NAND2x1_A7S_75t_R) {
     area : 0.072900;
+    pin (A) {
+      direction : input;
+    }
+    pin (B) {
+      direction : input;
+    }
+    pin (Y) {
+      direction : output;
+      function : "!(A&B)";
+    }
+  }
+  cell (NAND2x2_A7S_75t_R) {
+    area : 0.131220;
     pin (A) {
       direction : input;
     }
@@ -155,6 +208,19 @@ library (A7S_75t_R_structural) {
   }
   cell (NOR2x1_A7S_75t_R) {
     area : 0.072900;
+    pin (A) {
+      direction : input;
+    }
+    pin (B) {
+      direction : input;
+    }
+    pin (Y) {
+      direction : output;
+      function : "!(A|B)";
+    }
+  }
+  cell (NOR2x2_A7S_75t_R) {
+    area : 0.131220;
     pin (A) {
       direction : input;
     }

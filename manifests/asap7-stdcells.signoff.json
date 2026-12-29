@@ -34,6 +34,14 @@
         },
         {
           "file": "manifests/t1-item5.envelope.json",
+          "measurement": "BUFx2.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "BUFx4.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
           "measurement": "DFFHQNx1.functional_checks_pass"
         },
         {
@@ -46,7 +54,19 @@
         },
         {
           "file": "manifests/t1-item5.envelope.json",
+          "measurement": "INVx2.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "INVx4.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
           "measurement": "NAND2x1.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "NAND2x2.functional_checks_pass"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -55,6 +75,10 @@
         {
           "file": "manifests/t1-item5.envelope.json",
           "measurement": "NOR2x1.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "NOR2x2.functional_checks_pass"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -71,6 +95,18 @@
         {
           "file": "manifests/t1-item5.envelope.json",
           "measurement": "OR2x1.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1_se.functional_checks_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1_si.functional_checks_pass"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -121,6 +157,14 @@
         },
         {
           "file": "manifests/t1-item5.envelope.json",
+          "measurement": "BUFx2.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "BUFx4.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
           "measurement": "DFFHQNx1.klt_verdict_pass"
         },
         {
@@ -133,7 +177,19 @@
         },
         {
           "file": "manifests/t1-item5.envelope.json",
+          "measurement": "INVx2.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "INVx4.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
           "measurement": "NAND2x1.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "NAND2x2.klt_verdict_pass"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -142,6 +198,10 @@
         {
           "file": "manifests/t1-item5.envelope.json",
           "measurement": "NOR2x1.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "NOR2x2.klt_verdict_pass"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -158,6 +218,18 @@
         {
           "file": "manifests/t1-item5.envelope.json",
           "measurement": "OR2x1.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1_se.klt_verdict_pass"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1_si.klt_verdict_pass"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -208,6 +280,14 @@
         },
         {
           "file": "manifests/t1-item5.envelope.json",
+          "measurement": "BUFx2.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "BUFx4.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
           "measurement": "DFFHQNx1.min_margin_ps"
         },
         {
@@ -220,7 +300,19 @@
         },
         {
           "file": "manifests/t1-item5.envelope.json",
+          "measurement": "INVx2.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "INVx4.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
           "measurement": "NAND2x1.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "NAND2x2.min_margin_ps"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -229,6 +321,10 @@
         {
           "file": "manifests/t1-item5.envelope.json",
           "measurement": "NOR2x1.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "NOR2x2.min_margin_ps"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -245,6 +341,18 @@
         {
           "file": "manifests/t1-item5.envelope.json",
           "measurement": "OR2x1.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1_se.min_margin_ps"
+        },
+        {
+          "file": "manifests/t1-item5.envelope.json",
+          "measurement": "SDFHQNx1_si.min_margin_ps"
         },
         {
           "file": "manifests/t1-item5.envelope.json",
@@ -289,13 +397,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:cf27f7dd45b8c895435f761451f4176bbaa196bdb757350774ba1f913a1a5eef",
+        "content_hash": "sha256:dfe0000ddd6140ac65aa848256abedc171d03f5e965277698d564045304d25ab",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:cf27f7dd45b8c895435f761451f4176bbaa196bdb757350774ba1f913a1a5eef",
+          "content_hash": "sha256:dfe0000ddd6140ac65aa848256abedc171d03f5e965277698d564045304d25ab",
           "input_verified": true,
           "members": [
             {
@@ -328,6 +436,22 @@
                 "scope": "repo"
               },
               "content_hash": "sha256:44d6c5874ed69c18c1d1df77541ddd4abc2fc7068c3df3ad19a10c75c391e308",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/BUFx2_A7S_75t_R.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:95559f7483a017d75d2d2ae3cff9d8c021a7887abae812b9d19fb8f0908e51d5",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/BUFx4_A7S_75t_R.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:a2ea58d330ba9a13ba1b4d58167cb1cf4e2a47daa5c8d2bb027892fe4d7199da",
               "status": "verified"
             },
             {
@@ -388,6 +512,22 @@
             },
             {
               "path": {
+                "path": "design/INVx2_A7S_75t_R.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:3b1e7c137630e557a2efdf2c564160b661e04ac1c3f26ff32e6a0e1a053d36f5",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/INVx4_A7S_75t_R.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:667d62c47ef6ecf0585493eb8228443bbe762a3b5545be60644b6de4e5147866",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/NAND2x1_A7S_75t_LVT.cdl",
                 "scope": "repo"
               },
@@ -408,6 +548,14 @@
                 "scope": "repo"
               },
               "content_hash": "sha256:5e8216f062cd59023dab8f4166cb23e0f45fc743a0f916e22ed7974355112082",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/NAND2x2_A7S_75t_R.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:daedf8a27f1454aa9c0d6a83f7e54ac7e96e89570a63fa45d51da93c68ee5cb8",
               "status": "verified"
             },
             {
@@ -440,6 +588,14 @@
                 "scope": "repo"
               },
               "content_hash": "sha256:3ed4d70fe52476b367c2ad8e05bfe771020b77ac8b64d804b1b7a76fdf5ff03a",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/NOR2x2_A7S_75t_R.cdl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:2e4de273c3be02a3bb8ba4deb1b40a785e6309a5f193ec02419699d34b868970",
               "status": "verified"
             },
             {
@@ -519,7 +675,7 @@
                 "path": "design/a7s_common.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:0ec0645e13053858137f8b7da873cf55333bbf2974d8dd2461fc9023f09a595b",
+              "content_hash": "sha256:3926d80e78a457c492accccc02fef13cb78264dbfa7d35275d11f5dc6f26d534",
               "status": "verified"
             },
             {
@@ -527,7 +683,7 @@
                 "path": "design/a7s_logic.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:c98258b6771228cab9d127896f70dd0f12504768e52c54fc80987a5539daa67d",
+              "content_hash": "sha256:7135d7eee0d7b8df178a810f6a1e571432f6bab4262030bfb55b410050d46689",
               "status": "verified"
             },
             {
@@ -535,7 +691,7 @@
                 "path": "design/cdl-freshness.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:666525f2c15a615eafa60d78c24c6403c76c2b644d4c9491b344b8810bc5fd9f",
+              "content_hash": "sha256:463a2f416d58488abf92ee33d05d7f9e6acf64be6fdad619dfaca5685e9b68c4",
               "status": "verified"
             },
             {
@@ -551,7 +707,7 @@
                 "path": "design/check_cdl_function.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:4e91642da408d976c8b5d0d8d016261c14d0eb5307044845bbe1040c444b6b7a",
+              "content_hash": "sha256:32b4dce6b713838959f7af597cf60c119e9cdd34154921ad9348e9c6a07188ab",
               "status": "verified"
             },
             {
@@ -584,6 +740,22 @@
                 "scope": "repo"
               },
               "content_hash": "sha256:06f124f48377428c542be07ca981634dc912e088bcd8009b6978ce4759a641c6",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/draw_BUFx2_A7S_75t_R.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:c5a6a6c3813936c12bba470205cc9af2d5b010c9dd6923b2327766056ba557d2",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/draw_BUFx4_A7S_75t_R.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:2c0dde21fae3b6e48de5ae95820cd40a63665ab71558f6b7ebdb5eadf04061bc",
               "status": "verified"
             },
             {
@@ -668,6 +840,22 @@
             },
             {
               "path": {
+                "path": "design/draw_INVx2_A7S_75t_R.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:b1128498ed618cffc3a04f85b00be3e1973fe3a2407a450d5be0febc85765df1",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/draw_INVx4_A7S_75t_R.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:e5c4af041a5bc77f1a458bdf54c98719f993dea4b3a48027c113142c15dd97fd",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/draw_NAND2x1_A7S_75t_LVT.py",
                 "scope": "repo"
               },
@@ -688,6 +876,14 @@
                 "scope": "repo"
               },
               "content_hash": "sha256:bb0218ba6f6be56017b864b2dd9d3a24f95e1199131164460de9453735127d7a",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/draw_NAND2x2_A7S_75t_R.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:08719eb001bb3ea3303dfdfffc4b296435c446e46e653746a5616f824bfa96ba",
               "status": "verified"
             },
             {
@@ -720,6 +916,14 @@
                 "scope": "repo"
               },
               "content_hash": "sha256:ac2f476f63e752dbdc31c15cf8892e3706993ffc19edaa3cc3c1c6e618294773",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/draw_NOR2x2_A7S_75t_R.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:4026931498c55fd8cde57bb1c4d058f7d730803986824c42849e9a6a77a3991d",
               "status": "verified"
             },
             {
@@ -823,7 +1027,7 @@
                 "path": "manifests/t1-item1-inventory.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:bdae098313ae01ecf7d3fc592a70960db1b95c58675ef552a19ff628faf6bfe9",
+              "content_hash": "sha256:76e94aaacab91ec0925ad005c00c94b23ed84c0ae562b9b45841f27a4d3c481b",
               "status": "verified"
             },
             {
@@ -831,17 +1035,17 @@
                 "path": "spec/stdcells.md",
                 "scope": "repo"
               },
-              "content_hash": "sha256:109f45e5c126bedfe751235fd84594c434e8c5cbe3fa6e2259eb4f6eb8e315a7",
+              "content_hash": "sha256:113a3ef30bc958a1499d3b1939abc9135c13480657fd45f401da5a939cbf94c4",
               "status": "verified"
             }
           ],
-          "summary": "T1 item 1 (Design sources): 93/93 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 1 (Design sources): 111/111 attestation checks passed (klt signoff --attest)",
           "source": "manifests/t1-item1-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 93,
-            "passed_count": 93,
+            "check_count": 111,
+            "passed_count": 111,
             "description": "Design sources for a hand-captured full-custom cell library: the hand-written CDL of every device-bearing cell (the netlist), the scripted draw sources, and the spec they implement. Each CDL is hash-bound to its draw script (design/cdl-freshness.json) and checked switch-level against the spec function. Cells without a draw script yet are recorded as such; their layouts are tracked separately. The LVT/SLVT variant draw scripts and CDLs of issue #410 are inventoried the same way."
           }
         }
@@ -862,7 +1066,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:9f5e6a369072d511fc60da8cf8e5018db2c93b41f7f6593d48c0c40d0bf71744",
+        "content_hash": "sha256:b7198782cea262ae1b1327a4f2dadc8606971589486078bccca8605c3cd321e7",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -871,7 +1075,7 @@
             "path": "verification/library/A7S_75t_R_LIBRARY.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:9f5e6a369072d511fc60da8cf8e5018db2c93b41f7f6593d48c0c40d0bf71744",
+          "content_hash": "sha256:b7198782cea262ae1b1327a4f2dadc8606971589486078bccca8605c3cd321e7",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 4/4 attestation checks passed (klt signoff --attest)",
           "source": "verification/library/A7S_75t_R_LIBRARY.gds",
@@ -880,7 +1084,7 @@
             "inventory_schema_version": 1,
             "check_count": 4,
             "passed_count": 4,
-            "description": "Layout evidence for the full target cell set. The attested stream is verification/library/A7S_75t_R_LIBRARY.gds (every drawn cell in one row). The check redraws every layout/<CELL>.gds from design/draw_<CELL>.py and compares bytes, and fails on a GDS without a script or a script without a GDS."
+            "description": "Layout evidence for the full target cell set. The attested stream is verification/library/A7S_75t_R_LIBRARY.gds (the RVT library cells in one row). The check redraws every layout/<CELL>.gds from design/draw_<CELL>.py and compares bytes, and fails on a GDS without a script or a script without a GDS."
           }
         }
       }
@@ -896,11 +1100,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/records/20261207T125736Z-klt0.10.0/merged/drc.json",
+        "file": "verification/records/20261228T1915Z-combined-klt0.10.0/merged/drc.json",
         "command": null,
         "kind": "drc",
         "check_status": "clean",
-        "content_hash": "sha256:20f279594b19723952aa9b58544fa473959d3fb04375756612cc32a8342f6b2b",
+        "content_hash": "sha256:8927641794146ae2501549d199e182199799d52f8b7e81c79e5166af6ef5ebc4",
         "input_verified": null,
         "exit_status": 0,
         "coverage": {
@@ -921,12 +1125,12 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/records/20261207T125736Z-klt0.10.0/library/lvs.json",
+        "file": "verification/records/20261228T1915Z-combined-klt0.10.0/library/lvs.json",
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:928ee41a87dcb1db023e71597aea8e66b8e77adadc5219542a985c358c63a2da",
-        "input_verified": false,
+        "content_hash": "sha256:b7198782cea262ae1b1327a4f2dadc8606971589486078bccca8605c3cd321e7",
+        "input_verified": true,
         "exit_status": 0
       }
     },
@@ -947,10 +1151,10 @@
         "command": null,
         "kind": "model-run",
         "check_status": "pass",
-        "content_hash": "sha256:44d2cbe00211e55013dc4fe4ccb591ce68f732fb1c057eecf94a768cab83cdb6",
+        "content_hash": "sha256:2e28ed20d42a7fc96828f2bf20569c947ecb82b789bc237a0255b04c1fe458a9",
         "input_verified": true,
         "exit_status": 0,
-        "method": "TT 0.70 V 25 C / FF 0.77 V 0 C / SS 0.63 V 100 C ngspice transient runs of the extracted, pre-layout BSIM-CMG netlists of the drawn cells (klt sim batch reports, decisions 0011 and 0012). A predictive-model run on a predictive PDK; not a measured part",
+        "method": "ngspice transient simulations of RVT cell netlists at TT 0.70 V 25 C, FF 0.77 V 0 C and SS 0.63 V 100 C. Budgets follow decision 0011 for combinational cells, 0012 for the latch and plain flop, and 0018 for scan pin sweeps. All values are predictive-model results.",
         "executed_by_klt": false
       },
       "citations_graded": [
@@ -963,7 +1167,7 @@
           ],
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:44d2cbe00211e55013dc4fe4ccb591ce68f732fb1c057eecf94a768cab83cdb6",
+          "content_hash": "sha256:2e28ed20d42a7fc96828f2bf20569c947ecb82b789bc237a0255b04c1fe458a9",
           "input_verified": true
         }
       ],
@@ -984,10 +1188,10 @@
           "command": null,
           "kind": "model-run",
           "check_status": "pass",
-          "content_hash": "sha256:44d2cbe00211e55013dc4fe4ccb591ce68f732fb1c057eecf94a768cab83cdb6",
+          "content_hash": "sha256:2e28ed20d42a7fc96828f2bf20569c947ecb82b789bc237a0255b04c1fe458a9",
           "input_verified": true,
           "exit_status": 0,
-          "method": "TT 0.70 V 25 C / FF 0.77 V 0 C / SS 0.63 V 100 C ngspice transient runs of the extracted, pre-layout BSIM-CMG netlists of the drawn cells (klt sim batch reports, decisions 0011 and 0012). A predictive-model run on a predictive PDK; not a measured part",
+          "method": "ngspice transient simulations of RVT cell netlists at TT 0.70 V 25 C, FF 0.77 V 0 C and SS 0.63 V 100 C. Budgets follow decision 0011 for combinational cells, 0012 for the latch and plain flop, and 0018 for scan pin sweeps. All values are predictive-model results.",
           "executed_by_klt": false
         }
       ]
@@ -1250,6 +1454,48 @@
           "status": "met",
           "reason": null,
           "content_hash": "sha256:2f993a86c7fc67ed58be9324a128a1d22e10f96a668542f24fcf3e7560da8491",
+          "input_verified": true
+        },
+        {
+          "citation": "verification/pex/records/2026-12-28/BUFx2/tied.json",
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:842d755f8ada4949d01ae70cec9be658b8b856dbb9263297127898b09615a5bf",
+          "input_verified": true
+        },
+        {
+          "citation": "verification/pex/records/2026-12-28/BUFx4/tied.json",
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:b8c20a51195c8916c0c2b8ba2ef9d72e132ac8057cf1da8685da42eb973eaf89",
+          "input_verified": true
+        },
+        {
+          "citation": "verification/pex/records/2026-12-28/INVx2/tied.json",
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:4b49e4cc9c7a060fab91aefd25895a42c0bc2907afa6c0e2009295c6e1029bac",
+          "input_verified": true
+        },
+        {
+          "citation": "verification/pex/records/2026-12-28/INVx4/tied.json",
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:f9ce8e93c7f7e3324cbe9c9a33574a108eb2cdec8d0fbef9bc85c56f1d89e581",
+          "input_verified": true
+        },
+        {
+          "citation": "verification/pex/records/2026-12-28/NAND2x2/tied.json",
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:d6e8294aea31ddff714679929142dc4afb246fc2ac3e505dc931a927d065a38c",
+          "input_verified": true
+        },
+        {
+          "citation": "verification/pex/records/2026-12-28/NOR2x2/tied.json",
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:36b946b4ef7ab2f40da84520d92d471cefad32b11cf843087d4d9ea5c937c54d",
           "input_verified": true
         }
       ],
@@ -2007,6 +2253,258 @@
               "\\$20"
             ]
           }
+        },
+        {
+          "file": "verification/pex/records/2026-12-28/BUFx2/tied.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:842d755f8ada4949d01ae70cec9be658b8b856dbb9263297127898b09615a5bf",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-28/BUFx2/req.json",
+              "sha256": "sha256:66f08df8d261ebc9e54eed046bd3fea5aa5992c8eb86a02d573b7a1ec7ed4764",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-28/BUFx2/tb.spice",
+              "sha256": "sha256:1191a4f49045739bb01e24e3e1f996ede5b3832894f9267177fa78cc61522b77",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-28/BUFx2/dut.spice",
+              "sha256": "sha256:f1c984972be4a144f5f966b3620a4943b39f85e21420c633b23782e1ee95b71c",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "verification/pex/records/2026-12-28/BUFx2/dut.spice",
+              "sha256": "sha256:f1c984972be4a144f5f966b3620a4943b39f85e21420c633b23782e1ee95b71c",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "tied",
+            "unbiased_device_count": 2,
+            "unbiased_nets": [
+              "\\$6"
+            ]
+          }
+        },
+        {
+          "file": "verification/pex/records/2026-12-28/BUFx4/tied.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:b8c20a51195c8916c0c2b8ba2ef9d72e132ac8057cf1da8685da42eb973eaf89",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-28/BUFx4/req.json",
+              "sha256": "sha256:66f08df8d261ebc9e54eed046bd3fea5aa5992c8eb86a02d573b7a1ec7ed4764",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-28/BUFx4/tb.spice",
+              "sha256": "sha256:cb1d1f7961ce5f822114bec6c23d03beb6e9653b03d3e70a5f47d6268df337bf",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-28/BUFx4/dut.spice",
+              "sha256": "sha256:874de54786023c70de5b283682e74461a4772fb20b8ee20b465fb6a4e6c3b986",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "verification/pex/records/2026-12-28/BUFx4/dut.spice",
+              "sha256": "sha256:874de54786023c70de5b283682e74461a4772fb20b8ee20b465fb6a4e6c3b986",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "tied",
+            "unbiased_device_count": 2,
+            "unbiased_nets": [
+              "\\$19"
+            ]
+          }
+        },
+        {
+          "file": "verification/pex/records/2026-12-28/INVx2/tied.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:4b49e4cc9c7a060fab91aefd25895a42c0bc2907afa6c0e2009295c6e1029bac",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-28/INVx2/req.json",
+              "sha256": "sha256:a03d120240db8640875c830dc8d9a778fc400da979bcb64c662afdd93d7f5a13",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-28/INVx2/tb.spice",
+              "sha256": "sha256:17be8ed4293578500d67fe35592751dac1bde6a6c42d3f4239ac095a5f71d36a",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-28/INVx2/dut.spice",
+              "sha256": "sha256:aabd4d46017690bbc445dbbd3e4c60844f8c7ee12681995d302337463bf66550",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "verification/pex/records/2026-12-28/INVx2/dut.spice",
+              "sha256": "sha256:aabd4d46017690bbc445dbbd3e4c60844f8c7ee12681995d302337463bf66550",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "tied",
+            "unbiased_device_count": 1,
+            "unbiased_nets": [
+              "\\$5"
+            ]
+          }
+        },
+        {
+          "file": "verification/pex/records/2026-12-28/INVx4/tied.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:f9ce8e93c7f7e3324cbe9c9a33574a108eb2cdec8d0fbef9bc85c56f1d89e581",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-28/INVx4/req.json",
+              "sha256": "sha256:a03d120240db8640875c830dc8d9a778fc400da979bcb64c662afdd93d7f5a13",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-28/INVx4/tb.spice",
+              "sha256": "sha256:c49aed84f20add618ec6a2bcdba0be6f7e3b2b14d7b2a85008b3f8e785d33067",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-28/INVx4/dut.spice",
+              "sha256": "sha256:30b49b6efe59474877be71184e94cc8303904aa2390992dcb93bf5a22779fc1e",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "verification/pex/records/2026-12-28/INVx4/dut.spice",
+              "sha256": "sha256:30b49b6efe59474877be71184e94cc8303904aa2390992dcb93bf5a22779fc1e",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "tied",
+            "unbiased_device_count": 1,
+            "unbiased_nets": [
+              "\\$14"
+            ]
+          }
+        },
+        {
+          "file": "verification/pex/records/2026-12-28/NAND2x2/tied.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:d6e8294aea31ddff714679929142dc4afb246fc2ac3e505dc931a927d065a38c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-28/NAND2x2/req.json",
+              "sha256": "sha256:a1e131c1a9d6516fbaf667c54d5d56f16ab9d47dbfacfd132c4b4c97d6dc5624",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-28/NAND2x2/tb.spice",
+              "sha256": "sha256:474183a0cb34a48cf5db63feac934fb183c433c36e956fb281c5b4da33a153a2",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-28/NAND2x2/dut.spice",
+              "sha256": "sha256:c1fb330c430beaeda25b22147756084a8aba58a4b7045b78acd831ef8e4bf6a8",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "verification/pex/records/2026-12-28/NAND2x2/dut.spice",
+              "sha256": "sha256:c1fb330c430beaeda25b22147756084a8aba58a4b7045b78acd831ef8e4bf6a8",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "tied",
+            "unbiased_device_count": 2,
+            "unbiased_nets": [
+              "\\$16"
+            ]
+          }
+        },
+        {
+          "file": "verification/pex/records/2026-12-28/NOR2x2/tied.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:36b946b4ef7ab2f40da84520d92d471cefad32b11cf843087d4d9ea5c937c54d",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "verification/pex/records/2026-12-28/NOR2x2/req.json",
+              "sha256": "sha256:42cb577d5b58fee92501c514af59ebc43f155e646a228682695d3cea5d66f822",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "verification/pex/records/2026-12-28/NOR2x2/tb.spice",
+              "sha256": "sha256:73dd05630df828fdfa4795554db48080c1260a4b0fdb622cd6586b3281af999b",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "verification/pex/records/2026-12-28/NOR2x2/dut.spice",
+              "sha256": "sha256:8a90e7030d06dfba93d7526f610ab5dc2933016113110274bb88166fc7516766",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "verification/pex/records/2026-12-28/NOR2x2/dut.spice",
+              "sha256": "sha256:8a90e7030d06dfba93d7526f610ab5dc2933016113110274bb88166fc7516766",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "tied",
+            "unbiased_device_count": 2,
+            "unbiased_nets": [
+              "\\$16"
+            ]
+          }
         }
       ]
     },
@@ -2025,7 +2523,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:ce19e1de08030ba26653cae62ae504a814f49bdfbeb6bdb7be4005925e37cbda",
+        "content_hash": "sha256:14c8cf6ddaec074578bc656e2829f0c1d6c1b25a98253c03ecd29f6f77ad253c",
         "input_verified": true,
         "exit_status": 0,
         "attestation": {
@@ -2141,12 +2639,12 @@
             "exit_status": 0
           },
           {
-            "file": "verification/records/20261207T125736Z-klt0.10.0/library/lvs.json",
+            "file": "verification/records/20261228T1915Z-combined-klt0.10.0/library/lvs.json",
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:928ee41a87dcb1db023e71597aea8e66b8e77adadc5219542a985c358c63a2da",
-            "input_verified": false,
+            "content_hash": "sha256:b7198782cea262ae1b1327a4f2dadc8606971589486078bccca8605c3cd321e7",
+            "input_verified": true,
             "exit_status": 0
           }
         ],

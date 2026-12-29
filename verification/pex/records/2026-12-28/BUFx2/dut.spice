@@ -1,0 +1,13 @@
+* BUFx2_A7S_75t_R: Y = A. Hand-written; the topology drawn in
+* design/draw_BUFx2_A7S_75t_R.py (two inverters in series on shared diffusion).
+* The input stage is the BUFx1 inverter (NFIN=3 per device, the unit-drive rule
+* of spec/stdcells.md); the output stage has two parallel three-fin fingers per
+* device (NFIN=6, twice the BUFx1 output stage). w follows the shipped CDL
+* convention for the same fin count (27 nm fin pitch + 7 nm fin width).
+* Predictive-PDK netlist; nothing here is a measured part.
+.SUBCKT BUFx2_A7S_75t_R A VDD VSS Y vsubs
+NM0 n1 A VSS VSS nmos_rvt L=20n NFIN=3
+NM1 n1 A VDD VDD pmos_rvt L=20n NFIN=3
+NM2 Y n1 VSS VSS nmos_rvt L=20n NFIN=6
+NM3 Y n1 VDD VDD pmos_rvt L=20n NFIN=6
+.ENDS

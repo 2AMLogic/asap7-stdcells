@@ -164,15 +164,82 @@ Tool notes: the OSDI module was the one built for decision 0011 (sha256 checked 
 ### Item 5 wiring
 
 `manifests/t1-item5.envelope.json` is a `model-run` envelope assembled by
-`make_item5_envelope.py` from the two `summary.json` files (combinational #83 and
-sequential #86), because the batch reports carry no `spec_row` tags. `klt` does not
-re-execute it (`executed_by_klt: false`); `item5-sources.json` pins the two summaries
+`make_item5_envelope.py` from the nominal combinational and sequential summaries, because the batch reports carry no `spec_row` tags. `klt` does not
+re-execute it (`executed_by_klt: false`); `item5-sources.json` pins the inventory and summaries
 by hash. It declares three rows, `cell-set` (all functional checks pass),
 `pvt-corners` (klt's verdict pass at TT, FF and SS) and `timing-margin` (minimum
 margin >= 0 against the decision budgets), per cell. The other rows of
 `manifests/spec-rows.json` are not simulation-gradable and are covered by other items.
 Reproduce the sequential record with
 `OSDI_PREBUILT=<osdi> KLT_SRC=<klayout-tools checkout> verification/corners/run_seq.sh <empty-dir>`.
+
+## Drive variants at nominal load
+
+[The record](records/drive-2026-12-28/run/summary.md) covers the six x2/x4
+cells, INVx1 and its two controls at TT, FF and SS with 1.44 fF, on the batch
+fleet with klt 0.10.0. All six variants and INVx1 pass at every corner, and
+both controls fire at every corner. An earlier
+[submission](records/drive-2026-12-28/attempt1/batch-set.json) from a host
+without the `batch-runner-submit` profile was refused before launch and is
+kept. To reproduce:
+
+```sh
+KLT_SRC=<klayout-tools-checkout> \
+CELLS="INVx1 INVx2 INVx4 BUFx2 BUFx4 NAND2x2 NOR2x2" \
+verification/corners/run.sh <empty-scratch-dir>
+```
+
+Item 5 grades the 25 device-bearing cells in the RVT library roster from
+`verification/cells.json`. The scan inputs D, SI and SE have separate requests
+and timing budgets. The ten threshold variants have separate layout and
+extraction checks. Item 8 reports corner timing and area for the RVT cells
+and TT PEX for the 24 core and drive cells with PEX records.
+
+To rebuild the item-5 envelope from the repository root:
+
+```sh
+python3 verification/corners/make_item5_envelope.py \
+  --scan verification/corners/records/scan-2026-12-28/summary.json \
+  verification/corners/records/2026-11-07/run/summary.json \
+  verification/corners/records/2026-11-08/run/summary.json \
+  verification/corners/records/drive-2026-12-28/run/summary.json \
+  verification/corners/records/seq-2026-11-08/summary.json \
+  manifests/t1-item5.envelope.json verification/corners/item5-sources.json
+```
+
+## Matched drive comparison at 2.88 fF
+
+[The TT record](records/drive-tt-2026-12-28/summary.md) compares the drawn
+devices with the same 10 ps input ramp at 0.70 V and 25 °C. Each entry is
+the largest 50%-to-50% propagation delay for that output edge across all
+sensitized input transitions. All ten cells passed every functional level.
+The cut-gate control failed its low level. The slow chain passed its levels
+and exceeded the 90 ps delay budget.
+
+| Drawn cell | Worst output rise (ps) | Worst output fall (ps) |
+|---|---:|---:|
+| INVx1 | 15.25 | 13.24 |
+| INVx2 | 9.36 | 8.30 |
+| INVx4 | 6.38 | 5.79 |
+| BUFx1 | 17.77 | 16.45 |
+| BUFx2 | 13.58 | 13.51 |
+| BUFx4 | 10.54 | 10.88 |
+| NAND2x1 | 15.99 | 21.59 |
+| NAND2x2 | 10.14 | 12.89 |
+| NOR2x1 | 27.98 | 13.87 |
+| NOR2x2 | 16.43 | 8.93 |
+
+Both edges improve for each variant relative to its x1 counterpart at this
+load. These are pre-layout results on decision 0002's adapted predictive
+models. To reproduce the single-corner comparison locally with klt 0.10.0:
+
+```sh
+KLT_SRC=<klayout-tools-checkout> verification/corners/run_drive_tt.sh <empty-scratch-dir>
+```
+
+The driver saves the requests, decks, per-cell reports, summary and versions
+under `run/records`. The regression tests verify each deck's load against
+its experiment and the TT reports' input hashes against the committed decks.
 
 ## Scan flip-flop (issue #411, decision 0018)
 

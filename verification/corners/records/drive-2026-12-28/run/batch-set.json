@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "status": "fail",
+  "request_count": 9,
+  "max_in_flight": 4,
+  "submitted": 9,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "scratch/run/BUFx2.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-863964a70c05",
+      "job_ids": [
+        "klt-sim-863964a70c05"
+      ],
+      "report": "scratch/run/out/BUFx2/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-863964a70c05",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "scratch/run/BUFx4.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-65fd63e6b173",
+      "job_ids": [
+        "klt-sim-65fd63e6b173"
+      ],
+      "report": "scratch/run/out/BUFx4/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-65fd63e6b173",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "scratch/run/INVx1.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-1f7c446bb84d",
+      "job_ids": [
+        "klt-sim-1f7c446bb84d"
+      ],
+      "report": "scratch/run/out/INVx1/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-1f7c446bb84d",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "scratch/run/INVx1_negctl.request.json",
+      "status": "fail",
+      "exit_code": 3,
+      "job_id": "klt-sim-05bbf16ba75f",
+      "job_ids": [
+        "klt-sim-05bbf16ba75f"
+      ],
+      "report": "scratch/run/out/INVx1_negctl/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-05bbf16ba75f",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "request": "scratch/run/INVx1_slow.request.json",
+      "status": "fail",
+      "exit_code": 3,
+      "job_id": "klt-sim-f6dd91dc6241",
+      "job_ids": [
+        "klt-sim-f6dd91dc6241"
+      ],
+      "report": "scratch/run/out/INVx1_slow/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-f6dd91dc6241",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "request": "scratch/run/INVx2.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-5398bd7547e0",
+      "job_ids": [
+        "klt-sim-5398bd7547e0"
+      ],
+      "report": "scratch/run/out/INVx2/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-5398bd7547e0",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "request": "scratch/run/INVx4.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-06e1faa1bc67",
+      "job_ids": [
+        "klt-sim-06e1faa1bc67"
+      ],
+      "report": "scratch/run/out/INVx4/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-06e1faa1bc67",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "request": "scratch/run/NAND2x2.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-1307700f6357",
+      "job_ids": [
+        "klt-sim-1307700f6357"
+      ],
+      "report": "scratch/run/out/NAND2x2/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-1307700f6357",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "request": "scratch/run/NOR2x2.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-c696b3e33972",
+      "job_ids": [
+        "klt-sim-c696b3e33972"
+      ],
+      "report": "scratch/run/out/NOR2x2/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-c696b3e33972",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

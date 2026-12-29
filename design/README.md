@@ -12,10 +12,11 @@ Source of truth for the drawn cells.
 | `check_cdl_fresh.py`, `cdl-freshness.json` | The freshness rule below. |
 | `check_cdl_fresh_negctl.py` | Negative control for the freshness rule: runs `check_cdl_fresh.py --root` over broken scratch copies and requires one case per clause to be flagged, including the device-less allowance, and drives the `--update` re-pairing path over the same copies, asserting on the resulting `cdl-freshness.json`. A rule that never fires is a finding, not a pass. Run with `python3 -I`; needs no PDK. |
 
-Cells with a CDL: the 18 device-bearing cells of the spec cell table (1-18,
-`INVx1` through `TIELOx1`; `FILLER*` and `TAP` have no devices). The
+Cells with a CDL: the 24 device-bearing cells of the spec cell table (1-18,
+`INVx1` through `TIELOx1`, plus the six x2/x4 drive cells 23-28 of decision 0019;
+`FILLER*` and `TAP` have no devices). The
 12-cell fallback set and `NAND3x1`, `NOR3x1`, `AOI22x1`, `OAI22x1` have draw
-scripts (see below); the other six are drawn under #36. One stretch cell is
+scripts (see below); the other six are drawn under #36. The scan stretch is also
 drawn: `SDFHQNx1_A7S_75t_R`, the scan flip-flop of issue #411 (28 devices,
 `QN = !(SE ? SI : D)` captured on CLK rising). It is `DFFHQNx1` with one AOI22
 mux ahead of the master latch, folded so that no output inverter is needed: the

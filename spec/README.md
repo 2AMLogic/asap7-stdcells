@@ -25,6 +25,8 @@
   | [`0015`](decisions/0015-nand2x1-series-stack-drive-convention.md) | NAND2x1 keeps three fins on the series stack; drive difference from shipped recorded (operator ruling 2026-11-23) |
   | [`0016`](decisions/0016-lef-signal-pin-access-point.md) | every signal pin keeps an M2-row-track via crossing in the LEF (a pin's own-net M2 is port geometry, not obstruction) |
   | [`0017`](decisions/0017-per-cell-lvs-pin-anchoring.md) | anchor top-level pin names in per-cell LVS and check a swapped pair on every drawn CDL |
+  | [`0018`](decisions/0018-scan-flip-flop-corner-sweep-and-budgets.md) | scan flip-flop corner sweep and per-pin budgets |
+  | [`0019`](decisions/0019-x2-x4-drive-variants-folded-fingers.md) | sizing and placement of the x2/x4 drive cells |
 
 Spec changes go through a new decision record; nothing here is relaxed to make
 a result pass.

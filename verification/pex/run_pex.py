@@ -17,14 +17,14 @@ Paths in the committed JSON are normalised by verification/normalize_paths.py:
 <scratch> -> scratch, the repo root -> ., the interpreter -> python,
 ngspice -> ngspice. Nothing else is rewritten.
 """
+import concurrent.futures
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
-
-import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -44,11 +44,22 @@ CONTROLS = [
 ]
 
 
+TIMEOUT_S = os.environ.get("PEX_TIMEOUT_S")  # per-corner simulation cap; klt's default when unset
+# PEX_JOBS runs that many cells (then that many controls) at once; each has its own
+# out dir, testbench dir and model copies, so the runs share nothing but the cores.
+JOBS = int(os.environ.get("PEX_JOBS", "1"))
+
+
 def klt_pex(gds, base, outdir, request, tie_nets):
-    """One `klt pex` run; `request` None means `--extract-only`."""
+    """One `klt pex` run; `request` None means `--extract-only`.
+
+    PEX_TIMEOUT_S (seconds) raises klt's per-corner simulation timeout
+    (`--timeout-s`), for a loaded host; the limits and the comparison are unchanged."""
     cmd = ["klt", "pex", str(gds)]
     if request is not None:
         cmd.append(str(request))
+        if TIMEOUT_S:  # testbench mode only; --extract-only has no simulation to cap
+            cmd += ["--timeout-s", TIMEOUT_S]
     cmd += ["--deck", "asap7", "--top", base + SUFFIX,
             "--backend", "local", "--format", "json",
             "-o", str(outdir / "extracted.spice"), "--outdir", str(outdir / "work")]
@@ -102,7 +113,10 @@ def run_cell(scratch, lib, osdi, base, gds, rec):
     """Three runs of `gds`. The DUT is bound to this layout's own extracted pin
     order (by name), so a broken control is judged by simulation and not by a
     positional `pin_order_mismatch`."""
-    out = scratch / "run" / rec.name / base
+    # a control record dir is <rec>/negative-controls/<id>: it gets its own out dir too,
+    # so controls may run concurrently (PEX_JOBS)
+    run_name = f"{rec.parent.name}-{rec.name}" if rec.parent.name == "negative-controls" else rec.name
+    out = scratch / "run" / run_name / base
     cdl = REPO / "design" / f"{base}{SUFFIX}.cdl"
     result = {"cell": base + SUFFIX,
               "cdl_sha256": "sha256:" + hashlib.sha256(cdl.read_bytes()).hexdigest()}
@@ -129,6 +143,8 @@ def run_cell(scratch, lib, osdi, base, gds, rec):
 
 
 def make_broken(src, dst, index):
+    import klayout.db as db
+
     ly = db.Layout()
     ly.read(str(src))
     top = ly.top_cell()
@@ -148,18 +164,29 @@ def extracted_devices(gds, base, scratch):
 
 def main(argv):
     scratch, pm, osdi, rec = (Path(a).resolve() for a in argv[:4])
+    requested = set(argv[4:])
+    unknown = requested.difference(tb.CELLS)
+    if unknown:
+        print(f"unknown PEX cells: {', '.join(sorted(unknown))}", file=sys.stderr)
+        return 2
+    bases = [base for base in tb.CELLS if not requested or base in requested]
     lib = scratch / "asap7_bsimcmg.lib"
     env.write_corner_lib({"tt": pm}, lib)
-    results = []
-    for base in tb.CELLS:
-        results.append(run_cell(scratch, lib, osdi, base,
-                                REPO / "layout" / f"{base}{SUFFIX}.gds", rec))
-        t = results[-1]["tied"]
+
+    def one(base):
+        r = run_cell(scratch, lib, osdi, base, REPO / "layout" / f"{base}{SUFFIX}.gds", rec)
+        t = r["tied"]
         print(f"{base}: tied status={t['status']} body_bias={t['body_bias_status']} "
-              f"untied status={results[-1]['untied']['status']}", flush=True)
+              f"untied status={r['untied']['status']}", flush=True)
+        return r
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(JOBS, len(bases)))) as pool:
+        results = list(pool.map(one, bases))
     controls = []
     intact = extracted_devices(REPO / "layout" / f"NAND2x1{SUFFIX}.gds", "NAND2x1", scratch)
-    for cid, idx, what in CONTROLS:
+
+    def one_control(ctl_spec):
+        cid, idx, what = ctl_spec
         bad = scratch / "neg" / f"{cid}{SUFFIX}.gds"
         bad.parent.mkdir(parents=True, exist_ok=True)
         # the broken stream keeps the cell name so --top and the reference CDL bind
@@ -171,12 +198,15 @@ def main(argv):
         stage.write_bytes(bad.read_bytes())
         res = run_cell(scratch, lib, osdi, "NAND2x1", stage, rec / "negative-controls" / cid)
         flagged = res["tied"]["status"] != "pass"
-        controls.append({"id": cid, "broken": what, "v0_shape_deleted": idx,
-                         "extracted_netlist_changed": changed,
-                         "tied_status": res["tied"]["status"],
-                         "tied_rows": res["tied"]["rows"], "flagged": flagged and changed})
         print(f"control {cid}: status={res['tied']['status']} flagged={flagged and changed}",
               flush=True)
+        return {"id": cid, "broken": what, "v0_shape_deleted": idx,
+                "extracted_netlist_changed": changed,
+                "tied_status": res["tied"]["status"],
+                "tied_rows": res["tied"]["rows"], "flagged": flagged and changed}
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(JOBS, len(CONTROLS)))) as pool:
+        controls = list(pool.map(one_control, CONTROLS))
     summary = {"schema": "asap7-stdcells.pex-summary/1", "corner": "TT 0.70 V 25 C",
                "cells": results, "negative_controls": controls}
     save(rec / "summary.json", summary, scratch)

@@ -4,7 +4,7 @@
   "evidence": {
     "1": {
       "file": "manifests/t1-item1.envelope.json",
-      "content_hash": "sha256:cf27f7dd45b8c895435f761451f4176bbaa196bdb757350774ba1f913a1a5eef"
+      "content_hash": "sha256:dfe0000ddd6140ac65aa848256abedc171d03f5e965277698d564045304d25ab"
     },
     "6": {
       "not_applicable": {
@@ -20,11 +20,11 @@
     },
     "2": {
       "file": "manifests/t1-item2.envelope.json",
-      "content_hash": "sha256:9f5e6a369072d511fc60da8cf8e5018db2c93b41f7f6593d48c0c40d0bf71744"
+      "content_hash": "sha256:b7198782cea262ae1b1327a4f2dadc8606971589486078bccca8605c3cd321e7"
     },
     "3": {
-      "file": "verification/records/20261207T125736Z-klt0.10.0/merged/drc.json",
-      "content_hash": "sha256:20f279594b19723952aa9b58544fa473959d3fb04375756612cc32a8342f6b2b"
+      "file": "verification/records/20261228T1915Z-combined-klt0.10.0/merged/drc.json",
+      "content_hash": "sha256:8927641794146ae2501549d199e182199799d52f8b7e81c79e5166af6ef5ebc4"
     },
     "9": {
       "file": "manifests/t1-item9.envelope.json",
@@ -35,8 +35,8 @@
       "content_hash": "sha256:2c0ad57ede2d2f82897401aa3c7451b79fd9598700924e248756bc9057c741c0"
     },
     "4": {
-      "file": "verification/records/20261207T125736Z-klt0.10.0/library/lvs.json",
-      "content_hash": "sha256:928ee41a87dcb1db023e71597aea8e66b8e77adadc5219542a985c358c63a2da"
+      "file": "verification/records/20261228T1915Z-combined-klt0.10.0/library/lvs.json",
+      "content_hash": "sha256:b7198782cea262ae1b1327a4f2dadc8606971589486078bccca8605c3cd321e7"
     },
     "11": [
       {
@@ -44,8 +44,8 @@
         "content_hash": "sha256:ca68a81ff84fc79469971bf0e0b9a2db715ff63acdaaea8d1eeb41140a8cfc88"
       },
       {
-        "file": "verification/records/20261207T125736Z-klt0.10.0/library/lvs.json",
-        "content_hash": "sha256:928ee41a87dcb1db023e71597aea8e66b8e77adadc5219542a985c358c63a2da"
+        "file": "verification/records/20261228T1915Z-combined-klt0.10.0/library/lvs.json",
+        "content_hash": "sha256:b7198782cea262ae1b1327a4f2dadc8606971589486078bccca8605c3cd321e7"
       }
     ],
     "7": [
@@ -120,12 +120,36 @@
       {
         "file": "verification/pex/records/2026-12-25/XOR2x1/tied.json",
         "content_hash": "sha256:2f993a86c7fc67ed58be9324a128a1d22e10f96a668542f24fcf3e7560da8491"
+      },
+      {
+        "file": "verification/pex/records/2026-12-28/BUFx2/tied.json",
+        "content_hash": "sha256:842d755f8ada4949d01ae70cec9be658b8b856dbb9263297127898b09615a5bf"
+      },
+      {
+        "file": "verification/pex/records/2026-12-28/BUFx4/tied.json",
+        "content_hash": "sha256:b8c20a51195c8916c0c2b8ba2ef9d72e132ac8057cf1da8685da42eb973eaf89"
+      },
+      {
+        "file": "verification/pex/records/2026-12-28/INVx2/tied.json",
+        "content_hash": "sha256:4b49e4cc9c7a060fab91aefd25895a42c0bc2907afa6c0e2009295c6e1029bac"
+      },
+      {
+        "file": "verification/pex/records/2026-12-28/INVx4/tied.json",
+        "content_hash": "sha256:f9ce8e93c7f7e3324cbe9c9a33574a108eb2cdec8d0fbef9bc85c56f1d89e581"
+      },
+      {
+        "file": "verification/pex/records/2026-12-28/NAND2x2/tied.json",
+        "content_hash": "sha256:d6e8294aea31ddff714679929142dc4afb246fc2ac3e505dc931a927d065a38c"
+      },
+      {
+        "file": "verification/pex/records/2026-12-28/NOR2x2/tied.json",
+        "content_hash": "sha256:36b946b4ef7ab2f40da84520d92d471cefad32b11cf843087d4d9ea5c937c54d"
       }
     ],
     "5": [
       {
         "file": "manifests/t1-item5.envelope.json",
-        "content_hash": "sha256:44d2cbe00211e55013dc4fe4ccb591ce68f732fb1c057eecf94a768cab83cdb6",
+        "content_hash": "sha256:2e28ed20d42a7fc96828f2bf20569c947ecb82b789bc237a0255b04c1fe458a9",
         "rows": [
           "cell-set",
           "pvt-corners",
@@ -135,7 +159,7 @@
     ],
     "8": {
       "file": "manifests/t1-item8.envelope.json",
-      "content_hash": "sha256:ce19e1de08030ba26653cae62ae504a814f49bdfbeb6bdb7be4005925e37cbda"
+      "content_hash": "sha256:14c8cf6ddaec074578bc656e2829f0c1d6c1b25a98253c03ecd29f6f77ad253c"
     }
   },
   "spec_rows": {

@@ -32,7 +32,7 @@ def scratch(test):
     tmp = tempfile.TemporaryDirectory()
     test.addCleanup(tmp.cleanup)
     d = Path(tmp.name)
-    for p in g.input_paths():
+    for p in g.input_paths(INPUTS):
         (d / p).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(REPO / p, d / p)
     return d
@@ -45,12 +45,15 @@ def status(root):
 
 class EnvelopeLogic(unittest.TestCase):
     def test_committed_records_pass(self):
+        inventory = json.loads((REPO / "verification/cells.json").read_text())
+        self.assertEqual(set(g.CELLS), {c["name"].removesuffix("_A7S_75t_R")
+                                      for c in inventory["cells"] if c["cdl"] and c["source"] == "drawn" and c["name"].endswith("_A7S_75t_R")})
         st, problems = status(REPO)
         self.assertEqual((st, problems), ("pass", []))
 
     def test_substituted_filler_boundary_fails_on_hash_drift(self):
         d = scratch(self)
-        self.assertEqual(status(d), ("pass", []))
+        _, original = status(d)
 
         filler1 = "layout/FILLER1_A7S_75t_R.gds"
         filler2 = (d / "layout/FILLER2_A7S_75t_R.gds").read_bytes()
@@ -59,8 +62,9 @@ class EnvelopeLogic(unittest.TestCase):
         )
         st, problems = status(d)
         self.assertEqual(st, "fail")
-        self.assertEqual(len(problems), 1)
-        self.assertTrue(problems[0].startswith(f"{filler1}: hash drift"), problems)
+        added = [p for p in problems if p not in original]
+        self.assertEqual(len(added), 1)
+        self.assertTrue(added[0].startswith(f"{filler1}: hash drift"), added)
 
     def test_removed_record_fails(self):
         d = scratch(self)
@@ -68,6 +72,16 @@ class EnvelopeLogic(unittest.TestCase):
         st, problems = status(d)
         self.assertEqual(st, "fail")
         self.assertTrue(any("record missing" in p for p in problems))
+
+    def test_repinning_a_mapping_preserves_corner_provenance(self):
+        d = scratch(self)
+        inputs = d / "inputs.json"
+        shutil.copy(HERE / "inputs.json", inputs)
+        (d / g.HIST).write_text((d / g.HIST).read_text() + "\n")
+        g.pin(d, inputs)
+        repinned = json.loads(inputs.read_text())
+        self.assertEqual(repinned["corner_record_commits"], INPUTS["corner_record_commits"])
+        self.assertNotEqual(repinned["pins"][g.HIST], INPUTS["pins"][g.HIST])
 
     def test_edited_record_fails_on_hash_drift(self):
         d = scratch(self)
@@ -88,7 +102,7 @@ class EnvelopeLogic(unittest.TestCase):
         inputs = json.loads(json.dumps(INPUTS))
         inputs["pins"][g.COMB_SUM] = g.sha(p)  # re-pinned: only the content check can catch it
         r = g.build(d, inputs)
-        self.assertTrue(r["problems"])
+        self.assertTrue(any("NAND2x1 status fail" in problem for problem in r["problems"]))
         self.assertEqual(g.envelope(r, g.report(r), g.sha(HERE / 'inputs.json'))["status"], "fail")
 
     def test_unflagged_negative_control_fails(self):

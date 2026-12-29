@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "t1-attestation-inventory",
   "t1_item": 2,
-  "description": "Layout evidence for the full target cell set. The attested stream is verification/library/A7S_75t_R_LIBRARY.gds (every drawn cell in one row). The check redraws every layout/<CELL>.gds from design/draw_<CELL>.py and compares bytes, and fails on a GDS without a script or a script without a GDS.",
+  "description": "Layout evidence for the full target cell set. The attested stream is verification/library/A7S_75t_R_LIBRARY.gds (the RVT library cells in one row). The check redraws every layout/<CELL>.gds from design/draw_<CELL>.py and compares bytes, and fails on a GDS without a script or a script without a GDS.",
   "checks": [
     {
       "name": "gds-redraw-byte-identical",
