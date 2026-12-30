@@ -4,7 +4,13 @@ Roadmap generated from GitHub label state by the Guide triage role. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-29T23:57:49Z (snapshot; compare against live labels)_
+_Generated: 2026-12-30T00:11:36Z (snapshot; compare against live labels)_
+## Operator Attention: Merge-Risk-Hold Pileup
+
+Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
+
+_None._
+
 ## Very Important
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
@@ -41,9 +47,8 @@ Issues currently being built (`loom:building`).
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#431**: WELL and upper metal/via controls (#425)
-- **#433**: Resolve checkout root in regression tests (#428)
-- **#434**: Typical-corner characterization (#426)
+- **#431**: Add negative controls for the WELL, M5–M7 and V4–V6 rules
+- **#433**: fix: resolve the checkout root in regression self-tests
 
 ## Approved (Awaiting Merge)
 
@@ -55,15 +60,15 @@ _None._
 
 Issues carrying `loom:curated`.
 
-- **#425**: Add failing test layouts for the well rules and the V4 to V6 and M5 to M7 rules
-- **#426**: Characterize the other combinational cells at the typical corner
-- **#428**: verification self-tests fail when TMPDIR is a symlink (10 VerifyTest failures off-CI)
+- **#425**: Add failing test layouts for the well rules and the V4 to V6 and M5 to M7 rules *(curated)*
+- **#426**: Characterize the other combinational cells at the typical corner *(curated)*
+- **#428**: verification self-tests fail when TMPDIR is a symlink (10 VerifyTest failures off-CI) *(curated)*
 
 ## Proposed (Architect / Hermit)
 
 - **#417**: Retire integration/flowctl_par.sh and stop the README re-run block overwriting its archived record *(hermit)* *(held)*
-- **#430**: Share sequential sweep measurement code between the scan and ordinary generators
-- **#432**: Share setup and hold maxima extraction across the two Liberty budget scripts
+- **#430**: Share sequential sweep measurement code between the scan and ordinary generators *(hermit)*
+- **#432**: Share setup and hold maxima extraction across the two Liberty budget scripts *(hermit)*
 
 ## Epics
 
@@ -79,7 +84,7 @@ _None._
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 1 |
-| PRs awaiting review | 3 |
+| PRs awaiting review | 2 |
 | Approved PRs awaiting merge | 0 |
 | Curated | 3 |
 | Architect / Hermit proposals | 3 |
