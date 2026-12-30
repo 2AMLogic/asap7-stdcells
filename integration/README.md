@@ -21,7 +21,7 @@ same way `verification/lef/` is scoped to one tool question.
 | `counter8_routed.def`, `counter8_route_drc.rpt` | The clean run's routed DEF and routing-DRC report (written by the `routed-clean` branch of `run_par.sh`; the DRC report is empty because zero violations is the passing state). |
 | `negctl_par.sh`, `negctl_par.txt` | Negative control for the driver, and its recorded run. |
 | `pin_access.sh`, `pin_access.v`, `pin_access.txt` | Library-wide pin-access fixture and per-pin results from its routed DEF (decision 0016). |
-| `flowctl_par.sh`, `comb8.v`, `flowctl_par.txt` | Positive control for the flow — a design that routes clean — and its recorded run. |
+| `comb8.v`, `flowctl_par.txt` | A flop-free control design (also used by `negctl_par.sh`), and the archived record of the positive control for the flow, run at `782f1e11`. Its script, `flowctl_par.sh`, is retired (issue #417) and is available at that commit; `comb8.v` is kept byte-unchanged, so its header still names it. |
 | `streamout.py` | The DEF-to-GDS engine. Draws every component, wire, via, patch, pin and the die area of `counter8_routed.def` through the pinned layer map, composes the LVS references, and verifies its own stream two ways. Runs under klt's interpreter. |
 | `run_drc_lvs.py`, `counter8_drc_lvs.txt` | The DRC/LVS recording driver, and its recorded run: streams out twice, composes the references, runs `klt drc` and `klt lvs` at the CI pin, writes the envelopes, re-verifies and lints them. |
 | `negctl_drc_lvs.py`, `negctl_drc_lvs.txt` | Negative controls for the driver, and their recorded run: a DRC mutation, an LVS mutation, a recorded diagnosis, three guards. |
@@ -54,7 +54,7 @@ worker's `~/.local/bin` — change how a re-run must be invoked. Both measured
   home spans `integration/` and `verification/lef/`, and `negctl_par.sh`'s
   scratch harness copies `run_par.sh` as one self-contained file (issue
   #187). The two blocks are byte-identical in their `OR_MOUNTS`
-  construction — fix both or neither. `negctl_par.sh` and `flowctl_par.sh`
+  construction — fix both or neither. `negctl_par.sh` and `pin_access.sh`
   inherit the check by running `run_par.sh`; a future script that hands
   `openroad` file inputs directly gets its own copy of the block.
 - **The `yosys` callers here set `COLUMNS` themselves.** With `TERM=dumb`
@@ -77,7 +77,6 @@ integration/run_par.sh <extract>/lambdapdk/asap7/base/apr/asap7_tech.lef \
   | tee integration/counter8_par.txt
 integration/pin_access.sh  <same tech LEF>  | tee integration/pin_access.txt
 integration/negctl_par.sh  <same tech LEF>  | tee integration/negctl_par.txt
-integration/flowctl_par.sh <same tech LEF>  | tee integration/flowctl_par.txt
 ```
 
 DRC and LVS on the routed block, with the pinned klt first on PATH (the one
@@ -140,8 +139,9 @@ among them), and the SITE header and the closing `END LIBRARY` are unchanged.
 The counter was not re-routed: it maps to no variant, so its record stands on
 the cells it names.
 
-To reproduce it, check out `782f1e11` and run the `flowctl_par.sh | tee` line
-from the re-run block above, with the tools and PDK the record names: OpenROAD
+To reproduce it, check out `782f1e11` and run
+`integration/flowctl_par.sh <same tech LEF>` (the script is no longer in the
+current tree), writing any transcript outside the checkout, with the tools and PDK the record names: OpenROAD
 26Q3-1510-g6cb3f2b704, Yosys 0.67+post (git b8e7da6f), and the pinned
 lambdapdk v0.2.17 PDK (its `asap7_tech.lef` and `tracks.tcl`). For evidence of
 the flow on the current tree read `pin_access.txt`: every in-tree input hash it
@@ -533,15 +533,15 @@ unrouted nets" is a measured zero, not a predicate that never fires on this
 build. The ninth control maps `comb8` without the three pin-bar masters and
 checks that it routes with zero bar-end blockages. All nine pass.
 
-**`flowctl_par.sh` — the flow can route.** The same committed Tcl, through the
-same driver, on `comb8.v` (an 8-bit ripple-carry adder, no flop) synthesised
+**`flowctl_par.txt` (archived) — the flow can route.** The same committed Tcl,
+through the same driver, on `comb8.v` (an 8-bit ripple-carry adder, no flop) synthesised
 with `abc` kept off the cells whose pins the router cannot reach. Result:
 `PAR_VERDICT routed-clean`, **0 unrouted nets, 0 routing-DRC violations of
 OpenROAD's own checker**, 154 fillers placed with `check_placement` clean after
 fill, DEF written, exit 0. `comb8.v` is a control, not a deliverable — the
 integration design is `sim/counter8.v`, and the control's DEF is written to
-scratch and not committed. That result is the archived `flowctl_par.txt`, run
-at `782f1e11` on the library as it stood before the #122 pin-access fix; see
+scratch and not committed. That result was produced by `flowctl_par.sh` (retired;
+available at `782f1e11`) on the library as it stood before the #122 pin-access fix; see
 the provenance note above.
 
 So the flow reaches a clean detailed route on this library's cells, with this

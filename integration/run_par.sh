@@ -11,8 +11,9 @@
 #
 # Record it:  integration/run_par.sh <asap7_tech.lef> | tee integration/counter8_par.txt
 #
-# Overrides, for the flow control in integration/flowctl_par.sh only (the
-# recorded counter8 run uses none of them):
+# Overrides, for the other runs that reuse this driver (pin_access.sh,
+# negctl_par.sh and run_scan_par.sh; the recorded counter8 run uses none of
+# them):
 #   A7S_RTL        RTL to synthesise          (default sim/counter8.v)
 #   A7S_RTL_TOP    its top module             (default counter8)
 #   A7S_DONT_USE   cells to keep abc off      (default none)
