@@ -171,7 +171,7 @@
         "role": "testbench",
         "path": "verification/test_run_regression.py",
         "passed": true,
-        "content_hash": "sha256:b36299f4a6979fa0f5d6d7d1e0762191079e2eaf17c48242ed6fea3030b0f491"
+        "content_hash": "sha256:d07910d703da4b98e5070f6b39a7aad669a0ca8413c299ae7a600a868136d113"
       },
       {
         "check": "command",
