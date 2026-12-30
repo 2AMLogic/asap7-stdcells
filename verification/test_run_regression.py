@@ -137,7 +137,7 @@ class RegressionCheckout(unittest.TestCase):
     """A private checkout containing the pinned GDS and CDL used by the harness."""
 
     def setUp(self):
-        self.tmp = scratch_dir(self)
+        self.tmp = scratch_dir(self).resolve()
         paths = unittest.mock.patch.multiple(rr, HERE=self.tmp / "verification", REPO=self.tmp)
         paths.start()
         self.addCleanup(paths.stop)
@@ -149,6 +149,21 @@ class RegressionCheckout(unittest.TestCase):
             files[key] = {"member": f"top/{name}", "sha256": hashlib.sha256(data).hexdigest()}
         self.pdk = {"name": "t", "version": "1", "asap7_release": "r",
                     "tarball_sha256": "x", "files": files}
+
+
+class SymlinkedTempdirTest(RegressionCheckout):
+    def setUp(self):
+        parent = scratch_dir(self)
+        self.real_tmpdir = parent / "real"
+        self.real_tmpdir.mkdir()
+        linked = parent / "linked"
+        linked.symlink_to(self.real_tmpdir, target_is_directory=True)
+        with unittest.mock.patch.object(tempfile, "tempdir", str(linked)):
+            super().setUp()
+
+    def test_checkout_uses_resolved_paths(self):
+        self.assertEqual(rr.REPO.parent, self.real_tmpdir.resolve())
+        self.assertEqual(rr.HERE, rr.REPO / "verification")
 
 
 class RunRegressionTest(RegressionCheckout):
