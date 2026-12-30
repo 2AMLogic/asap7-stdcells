@@ -1,0 +1,10 @@
+{
+  "deck_file": "<klt-install>/klayout_tools/decks/asap7.drc",
+  "deck_vars": {
+    "fin_y_origin_nm": "10",
+    "gate_x_origin_nm": "17"
+  },
+  "engine": "klayout",
+  "expect_rule_categories": 274,
+  "file": "layout/TIELOx1_A7S_75t_R.gds"
+}

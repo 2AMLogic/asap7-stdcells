@@ -45,7 +45,7 @@
         "role": "testbench",
         "path": "verification/cells.json",
         "passed": true,
-        "content_hash": "sha256:3e4c014ea90cb9087f5ab0f9a66473a9cc24aaee3a73b588bed976d0c14f693c"
+        "content_hash": "sha256:bdce6694f6fa1a8d3b1077b41dbde63eeb3a40ff3e7b0a46d733b8fa08cb0301"
       },
       {
         "check": "present",
@@ -122,7 +122,7 @@
         "role": "testbench",
         "path": "verification/records/SUPERSEDED.txt",
         "passed": true,
-        "content_hash": "sha256:1bd6c5c7f0c7ae57e610e719e54547b5afc7f6d6952ef0c31c3c1eae87293e4e"
+        "content_hash": "sha256:65c10e9f3697a5b1c433bbd0f276d0b5790ef24839315a3dd11494297f64f5ec"
       },
       {
         "check": "present",
