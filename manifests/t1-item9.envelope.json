@@ -87,7 +87,7 @@
         "role": "testbench",
         "path": "verification/probes/characterize-tt/README.md",
         "passed": true,
-        "content_hash": "sha256:8001dbbbaab47a0c6939d8ba0c19bea7cecbf45bd30213c34d628f8c66c7e04a"
+        "content_hash": "sha256:08997c04fb3472a1cd2e4349625efde4a899c3d8cc662c6b03561dca5793a719"
       },
       {
         "check": "present",

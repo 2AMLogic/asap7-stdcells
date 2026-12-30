@@ -104,8 +104,10 @@ check that the pinned `klt` includes the corresponding upstream fix.
 All but the last are spec stretch, whose precondition, cells 1 to 22
 DRC/LVS-clean, is met.
 
-- **Timing Liberty** (decision 0002). The `characterize-tt` probe produced NLDM
-  tables for INVx1 and NAND2x1, and decision 0015 keeps the drawn NAND2x1 at
+- **Timing Liberty** (decision 0002). The TT probe covers all 14 drawn RVT x1
+  combinational cells. The [12-cell extension](verification/probes/characterize-tt/records/2026-12-29/coverage.md)
+  adds 31 pin pairs with one sensitizing vector per pair, leaving the opposite
+  XOR/XNOR polarities unmeasured. Decision 0015 keeps the drawn NAND2x1 at
   three fins and records the divergence from the shipped cell (#232, #234).
   Still open: the light-load residual, the transition tables that reconcile
   under no single slew convention, and the setup/hold half of decision 0002
