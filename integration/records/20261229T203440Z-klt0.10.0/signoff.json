@@ -1,0 +1,470 @@
+{
+  "drc": {
+    "coverage_assertion": {
+      "expected": 272,
+      "kind": "expected_rule_categories",
+      "observed": 272,
+      "satisfied": true
+    },
+    "deck_content_hash": "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f",
+    "isolation_only_rules": [
+      {
+        "description": "min horizontal FIN width 108 nm",
+        "layer": "2/0",
+        "reason": "isolation_only",
+        "rule": "FIN.W.2"
+      },
+      {
+        "description": "every GATE needs another GATE within 54 nm horizontally",
+        "layer": "7/0",
+        "reason": "isolation_only",
+        "rule": "GATE.S.3"
+      },
+      {
+        "description": "min horizontal NSELECT width 108 nm",
+        "layer": "12/0",
+        "reason": "isolation_only",
+        "rule": "NSELECT.W.1"
+      },
+      {
+        "description": "min horizontal PSELECT width 108 nm",
+        "layer": "13/0",
+        "reason": "isolation_only",
+        "rule": "PSELECT.W.1"
+      },
+      {
+        "description": "min horizontal WELL width 108 nm",
+        "layer": "1/0",
+        "reason": "isolation_only",
+        "rule": "WELL.W.1"
+      }
+    ],
+    "klayout_module_version": "0.30.14",
+    "klayout_version": "0.30.12",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_version": "0.10.0",
+    "rules": {},
+    "status": "clean",
+    "unmodeled_rules": [
+      "ACTIVE.AUX.3",
+      "ACTIVE.LUP.1",
+      "GATE.AUX.2",
+      "M4.AUX.4",
+      "M4.S.3",
+      "M4.S.4",
+      "M4.S.5",
+      "M4.W.4",
+      "M5.AUX.4",
+      "M5.S.3",
+      "M5.S.4",
+      "M5.S.5",
+      "M5.W.4",
+      "M6.AUX.4",
+      "M6.S.3",
+      "M6.S.4",
+      "M6.S.5",
+      "M6.W.4",
+      "M7.AUX.4",
+      "M7.S.3",
+      "M7.S.4",
+      "M7.S.5",
+      "M7.W.4",
+      "M8.S.4",
+      "M8.S.5",
+      "M8.S.6",
+      "M8.S.7",
+      "M8.S.8",
+      "M9.S.4",
+      "M9.S.5",
+      "M9.S.6",
+      "M9.S.7",
+      "M9.S.8",
+      "V0.LIG.AUX.2",
+      "V0.LIG.EN.4",
+      "V0.LISD.EN.2",
+      "V0.LISD.EN.3",
+      "V0.M1.AUX.3",
+      "V0.S.1",
+      "V0.S.2",
+      "V0.S.3",
+      "V0.S.4",
+      "V1.M2.AUX.2",
+      "V1.S.1",
+      "V1.S.2",
+      "V1.S.3",
+      "V1.S.4",
+      "V2.M3.AUX.2",
+      "V2.S.1",
+      "V2.S.2",
+      "V2.S.3",
+      "V2.S.4",
+      "V3.S.1",
+      "V3.S.2",
+      "V3.S.3",
+      "V3.S.4",
+      "V4.S.2",
+      "V5.S.2",
+      "V6.S.2",
+      "V7.M8.AUX.2",
+      "V7.S.2",
+      "V7.W.1"
+    ],
+    "violation_count": 0
+  },
+  "env_provenance_lint_exit": 0,
+  "envelope_checks": {
+    "drc --check counter8_routed.drc": 0,
+    "lvs --check counter8_routed.lvs": 0,
+    "lvs --check counter8_routed.lvs-railvdd": 0
+  },
+  "generated_utc": "2026-12-29T20:34:54+00:00",
+  "inputs": {
+    ".github/workflows/signoff.yml": "bd8ab107725ebbe51d9d322bfc3d42131ce833f03fe4228fdb6e011236114985",
+    "integration/counter8_routed.def": "37ae4282d18279e0c6a53ceac4ed1767f9fa8cba0bd28da68ecab8189280d1a2",
+    "integration/run_drc_lvs.py": "804cca2851b2ea3bc3c9402ff57cbe1570f55c06093cd9f7d452e79255743c41",
+    "integration/streamout.py": "17b38494bc7dd655cba3f9e40765e2b7ce6dc47065b8845feacfd3651db0eb0b",
+    "lambdapdk/asap7/base/apr/asap7.layermap": "2ce51d6dae7ed4f7ca3298d7a99a4b0d3d2b956b24cc4e092db8c29dd204a647",
+    "lambdapdk/asap7/base/apr/asap7_tech.lef": "830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2",
+    "layout/A7S_75t_R.lef": "58f3dd44b150b02f34c08530a242c252ff065e9cd933be6c85c2ffee7387ccf9",
+    "layout/AND2x1_A7S_75t_R.gds": "980f1b52b1f6be933f8e0d079adc93c5ebcd3b897b83e6bc50d6b9534163c700",
+    "layout/AOI21x1_A7S_75t_R.gds": "14c3a9d5e5863d0b0be4b8330a178c41f950feeb566e75a7f43af4fe5c2e7c0e",
+    "layout/AOI22x1_A7S_75t_R.gds": "9e1f48a4332104c04f6973d387f4460edefd1fce7e420ac75bb566d6609ddb9d",
+    "layout/BUFx1_A7S_75t_R.gds": "444555a2953ab1ba89c52c4821ea1276d1bb7ab86c67826e6d47977d3152a57c",
+    "layout/BUFx2_A7S_75t_R.gds": "842d755f8ada4949d01ae70cec9be658b8b856dbb9263297127898b09615a5bf",
+    "layout/BUFx4_A7S_75t_R.gds": "b8c20a51195c8916c0c2b8ba2ef9d72e132ac8057cf1da8685da42eb973eaf89",
+    "layout/DFFHQNx1_A7S_75t_LVT.gds": "7a00fb15d390ce4b91db9117dab0dcbe774c0a932599db018530cf304403cca6",
+    "layout/DFFHQNx1_A7S_75t_R.gds": "a4c841fa1a8383297d6af4fc7ae64a6935c39c108898a12e9f4fdbc72a9cf0d6",
+    "layout/DFFHQNx1_A7S_75t_SLVT.gds": "85bb0ed28ecdba2708123c114c5390c0b3ee8ecef69ab6dbab5cf7b9d9bfa869",
+    "layout/DHLx1_A7S_75t_R.gds": "723fd1a69122487a5e648636a4cb4dc67b63b25e6c580fdf11fae15ef2971759",
+    "layout/FILLER1_A7S_75t_R.gds": "b77b213c4a884faf770d382fed8c1af326467878f9d15428d61ad925d92cc729",
+    "layout/FILLER2_A7S_75t_R.gds": "c9513bc3890f1d24f2bf036ad4d5c7f0f3b03fb738129387d89ec6be397761dd",
+    "layout/FILLER4_A7S_75t_R.gds": "0b5455c4902ada06894dfc67f306e3a0e92143da87f22f44fa3ac706fbe01ea5",
+    "layout/INVx1_A7S_75t_LVT.gds": "3702730d0c595b6b9430129c750ce9d5d90cde02ce6ff0567e0156fb8001513f",
+    "layout/INVx1_A7S_75t_R.gds": "be3a49ca6bd1bed2bbfb1c764f0c132a21296fa60dd620e3fd38dbe4217149dd",
+    "layout/INVx1_A7S_75t_SLVT.gds": "7e7034aae769f4df8d0e06b4f4b891c05b2ce796c9a4d997f6d3c9b4f28becc5",
+    "layout/INVx2_A7S_75t_R.gds": "4b49e4cc9c7a060fab91aefd25895a42c0bc2907afa6c0e2009295c6e1029bac",
+    "layout/INVx4_A7S_75t_R.gds": "f9ce8e93c7f7e3324cbe9c9a33574a108eb2cdec8d0fbef9bc85c56f1d89e581",
+    "layout/NAND2x1_A7S_75t_LVT.gds": "49b86c44e16fba21558214a7b05dfdb7e53b4680a1d138ab514a3b16dccfc900",
+    "layout/NAND2x1_A7S_75t_R.gds": "ca225773ada0018220aafb6c433194ea111e2e1e0ba37a26eccd2f5c979dcf37",
+    "layout/NAND2x1_A7S_75t_SLVT.gds": "d2e6541d3be8aa1c0ce9f4cb35221e99706f23c84ca7f604215e335b9d8e9d97",
+    "layout/NAND2x2_A7S_75t_R.gds": "d6e8294aea31ddff714679929142dc4afb246fc2ac3e505dc931a927d065a38c",
+    "layout/NAND3x1_A7S_75t_R.gds": "4e234bfe8632f1846730b260f4427afafe3a8becb79f752d85802ac0aabbac63",
+    "layout/NOR2x1_A7S_75t_LVT.gds": "c5abf9cf5b6d9815f467c65432be0152c71fac777ff8b12b4886e5659d549cb5",
+    "layout/NOR2x1_A7S_75t_R.gds": "2479a6e3e93b8b9b28656b5461bae1303913bb4c7b32c6dbc100e1fe67984476",
+    "layout/NOR2x1_A7S_75t_SLVT.gds": "0f9b3d409f1c4659b32d6577cee32fce942a85ece03e56aa4b6d13f81b7ba8b2",
+    "layout/NOR2x2_A7S_75t_R.gds": "36b946b4ef7ab2f40da84520d92d471cefad32b11cf843087d4d9ea5c937c54d",
+    "layout/NOR3x1_A7S_75t_R.gds": "ed4fd6acf8eb30f141519ec0b03176e34c069fe3092d7dceeba6461950cbdbae",
+    "layout/OAI21x1_A7S_75t_R.gds": "3025891fcea5ba53006a0e73adf1ced74f7ab05e20cbd9fe50555d648002eafc",
+    "layout/OAI22x1_A7S_75t_R.gds": "e7697b823a1c28ff1d42f19cfc11761aa398405cf8390d6a51adcc3bb1bad155",
+    "layout/OR2x1_A7S_75t_R.gds": "2f99fc7ce6a28446aeebfdba6f6c9f341da95701e3d971511ce85218fad39835",
+    "layout/SDFHQNx1_A7S_75t_R.gds": "019ae0ed7e318d6e7617d3d3d63e4a03e8cdf6fbd270b4e6e7f29103fcfa1842",
+    "layout/TAP_A7S_75t_LVT.gds": "df3824196865412ec4f86e12948ad7c62995a71c314593d993146dcc7d277748",
+    "layout/TAP_A7S_75t_R.gds": "e7023058369cd003f0df15850e7a254aa5a14e1c0eac6c67859a3d890648bd96",
+    "layout/TAP_A7S_75t_SLVT.gds": "344e7d335dd2784fc7c533c4e0f84c079a070497c17ebf73f098594bf9f2cea9",
+    "layout/TIEHIx1_A7S_75t_R.gds": "90b631717968a96fa5a19b55a856f7a54888ea79e0ae345b7970c08df516dba7",
+    "layout/TIELOx1_A7S_75t_R.gds": "8aea407bb2ba6591f9edc3f62966646c50f97fdaaa287e16584329f62481c60b",
+    "layout/XNOR2x1_A7S_75t_R.gds": "291b6a49e9fab3bfae799bb056ecb71ca6c2c0adc28de449db6f18e130ed8976",
+    "layout/XOR2x1_A7S_75t_R.gds": "2f993a86c7fc67ed58be9324a128a1d22e10f96a668542f24fcf3e7560da8491",
+    "verification/klt_helper.py": "0b07852ff0aeb36aff0169bd10598f2de30a5b663d7c980f56ae3aeadde3fe03",
+    "verification/klt_interp.py": "9d13875e548c7fba18b04cbb88fbba40931ffd2c2b23d1c948bcedb9e9c306b4",
+    "verification/library/A7S_75t_R_LIBRARY.cdl": "82ac1073ed223c6a050d2e23ac3e297acca6e4fb91525340f4e83b53bcd5956c",
+    "verification/requirements-klt.txt": "9d958e5f3afb41c5219f8935611f0093cd8e5f3ad29f50e1792e49d4658c8538"
+  },
+  "kind": "counter8_routed-drc-lvs",
+  "lvs": {
+    "category_counts": {
+      "device.finfet_bulk_tied": 12
+    },
+    "category_error_counts": {},
+    "counts": {
+      "devices": {
+        "layout": 0,
+        "matched": 44,
+        "reference": 0
+      },
+      "nets": {
+        "layout": 46,
+        "matched": 93,
+        "reference": 46
+      },
+      "pins": {
+        "layout": 12,
+        "matched": 45,
+        "reference": 11
+      }
+    },
+    "deck_content_hash": "sha256:5c58a50e5f6a9099810b3fde37eaa8d93b0897653cb6597a831baac1f5ebee76",
+    "error_count": 0,
+    "mismatch_count": 12,
+    "pin_set_difference": {
+      "deck_synthesized_layout_pins": [
+        "vsubs"
+      ],
+      "layout_only_pins": [],
+      "layout_only_pins_count": 0,
+      "layout_only_pins_truncated": false,
+      "reference_only_pins": [],
+      "reference_only_pins_count": 0,
+      "reference_only_pins_truncated": false
+    },
+    "status": "match"
+  },
+  "lvs_options": {
+    "finfet_bulk": {
+      "nmos": "VSS",
+      "pmos": "VDD"
+    }
+  },
+  "lvs_railvdd": {
+    "category_counts": {
+      "device.finfet_bulk_tied": 12,
+      "net.merged": 6,
+      "topology": 37
+    },
+    "category_error_counts": {
+      "net.merged": 6,
+      "topology": 37
+    },
+    "counts": {
+      "devices": {
+        "layout": 0,
+        "matched": 44,
+        "reference": 0
+      },
+      "nets": {
+        "layout": 46,
+        "matched": 92,
+        "reference": 52
+      },
+      "pins": {
+        "layout": 12,
+        "matched": 45,
+        "reference": 11
+      }
+    },
+    "deck_content_hash": "sha256:5c58a50e5f6a9099810b3fde37eaa8d93b0897653cb6597a831baac1f5ebee76",
+    "error_count": 43,
+    "mismatch_count": 55,
+    "pin_set_difference": {
+      "deck_synthesized_layout_pins": [
+        "vsubs"
+      ],
+      "layout_only_pins": [],
+      "layout_only_pins_count": 0,
+      "layout_only_pins_truncated": false,
+      "reference_only_pins": [],
+      "reference_only_pins_count": 0,
+      "reference_only_pins_truncated": false
+    },
+    "status": "mismatch"
+  },
+  "outputs": {
+    "integration/.work/counter8_routed.cdl": "06fca0d049302f6b007626cc05fec750912cc67e73912f1135e8354bdc4d6854",
+    "integration/.work/counter8_routed.gds": "a9add2377e1794ea3679a9d99efc858522230d4faa36dac530d2ce304bfa3759",
+    "integration/.work/counter8_routed.railvdd.cdl": "96f93b52c4a0d83441a23443152b388865310b306355fd89a92bb92006aef0b6"
+  },
+  "rail_reference_pins": [
+    "VDD"
+  ],
+  "record_id": "20261229T203440Z-klt0.10.0",
+  "schema_version": 1,
+  "stream": {
+    "byte_identical": true,
+    "instances": 226,
+    "klayout_lefdef_reader": {
+      "instances": {
+        "equal": true,
+        "reader": 226,
+        "stream": 226
+      },
+      "layers": {
+        "M1": {
+          "pin_area_in_xor": 0,
+          "unexplained_area": 0,
+          "unexplained_pieces": 0,
+          "xor_area": 0,
+          "xor_pieces": 0
+        },
+        "M2": {
+          "pin_area_in_xor": 28512,
+          "unexplained_area": 0,
+          "unexplained_pieces": 0,
+          "xor_area": 28512,
+          "xor_pieces": 11
+        },
+        "M3": {
+          "pin_area_in_xor": 0,
+          "unexplained_area": 0,
+          "unexplained_pieces": 0,
+          "xor_area": 0,
+          "xor_pieces": 0
+        },
+        "M4": {
+          "pin_area_in_xor": 0,
+          "unexplained_area": 0,
+          "unexplained_pieces": 0,
+          "xor_area": 0,
+          "xor_pieces": 0
+        },
+        "V1": {
+          "pin_area_in_xor": 0,
+          "unexplained_area": 0,
+          "unexplained_pieces": 0,
+          "xor_area": 0,
+          "xor_pieces": 0
+        },
+        "V2": {
+          "pin_area_in_xor": 0,
+          "unexplained_area": 0,
+          "unexplained_pieces": 0,
+          "xor_area": 0,
+          "xor_pieces": 0
+        },
+        "V3": {
+          "pin_area_in_xor": 0,
+          "unexplained_area": 0,
+          "unexplained_pieces": 0,
+          "xor_area": 0,
+          "xor_pieces": 0
+        }
+      },
+      "ok": true
+    },
+    "labels": 11,
+    "masters": [
+      "AOI21x1_A7S_75t_R",
+      "DFFHQNx1_A7S_75t_R",
+      "FILLER1_A7S_75t_R",
+      "FILLER2_A7S_75t_R",
+      "FILLER4_A7S_75t_R",
+      "INVx1_A7S_75t_R",
+      "NAND3x1_A7S_75t_R",
+      "NOR3x1_A7S_75t_R",
+      "OAI21x1_A7S_75t_R",
+      "TAP_A7S_75t_R"
+    ],
+    "read_back": [
+      "DBU",
+      "TOP",
+      "INSTANCES",
+      "SHAPES",
+      "EXACT",
+      "LABELS",
+      "MASTERS"
+    ],
+    "routing_shapes": {
+      "19/0": {
+        "via": 109,
+        "wire": 15
+      },
+      "20/0": {
+        "patch": 34,
+        "pin": 11,
+        "via": 351,
+        "wire": 148
+      },
+      "21/0": {
+        "via": 109
+      },
+      "235/5": {
+        "diearea": 1
+      },
+      "25/0": {
+        "via": 242
+      },
+      "30/0": {
+        "patch": 23,
+        "via": 259,
+        "wire": 130
+      },
+      "35/0": {
+        "via": 17
+      },
+      "40/0": {
+        "patch": 1,
+        "via": 17,
+        "wire": 9
+      }
+    }
+  },
+  "supply_grid": {
+    "coverage_error": null,
+    "nets": {
+      "VDD": {
+        "islands": 1,
+        "layers": [
+          "M1",
+          "M2",
+          "M3",
+          "V1",
+          "V2"
+        ],
+        "pieces": 29,
+        "rails": [
+          [
+            540,
+            1080,
+            1620,
+            2160,
+            2700,
+            3240,
+            3780
+          ]
+        ]
+      },
+      "VSS": {
+        "islands": 1,
+        "layers": [
+          "M1",
+          "M2",
+          "M3",
+          "V1",
+          "V2"
+        ],
+        "pieces": 33,
+        "rails": [
+          [
+            270,
+            810,
+            1350,
+            1890,
+            2430,
+            2970,
+            3510,
+            4050
+          ]
+        ]
+      }
+    },
+    "shorts": 0
+  },
+  "supply_rail_islands": {
+    "VDD": [
+      "VDD_rail_1080",
+      "VDD_rail_1620",
+      "VDD_rail_2160",
+      "VDD_rail_2700",
+      "VDD_rail_3240",
+      "VDD_rail_3780",
+      "VDD_rail_540"
+    ],
+    "VSS": [
+      "VSS_rail_1350",
+      "VSS_rail_1890",
+      "VSS_rail_2430",
+      "VSS_rail_270",
+      "VSS_rail_2970",
+      "VSS_rail_3510",
+      "VSS_rail_4050",
+      "VSS_rail_810"
+    ]
+  },
+  "tools": {
+    "klayout_module_version": "0.30.14",
+    "klayout_version": "0.30.12",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_version": "0.10.0"
+  },
+  "verdict": "clean",
+  "waivers": []
+}

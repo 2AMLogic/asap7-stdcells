@@ -1026,7 +1026,7 @@ class DriverHelpers(unittest.TestCase):
         self.assertEqual(run_drc_lvs.lvs_request(gds, cdl, "counter8_mapped"), {
             "layout": {"file": "integration/.work/counter8_routed.gds", "deck": "asap7", "top": "counter8_mapped"},
             "reference": {"netlist": "integration/.work/counter8_routed.cdl", "top": "counter8_mapped"},
-            "options": {"finfet_bulk": {"nmos": "VSS", "pmos": "VDD"}, "flatten_layout": True, "flatten_reference": True}})
+            "options": {"finfet_bulk": {"nmos": "VSS", "pmos": "VDD"}}})
 
 
 class ControlVerdicts(unittest.TestCase):
@@ -1042,7 +1042,7 @@ class ControlVerdicts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             record = Path(directory)
             path = record / "signoff.json"
-            manifest = dict(identity, kind="counter8-routed-drc-lvs")
+            manifest = dict(identity, kind=run_drc_lvs.STEM + "-drc-lvs")
             path.write_text(json.dumps(manifest))
             negctl.check_record(record, identity)
             for field in identity:
@@ -1066,7 +1066,7 @@ class ControlVerdicts(unittest.TestCase):
             with self.subTest(field=field), tempfile.TemporaryDirectory() as directory:
                 record = Path(directory)
                 path = record / "signoff.json"
-                manifest = json.dumps(dict(identity, kind="counter8-routed-drc-lvs"))
+                manifest = json.dumps(dict(identity, kind=run_drc_lvs.STEM + "-drc-lvs"))
                 path.write_text(manifest)
                 changed = dict(base[field], provenance=dict(provenance, deck={"content_hash": "changed"}))
                 regenerated = run_drc_lvs.baseline_identity({}, dict(base, **{field: changed}))

@@ -69,7 +69,7 @@ STEM = os.environ.get("A7S_STEM", "counter8_routed")
 WORKFLOW = ".github/workflows/signoff.yml"
 PIN_FILE = "verification/requirements-klt.txt"
 RESULT = "STREAMOUT_RESULT "
-LVS_OPTIONS = {"finfet_bulk": {"nmos": "VSS", "pmos": "VDD"}, "flatten_layout": True, "flatten_reference": True}
+LVS_OPTIONS = {"finfet_bulk": {"nmos": "VSS", "pmos": "VDD"}}
 RAIL_PINS = ("VDD",)
 SUPPLY_PINS = ("VDD", "VSS")
 # Extracted from the lambdapdk v0.2.17 archive pinned in spec/bringup.md.

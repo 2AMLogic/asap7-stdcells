@@ -1,0 +1,69 @@
+* extracted by klt extract --deck asap7
+
+* cell SDFHQNx1_A7S_75t_R
+* pin CLK
+* pin D
+* pin QN
+* pin SE
+* pin SI
+* pin VDD
+* pin VSS
+* pin vsubs
+.SUBCKT SDFHQNx1_A7S_75t_R CLK D QN SE SI VDD VSS vsubs
+* device instance $1 r0 *1 0,0.018 nmos_rvt
+M$1 VSS SE \$6 vsubs nmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $2 r0 *1 0,0.018 nmos_rvt
+M$2 \$15 D \$8 vsubs nmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $3 r0 *1 0,0.018 nmos_rvt
+M$3 VSS \$6 \$15 vsubs nmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $4 r0 *1 0,0.018 nmos_rvt
+M$4 \$16 SI VSS vsubs nmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $5 r0 *1 0,0.018 nmos_rvt
+M$5 \$8 SE \$16 vsubs nmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $6 r0 *1 0,0.018 nmos_rvt
+M$6 VSS CLK \$11 vsubs nmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $7 r0 *1 0,0.018 nmos_rvt
+M$7 \$2 \$11 \$8 vsubs nmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $8 r0 *1 0,0.018 nmos_rvt
+M$8 \$3 CLK \$2 vsubs nmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $9 r0 *1 0,0.018 nmos_rvt
+M$9 VSS \$4 \$3 vsubs nmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $10 r0 *1 0,0.018 nmos_rvt
+M$10 \$4 \$2 VSS vsubs nmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $11 r0 *1 0,0.018 nmos_rvt
+M$11 \$5 \$11 QN vsubs nmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $12 r0 *1 0,0.018 nmos_rvt
+M$12 \$3 CLK \$5 vsubs nmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $13 r0 *1 0,0.018 nmos_rvt
+M$13 VSS \$5 \$14 vsubs nmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $14 r0 *1 0,0.018 nmos_rvt
+M$14 QN \$14 VSS vsubs nmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $15 r0 *1 0,0.018 pmos_rvt
+M$15 VDD SE \$6 \$48 pmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $16 r0 *1 0,0.018 pmos_rvt
+M$16 VDD D \$33 \$48 pmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $17 r0 *1 0,0.018 pmos_rvt
+M$17 \$33 \$6 VDD \$48 pmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $18 r0 *1 0,0.018 pmos_rvt
+M$18 \$8 SI \$33 \$48 pmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $19 r0 *1 0,0.018 pmos_rvt
+M$19 \$33 SE \$8 \$48 pmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $20 r0 *1 0,0.018 pmos_rvt
+M$20 VDD CLK \$11 \$48 pmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $21 r0 *1 0,0.018 pmos_rvt
+M$21 \$2 \$11 \$3 \$48 pmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $22 r0 *1 0,0.018 pmos_rvt
+M$22 \$8 CLK \$2 \$48 pmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $23 r0 *1 0,0.018 pmos_rvt
+M$23 VDD \$4 \$3 \$48 pmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $24 r0 *1 0,0.018 pmos_rvt
+M$24 \$4 \$2 VDD \$48 pmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $25 r0 *1 0,0.018 pmos_rvt
+M$25 \$5 \$11 \$3 \$48 pmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $26 r0 *1 0,0.018 pmos_rvt
+M$26 QN CLK \$5 \$48 pmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $27 r0 *1 0,0.018 pmos_rvt
+M$27 VDD \$5 \$14 \$48 pmos_rvt L=0.02U W=0.081U NFIN=3
+* device instance $28 r0 *1 0,0.018 pmos_rvt
+M$28 QN \$14 VDD \$48 pmos_rvt L=0.02U W=0.081U NFIN=3
+.ENDS SDFHQNx1_A7S_75t_R

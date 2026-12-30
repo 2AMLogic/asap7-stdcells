@@ -1,0 +1,7 @@
+{
+  "deck_file": "<klt-install>/klayout_tools/decks/asap7.drc",
+  "engine": "klayout",
+  "expect_rule_categories": 272,
+  "file": "verification/.pdk/lambdapdk-0.2.17/asap7sc7p5t_28_R.gds.gz",
+  "top": "TAPCELL_ASAP7_75t_R"
+}

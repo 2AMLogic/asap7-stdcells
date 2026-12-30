@@ -3,14 +3,14 @@ klt: 0.10.0 (CI pin 0.10.0)
 == controls (scratch copies of integration/counter8_routed.def, sha256 37ae4282d18279e0c6a53ceac4ed1767f9fa8cba0bd28da68ecab8189280d1a2) ==
 NEGCTL drc-m3-spacing                                   CAUGHT           M3.S.1 x1 on the copy, none on the unmodified copy: `NEW M3 ( 1296 657 ) ( 1296 810 )` added to net _00_; the copy reports M3.S.1 x1 and its LVS match
                                                                          DEF copy sha256 3c95fe3e7bea01d9ce9c2a7c90ac9ab288f0b76618c4d4a0799e7241768c6437
-NEGCTL lvs-swapped-connections                          CAUGHT           9 error(s) on the copy where the unmodified copy matched: _66_/D and _67_/D exchanged between their nets; the copy reports device.unmatched x7, topology x2, and its GDS bytes and DRC are the baseline's
+NEGCTL lvs-swapped-connections                          CAUGHT           2 error(s) on the copy where the unmodified copy matched: _66_/D and _67_/D exchanged between their nets; the copy reports topology x2, and its GDS bytes and DRC are the baseline's
                                                                          DEF copy sha256 76088c0023f70adbf7e8b2ecbefa82df1d7e9550da6297148eb4db968445e46d
 NEGCTL diagnosis: the flagged via 9 nm inboard          NOT-APPLICABLE   the unmodified copy does not report V1.M1.EN.1
 NEGCTL guard: the same swap against the VDD-per-rail reference HELD             refused as NOT-ESTABLISHED: the unmodified copy does not match, so a mismatch of the broken copy shows nothing new
 NEGCTL guard: an unmodified copy                        HELD             DRC MISSED (the copy reports {}); LVS MISSED (the copy reports match)
 NEGCTL guard: a via the tech LEF lacks                  HELD             the stream-out refused it (streamout gds failed); the control reads NOT-RUN (the copy produced no DRC result (a setup error is not a control))
 == controls record ==
-directory: integration/records/20261220T035722Z-klt0.10.0/controls
+directory: integration/records/20261229T203440Z-klt0.10.0/controls
 drc-m3-spacing.counter8_routed.drc.json                          exit 0
 drc-m3-spacing.counter8_routed.lvs-railvdd.json                  exit 0
 drc-m3-spacing.counter8_routed.lvs.json                          exit 0

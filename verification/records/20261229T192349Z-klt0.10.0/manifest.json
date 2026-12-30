@@ -1,0 +1,64 @@
+{
+  "record_id": "20261229T192349Z-klt0.10.0",
+  "klt_version": "0.10.0",
+  "scope": "library LVS only (issue #424); no per-cell, control, abutment, merged-stream or LEF check is in this record",
+  "statement": "Predictive-PDK layout/DRC/LVS tool results only. Not fabricated, not measured.",
+  "library": {
+    "id": "library-lvs",
+    "kind": "library_lvs",
+    "result": "PASS",
+    "cells": [
+      "INVx1_A7S_75t_R",
+      "BUFx1_A7S_75t_R",
+      "NAND2x1_A7S_75t_R",
+      "NOR2x1_A7S_75t_R",
+      "AND2x1_A7S_75t_R",
+      "OR2x1_A7S_75t_R",
+      "AOI21x1_A7S_75t_R",
+      "OAI21x1_A7S_75t_R",
+      "NAND3x1_A7S_75t_R",
+      "NOR3x1_A7S_75t_R",
+      "AOI22x1_A7S_75t_R",
+      "OAI22x1_A7S_75t_R",
+      "TIEHIx1_A7S_75t_R",
+      "TIELOx1_A7S_75t_R",
+      "XOR2x1_A7S_75t_R",
+      "XNOR2x1_A7S_75t_R",
+      "DHLx1_A7S_75t_R",
+      "DFFHQNx1_A7S_75t_R",
+      "SDFHQNx1_A7S_75t_R",
+      "FILLER1_A7S_75t_R",
+      "FILLER2_A7S_75t_R",
+      "FILLER4_A7S_75t_R",
+      "TAP_A7S_75t_R"
+    ],
+    "files_sha256": {
+      "gds": "9f5e6a369072d511fc60da8cf8e5018db2c93b41f7f6593d48c0c40d0bf71744",
+      "cdl": "a1a6de2b2a575ab951017c7c7a892c3e8b97c1af8c6354b1f1d2e43b7ce62670"
+    },
+    "observed": {
+      "status": "match",
+      "counts": {
+        "nets": {
+          "layout": 2,
+          "reference": 63,
+          "matched": 152
+        },
+        "devices": {
+          "layout": 0,
+          "reference": 0,
+          "matched": 148
+        },
+        "pins": {
+          "layout": 2,
+          "reference": 2,
+          "matched": 101
+        }
+      },
+      "category_counts": {
+        "device.finfet_bulk_tied": 36
+      },
+      "power_connectivity": "unchecked"
+    }
+  }
+}
