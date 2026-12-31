@@ -1,0 +1,8 @@
+klt: klt 0.10.15
+ngspice: ** ngspice-47 : Circuit level simulation program
+lambdapdk: 0.2.17 sha256 ac7e950c4d0394a829658b6e219fea4a4b0c61a998183d5520f8b9e38c6efff2
+bsimcmg.osdi sha256: 4e755d14e901a84600124be5cb73e36302117b6cfc694e52ffc17640945cd9e3
+klt build git sha: 1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf v0.10.15 clean
+klayout: 0.30.14
+library checkout: 8e4e69dd81a0e95e256aefc1270f112e9990b117 clean
+OMP_THREAD_LIMIT: 1

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Probe (issue #412): can the pinned `klt characterize` (0.10.0) produce the
+# Probe (issues #412, #442): can `klt characterize` produce the
 # clock-to-output, setup and hold arcs of the drawn DFFHQNx1 and DHLx1 at one
 # corner (TT, 0.70 V, 25 C)? Three requests per cell through the same flow:
 # the full sequential declaration on a 4-slew grid, the same on the two
@@ -8,7 +8,8 @@
 #
 # usage: run.sh <scratch-dir>      (must be new or empty; nothing is written
 #                                   outside it)
-# Needs: the pinned klt on PATH (klt 0.10.0, see README.md "Reproduce"),
+# Needs: the klt under test on PATH (see README.md "Reproduce"; the
+# 2026-12-28 record used 0.10.0, the 2026-12-31 record 0.10.15),
 # ngspice >= 44 with OSDI, curl, sha256sum, and the klt tool's Python.
 # KLT_SRC must point at a klayout-tools checkout (for
 # scripts/fetch-asap7-sim-toolchain.sh), or OSDI_PREBUILT at a prebuilt
@@ -26,6 +27,13 @@ source "$HERE/../../sim_env.sh"
 sim_env_klt_py
 sim_env_require_osdi_source
 sim_env_init_scratch "$SCRATCH"
+# The library checkout the run starts from, for versions.txt.
+{ git -C "$REPO" rev-parse HEAD
+  [ -z "$(git -C "$REPO" status --porcelain)" ] && echo clean || echo modified
+} | paste -sd' ' > "$SCRATCH/run/checkout.sha"
+# ngspice's spinit may ask for several OpenMP threads; on a CPU-capped host
+# they spin against each other. A thread cap changes no deck and no model.
+export OMP_THREAD_LIMIT="${OMP_THREAD_LIMIT:-1}"
 
 # 1. Fetch and verify the pinned PDK archive; take the shipped sequential
 #    cells' TT Liberty from it (comparison only).
@@ -73,74 +81,17 @@ PY
   fi
 done
 
-# 4b. The tool's own bisection, driven by hand past that grading
-#     (bisect_by_hand.py): what setup/hold klt's algorithm gives for the two
-#     cells on the two-slew requests. Not the tool's verdict.
+# 4b. Where a two-slew setup/hold request failed (klt 0.10.0 does), the
+#     tool's own bisection driven by hand past that grading
+#     (bisect_by_hand.py, which imports 0.10.0 internals). Not the tool's
+#     verdict.
 for C in DFFHQNx1 DHLx1; do
+  grep -q "exit 0$" "$SCRATCH/run/$C-2slew/$C-2slew.rc" && continue
   "$KLT_PY" -I "$HERE/bisect_by_hand.py" "$SCRATCH/run/$C-2slew/$C-2slew.request.json" \
     "$SCRATCH/run/$C-2slew/bisect" "$SCRATCH/run/$C-2slew/$C.bisect.json" \
     > "$SCRATCH/run/$C-2slew/$C.bisect.log" 2>&1 \
     || echo "$C: bisect_by_hand exit $?" | tee -a "$SCRATCH/run/$C-2slew/$C.rc"
 done
 
-# 5. Side-by-side tables: the emitted arcs against the shipped TT Liberty and
-#    against the decision-0012 `klt sim` sweep at its comparison point, and
-#    the by-hand bisection against the same sweep's measured setup/hold.
-for C in DFFHQNx1 DHLx1; do
-  python3 -I -B "$HERE/compare_seq.py" "$C" \
-    "$SCRATCH/run/$C-clock/out/${C}_ASAP7_75t_R.lib" "$SCRATCH/ref/SEQ_TT.lib" \
-    "$REPO/verification/corners/records/seq-2026-11-08/$C.report.json" \
-    "$SCRATCH/run/$C-2slew/$C.bisect.json" \
-    "$REPO/verification/corners/records/seq-2026-11-08/summary.json" \
-    "$SCRATCH/run/$C-clock/compare-$C.md"
-done
-
-# 6. Evidence copies (host paths stripped by normalize_paths.py; raw output
-#    stays in the per-variant scratch dirs). For a variant that asked for
-#    setup/hold and failed, the constraint bracket deck's own sim report,
-#    testbench and ngspice stepping narration are kept as the reference.
-for V in $VARIANTS; do
-  cp "$SCRATCH/run/$V/$V.request.json" "$SCRATCH/run/$V/$V.report.json" \
-     "$SCRATCH/run/$V/$V.rc" "$SCRATCH/records/"
-  cp "$SCRATCH/run/$V/${V%%-*}_ASAP7_75t_R.osdi.spice" "$SCRATCH/records/$V.osdi.spice"
-  if [ -f "$SCRATCH/run/$V/out/${V%%-*}_ASAP7_75t_R.lib" ]; then
-    cp "$SCRATCH/run/$V/out/sim-report.json" "$SCRATCH/records/$V.grid.sim-report.json"
-  fi
-  if [ -f "$SCRATCH/run/$V/${V%%-*}.bisect.json" ]; then
-    cp "$SCRATCH/run/$V/${V%%-*}.bisect.json" "$SCRATCH/records/$V.bisect.json"
-    cp "$SCRATCH/run/$V/${V%%-*}.bisect.log" "$SCRATCH/records/$V.bisect.txt"
-  fi
-  if [ -f "$SCRATCH/run/$V/out/constraints/bracket/sim-report.json" ]; then
-    cp "$SCRATCH/run/$V/out/constraints/bracket/sim-report.json" \
-       "$SCRATCH/records/$V.bracket.sim-report.json"
-    cp "$SCRATCH/run/$V/out/constraints/bracket/testbench.spice" \
-       "$SCRATCH/records/$V.bracket.testbench.spice"
-    {
-      echo "# $V: ngspice stepping narration of the constraint bracket deck"
-      echo
-      echo "Lines between the solver banner and the initial transient solution"
-      echo "of the bracket deck's ngspice log (klt characterize --keep-artifacts)."
-      echo
-      echo '```'
-      sed -n '/as Direct Linear Solver/,/Initial Transient Solution/p' \
-        "$SCRATCH/run/$V/out/constraints/bracket/sim/"*/ngspice.log | grep -v "^$"
-      echo '```'
-    } > "$SCRATCH/records/$V.bracket.stepping.txt"
-  fi
-  if [ -f "$SCRATCH/run/$V/out/${V%%-*}_ASAP7_75t_R.lib" ]; then
-    cp "$SCRATCH/run/$V/out/${V%%-*}_ASAP7_75t_R.lib" "$SCRATCH/records/$V.lib"
-    cp "$SCRATCH/run/$V/out/testbench.spice" "$SCRATCH/records/$V.grid.testbench.spice"
-    cp "$SCRATCH/run/$V/compare-${V%%-*}.md" "$SCRATCH/records/"
-  fi
-done
-for C in DFFHQNx1 DHLx1; do
-  cp "$SCRATCH/run/$C.extract.spice" "$SCRATCH/records/"
-done
-python3 -I "$HERE/../../normalize_paths.py" "$SCRATCH" "$SCRATCH"/records/*.json
-# The testbench copies name the cell netlist by absolute path; the same
-# plain-text substitution the JSON records get.
-sed -i "s|$SCRATCH/|scratch/|g" "$SCRATCH"/records/*.testbench.spice
-
-# 7. Tool versions.
-sim_env_write_versions "$SCRATCH/records/versions.txt"
-echo "done: records under $SCRATCH/records"
+# 5-7. Comparison tables, evidence copies, tool versions.
+KLT_PY="$KLT_PY" OSDI="$OSDI" bash "$HERE/collect.sh" "$SCRATCH"

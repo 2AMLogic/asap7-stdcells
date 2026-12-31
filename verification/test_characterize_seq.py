@@ -21,7 +21,12 @@ Covers, under plain python3 with a stubbed klayout_tools:
 - the two comparisons the record states, at the tolerances it states: the
   clock-to-output arcs against the decision-0012 `klt sim` sweep within
   0.5 ps, and the by-hand bisection's setup/hold against the same sweep's
-  measured values within one step of its offset grid, 2.5 ps.
+  measured values within one step of its offset grid, 2.5 ps;
+- the 2026-12-31 rerun on klt 0.10.15: its provenance, all four cell/grid
+  setup/hold requests emitting a `.lib` that agrees with its report, only
+  the DFFHQNx1 four-slew D-fall hold outside 2.5 ps of the sweep, and the
+  committed comparison tables regenerating byte for byte (except for the
+  shipped columns, which need the PDK archive).
 """
 import contextlib
 import importlib.util
@@ -29,6 +34,7 @@ import io
 import json
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -40,6 +46,9 @@ from stub_klt import StubKlt  # noqa: E402
 
 CHAR_SEQ = HERE / "probes" / "characterize-seq-tt"
 REC = CHAR_SEQ / "records" / "2026-12-28"
+RERUN = CHAR_SEQ / "records" / "2026-12-31"
+VARIANTS_WITH_CONSTRAINTS = tuple(f"{c}{s}" for c in ("DFFHQNx1", "DHLx1")
+                                  for s in ("", "-2slew"))
 SEQ = HERE / "corners" / "records" / "seq-2026-11-08"
 OSDI = "scratch/sim/osdi/bsimcmg.osdi"  # the records' normalized osdi_preload
 LIB = "ASAP7_75t_R"
@@ -211,6 +220,82 @@ class CommittedRecord(unittest.TestCase):
                     self.assertLessEqual(abs(ours - theirs), TOL_CONSTRAINT_PS)
                     self.assertEqual(entry["tolerance_ns"], 0.002)
                     self.assertEqual(entry["degradation"], 0.1)
+
+
+class RerunRecord(unittest.TestCase):
+    """records/2026-12-31: klt 0.10.15 emits setup/hold (issue #442)."""
+
+    def test_provenance_and_requests(self):
+        versions = (RERUN / "versions.txt").read_text()
+        self.assertIn("klt: klt 0.10.15\n", versions)
+        self.assertIn("klt build git sha: 1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf", versions)
+        self.assertIn("library checkout: 8e4e69dd81a0e95e256aefc1270f112e9990b117 clean", versions)
+        for base in CELLS:
+            for suffix in SUFFIXES:
+                name = f"{base}{suffix}.request.json"
+                # same request matrix as the 0.10.0 record
+                self.assertEqual((RERUN / name).read_text(), (REC / name).read_text())
+
+    def test_every_setup_hold_request_emitted_liberty_matching_its_report(self):
+        summary = json.loads((SEQ / "summary.json").read_text())
+        outside = set()
+        for variant in VARIANTS_WITH_CONSTRAINTS:
+            base = variant.split("-")[0]
+            edge_word = "rising" if base == "DFFHQNx1" else "falling"
+            with self.subTest(variant=variant):
+                self.assertEqual((RERUN / f"{variant}.rc").read_text().strip(),
+                                 f"{variant}: klt characterize exit 0")
+                report = json.loads((RERUN / f"{variant}.report.json").read_text())
+                self.assertEqual(report["provenance"]["klt_version"], "0.10.15")
+                entries = report["cells"][0]["constraints"]
+                self.assertEqual({(e["kind"], e["data_edge"]) for e in entries},
+                                 {(k, e) for k in ("setup", "hold") for e in ("rise", "fall")})
+                lib = (RERUN / f"{variant}.lib").read_text()
+                for kind in ("setup", "hold"):
+                    self.assertIn(f"timing_type : {kind}_{edge_word};", lib)
+                sweep = next(c for c in summary["cells"][base]["corners"]
+                             if c["corner"] == "tt/0.700V/25C")["sweep"]
+                table = (RERUN / f"compare-{variant}-setup-hold.md").read_text()
+                for e in entries:
+                    self.assertEqual(e["timing_type"], f"{e['kind']}_{edge_word}")
+                    self.assertEqual(e["constraint"]["index_1"][0], 0.006)
+                    ours = e["constraint"]["values"][0][0] * 1000
+                    diff = ours - sweep[e["data_edge"][0]][e["kind"] + "_ps"]
+                    within = abs(diff) <= TOL_CONSTRAINT_PS
+                    if not within:
+                        outside.add((variant, e["kind"], e["data_edge"]))
+                    row = (f"| {e['kind']} | {e['data_edge']} | {ours:.3f} |")
+                    line = next(l for l in table.splitlines() if l.startswith(row))
+                    self.assertIn(f"| {diff:+.3f} | {'yes' if within else 'no'} |", line)
+                bracket = json.loads((RERUN / f"{variant}.bracket.sim-report.json").read_text())
+                corner = bracket["corners"][0]
+                self.assertEqual(corner["status"], "pass")
+                self.assertNotIn("error", {d["severity"] for d in corner["diagnostics"]})
+        self.assertEqual(outside, {("DFFHQNx1", "hold", "fall")})
+
+    def test_comparison_tables_regenerate_apart_from_the_shipped_columns(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        empty = tmp / "empty.lib"
+        for base in CELLS:
+            empty.write_text(f"library (x) {{ cell ({base}_{LIB}) {{ }} }}\n")
+            for suffix in ("", "-2slew"):
+                variant = f"{base}{suffix}"
+                out = tmp / f"{variant}.md"
+                subprocess.run(
+                    [sys.executable, "-I", "-B", str(CHAR_SEQ / "compare_seq.py"),
+                     "--constraints", base, variant,
+                     str(RERUN / f"{variant}.report.json"), str(RERUN / f"{variant}.lib"),
+                     str(empty), str(SEQ / "summary.json"), str(out)],
+                    check=True, capture_output=True)
+                committed = (RERUN / f"compare-{variant}-setup-hold.md").read_text()
+
+                def drop_shipped(text):
+                    return [l.rsplit("|", 2)[0] if l.startswith("|") else l
+                            for l in text.splitlines()]
+
+                with self.subTest(variant=variant):
+                    self.assertEqual(drop_shipped(out.read_text()), drop_shipped(committed))
 
 
 if __name__ == "__main__":
