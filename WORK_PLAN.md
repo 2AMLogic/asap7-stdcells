@@ -4,7 +4,7 @@ Roadmap generated from GitHub label state by the Guide triage role. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-30T00:11:36Z (snapshot; compare against live labels)_
+_Generated: 2026-12-31T00:59:44Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -21,7 +21,7 @@ _None._
 
 `loom:important`; taken before unlabelled work.
 
-- **#425**: Add failing test layouts for the well rules and the V4 to V6 and M5 to M7 rules
+_None._
 
 ## Ready
 
@@ -39,16 +39,13 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#425**: Add failing test layouts for the well rules and the V4 to V6 and M5 to M7 rules
-- **#426**: Characterize the other combinational cells at the typical corner
-- **#428**: verification self-tests fail when TMPDIR is a symlink (10 VerifyTest failures off-CI)
+_None._
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#431**: Add negative controls for the WELL, M5–M7 and V4–V6 rules
-- **#433**: fix: resolve the checkout root in regression self-tests
+_None._
 
 ## Approved (Awaiting Merge)
 
@@ -60,13 +57,10 @@ _None._
 
 Issues carrying `loom:curated`.
 
-- **#425**: Add failing test layouts for the well rules and the V4 to V6 and M5 to M7 rules *(curated)*
-- **#426**: Characterize the other combinational cells at the typical corner *(curated)*
-- **#428**: verification self-tests fail when TMPDIR is a symlink (10 VerifyTest failures off-CI) *(curated)*
+_None._
 
 ## Proposed (Architect / Hermit)
 
-- **#417**: Retire integration/flowctl_par.sh and stop the README re-run block overwriting its archived record *(hermit)* *(held)*
 - **#430**: Share sequential sweep measurement code between the scan and ordinary generators *(hermit)*
 - **#432**: Share setup and hold maxima extraction across the two Liberty budget scripts *(hermit)*
 
@@ -80,13 +74,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 1 |
+| Important | 0 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 3 |
+| In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 1 |
-| PRs awaiting review | 2 |
+| PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 3 |
-| Architect / Hermit proposals | 3 |
+| Curated | 0 |
+| Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

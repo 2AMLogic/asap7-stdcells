@@ -9,6 +9,17 @@ triage role. Newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-30
+
+- **Issue #417** (closed): Retire integration/flowctl_par.sh and stop the README re-run block overwriting its archived record
+- **PR #436**: integration: retire flowctl_par.sh and stop the README re-run block overwriting its record
+- **Issue #428** (closed): verification self-tests fail when TMPDIR is a symlink (10 VerifyTest failures off-CI)
+- **PR #433**: fix: resolve the checkout root in regression self-tests
+- **Issue #426** (closed): Characterize the other combinational cells at the typical corner
+- **PR #434**: Characterize the remaining 12 RVT x1 combinational cells at TT
+- **Issue #425** (closed): Add failing test layouts for the well rules and the V4 to V6 and M5 to M7 rules
+- **PR #431**: Add negative controls for the WELL, M5–M7 and V4–V6 rules
+
 ### 2026-12-29
 
 - **Issue #424** (closed): Run the library and routed-counter LVS without flattening
