@@ -32,6 +32,8 @@ sys.path.insert(0, str(HERE))
 import make_item5_envelope as env5  # noqa: E402
 import make_requests as mr  # noqa: E402
 import make_seq_requests as msq  # noqa: E402
+import reference_scan_budget  # noqa: E402
+import reference_seq_budget  # noqa: E402
 import summarize as sm  # noqa: E402
 import summarize_seq as ss  # noqa: E402
 from liberty_budget import decode_table, table_value  # noqa: E402
@@ -41,6 +43,7 @@ RECORDS = sorted((HERE / "records").glob("*/run"))
 DRIVE_TT_RECORD = HERE / "records/drive-tt-2026-12-28"
 DRIVE_NOMINAL_ATTEMPT = HERE / "records/drive-2026-12-28/attempt1"
 SEQ_RECORDS = sorted((HERE / "records").glob("seq-*"))
+SCAN_RECORDS = sorted((HERE / "records").glob("scan-*"))
 DECISION12 = HERE.parent.parent / "spec" / "decisions" / "0012-sequential-corner-sweep-and-setup-hold-budget.md"
 DECISION = HERE.parent.parent / "spec" / "decisions" / "0011-pvt-corner-set-and-margin-budget.md"
 
@@ -76,6 +79,46 @@ class LibertyTableTest(unittest.TestCase):
     def test_absent_table(self):
         self.assertIsNone(decode_table(self.timing, "cell_fall"))
         self.assertIsNone(table_value(self.timing, "cell_fall", 20, 2))
+
+
+class LibertyConstraintsTest(unittest.TestCase):
+    def test_cell_and_clk_related_pin_maxima(self):
+        liberty = """
+        cell (Example_ASAP7_75t_R) {
+            pin (D) {
+                timing () {
+                    related_pin : "CLK";
+                    timing_type : setup_rising;
+                    rise_constraint (constraint_template) {
+                        index_1 ("10"); index_2 ("10"); values ("-2");
+                    }
+                }
+                timing () {
+                    related_pin : "CLK";
+                    timing_type : hold_rising;
+                    fall_constraint (constraint_template) {
+                        index_1 ("10"); index_2 ("10"); values ("3");
+                    }
+                }
+                timing () {
+                    related_pin : "SE";
+                    timing_type : hold_falling;
+                    rise_constraint (constraint_template) {
+                        index_1 ("10"); index_2 ("10"); values ("15");
+                    }
+                }
+            }
+            pin (SI) {}
+            pin (SE) {}
+        }
+        """
+        self.assertEqual(reference_seq_budget.constraints_ps(liberty, "Example"),
+                         {"setup": 0, "hold": 15})
+        self.assertEqual(reference_scan_budget.constraints_ps(liberty, "Example"), {
+            "D": {"setup": 0, "hold": 3},
+            "SI": {"setup": 0, "hold": 0},
+            "SE": {"setup": 0, "hold": 0},
+        })
 
 
 class GeneratorTest(unittest.TestCase):
@@ -534,6 +577,17 @@ def seq_netlist(base, top):
             ".ENDS\n")
 
 
+def scan_netlist(base, top):
+    """Two devices gated by each data input, which `tie_off_gate` must find."""
+    ports = ["CLK", "D", "SE", "SI", "VDD", "VSS", "QN", "vsubs"]
+    return (f".SUBCKT {top} {' '.join(ports)}\n"
+            "N_1 _5 D VSS vsubs nmos_rvt L=0.02U NFIN=3\n"
+            "P_2 _5 D VDD VDD pmos_rvt L=0.02U NFIN=3\n"
+            "N_3 _6 SI VSS vsubs nmos_rvt L=0.02U NFIN=3\n"
+            "P_4 _6 SI VDD VDD pmos_rvt L=0.02U NFIN=3\n"
+            ".ENDS\n")
+
+
 class RequestEnvelopeTest(unittest.TestCase):
     """The one `klt sim` request envelope both halves of item 5 build.
 
@@ -556,6 +610,7 @@ class RequestEnvelopeTest(unittest.TestCase):
 
     def generate(self, half, netlist_for, *extra, load=None):
         """Run `half.main()` under the klt stand-ins and return the request bytes by tag.
+        The trial files (sequential half only) are left in `self.trials`, also by tag.
 
         `load` sets A7S_LOAD_F, the output-load override a matched-load comparison
         record was generated with (#409); None is decision 0011's 1.44 fF."""
@@ -581,6 +636,8 @@ class RequestEnvelopeTest(unittest.TestCase):
             tag = path.name.removesuffix(".request.json")
             self.assert_deck_load(work / f"{tag}.tb.spice", expected_load)
             requests[tag] = path.read_bytes()
+        self.trials = {p.name.removesuffix(".trials.json"): p.read_bytes()
+                       for p in work.glob("*.trials.json")}
         return requests
 
     def assert_deck_load(self, path, expected):
@@ -592,8 +649,11 @@ class RequestEnvelopeTest(unittest.TestCase):
         self.generate(mr, comb_netlist, "INVx2", load="2.88e-15")
 
     def test_regenerates_every_committed_request_byte_for_byte(self):
-        for half, netlist, recs in ((mr, comb_netlist, RECORDS), (msq, seq_netlist, SEQ_RECORDS)):
-            got = self.generate(half, netlist)
+        for half, netlist, recs, args in ((mr, comb_netlist, RECORDS, ()),
+                                          (msq, seq_netlist, SEQ_RECORDS, ()),
+                                          (msq, scan_netlist, SCAN_RECORDS, (msq.SCAN,))):
+            self.assertTrue(recs)
+            got = self.generate(half, netlist, *args)
             for rec in recs:
                 requests = sorted(rec.glob("*.request.json"))
                 names = {p.name.removesuffix(".request.json") for p in requests}
@@ -602,6 +662,9 @@ class RequestEnvelopeTest(unittest.TestCase):
                     tag = path.name.removesuffix(".request.json")
                     with self.subTest(request=str(path)):
                         self.assertEqual(got[tag], path.read_bytes())
+                        if half == msq:
+                            self.assertEqual(self.trials[tag],
+                                             (rec / f"{tag}.trials.json").read_bytes())
                         if half == mr:
                             self.assert_deck_load(rec / f"{tag}.tb.spice", mr.LOAD_F)
 

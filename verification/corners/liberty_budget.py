@@ -56,6 +56,23 @@ def table_value(tg, name, slew_ps, other_value):
     return rows[a][b]
 
 
+def constraint_maxima_ps(group, slew_ps, *, clk_only=False):
+    """Worst positive setup and hold in a cell or pin, at slew_ps on both axes."""
+    maxima = {"setup": 0.0, "hold": 0.0}
+    for timing in re.finditer(r"\btiming\s*\(\s*\)", group):
+        tg = block(group, timing.start())
+        kind = re.search(r'timing_type\s*:\s*"?(setup|hold)_(?:rising|falling)', tg)
+        if not kind:
+            continue
+        if clk_only and not re.search(r'related_pin\s*:\s*"?\s*CLK', tg):
+            continue
+        for name in ("rise_constraint", "fall_constraint"):
+            value = table_value(tg, name, slew_ps, slew_ps)
+            if value is not None:
+                maxima[kind.group(1)] = max(maxima[kind.group(1)], value)
+    return maxima
+
+
 def read_lib(path):
     """Gzipped Liberty text with backslash line continuations joined."""
     return gzip.open(Path(path), "rt").read().replace("\\\n", " ")
