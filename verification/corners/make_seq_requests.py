@@ -119,53 +119,101 @@ def tie_off_gate(text, pin):
     return "\n".join(out) + "\n"
 
 
+class SeqBench:
+    """The rules decisions 0012 and 0018 share for a sequential testbench: the deck
+    prologue, the capture and delay cards, which offset trials carry limits, the
+    clock waveform and the stop time. The builders schedule the input events.
+
+    `active` is the capturing clock edge ("rise" or "fall"), `read_ps` the capture
+    read delay after it; `edge(j)` is the start of that edge in cycle j."""
+
+    def __init__(self, title, include_stem, inst, ours, active, read_ps, inverting,
+                 delay_budget_s, setup_ps, hold_ps):
+        self.read_ps, self.inverting, self.delay_budget_s = read_ps, inverting, delay_budget_s
+        self.setup_ps, self.hold_ps = setup_ps, hold_ps
+        self.edge = self.rise if active == "rise" else self.fall
+        self.one = {"frac_of": mr.SUPPLY_KEY, "fraction": 1.0}
+        self.meas, self.trials = [], []
+        self.testbench = "\n".join([
+            f"* {title}; a predictive-model run, not a measured part.",
+            f".include {include_stem}.osdi.spice",
+            f"{mr.SUPPLY_KEY} vdd 0 DC 0.7",
+            f"Xdut {inst} {ours}",
+            f"Cload o 0 {mr.fmt(mr.LOAD_F)}",
+            "Bolvl olvl 0 V='v(o)/v(vdd)'",
+            "Bomid omid 0 V='v(o)-0.5*v(vdd)'",
+            "Bclkmid clkmid 0 V='v(clk)-0.5*v(vdd)'",
+            "Bdmid dmid 0 V='v(d)-0.5*v(vdd)'",
+        ]) + "\n"
+
+    @staticmethod
+    def rise(j):  # clock rise start of cycle j
+        return T0_PS + j * PERIOD_PS
+
+    @classmethod
+    def fall(cls, j):  # clock fall start of cycle j
+        return cls.rise(j) + HIGH_PS
+
+    def _output_high(self, bit):  # output level after capturing `bit`
+        return (not bit) if self.inverting else bool(bit)
+
+    def _capture_ps(self, j):
+        return self.edge(j) + mr.SLEW_S * 1e12 / 2 + self.read_ps
+
+    def read(self, name, j, bit, limited=True):
+        """Output level of cycle j; `limited` grades it against the captured `bit`."""
+        m = {"name": name, "unit": "VDD",
+             "spice": f".meas tran {name} FIND v(olvl) AT={mr.fmt(self._capture_ps(j) * 1e-12)}"}
+        if limited:
+            m["limits"] = {"min": mr.HIGH_FRAC} if self._output_high(bit) else {"max": mr.LOW_FRAC}
+        self.meas.append(m)
+
+    def tpd(self, name, trig, tdir, tstart_ps, bit):
+        """Delay from the `trig` crossing to the output moving to captured `bit`."""
+        td = mr.fmt((tstart_ps - 10) * 1e-12)
+        odir = "RISE" if self._output_high(bit) else "FALL"
+        self.meas.append({"name": name, "unit": "s", "limits": {"max": self.delay_budget_s},
+                          "spice": (f".meas tran {name} TRIG v({trig}) VAL=0 {tdir}=1 TD={td} "
+                                    f"TARG v(omid) VAL=0 {odir}=1 TD={td}")})
+
+    def trial(self, offset_ps, pol, new, j):
+        """Record one sweep trial; only the two budget offsets carry limits."""
+        name = f"sw{pol}_{tag(offset_ps)}"
+        lim = None
+        if offset_ps == -self.setup_ps:
+            lim = new  # must capture the new value
+        elif offset_ps == self.hold_ps:
+            lim = 1 - new  # must keep the old value
+        self.read(name, j, lim if lim is not None else 0, limited=lim is not None)
+        self.trials.append({"name": name, "pol": pol, "offset_ps": offset_ps, "new_bit": new,
+                            "cycle": j})
+
+    def clock(self, last):
+        """(clock stimulus, tstop_s) of a run whose last cycle is `last`."""
+        events = []
+        for k in range(last + 1):
+            events += [{"t_s": self.rise(k) * 1e-12, "level": self.one},
+                       {"t_s": self.fall(k) * 1e-12, "level": 0.0}]
+        stim = {"source": "vclk", "node": "clk", "ref": "0", "initial": 0.0,
+                "rise_s": mr.SLEW_S, "fall_s": mr.SLEW_S, "events": events}
+        return stim, (self._capture_ps(last) + 100) * 1e-12
+
+
 def build_scan(pin, ours, subckt_ports, include_stem):
     """The decision-0018 request of one scan-cell pin: the flop prologue and offset
     sweep of build(), with `pin` as the swept input and the other two inputs held so
     that a wrong selection cannot pass (SE = 0 / SI = !D for D, SE = 1 / D = !SI for
     SI, D = 1 / SI = 0 for SE). Returns (testbench, stimulus, measurements, tstop, trials)."""
-    f = lambda ps: mr.fmt(ps * 1e-12)  # noqa: E731
-    slew_ps = mr.SLEW_S * 1e12
-    R = lambda j: T0_PS + j * PERIOD_PS  # noqa: E731
-    Fl = lambda j: R(j) + HIGH_PS  # noqa: E731
-    A = R  # the flop captures on the CLK rise
-    read_ps = CELLS["DFFHQNx1"][3]  # the scan cell reads out like the flop it is drawn from
     setup_ps, hold_ps = SCAN_BUDGETS_PS[pin]
     offsets = SE_OFFSETS_PS if pin == "SE" else SCAN_OFFSETS_PS
-    one = {"frac_of": mr.SUPPLY_KEY, "fraction": 1.0}
-    tb = [
-        f"* {SCAN} sequential corner testbench, swept pin {pin} (decision 0018); a predictive-model run, not a measured part.",
-        f".include {include_stem}.osdi.spice",
-        f"{mr.SUPPLY_KEY} vdd 0 DC 0.7",
-        f"Xdut {' '.join(SCAN_NODES[p] for p in subckt_ports)} {ours}",
-        f"Cload o 0 {mr.fmt(mr.LOAD_F)}",
-        "Bolvl olvl 0 V='v(o)/v(vdd)'",
-        "Bomid omid 0 V='v(o)-0.5*v(vdd)'",
-        "Bclkmid clkmid 0 V='v(clk)-0.5*v(vdd)'",
-        "Bdmid dmid 0 V='v(d)-0.5*v(vdd)'",
-    ]
+    bench = SeqBench(
+        f"{SCAN} sequential corner testbench, swept pin {pin} (decision 0018)", include_stem,
+        " ".join(SCAN_NODES[p] for p in subckt_ports), ours, "rise",
+        CELLS["DFFHQNx1"][3],  # the scan cell reads out like the flop it is drawn from
+        True, SCAN_DELAY_BUDGET_S, setup_ps, hold_ps)
+    A = bench.edge  # the flop captures on the CLK rise
     events = {"d": [], "si": [], "se": []}  # (time ps, bit) after t = 0
     initial = {"d": 0, "si": 0, "se": 0}
-    meas, trials = [], []
-    inverting = True
-
-    def lvl_limits(bit):  # captured bit -> level limit on the output node (QN = !bit)
-        return {"min": mr.HIGH_FRAC} if not bit else {"max": mr.LOW_FRAC}
-
-    def read(name, j, bit, limited=True):
-        m = {"name": name, "unit": "VDD",
-             "spice": f".meas tran {name} FIND v(olvl) AT={f(A(j) + slew_ps / 2 + read_ps)}"}
-        if limited:
-            m["limits"] = lvl_limits(bit)
-        meas.append(m)
-
-    def tpd(name, trig, tdir, tstart_ps, odir):
-        td = f(tstart_ps - 10)
-        meas.append({"name": name, "unit": "s", "limits": {"max": SCAN_DELAY_BUDGET_S},
-                     "spice": (f".meas tran {name} TRIG v({trig}) VAL=0 {tdir}=1 TD={td} "
-                               f"TARG v(omid) VAL=0 {odir}=1 TD={td}")})
-
-    odir = lambda bit: "FALL" if bit else "RISE"  # QN = !bit  # noqa: E731
     # The pin under test moves; the other two inputs are held so that the unselected
     # input always carries the complement of what the swept edge selects.
     other = {"D": "si", "SI": "d"}.get(pin)
@@ -176,7 +224,7 @@ def build_scan(pin, ours, subckt_ports, include_stem):
         initial[other] = 1
 
     # --- prologue: capture 0, 1, 0 through the pin under test, 100 ps before each edge
-    read("cap_p0", 0, 0)
+    bench.read("cap_p0", 0, 0)
     if pin == "SE":
         events["se"] += [(A(1) - EARLY_PS, 0), (A(2) - EARLY_PS, 1), (A(3) - EARLY_PS, 0)]
     else:
@@ -184,8 +232,8 @@ def build_scan(pin, ours, subckt_ports, include_stem):
             events[SCAN_PINS[pin]].append((A(k) - EARLY_PS, bit))
             events[other].append((A(k) - EARLY_PS, 1 - bit))
     for k, bit in ((1, 1), (2, 0)):
-        read(f"cap_p{k}", k, bit)
-        tpd(f"tpd_cq_{k}", "clkmid", "RISE", R(k), odir(bit))
+        bench.read(f"cap_p{k}", k, bit)
+        bench.tpd(f"tpd_cq_{k}", "clkmid", "RISE", bench.rise(k), bit)
     j = 4 if pin == "SE" else 3  # the SE sweep starts from SE = 0 after one return cycle
     # --- sweep: the pin's edge at each offset; new_bit is the value it selects ----
     for off in offsets:
@@ -198,29 +246,17 @@ def build_scan(pin, ours, subckt_ports, include_stem):
                 new = 1 if pol == "r" else 0
                 events[SCAN_PINS[pin]].append((at, new))
                 events[other].append((at, 1 - new))
-            name = f"sw{pol}_{tag(off)}"
-            lim = None
-            if off == -setup_ps:
-                lim = new  # must capture the newly selected value
-            elif off == hold_ps:
-                lim = 1 - new  # must keep the old one
-            read(name, j, lim if lim is not None else 0, limited=lim is not None)
-            trials.append({"name": name, "pol": pol, "offset_ps": off, "new_bit": new, "cycle": j})
+            bench.trial(off, pol, new, j)
             j += 2  # trial cycle + steady cycle
-    last = j - 1
-    tstop_ps = A(last) + slew_ps / 2 + read_ps + 100
-    clk_events = []
-    for k in range(last + 1):
-        clk_events += [{"t_s": R(k) * 1e-12, "level": one}, {"t_s": Fl(k) * 1e-12, "level": 0.0}]
-    stim = [{"source": "vclk", "node": "clk", "ref": "0", "initial": 0.0,
-             "rise_s": mr.SLEW_S, "fall_s": mr.SLEW_S, "events": clk_events}]
+    clk, tstop_s = bench.clock(j - 1)
+    stim = [clk]
     for p in ("d", "si", "se"):
-        ev = [{"t_s": t * 1e-12, "level": one if b else 0.0} for t, b in sorted(events[p])]
+        ev = [{"t_s": t * 1e-12, "level": bench.one if b else 0.0} for t, b in sorted(events[p])]
         if not ev:  # a held input: klt wants a non-empty event list, so restate its level at t = 0
-            ev = [{"t_s": 0.0, "level": one if initial[p] else 0.0}]
+            ev = [{"t_s": 0.0, "level": bench.one if initial[p] else 0.0}]
         stim.append({"source": "v" + p, "node": p, "ref": "0", "initial": float(initial[p]),
                      "rise_s": mr.SLEW_S, "fall_s": mr.SLEW_S, "events": ev})
-    return "\n".join(tb) + "\n", stim, meas, tstop_ps * 1e-12, trials
+    return bench.testbench, stim, bench.meas, tstop_s, bench.trials
 
 
 def write_scan(layout, cards, osdi, work, single, only):
@@ -248,89 +284,45 @@ def write_scan(layout, cards, osdi, work, single, only):
 
 def build(base, out_pin, inverting, active, read_ps, ours, subckt_ports, negctl):
     """Return (testbench text, stimulus signals, measurements, tstop_s, trials)."""
-    f = lambda ps: mr.fmt(ps * 1e-12)  # noqa: E731
-    slew_ps = mr.SLEW_S * 1e12
-    R = lambda j: T0_PS + j * PERIOD_PS  # clock rise start of cycle j  # noqa: E731
-    Fl = lambda j: R(j) + HIGH_PS  # clock fall start  # noqa: E731
-    A = R if active == "rise" else Fl  # active-edge start
     nodes = {"CLK": "clk", "D": "d", out_pin: "o", "VDD": "vdd", "VSS": "0", "vsubs": "0"}
-    inst = " ".join(nodes[p] for p in subckt_ports)
-    tb = [
-        f"* {base} sequential corner testbench (decision 0012); a predictive-model run, not a measured part.",
-        f".include {base}{'_negctl' if negctl else ''}.osdi.spice",
-        f"{mr.SUPPLY_KEY} vdd 0 DC 0.7",
-        f"Xdut {inst} {ours}",
-        f"Cload o 0 {mr.fmt(mr.LOAD_F)}",
-        "Bolvl olvl 0 V='v(o)/v(vdd)'",
-        "Bomid omid 0 V='v(o)-0.5*v(vdd)'",
-        "Bclkmid clkmid 0 V='v(clk)-0.5*v(vdd)'",
-        "Bdmid dmid 0 V='v(d)-0.5*v(vdd)'",
-    ]
-    one = {"frac_of": mr.SUPPLY_KEY, "fraction": 1.0}
-    d_events, meas, trials = [], [], []
-
-    def lvl_limits(bit):  # captured bit -> level limit on the output node
-        high = (not bit) if inverting else bool(bit)
-        return {"min": mr.HIGH_FRAC} if high else {"max": mr.LOW_FRAC}
-
-    def read(name, j, bit, limited=True):
-        m = {"name": name, "unit": "VDD",
-             "spice": f".meas tran {name} FIND v(olvl) AT={f(A(j) + slew_ps / 2 + read_ps)}"}
-        if limited:
-            m["limits"] = lvl_limits(bit)
-        meas.append(m)
-
-    def tpd(name, trig, tdir, tstart_ps, odir):
-        td = f(tstart_ps - 10)
-        meas.append({"name": name, "unit": "s", "limits": {"max": BUDGET_S},
-                     "spice": (f".meas tran {name} TRIG v({trig}) VAL=0 {tdir}=1 TD={td} "
-                               f"TARG v(omid) VAL=0 {odir}=1 TD={td}")})
-
-    odir = lambda bit: "FALL" if (inverting and bit) or (not inverting and not bit) else "RISE"  # noqa: E731
+    bench = SeqBench(
+        f"{base} sequential corner testbench (decision 0012)",
+        f"{base}{'_negctl' if negctl else ''}", " ".join(nodes[p] for p in subckt_ports), ours,
+        active, read_ps, inverting, BUDGET_S, SETUP_BUDGET_PS, HOLD_BUDGET_PS)
+    R, A = bench.rise, bench.edge  # clock rise start / active-edge start of a cycle
+    d_events = []
     # --- prologue -----------------------------------------------------------
-    read("cap_p0", 0, 0)
+    bench.read("cap_p0", 0, 0)
     if base == "DFFHQNx1":
         d_events += [(A(1) - EARLY_PS, 1), (A(2) - EARLY_PS, 0)]
         for k, bit in ((1, 1), (2, 0)):
-            read(f"cap_p{k}", k, bit)
-            tpd(f"tpd_cq_{k}", "clkmid", "RISE", R(k), odir(bit))
+            bench.read(f"cap_p{k}", k, bit)
+            bench.tpd(f"tpd_cq_{k}", "clkmid", "RISE", R(k), bit)
         j = 3
     else:
         d_events += [(R(1) + 10, 1), (R(2) + 10, 0), (R(3) - EARLY_PS, 1), (R(4) - EARLY_PS, 0)]
         for k, bit in ((1, 1), (2, 0)):
-            read(f"cap_p{k}", k, bit)
-            tpd(f"tpd_dq_{k}", "dmid", "RISE" if bit else "FALL", R(k) + 10, odir(bit))
+            bench.read(f"cap_p{k}", k, bit)
+            bench.tpd(f"tpd_dq_{k}", "dmid", "RISE" if bit else "FALL", R(k) + 10, bit)
         for k, bit in ((3, 1), (4, 0)):
-            read(f"cap_p{k}", k, bit)
-            tpd(f"tpd_cq_{k}", "clkmid", "RISE", R(k), odir(bit))
+            bench.read(f"cap_p{k}", k, bit)
+            bench.tpd(f"tpd_cq_{k}", "clkmid", "RISE", R(k), bit)
         j = 5
     # --- sweep --------------------------------------------------------------
     for d in OFFSETS_PS:
         for pol, new in (("r", 1), ("f", 0)):
             at = A(j) + d  # D edge start = active-edge start + offset (equal slews)
             d_events.append((at, new))
-            name = f"sw{pol}_{tag(d)}"
-            lim = None
-            if d == -SETUP_BUDGET_PS:
-                lim = new  # must capture the new value
-            elif d == HOLD_BUDGET_PS:
-                lim = 1 - new  # must keep the old value
-            read(name, j, lim if lim is not None else 0, limited=lim is not None)
-            trials.append({"name": name, "pol": pol, "offset_ps": d, "new_bit": new, "cycle": j})
+            bench.trial(d, pol, new, j)
             j += 2  # trial cycle + steady cycle
-    last = j - 1
-    tstop_ps = A(last) + slew_ps / 2 + read_ps + 100
-    clk_events = []
-    for k in range(last + 1):
-        clk_events += [{"t_s": R(k) * 1e-12, "level": one}, {"t_s": Fl(k) * 1e-12, "level": 0.0}]
+    clk, tstop_s = bench.clock(j - 1)
     stim = [
-        {"source": "vclk", "node": "clk", "ref": "0", "initial": 0.0,
-         "rise_s": mr.SLEW_S, "fall_s": mr.SLEW_S, "events": clk_events},
+        clk,
         {"source": "vd", "node": "d", "ref": "0", "initial": 0.0,
          "rise_s": mr.SLEW_S, "fall_s": mr.SLEW_S,
-         "events": [{"t_s": t * 1e-12, "level": one if b else 0.0} for t, b in d_events]},
+         "events": [{"t_s": t * 1e-12, "level": bench.one if b else 0.0} for t, b in d_events]},
     ]
-    return "\n".join(tb) + "\n", stim, meas, tstop_ps * 1e-12, trials
+    return bench.testbench, stim, bench.meas, tstop_s, bench.trials
 
 
 def main(argv):
