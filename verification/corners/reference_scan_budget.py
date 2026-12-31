@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from liberty_budget import (  # noqa: E402
-    block, budget_ps, cell_body, read_lib, table_value,
+    block, budget_ps, cell_body, constraint_maxima_ps, read_lib, table_value,
 )
 
 SLEW_PS, LOAD_FF = 10.0, 1.44
@@ -33,20 +33,10 @@ def pin_group(body, pin):
 def constraints_ps(text, cell):
     """{pin: {'setup': worst, 'hold': worst}} (ps, positive values only) at 10 ps / 10 ps."""
     body = cell_body(text, cell)
-    out = {}
-    for pin in PINS:
-        pg = pin_group(body, pin)
-        c = out.setdefault(pin, {"setup": 0.0, "hold": 0.0})
-        for t in re.finditer(r"\btiming\s*\(\s*\)", pg):
-            tg = block(pg, t.start())
-            kind = re.search(r"timing_type\s*:\s*\"?(setup|hold)_(?:rising|falling)", tg)
-            if not kind or re.search(r'related_pin\s*:\s*"?\s*CLK', tg) is None:
-                continue
-            for name in ("rise_constraint", "fall_constraint"):
-                v = table_value(tg, name, SLEW_PS, SLEW_PS)
-                if v is not None:
-                    c[kind.group(1)] = max(c[kind.group(1)], v)
-    return out
+    return {
+        pin: constraint_maxima_ps(pin_group(body, pin), SLEW_PS, clk_only=True)
+        for pin in PINS
+    }
 
 
 def delay_ps(text, cell):
