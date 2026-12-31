@@ -106,14 +106,11 @@ def derived_plan(h, klt, cfg, paths, needed=()):
         libs, entries = _rc.threshold_row_libs(h, cfg, paths, row)
         out = f"{work}/{row['id']}.gds"
         plan[out] = place_into(out, libs, [entries])
-    rows_by_id = {r["id"]: r for r in cfg.get("threshold_rows", [])}
+    row_defs = {r["id"]: r for r in cfg.get("threshold_rows", [])}
     for ctl in _rc.expand_controls(cfg):
         base_gds, base_cdl = h.control_base_files(ctl, by_name, paths)
-        reference = _rc.reference_cdl(h, cfg, paths, ctl) if ctl["kind"] == "lvs_threshold" else None
-        if ctl["kind"] == "drc_row_cut_box" and ctl["row"] not in rows_by_id:
-            raise h.SetupError(f"control {ctl['id']}: threshold row {ctl['row']!r} is not a `threshold_rows` entry of cells.json")
-        row = _rc.threshold_row_libs(h, cfg, paths, rows_by_id[ctl["row"]]) if ctl["kind"] == "drc_row_cut_box" else None
-        inputs = _rc.control_inputs(h, klt, ctl, base_gds, base_cdl, reference_cdl=reference, row=row)
+        context = _rc.control_context(h, cfg, paths, ctl, row_defs)
+        inputs = _rc.control_inputs(h, klt, ctl, base_gds, base_cdl, **context)
         for path in inputs.files:
             plan[h.rel(path)] = inputs.build
     return plan

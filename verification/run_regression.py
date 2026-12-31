@@ -769,14 +769,9 @@ def run(args, klt=None):
     row_defs = {r["id"]: r for r in cfg.get("threshold_rows", [])}  # the cells.json entries the results were run from
 
     def control_files(ctl, base_gds, base_cdl):
-        """`control_inputs` with the context a threshold control reads from cells.json:
-        the reference cell's CDL (`lvs_threshold`) or the row a cut copy is placed in."""
-        reference = _rc.reference_cdl(_host(), cfg, paths, ctl) if ctl["kind"] == "lvs_threshold" else None
-        if ctl["kind"] == "drc_row_cut_box" and ctl["row"] not in rows_by_id:
-            raise SetupError(f"control {ctl['id']}: threshold row {ctl['row']!r} is not a `threshold_rows` entry "
-                             f"of cells.json, or was not run")
-        row = _rc.threshold_row_libs(_host(), cfg, paths, row_defs[ctl["row"]]) if ctl["kind"] == "drc_row_cut_box" else None
-        return control_inputs(klt, ctl, base_gds, base_cdl, reference_cdl=reference, row=row)
+        """`control_inputs` with the context a threshold control reads from cells.json."""
+        context = _rc.control_context(_host(), cfg, paths, ctl, row_defs, rows_run=rows_by_id)
+        return control_inputs(klt, ctl, base_gds, base_cdl, **context)
 
     def _run_control(ctl):
         out = record / "controls" / ctl["id"]

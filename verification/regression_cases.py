@@ -369,6 +369,27 @@ def threshold_row_libs(h, cfg, paths, row):
     return libs, [(name, orient) for name, orient in row["row"]]
 
 
+def control_context(h, cfg, paths, ctl, row_defs, rows_run=None):
+    """The `reference_cdl` and `row` keyword arguments `control_inputs` takes for one control.
+
+    An `lvs_threshold` control reads its reference cell's CDL; a
+    `drc_row_cut_box` control reads the placement of its row in `row_defs`
+    (cells.json's `threshold_rows` by id). A live run passes `rows_run`, its
+    row results by id, and the cut row must be among them (empty means no row
+    ran). A replay omits it: it plans every configured row.
+    """
+    kind, reference, row = ctl["kind"], None, None
+    if kind == "lvs_threshold":
+        reference = reference_cdl(h, cfg, paths, ctl)
+    elif kind == "drc_row_cut_box":
+        if ctl["row"] not in (row_defs if rows_run is None else rows_run):
+            not_run = "" if rows_run is None else ", or was not run"
+            raise h.SetupError(f"control {ctl['id']}: threshold row {ctl['row']!r} is not a `threshold_rows` entry "
+                               f"of cells.json{not_run}")
+        row = threshold_row_libs(h, cfg, paths, row_defs[ctl["row"]])
+    return {"reference_cdl": reference, "row": row}
+
+
 def run_threshold_rows(h, klt, info, work, record, cfg, paths, selected=None):
     """One `klt drc` per `threshold_rows` entry: a row mixing thresholds must be clean.
 
