@@ -22,7 +22,8 @@ rising); the latch is checked transparent for a rise and a fall (`tpd_dq_1`,
 This is a comparison table, not a pass/fail check. The tolerance the record
 states for the two-method point is printed beside each difference.
 
-Setup and hold: the pinned tool emits none (its constraint decks fail on
+Setup and hold: `--constraints` tabulates what `klt characterize` itself
+emitted (0.10.15, issue #442). With klt 0.10.0 the tool emits none (its constraint decks fail on
 the recovered operating-point homotopy note), so the third table puts the
 tool's own bisection -- driven by hand past that grading, `bisect_by_hand.py`
 -- beside the sweep's measured setup and hold at the same 10 ps / 10 ps
@@ -33,7 +34,9 @@ sweep's captured level within 0.10/0.90 of VDD), so a difference of about a
 step is the agreement to expect.
 
 usage: compare_seq.py <cell> <probe.lib> <shipped.lib> <klt-sim-report.json>
-       <bisect.json> <klt-sim-summary.json> <out.md>
+       <bisect.json|-> <klt-sim-summary.json> <out.md> [<klt-version>]
+       compare_seq.py --constraints <cell> <variant> <report.json> <probe.lib>
+       <shipped.lib> <klt-sim-summary.json> <out.md>
 """
 import json
 import re
@@ -43,8 +46,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "corners"))
 from liberty_budget import block, cell_body, decode_table
 
-(cell, ours_path, ref_path, sim_path, bisect_path, summary_path, out_path
- ) = sys.argv[1:8]
+CONSTRAINT_MODE = sys.argv[1:2] == ["--constraints"]
+if CONSTRAINT_MODE:
+    cell, variant, report_path, ours_path, ref_path, summary_path, out_path = sys.argv[2:9]
+else:
+    (cell, ours_path, ref_path, sim_path, bisect_path, summary_path, out_path
+     ) = sys.argv[1:8]
+    klt_version = sys.argv[8] if len(sys.argv) > 8 else "0.10.0"
 FULL = f"{cell}_ASAP7_75t_R"
 TABLES = ["cell_rise", "cell_fall", "rise_transition", "fall_transition"]
 CONSTRAINTS = ["rise_constraint", "fall_constraint"]  # shipped setup/hold only
@@ -93,6 +101,84 @@ def sim_tt(path):
             if m.get("value") is not None}
 
 
+def sweep_values():
+    """The 0012 sweep's measured TT setup/hold, {"r"|"f": {"setup_ps", ...}}."""
+    summary = json.loads(Path(summary_path).read_text())
+    return next(c for c in summary["cells"][cell]["corners"]
+                if c["corner"] == "tt/0.700V/25C")["sweep"]
+
+
+def constraint_tables():
+    """`--constraints`: setup/hold `klt characterize` itself emitted."""
+    report = json.loads(Path(report_path).read_text())
+    ref = parse(ref_path, 1.0, 1.0)
+    lib = parse(ours_path, 1000.0, 1000.0)
+    sweep = sweep_values()
+    version = report["provenance"]["klt_version"]
+    active = "rising" if cell == "DFFHQNx1" else "falling"
+    (result,) = report["cells"]
+    entries = sorted(result["constraints"],
+                     key=lambda e: (e["kind"] != "setup", e["data_edge"] != "rise"))
+    lines = [
+        f"# {variant}: setup and hold emitted by `klt characterize` {version} (ps)",
+        "",
+        f"D against the {active} edge of CLK, TT 0.70 V 25 C, load 1.44 fF. Values are",
+        "the tool's own, from the request's report and `.lib`. A probe, not a",
+        "characterization of record.",
+        "",
+        "## Decision-0012 point: 10 ps 0-to-100 % ramp on D and CLK, 1.44 fF",
+        "",
+        "Index 0.006 ns at 20/80 on both axes. Compared with the decision-0012",
+        "`klt sim` sweep (`verification/corners/records/seq-2026-11-08`, 2.5 ps",
+        f"offset grid). Stated absolute tolerance: {TOL_CONSTRAINT_PS:g} ps, one sweep step. The",
+        "definitions differ: `klt characterize` passes a probe whose clock-to-output",
+        f"delay is within {entries[0]['degradation'] * 100:g} % of its reference (bisection to "
+        f"{entries[0]['tolerance_ns'] * 1000:g} ps), the sweep reads",
+        "the captured level within 0.10/0.90 of VDD. The shipped value (asap7sc7p5t",
+        "RVT TT, 10/90 slew thresholds, the publisher's own driver and constraint",
+        "criterion) is context only.",
+        "",
+        "| kind | data edge | characterize | 0012 sweep | delta | within tol | shipped 10/10 ps |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    grid_lines = [
+        "",
+        "## Every emitted index, with the shipped value where its index exists",
+        "",
+        "Data slew is Liberty's `constrained_pin_transition`, clock slew its",
+        "`related_pin_transition`. The probe's slew indices are measured 20/80",
+        "and the shipped library's 10/90, so equal indices are not equal edges;",
+        "the 6 ps index (0.006 ns) has no shipped point.",
+        "",
+        "| kind | data edge | data slew | clock slew | characterize | shipped |",
+        "|---|---|---|---|---|---|",
+    ]
+    for e in entries:
+        kind, edge = e["kind"], e["data_edge"]
+        key = (e["related_pin"], e["timing_type"], edge + "_constraint")
+        table, shipped = lib[key], ref.get(key) or {}
+        ours_v = table[(6.0, 6.0)]
+        # the .lib and the report must be the same result
+        if abs(ours_v - e["constraint"]["values"][0][0] * 1000) > 1e-3:
+            raise SystemExit(f"{variant}: .lib and report disagree on {kind} {edge}")
+        sim_v = sweep[edge[0]][kind + "_ps"]
+        diff = ours_v - sim_v
+        rv = shipped.get((10.0, 10.0))
+        rs = f"{rv:.2f}" if rv is not None else "n/a"
+        lines.append(f"| {kind} | {edge} | {ours_v:.3f} | {sim_v:.1f} | {diff:+.3f} | "
+                     f"{'yes' if abs(diff) <= TOL_CONSTRAINT_PS else 'no'} | {rs} |")
+        for (data, clock), v in sorted(table.items()):
+            rv = shipped.get((data, clock))
+            rs = f"{rv:.2f}" if rv is not None else "n/a"
+            grid_lines.append(f"| {kind} | {edge} | {data:g} | {clock:g} | {v:.3f} | {rs} |")
+    Path(out_path).write_text("\n".join(lines + grid_lines) + "\n")
+    print(f"wrote {out_path}")
+
+
+if CONSTRAINT_MODE:
+    constraint_tables()
+    sys.exit(0)
+
 ours = parse(ours_path, 1000.0, 1000.0)  # ns->ps, pF->fF
 ref = parse(ref_path, 1.0, 1.0)  # shipped lib is already ps / fF
 sim = sim_tt(sim_path)
@@ -101,7 +187,7 @@ types = sorted({k[1] for k in ours})
 lines = [
     f"# {FULL}: probe vs shipped asap7sc7p5t RVT TT (ps; slew in ps, load in fF)",
     "",
-    "Probe = `klt characterize` 0.10.0 on this repo's drawn cell (`-clock`",
+    f"Probe = `klt characterize` {klt_version} on this repo's drawn cell (`-clock`",
     "request: clock-to-output arcs only), TT 0.70 V 25 C, BSIM-CMG OSDI,",
     "default 20/80 slew thresholds. Shipped = asap7sc7p5t RVT TT NLDM Liberty",
     "(SEQ library), 10/90 thresholds. Index values coincide at 10/20/40 ps;",
@@ -146,37 +232,37 @@ for name, (rp, table) in SIM_POINTS[cell].items():
     rs = f"{rv:.2f}" if rv is not None else "n/a"
     lines.append(f"| `{name}` | {rp}->{table} (`{tt}`) | {ours_v:.3f} | {sim_v:.3f} | {diff:+.3f} | "
                  f"{'yes' if abs(diff) <= TOL_PS else 'no'} | {rs} |")
-lines += [
-    "## Setup and hold: klt's bisection by hand against the decision-0012 sweep",
-    "",
-    "`klt characterize` emitted no setup or hold: its constraint bracket deck",
-    "fails on the recovered operating-point homotopy note (`DFFHQNx1-2slew` /",
-    "`DHLx1-2slew` records). The pinned package's own bisection, driven by hand",
-    "past that grading (`bisect_by_hand.py`, 2 slews x 2 slews, load 1.44 fF),",
-    "is put here beside the sweep's measured setup and hold (TT, 2.5 ps offset",
-    "grid; data edge r = rise, f = fall). Not the tool's verdict. Tolerance: "
-    f"{TOL_CONSTRAINT_PS:g} ps,",
-    "one step of the sweep's grid (the bisection's own step is 1.46 ps). The",
-    "definitions differ: the bisection passes a probe whose clock-to-output delay",
-    "is within 10 % of its reference, the sweep reads the captured level. The",
-    "shipped value at 10 ps / 10 ps is context only.",
-    "",
-    "| kind | data edge | klt bisection by hand | 0012 sweep | diff | within tol | shipped |",
-    "|---|---|---|---|---|---|---|",
-]
-bisect = json.loads(Path(bisect_path).read_text())
-summary = json.loads(Path(summary_path).read_text())
-sweep = next(c for c in summary["cells"][cell]["corners"] if c["corner"] == "tt/0.700V/25C")["sweep"]
-for e in bisect["constraints"]:
-    kind, edge = e["kind"], e["data_edge"]
-    ours_v = e["constraint"]["values"][0][0] * 1000  # clock 10 ps ramp, data 10 ps ramp
-    sim_v = sweep[edge[0]][kind + "_ps"]  # the sweep keys its polarities r / f
-    diff = ours_v - sim_v
-    r = ref.get((e["related_pin"], e["timing_type"], edge + "_constraint")) or {}
-    rv = r.get((10.0, 10.0))  # shipped: data 10 ps, clock 10 ps
-    rs = f"{rv:.2f}" if rv is not None else "n/a"
-    lines.append(f"| {kind} | {edge} | {ours_v:.3f} | {sim_v:.1f} | {diff:+.3f} | "
-                 f"{'yes' if abs(diff) <= TOL_CONSTRAINT_PS else 'no'} | {rs} |")
+if bisect_path != "-":
+    lines += [
+        "## Setup and hold: klt's bisection by hand against the decision-0012 sweep",
+        "",
+        "`klt characterize` emitted no setup or hold: its constraint bracket deck",
+        "fails on the recovered operating-point homotopy note (`DFFHQNx1-2slew` /",
+        "`DHLx1-2slew` records). The pinned package's own bisection, driven by hand",
+        "past that grading (`bisect_by_hand.py`, 2 slews x 2 slews, load 1.44 fF),",
+        "is put here beside the sweep's measured setup and hold (TT, 2.5 ps offset",
+        "grid; data edge r = rise, f = fall). Not the tool's verdict. Tolerance: "
+        f"{TOL_CONSTRAINT_PS:g} ps,",
+        "one step of the sweep's grid (the bisection's own step is 1.46 ps). The",
+        "definitions differ: the bisection passes a probe whose clock-to-output delay",
+        "is within 10 % of its reference, the sweep reads the captured level. The",
+        "shipped value at 10 ps / 10 ps is context only.",
+        "",
+        "| kind | data edge | klt bisection by hand | 0012 sweep | diff | within tol | shipped |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    bisect = json.loads(Path(bisect_path).read_text())
+    sweep = sweep_values()
+    for e in bisect["constraints"]:
+        kind, edge = e["kind"], e["data_edge"]
+        ours_v = e["constraint"]["values"][0][0] * 1000  # clock 10 ps ramp, data 10 ps ramp
+        sim_v = sweep[edge[0]][kind + "_ps"]  # the sweep keys its polarities r / f
+        diff = ours_v - sim_v
+        r = ref.get((e["related_pin"], e["timing_type"], edge + "_constraint")) or {}
+        rv = r.get((10.0, 10.0))  # shipped: data 10 ps, clock 10 ps
+        rs = f"{rv:.2f}" if rv is not None else "n/a"
+        lines.append(f"| {kind} | {edge} | {ours_v:.3f} | {sim_v:.1f} | {diff:+.3f} | "
+                     f"{'yes' if abs(diff) <= TOL_CONSTRAINT_PS else 'no'} | {rs} |")
 lines.append("")
 Path(out_path).write_text("\n".join(lines))
 print(f"wrote {out_path}")

@@ -1,0 +1,31 @@
+* extracted by klt extract --deck asap7
+
+* cell DHLx1_A7S_75t_R
+* pin CLK
+* pin D
+* pin Q
+* pin VDD
+* pin VSS
+* pin vsubs
+.SUBCKT DHLx1_A7S_75t_R CLK D Q VDD VSS vsubs
+* device instance $1 r0 *1 0,0.018 nmos_rvt
+N_1 VSS _5 _1 vsubs nmos_rvt L=0.02U NFIN=3
+* device instance $2 r0 *1 0,0.018 nmos_rvt
+N_2 Q _1 VSS vsubs nmos_rvt L=0.02U NFIN=3
+* device instance $3 r0 *1 0,0.018 nmos_rvt
+N_3 VSS CLK _6 vsubs nmos_rvt L=0.02U NFIN=3
+* device instance $4 r0 *1 0,0.018 nmos_rvt
+N_4 _5 _6 Q vsubs nmos_rvt L=0.02U NFIN=3
+* device instance $5 r0 *1 0,0.018 nmos_rvt
+N_5 D CLK _5 vsubs nmos_rvt L=0.02U NFIN=3
+* device instance $6 r0 *1 0,0.018 pmos_rvt
+N_6 VDD _5 _1 VDD pmos_rvt L=0.02U NFIN=3
+* device instance $7 r0 *1 0,0.018 pmos_rvt
+N_7 Q _1 VDD VDD pmos_rvt L=0.02U NFIN=3
+* device instance $8 r0 *1 0,0.018 pmos_rvt
+N_8 VDD CLK _6 VDD pmos_rvt L=0.02U NFIN=3
+* device instance $9 r0 *1 0,0.018 pmos_rvt
+N_9 _5 _6 D VDD pmos_rvt L=0.02U NFIN=3
+* device instance $10 r0 *1 0,0.018 pmos_rvt
+N_10 Q CLK _5 VDD pmos_rvt L=0.02U NFIN=3
+.ENDS DHLx1_A7S_75t_R

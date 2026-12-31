@@ -1,0 +1,812 @@
+{
+  "schema_version": 1,
+  "cell": {
+    "name": "DFFHQNx1_ASAP7_75t_R",
+    "subckt": "DFFHQNx1_A7S_75t_R",
+    "netlist": {
+      "path": null,
+      "scope": "external"
+    },
+    "pins": [
+      {
+        "name": "CLK",
+        "direction": "input",
+        "function": null,
+        "capacitance_pf": 0.0006326428571428571,
+        "capacitance_source": "measured",
+        "declared_capacitance_pf": null,
+        "measured_capacitance_pf": 0.0006326428571428571,
+        "measured_rise_capacitance_pf": 0.0006053404761904762,
+        "measured_fall_capacitance_pf": 0.0006599452380952381
+      },
+      {
+        "name": "D",
+        "direction": "input",
+        "function": null,
+        "capacitance_pf": 0.0004894630952380952,
+        "capacitance_source": "measured",
+        "declared_capacitance_pf": null,
+        "measured_capacitance_pf": 0.0004894630952380952,
+        "measured_rise_capacitance_pf": 0.0004961547619047619,
+        "measured_fall_capacitance_pf": 0.0004827714285714285
+      },
+      {
+        "name": "QN",
+        "direction": "output",
+        "function": "!D",
+        "capacitance_pf": null,
+        "capacitance_source": null,
+        "declared_capacitance_pf": null,
+        "measured_capacitance_pf": null,
+        "measured_rise_capacitance_pf": null,
+        "measured_fall_capacitance_pf": null
+      }
+    ]
+  },
+  "corner": {
+    "name": "TT_0p70V_25C",
+    "process": "tt",
+    "supply_v": 0.7,
+    "temperature_c": 25.0
+  },
+  "grid": {
+    "input_transition_ns": [
+      0.006,
+      0.01
+    ],
+    "output_load_pf": [
+      0.00144,
+      0.00288,
+      0.00576,
+      0.01152
+    ],
+    "points": 8,
+    "arc_count": 1,
+    "measurement_count": 32,
+    "power_measurement_count": 32,
+    "leakage_measurement_count": 4,
+    "capacitance_measurement_count": 4,
+    "total_measurement_count": 72
+  },
+  "thresholds": {
+    "input_threshold_pct_rise": 50.0,
+    "input_threshold_pct_fall": 50.0,
+    "output_threshold_pct_rise": 50.0,
+    "output_threshold_pct_fall": 50.0,
+    "slew_lower_threshold_pct_rise": 20.0,
+    "slew_lower_threshold_pct_fall": 20.0,
+    "slew_upper_threshold_pct_rise": 80.0,
+    "slew_upper_threshold_pct_fall": 80.0,
+    "slew_derate_from_library": 1.0
+  },
+  "units": {
+    "time": "ns",
+    "capacitance": "pF",
+    "internal_energy": "pJ",
+    "leakage_power": "pW"
+  },
+  "arcs": [
+    {
+      "output_pin": "QN",
+      "related_pin": "CLK",
+      "timing_sense": "non_unate",
+      "measured_sense": "positive_unate",
+      "timing_type": "rising_edge",
+      "side_inputs": {
+        "D": false
+      },
+      "cell_rise": {
+        "index_1": [
+          0.006,
+          0.01
+        ],
+        "index_2": [
+          0.00144,
+          0.00288,
+          0.00576,
+          0.01152
+        ],
+        "values": [
+          [
+            0.0202831,
+            0.0260799,
+            0.037557200000000006,
+            0.06062000000000001
+          ],
+          [
+            0.0219073,
+            0.0277134,
+            0.0391974,
+            0.06225170000000001
+          ]
+        ]
+      },
+      "cell_fall": {
+        "index_1": [
+          0.006,
+          0.01
+        ],
+        "index_2": [
+          0.00144,
+          0.00288,
+          0.00576,
+          0.01152
+        ],
+        "values": [
+          [
+            0.0159026,
+            0.0209104,
+            0.0308255,
+            0.0505176
+          ],
+          [
+            0.017261,
+            0.022255,
+            0.0321671,
+            0.0518699
+          ]
+        ]
+      },
+      "rise_transition": {
+        "index_1": [
+          0.006,
+          0.01
+        ],
+        "index_2": [
+          0.00144,
+          0.00288,
+          0.00576,
+          0.01152
+        ],
+        "values": [
+          [
+            0.00975023,
+            0.0182957,
+            0.0354386,
+            0.06978329999999999
+          ],
+          [
+            0.00975166,
+            0.018295600000000002,
+            0.0354388,
+            0.0697834
+          ]
+        ]
+      },
+      "fall_transition": {
+        "index_1": [
+          0.006,
+          0.01
+        ],
+        "index_2": [
+          0.00144,
+          0.00288,
+          0.00576,
+          0.01152
+        ],
+        "values": [
+          [
+            0.007770340000000001,
+            0.0144639,
+            0.027929100000000002,
+            0.054921500000000005
+          ],
+          [
+            0.007787329999999999,
+            0.0144681,
+            0.0279289,
+            0.0549231
+          ]
+        ]
+      },
+      "rise_power": {
+        "index_1": [
+          0.006,
+          0.01
+        ],
+        "index_2": [
+          0.00144,
+          0.00288,
+          0.00576,
+          0.01152
+        ],
+        "values": [
+          [
+            0.0005223935499999999,
+            0.0005215567,
+            0.0005128241999999999,
+            0.0005011702500000003
+          ],
+          [
+            0.0005294117499999999,
+            0.0005287604000000001,
+            0.0005204017,
+            0.0005083295000000002
+          ]
+        ]
+      },
+      "fall_power": {
+        "index_1": [
+          0.006,
+          0.01
+        ],
+        "index_2": [
+          0.00144,
+          0.00288,
+          0.00576,
+          0.01152
+        ],
+        "values": [
+          [
+            0.0003803625,
+            0.00038784374999999984,
+            0.0003972066000000002,
+            0.00040511309999999995
+          ],
+          [
+            0.00037720445,
+            0.00038352509999999994,
+            0.00039292504999999993,
+            0.0004020054499999999
+          ]
+        ]
+      }
+    }
+  ],
+  "leakage": {
+    "cell_leakage_power_pw": 244.594875,
+    "states": [
+      {
+        "when": "!CLK&!D",
+        "inputs": {
+          "CLK": false,
+          "D": false
+        },
+        "value_pw": 259.7581
+      },
+      {
+        "when": "!CLK&D",
+        "inputs": {
+          "CLK": false,
+          "D": true
+        },
+        "value_pw": 212.22739999999996
+      },
+      {
+        "when": "CLK&!D",
+        "inputs": {
+          "CLK": true,
+          "D": false
+        },
+        "value_pw": 216.77599999999998
+      },
+      {
+        "when": "CLK&D",
+        "inputs": {
+          "CLK": true,
+          "D": true
+        },
+        "value_pw": 289.618
+      }
+    ]
+  },
+  "cells": [
+    {
+      "cell": {
+        "name": "DFFHQNx1_ASAP7_75t_R",
+        "subckt": "DFFHQNx1_A7S_75t_R",
+        "netlist": {
+          "path": null,
+          "scope": "external"
+        },
+        "pins": [
+          {
+            "name": "CLK",
+            "direction": "input",
+            "function": null,
+            "capacitance_pf": 0.0006326428571428571,
+            "capacitance_source": "measured",
+            "declared_capacitance_pf": null,
+            "measured_capacitance_pf": 0.0006326428571428571,
+            "measured_rise_capacitance_pf": 0.0006053404761904762,
+            "measured_fall_capacitance_pf": 0.0006599452380952381
+          },
+          {
+            "name": "D",
+            "direction": "input",
+            "function": null,
+            "capacitance_pf": 0.0004894630952380952,
+            "capacitance_source": "measured",
+            "declared_capacitance_pf": null,
+            "measured_capacitance_pf": 0.0004894630952380952,
+            "measured_rise_capacitance_pf": 0.0004961547619047619,
+            "measured_fall_capacitance_pf": 0.0004827714285714285
+          },
+          {
+            "name": "QN",
+            "direction": "output",
+            "function": "!D",
+            "capacitance_pf": null,
+            "capacitance_source": null,
+            "declared_capacitance_pf": null,
+            "measured_capacitance_pf": null,
+            "measured_rise_capacitance_pf": null,
+            "measured_fall_capacitance_pf": null
+          }
+        ]
+      },
+      "arcs": [
+        {
+          "output_pin": "QN",
+          "related_pin": "CLK",
+          "timing_sense": "non_unate",
+          "measured_sense": "positive_unate",
+          "timing_type": "rising_edge",
+          "side_inputs": {
+            "D": false
+          },
+          "cell_rise": {
+            "index_1": [
+              0.006,
+              0.01
+            ],
+            "index_2": [
+              0.00144,
+              0.00288,
+              0.00576,
+              0.01152
+            ],
+            "values": [
+              [
+                0.0202831,
+                0.0260799,
+                0.037557200000000006,
+                0.06062000000000001
+              ],
+              [
+                0.0219073,
+                0.0277134,
+                0.0391974,
+                0.06225170000000001
+              ]
+            ]
+          },
+          "cell_fall": {
+            "index_1": [
+              0.006,
+              0.01
+            ],
+            "index_2": [
+              0.00144,
+              0.00288,
+              0.00576,
+              0.01152
+            ],
+            "values": [
+              [
+                0.0159026,
+                0.0209104,
+                0.0308255,
+                0.0505176
+              ],
+              [
+                0.017261,
+                0.022255,
+                0.0321671,
+                0.0518699
+              ]
+            ]
+          },
+          "rise_transition": {
+            "index_1": [
+              0.006,
+              0.01
+            ],
+            "index_2": [
+              0.00144,
+              0.00288,
+              0.00576,
+              0.01152
+            ],
+            "values": [
+              [
+                0.00975023,
+                0.0182957,
+                0.0354386,
+                0.06978329999999999
+              ],
+              [
+                0.00975166,
+                0.018295600000000002,
+                0.0354388,
+                0.0697834
+              ]
+            ]
+          },
+          "fall_transition": {
+            "index_1": [
+              0.006,
+              0.01
+            ],
+            "index_2": [
+              0.00144,
+              0.00288,
+              0.00576,
+              0.01152
+            ],
+            "values": [
+              [
+                0.007770340000000001,
+                0.0144639,
+                0.027929100000000002,
+                0.054921500000000005
+              ],
+              [
+                0.007787329999999999,
+                0.0144681,
+                0.0279289,
+                0.0549231
+              ]
+            ]
+          },
+          "rise_power": {
+            "index_1": [
+              0.006,
+              0.01
+            ],
+            "index_2": [
+              0.00144,
+              0.00288,
+              0.00576,
+              0.01152
+            ],
+            "values": [
+              [
+                0.0005223935499999999,
+                0.0005215567,
+                0.0005128241999999999,
+                0.0005011702500000003
+              ],
+              [
+                0.0005294117499999999,
+                0.0005287604000000001,
+                0.0005204017,
+                0.0005083295000000002
+              ]
+            ]
+          },
+          "fall_power": {
+            "index_1": [
+              0.006,
+              0.01
+            ],
+            "index_2": [
+              0.00144,
+              0.00288,
+              0.00576,
+              0.01152
+            ],
+            "values": [
+              [
+                0.0003803625,
+                0.00038784374999999984,
+                0.0003972066000000002,
+                0.00040511309999999995
+              ],
+              [
+                0.00037720445,
+                0.00038352509999999994,
+                0.00039292504999999993,
+                0.0004020054499999999
+              ]
+            ]
+          }
+        }
+      ],
+      "leakage": {
+        "cell_leakage_power_pw": 244.594875,
+        "states": [
+          {
+            "when": "!CLK&!D",
+            "inputs": {
+              "CLK": false,
+              "D": false
+            },
+            "value_pw": 259.7581
+          },
+          {
+            "when": "!CLK&D",
+            "inputs": {
+              "CLK": false,
+              "D": true
+            },
+            "value_pw": 212.22739999999996
+          },
+          {
+            "when": "CLK&!D",
+            "inputs": {
+              "CLK": true,
+              "D": false
+            },
+            "value_pw": 216.77599999999998
+          },
+          {
+            "when": "CLK&D",
+            "inputs": {
+              "CLK": true,
+              "D": true
+            },
+            "value_pw": 289.618
+          }
+        ]
+      },
+      "constraints": [
+        {
+          "pin": "D",
+          "related_pin": "CLK",
+          "output_pin": "QN",
+          "kind": "setup",
+          "data_edge": "rise",
+          "timing_type": "setup_rising",
+          "constraint": {
+            "index_1": [
+              0.006,
+              0.01
+            ],
+            "index_2": [
+              0.006,
+              0.01
+            ],
+            "values": [
+              [
+                0.0078125,
+                0.00927734375
+              ],
+              [
+                0.00927734375,
+                0.0107421875
+              ]
+            ]
+          },
+          "reference_delay_ns": [
+            [
+              0.0159026,
+              0.017261
+            ],
+            [
+              0.0159026,
+              0.017261
+            ]
+          ],
+          "degradation": 0.1,
+          "tolerance_ns": 0.002,
+          "iterations": 11
+        },
+        {
+          "pin": "D",
+          "related_pin": "CLK",
+          "output_pin": "QN",
+          "kind": "hold",
+          "data_edge": "rise",
+          "timing_type": "hold_rising",
+          "constraint": {
+            "index_1": [
+              0.006,
+              0.01
+            ],
+            "index_2": [
+              0.006,
+              0.01
+            ],
+            "values": [
+              [
+                -0.00390625,
+                -0.00537109375
+              ],
+              [
+                -0.00390625,
+                -0.0068359375
+              ]
+            ]
+          },
+          "reference_delay_ns": [
+            [
+              0.020283,
+              0.0219073
+            ],
+            [
+              0.020283,
+              0.0219073
+            ]
+          ],
+          "degradation": 0.1,
+          "tolerance_ns": 0.002,
+          "iterations": 11
+        },
+        {
+          "pin": "D",
+          "related_pin": "CLK",
+          "output_pin": "QN",
+          "kind": "setup",
+          "data_edge": "fall",
+          "timing_type": "setup_rising",
+          "constraint": {
+            "index_1": [
+              0.006,
+              0.01
+            ],
+            "index_2": [
+              0.006,
+              0.01
+            ],
+            "values": [
+              [
+                0.0048828125,
+                0.0048828125
+              ],
+              [
+                0.00634765625,
+                0.00634765625
+              ]
+            ]
+          },
+          "reference_delay_ns": [
+            [
+              0.020283,
+              0.0219073
+            ],
+            [
+              0.020283,
+              0.0219073
+            ]
+          ],
+          "degradation": 0.1,
+          "tolerance_ns": 0.002,
+          "iterations": 11
+        },
+        {
+          "pin": "D",
+          "related_pin": "CLK",
+          "output_pin": "QN",
+          "kind": "hold",
+          "data_edge": "fall",
+          "timing_type": "hold_rising",
+          "constraint": {
+            "index_1": [
+              0.006,
+              0.01
+            ],
+            "index_2": [
+              0.006,
+              0.01
+            ],
+            "values": [
+              [
+                -0.0009765625,
+                -0.0009765625
+              ],
+              [
+                -0.0009765625,
+                -0.0009765625
+              ]
+            ]
+          },
+          "reference_delay_ns": [
+            [
+              0.0159026,
+              0.017261
+            ],
+            [
+              0.0159026,
+              0.017261
+            ]
+          ],
+          "degradation": 0.1,
+          "tolerance_ns": 0.002,
+          "iterations": 11
+        }
+      ],
+      "simulation": {
+        "testbench": "scratch/run/DFFHQNx1-2slew/out/testbench.spice",
+        "request": "scratch/run/DFFHQNx1-2slew/out/sim-request.json",
+        "report": "scratch/run/DFFHQNx1-2slew/out/sim-report.json",
+        "corner_id": "tt/0.700V/25C",
+        "status": "pass",
+        "runtime_s": 29.554,
+        "engine": "ngspice",
+        "engine_version": "47",
+        "engine_build": {
+          "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+          "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+          "probe": "ok",
+          "reason": null,
+          "binary_kind": "launcher",
+          "launcher_target": "ngspice",
+          "launcher_target_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314"
+        },
+        "netlist_closure": [
+          {
+            "path": null,
+            "scope": "external",
+            "sha256": "03fdd763e0a0ebd9cf5d58d123cad9921732c02024756ef3858d5fc287476c99"
+          },
+          {
+            "path": null,
+            "scope": "external",
+            "sha256": "ffeba95427f32e0d8a3a09641a78549ed09548ba1dd247baabc814f58c2e69a4"
+          }
+        ],
+        "window": {
+          "settle_ns": 6.05,
+          "tran_step_ns": 0.001
+        }
+      }
+    }
+  ],
+  "liberty": {
+    "path": "scratch/run/DFFHQNx1-2slew/out/DFFHQNx1_ASAP7_75t_R.lib",
+    "sha256": "4e88b0a28162e118c468edb2cee7f9f09ff089600339d73b1122acb4dda367fd",
+    "library_name": "DFFHQNx1_ASAP7_75t_R_TT_0p70V_25C",
+    "cell_count": 1,
+    "time_unit": "1ns",
+    "capacitive_load_unit": [
+      1.0,
+      "pf"
+    ],
+    "roundtrip": {
+      "engine": "klt_statime_native",
+      "status": "skipped",
+      "message": "the emitted Liberty was NOT verified against klt_statime_native's reader: the klt_statime_native extension is not installed -- from a repo checkout, run `maturin develop --release` inside native/statime/ (or `pip install ./native/statime`)",
+      "probe_netlist": "scratch/run/DFFHQNx1-2slew/out/roundtrip-probe.v"
+    }
+  },
+  "simulation": {
+    "testbench": "scratch/run/DFFHQNx1-2slew/out/testbench.spice",
+    "request": "scratch/run/DFFHQNx1-2slew/out/sim-request.json",
+    "report": "scratch/run/DFFHQNx1-2slew/out/sim-report.json",
+    "corner_id": "tt/0.700V/25C",
+    "status": "pass",
+    "runtime_s": 29.554,
+    "engine": "ngspice",
+    "engine_version": "47",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null,
+      "binary_kind": "launcher",
+      "launcher_target": "ngspice",
+      "launcher_target_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314"
+    },
+    "netlist_closure": [
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "03fdd763e0a0ebd9cf5d58d123cad9921732c02024756ef3858d5fc287476c99"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "ffeba95427f32e0d8a3a09641a78549ed09548ba1dd247baabc814f58c2e69a4"
+      }
+    ],
+    "window": {
+      "settle_ns": 6.05,
+      "tran_step_ns": 0.001
+    }
+  },
+  "comparison": null,
+  "failed_cells": [],
+  "provenance": {
+    "klt_version": "0.10.15",
+    "klt_git_commit": "1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf",
+    "klt_reinstall_spec": "klayout-tools==0.10.15",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:ffeba95427f32e0d8a3a09641a78549ed09548ba1dd247baabc814f58c2e69a4",
+      "role": "netlist"
+    }
+  }
+}

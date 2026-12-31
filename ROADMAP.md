@@ -110,11 +110,15 @@ DRC/LVS-clean, is met.
   XOR/XNOR polarities unmeasured. Decision 0015 keeps the drawn NAND2x1 at
   three fins and records the divergence from the shipped cell (#232, #234).
   Still open: the light-load residual, the transition tables that reconcile
-  under no single slew convention, and the setup/hold half of decision 0002
-  point 4: the 2026-12-28 probe (`verification/probes/characterize-seq-tt/`)
-  found the pinned `klt characterize` emits the sequential cells'
-  clock-to-output arcs but not their setup or hold
-  (klayout-tools#11627), so those still come from the decision-0012 sweep.
+  under no single slew convention. For decision 0002 point 4, the TT probe
+  (`verification/probes/characterize-seq-tt/`) found the pinned klt 0.10.0
+  emits the sequential cells' clock-to-output arcs but no setup or hold
+  (klayout-tools#11627). Rerun on klt 0.10.15, scoped to that probe, it emits
+  setup and hold for `DFFHQNx1` and `DHLx1` on both grid sizes; at the
+  decision-0012 point all agree with that sweep within 2.5 ps except the
+  flop's D-fall hold on the four-slew grid (+2.99 ps). The probe's setup/hold
+  now come from `klt characterize` 0.10.15; the decision-0012 evidence still
+  comes from its `klt sim` sweep.
 - **Stretch cells** (`x2`/`x4` drives, LVT and SLVT variants, scan flip-flop).
   First answer: which set exercises the most currently unexercised rules? The
   LVT and SLVT variants are drawn (#410: `INVx1`, `NAND2x1`, `NOR2x1`,
