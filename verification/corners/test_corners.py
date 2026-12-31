@@ -32,6 +32,8 @@ sys.path.insert(0, str(HERE))
 import make_item5_envelope as env5  # noqa: E402
 import make_requests as mr  # noqa: E402
 import make_seq_requests as msq  # noqa: E402
+import reference_scan_budget  # noqa: E402
+import reference_seq_budget  # noqa: E402
 import summarize as sm  # noqa: E402
 import summarize_seq as ss  # noqa: E402
 from liberty_budget import decode_table, table_value  # noqa: E402
@@ -76,6 +78,46 @@ class LibertyTableTest(unittest.TestCase):
     def test_absent_table(self):
         self.assertIsNone(decode_table(self.timing, "cell_fall"))
         self.assertIsNone(table_value(self.timing, "cell_fall", 20, 2))
+
+
+class LibertyConstraintsTest(unittest.TestCase):
+    def test_cell_and_clk_related_pin_maxima(self):
+        liberty = """
+        cell (Example_ASAP7_75t_R) {
+            pin (D) {
+                timing () {
+                    related_pin : "CLK";
+                    timing_type : setup_rising;
+                    rise_constraint (constraint_template) {
+                        index_1 ("10"); index_2 ("10"); values ("-2");
+                    }
+                }
+                timing () {
+                    related_pin : "CLK";
+                    timing_type : hold_rising;
+                    fall_constraint (constraint_template) {
+                        index_1 ("10"); index_2 ("10"); values ("3");
+                    }
+                }
+                timing () {
+                    related_pin : "SE";
+                    timing_type : hold_falling;
+                    rise_constraint (constraint_template) {
+                        index_1 ("10"); index_2 ("10"); values ("15");
+                    }
+                }
+            }
+            pin (SI) {}
+            pin (SE) {}
+        }
+        """
+        self.assertEqual(reference_seq_budget.constraints_ps(liberty, "Example"),
+                         {"setup": 0, "hold": 15})
+        self.assertEqual(reference_scan_budget.constraints_ps(liberty, "Example"), {
+            "D": {"setup": 0, "hold": 3},
+            "SI": {"setup": 0, "hold": 0},
+            "SE": {"setup": 0, "hold": 0},
+        })
 
 
 class GeneratorTest(unittest.TestCase):
