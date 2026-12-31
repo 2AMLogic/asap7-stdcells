@@ -2526,6 +2526,19 @@ class ThresholdVariantTest(RegressionCheckout):
         self.assertEqual([r["id"] for r in self.row("D")[2]["threshold_rows"]], ["mixed"])
         self.assertEqual([c["id"] for c in self.row("D")[1]], [])
 
+    def test_row_cut_of_a_row_only_skipped_is_an_error_live_but_planned_by_replay(self):
+        """A live run needs the clean row's result; a replay plans against the configured row."""
+        cfg = copy.deepcopy(self.cfg)
+        cfg["threshold_rows"].append({"id": "lvt", "row": [["D_LVT", "R0"]]})
+        cfg["controls"][2].update(base_cell="D", row="lvt", position=0)
+        self.assertEqual(self.go(ThresholdKlt(), cfg, extra_only=["D"])[0], 1)
+        ctl = self.row("D")[1]["ctl-row"]
+        self.assertEqual(ctl["result"], "ERROR")
+        self.assertIn("or was not run", ctl["error"])
+        paths = rr.pdk_paths(cfg, rr.HERE / ".pdk")
+        with self.assertRaisesRegex(rr.SetupError, "position 0 of row 'lvt' names 'D_LVT'"):
+            rr.derived_plan(ThresholdKlt(), cfg, paths)
+
     def go(self, klt, cfg=None, record_id="r1", extra_only=()):
         cells = self.tmp / "cells.json"
         cells.write_text(json.dumps(cfg or self.cfg))
