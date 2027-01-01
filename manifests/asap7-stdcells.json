@@ -159,7 +159,7 @@
     ],
     "8": {
       "file": "manifests/t1-item8.envelope.json",
-      "content_hash": "sha256:14c8cf6ddaec074578bc656e2829f0c1d6c1b25a98253c03ecd29f6f77ad253c"
+      "content_hash": "sha256:51d620106aa1df3af44b292a6f09140951848b9b264560354b5c79e904addbc2"
     }
   },
   "spec_rows": {
