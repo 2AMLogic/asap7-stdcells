@@ -53,6 +53,7 @@ REPO = Path(__file__).resolve().parent.parent
 
 # Suites that read the committed GDS: klayout.db comes from klt's interpreter.
 KLT_INTERPRETER = {
+    "verification/erc/test_erc.py",
     "verification/test_check_lef.py",
     "verification/test_threshold_variants.py",
 }

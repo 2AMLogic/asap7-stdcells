@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 50/50 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 58/58 attestation checks passed (klt signoff --attest)",
   "source": "manifests/t1-item9-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 50,
-    "passed_count": 50,
+    "check_count": 58,
+    "passed_count": 58,
     "checks": [
       {
         "check": "present",
@@ -31,7 +31,7 @@
         "role": "testbench",
         "path": "verification/README.md",
         "passed": true,
-        "content_hash": "sha256:f7525b8f993ceb7dca0ad0b047106877b609c3360341a4ea356ef1e101caa852"
+        "content_hash": "sha256:8c2a713cba1b4c3d14fb56934e21c7652c07236f8cc6362ce56217df0be9fba4"
       },
       {
         "check": "present",
@@ -60,6 +60,34 @@
         "path": "verification/corners/liberty_budget.py",
         "passed": true,
         "content_hash": "sha256:0a70dca5c42b4e1d4eb946472fb0a05b4a90c3ce173e810c2fa6ce6288cbce5c"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/erc/build_erc_structure.py",
+        "passed": true,
+        "content_hash": "sha256:84bd864267aad34dd9a2b7167d9550941068136906dc974d17ad9aa77ade4074"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/erc/erc_spec.json",
+        "passed": true,
+        "content_hash": "sha256:27710ac6cb12f8cb4fe6796fa973b602853b12c5990321fa2616588d186e7dd1"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/erc/run_erc.py",
+        "passed": true,
+        "content_hash": "sha256:7a5c18cfa0008f2342b847e36fdf3b29873bbf543e93499dc05f93f5180d7419"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/erc/test_erc.py",
+        "passed": true,
+        "content_hash": "sha256:d66ba73e08810f01215d4ba0133924ce943228e6bf75ce3df8b6001c9e15fd96"
       },
       {
         "check": "present",
@@ -250,6 +278,34 @@
       {
         "check": "dependency_binding",
         "role": "testbench",
+        "testbench": "verification/erc/build_erc_structure.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/erc/erc_spec.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/erc/run_erc.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/erc/test_erc.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
         "testbench": "verification/klt_helper.py",
         "declared": 0,
         "passed": true
@@ -392,7 +448,7 @@
         "path": "manifests/t1-item9-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:1fdc127701cb72cb1a413f631a1c5f204080919de5dace9338e3d0c81a545964"
+      "content_hash": "sha256:777aca0d21280bb2d12e3aa0badc0494ee9e3741b15367aebf442b2139ece6f9"
     }
   }
 }

@@ -336,49 +336,74 @@ design/draw_INVx1_A7S_75t_R.py`.
 
 ## ERC supply structure (T1 item 11)
 
-`verification/erc/` holds the structural power-delivery evidence. Cells draw no
-taps, so the tie lives in `TAP` and the test is a structure, not a cell:
-`build_erc_structure.py` places two mirrored rows of abutted library cells
-(`TAP` at both ends of each row, the second row `MX` so the two rows share the
-`VDD` rail) and joins the two outer `VSS` rails with an M2 strap over V1.
-`erc_spec.json` declares `VDD` and `VSS` as `kind: supply` over
-LIG/LISD/V0/M1/V1/M2, the n-well tie (ACTIVE under NSELECT inside WELL) and the
-substrate tie (ACTIVE under PSELECT, region = extent minus WELL).
+`erc/build_erc_structure.py` reads the same `library_cells()` entries in
+`cells.json` as the item 2 library stream. The checked top `ERC_STRUCTURE`
+instantiates all 29 drawn RVT members from their current `layout/` GDS files,
+including DHLx1, DFFHQNx1, SDFHQNx1, all six x2/x4 cells, fillers and TAP.
+The ten threshold variants and six shipped references are outside this roster.
 
+The builder places each non-tap once, widest first in the shorter row, breaking
+width ties in library order. A TAP at each end brings each row to 132 sites.
+The upper row is mirrored (MX) so the rows share VDD and form one n-well.
+An M2 strap over the left taps connects the outer VSS rails through two V1s.
+This exercises both substrate regions of the two-row structure. Item 4's
+library LVS still uses its own single row and pairs VDD and VSS in
+`net_correspondence`. Item 11 cites both reports with their respective GDS hashes.
+
+Run from the repository root with the `klt` version pinned in
+`verification/requirements-klt.txt` on PATH.
+
+```sh
+python3 verification/erc/run_erc.py --check  # verify without rewriting evidence
+python3 verification/erc/run_erc.py          # regenerate all four inputs and reports
 ```
-python3 verification/erc/run_erc.py          # build, run klt erc, check the controls
-python3 verification/erc/run_erc.py --check  # klt erc --check --rerun on the committed reports
-```
 
-`erc.json` is the committed report for `erc.gds`: `erc_status: clean`, `VDD` and
-`VSS` each `matched_islands: 1`, no finding, nothing skipped. Exit 4 is by design
-(no antenna table for ASAP7, `status: not_checked`). Three controls, each a copy
-of the structure with one defect, must fire exactly the rule they target:
+`--check` rebuilds each GDS in scratch, compares the bytes and runs
+`klt erc --check --rerun` on its report. Both modes grade the supply checks
+and controls. CI runs `erc/test_erc.py` through `verification/run_selftests.py`.
+It checks the two tops' instance rosters, runs `--check` and proves that
+shortening the scan flop's M1 rail by one DBU in a copy fails verification
+even with the saved GDS and report intact. After a layout change, update
+the ERC citation in `manifests/asap7-stdcells.json` using
+`provenance.input.content_hash` from the new report, refresh affected attestations
+and [regenerate signoff](../README.md#how-to-reproduce).
 
-| Control | Defect | Fires |
+Under klt 0.10.0, `erc/erc.json` reports `erc_status: clean` with one matched
+island each for VDD and VSS. The tool checked both ties and looked for shorts
+through metal and substrate. It skipped no ERC checks. Antenna
+`status: not_checked` (exit 4 on the clean structure) is separate.
+ASAP7 has no antenna limit table here, so
+`--omit-antenna-tables` drops the ungraded per-gate tables. Each control
+fires only the indicated rule.
+
+| Control | Defect | Finding |
 |---|---|---|
-| `control-no-tap` | every `TAP` replaced by `FILLER2` | `erc.missing_tie` (3: one n-well, two substrate regions) |
-| `control-rail-short` | M1 bar from the `VSS` rail to the shared `VDD` rail | `erc.supply_short` |
-| `control-vss-cut` | V1 under the top `VSS` strap end removed | `erc.unconnected_net` (`VSS`, 2 islands) |
+| `control-no-tap` | Replace every TAP with FILLER2 | `erc.missing_tie` for one n-well and two substrate regions |
+| `control-rail-short` | Bridge VSS and VDD on M1 | `erc.supply_short` via metal |
+| `control-vss-cut` | Remove the upper V1 of the strap | `erc.unconnected_net` on VSS (two islands) |
 
-Item 11 cites `erc.json` with item 4's library `lvs.json`, which pairs `VDD` and
-`VSS` in `net_correspondence`; `klt signoff` grades it `met`. Read it narrowly:
+### Substrate model and limits
 
-- The substrate tie is declared with `well_complement_of`, so `klt` reports it
-  under `checked_by_well_assertion`: the region is derived from the stream, not
-  drawn.
-- `erc.json` was run with `klt 0.8.1.dev604`; CI grades with `klayout-tools==0.10.0`,
-  which also grades item 11 `met` on it. `klt erc --check --rerun` on 0.8.0 reports
-  drift on `provenance.klt_git_commit`, `provenance.klt_reinstall_spec` and
-  `erc_coverage.inapplicable` only (tool-version fields, filed as
-  2AMLogic/klayout-tools#4542); the cheap `--check` is the reproducibility gate.
-- GATE-to-LIG is a direct overlap with no via layer. `erc_spec.json` declares it
-  as a via on LIG's own layer, which `klt` accepts (2AMLogic/klayout-tools#4541).
-- A clean supply spec is not proof of continuity of every rail on every layout:
-  the structure has two rows and one strap, and `nets[].roles` is not declared
-  because M1 carries signal wiring too, so the severed-rail negative
-  (`supply_unlabelled_islands`) is `{}`: not measured.
-- Predictive PDK, tool results only.
+- [Decision 0008](../spec/decisions/0008-tap-well-geometry-and-logic-cell-conventions.md) connects each TAP's
+  NSELECT-marked ACTIVE inside WELL to VDD and PSELECT-marked ACTIVE outside
+  WELL to VSS. `erc_spec.json` derives the substrate tie regions as the layout
+  extent minus WELL (`checked_by_well_assertion`). It checks each region for a
+  drawn tap connected through LISD.
+- The structure draws no substrate isolation and uses one VSS domain.
+  `cells.json` assigns all NMOS bulks to VSS and PMOS bulks to VDD in
+  `lvs_options.finfet_bulk`. On that basis `common_native_substrate: true`
+  models a shared native body for the substrate short check. The pinned ASAP7
+  deck cannot identify isolation islands. Signoff reports continuity checked
+  **by assertion**. In the no-tap control alone, that check is inapplicable
+  because there are no tap sites to join.
+- The supply path covers LIG/LISD, V0, M1, V1 and M2. GATE contacts LIG
+  by direct overlap, modeled as a via on LIG. With `provenance.deck: null`,
+  `layers_in_stream_without_declaration` lists FIN (2/0), GCUT (10/0),
+  SDT (88/0) and BOUNDARY (100/0).
+- M1 also carries signals, so the supplies do not own entire conductor roles.
+  The island counts cover labelled conductors. `supply_unlabelled_islands: {}`
+  means unlabelled fragments were unmeasured. This predictive-PDK result
+  covers this placement only and makes no IR-drop or electromigration claim.
 
 ## Pins
 
