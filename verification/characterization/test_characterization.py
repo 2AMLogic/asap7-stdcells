@@ -205,6 +205,65 @@ class PowerEvidence(unittest.TestCase):
         self.assertEqual(fault.replace("Rfault vdd 0 1000000\n", ""), nominal)
         self.assertNotEqual(fault, nominal)
 
+    def test_operating_point_fallback_invalidates_complete_measurements(self):
+        deck = ".meas tran idle avg i(vsup) from=1.5u to=2u\n"
+        result = "Initial Transient Solution\nidle = -4.817780312210e-12\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "case.log"
+            log.write_text("Warning: singular matrix\nNote: Dynamic gmin stepping completed\n" + result)
+            self.assertEqual(run_power.read_measurements(log, deck), {"idle": -4.817780312210e-12})
+            for message in ("Note: Starting source stepping", "Note: Source stepping completed",
+                            "Note: Transient op started", "Note: Transient op finished successfully"):
+                with self.subTest(message=message):
+                    log.write_text(message + "\n" + result)
+                    with self.assertRaisesRegex(ValueError, "operating point fallback"):
+                        run_power.read_measurements(log, deck)
+
+    def test_low_current_measurement_uses_two_distinct_tolerances(self):
+        state = power.cases("NOR3x1")[0][-1]
+        ports = ["A", "B", "C", "VDD", "VSS", "Y", "vsubs"]
+        readings = {"prior": -2.4e-12, "idle": -2.4e-12, "vstart": 0}
+        with unittest.mock.patch.object(run_power, "simulate", return_value=readings) as simulate:
+            sample = run_power.measure_leakage(None, "stack", "NOR3x1", ports, "ff", state)
+        first, second = simulate.call_args_list
+        self.assertIn("abstol=1e-13", first.args[2])
+        self.assertIn("abstol=8e-14", second.args[2])
+        self.assertEqual(first.args[2].replace("1e-13", "8e-14"), second.args[2])
+        self.assertLess(sample["crosscheck"]["abstol_a"], sample["abstol_a"])
+
+    def test_sub_picowatt_leakage_requires_relative_agreement_and_resolved_current(self):
+        state = power.cases("TIEHIx1")[0][0]
+        # The old FF averages passed the 0.1 pW allowance despite a 2.7% drift.
+        sample = {"output_v": 0.77, "abstol_a": 1e-14, "prior_pw": 0.406643, "leakage_pw": 0.418005}
+        with self.assertRaisesRegex(ValueError, "unsettled"):
+            power.check_sample(sample, state, 0.77, 1e-14)
+        # Matching averages alone cannot resolve a current below 10 times abstol.
+        sample.update(prior_pw=0.06, leakage_pw=0.06)
+        with self.assertRaisesRegex(ValueError, "current tolerance"):
+            power.check_sample(sample, state, 0.77, 1e-14)
+
+    def test_repinning_old_stack_leakage_fails_despite_adjacent_window_agreement(self):
+        d = scratch(self)
+        old_readings = [
+            ("ff", "NOR3x1", "A=1 B=1 C=1 Y=0", 3.67745792211028, 3.7096908404017),
+            ("tt", "NOR3x1", "A=1 B=1 C=1 Y=0", 8.599496723223, 8.599918129159),
+            ("ff", "NAND3x1", "A=0 B=0 C=0 Y=1", 34.8478878379863, 34.86735958762981),
+        ]
+        for process, cell, state, prior, leakage in old_readings:
+            with self.subTest(process=process, cell=cell):
+                self.assertTrue(power.settled(leakage, prior))
+                path = power.RECORDS[process]
+                record = json.loads((REPO / path).read_text())
+                sample = record["cells"][cell]["states"][state]
+                sample.update(prior_pw=prior, leakage_pw=leakage)
+                (d / path).write_text(json.dumps(record))
+                inputs = json.loads((HERE / "inputs.json").read_text())
+                inputs["pins"][path] = g.sha(d / path)
+                st, errors = status(d, inputs)
+                self.assertEqual(st, "fail")
+                self.assertTrue(any("leakage disagrees across tolerances" in e for e in errors), errors)
+                shutil.copy(REPO / path, d / path)
+
     def test_missing_drifted_or_unpinned_power_record_fails(self):
         d = scratch(self)
         path = power.RECORDS["tt"]
@@ -218,6 +277,10 @@ class PowerEvidence(unittest.TestCase):
 
     def test_repinning_cannot_hide_invalid_power_evidence(self):
         d = scratch(self)
+
+        def tie(r):
+            return r["cells"]["TIELOx1"]["states"]["L=0"]
+
         mutations = {
             "missing cell": lambda r: r["cells"].pop("INVx4"),
             "tie leakage": lambda r: r["cells"]["TIEHIx1"]["states"].clear(),
@@ -225,8 +288,14 @@ class PowerEvidence(unittest.TestCase):
             "scan direction": lambda r: r["cells"][g.SCAN]["arcs"].pop("SE/tpd_cq_2"),
             "latch arc": lambda r: r["cells"]["DHLx1"]["arcs"]["tpd_dq_1"].update(to="wrong"),
             "invalid number": lambda r: r["cells"]["INVx1"]["states"]["A=1 Y=0"].update(leakage_pw=False),
-            "nonfinite leakage": lambda r: r["cells"]["TIELOx1"]["states"]["L=0"].update(leakage_pw=float("nan")),
-            "unsettled": lambda r: r["cells"]["TIELOx1"]["states"]["L=0"].update(prior_pw=400),
+            "nonfinite leakage": lambda r: tie(r).update(leakage_pw=float("nan")),
+            "unsettled": lambda r: tie(r).update(prior_pw=400),
+            "missing crosscheck": lambda r: tie(r).pop("crosscheck"),
+            "loose tolerance": lambda r: tie(r).update(abstol_a=1e-12),
+            "same tolerance": lambda r: tie(r)["crosscheck"].update(abstol_a=tie(r)["abstol_a"]),
+            "unsettled crosscheck": lambda r: tie(r)["crosscheck"].update(prior_pw=1e3),
+            "wrong crosscheck level": lambda r: tie(r)["crosscheck"].update(output_v=0.7),
+            "wrong switching tolerance": lambda r: r.update(switch_abstol_a=1e-12),
             "nonfinite energy": lambda r: r["cells"]["INVx1"]["arcs"]["tpd_001"].update(energy_fj=float("inf")),
             "wrong charge": lambda r: r["cells"]["INVx1"]["arcs"]["tpd_002"].update(charge_fc=0),
             "model": lambda r: r["models"].update(lib_sha256="a" * 64),

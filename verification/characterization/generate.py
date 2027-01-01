@@ -245,8 +245,10 @@ def write_power(w, records):
     w("")
     w("<details><summary>Leakage by state (pW)</summary>")
     w("")
-    w("Average −VDD × I(Vsup) from 1.5 to 2 µs. The stored bit is the captured data before "
-      "output inversion. A transparent latch follows D.")
+    w("Average −VDD × I(Vsup) from 1.5 to 2 µs. "
+      f"For currents up to {power.CROSSCHECK_PA} pA, a second run with a tighter current tolerance "
+      "must agree within 1%. The `crosscheck` field holds the second reading for those states. "
+      "The stored bit is the captured data before output inversion. A transparent latch follows D.")
     w("")
     w("| Cell | Stable state | TT (pW) | FF (pW) | SS (pW) |")
     w("|---|---|---|---|---|")

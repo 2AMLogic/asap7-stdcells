@@ -65,8 +65,12 @@ def vectors(start, end, arc):
     return steps, edge
 
 
-def deck(cell, ports, process, start, end=None, arc="", fault=False):
+def deck(cell, ports, process, start, end=None, arc="", *, fault=False, abstol=None):
     vdd, temp = pw.PVT[process]
+    if abstol is None:
+        abstol = pw.SWITCH_ABSTOL_A if end else pw.leakage_tolerances(cell, start)[0]
+    # Ties have no input to drive. Start them unpowered to avoid a marginal DC solve.
+    supply = str(vdd) if start.inputs else f"PWL(0 0 {pw.SLEW_PS}p {vdd})"
     steps, edge = vectors(start, end, arc)
     stop = edge + (pw.WINDOW_PS if end else 0)
     nodes = {"VDD": "vdd", "VSS": "0", "vsubs": "0", start.output: "out"}
@@ -75,9 +79,9 @@ def deck(cell, ports, process, start, end=None, arc="", fault=False):
     lines = [
         f"* {cell} {process} {start.label()} {arc}",
         f".lib asap7_bsimcmg.lib {process}", f".include {cell}.osdi.spice",
-        f".temp {temp}", f"Vsup vdd 0 {vdd}",
+        f".temp {temp}", f"Vsup vdd 0 {supply}",
         f"Xdut {inst} {cell}_A7S_75t_R", f"Cload out 0 {mr.LOAD_F}",
-        ".options method=gear reltol=1e-4",
+        f".options method=gear reltol=1e-4 abstol={abstol}",
         ".control", "pre_osdi ./bsimcmg.osdi", "set measureprec=12", ".endc",
     ]
     for pin in start.inputs:
@@ -118,11 +122,33 @@ def simulate(work, name, text):
     with log.open("w") as f:
         subprocess.run(["ngspice", "-n", "-b", path.name], cwd=work, stdout=f,
                        stderr=subprocess.STDOUT, check=True, timeout=60)
+    return read_measurements(log, text)
+
+
+def read_measurements(log, text):
     output = log.read_text()
-    values = dict(re.findall(r"^(idle|prior|charge|vstart|vend)\s+=\s+(\S+)", output, re.M))
-    if set(values) != set(re.findall(r"^\.meas tran (\w+)", text, re.M)):
+    # A fallback operating point can look settled in both measurement windows.
+    if re.search(r"source\s+stepping|transient\s+op(?:erating point)?\b", output, re.IGNORECASE):
+        raise ValueError(f"ngspice operating point fallback in {log}")
+    values = dict(re.findall(r"^(idle|prior|charge|vstart|vend)\s+=\s+(\S+)", output, re.MULTILINE))
+    if set(values) != set(re.findall(r"^\.meas tran (\w+)", text, re.MULTILINE)):
         raise ValueError(f"missing ngspice measurement in {log}")
     return {k: float(v) for k, v in values.items()}
+
+
+def measure_leakage(work, name, cell, ports, process, start):
+    vdd, _ = pw.PVT[process]
+
+    def sample(run_name, abstol):
+        m = simulate(work, run_name, deck(cell, ports, process, start, abstol=abstol))
+        return {"abstol_a": abstol, "leakage_pw": -vdd * m["idle"] * 1e12,
+                "prior_pw": -vdd * m["prior"] * 1e12, "output_v": m["vstart"]}
+
+    nominal, tighter = pw.leakage_tolerances(cell, start)
+    result = sample(name, nominal)
+    if result["leakage_pw"] <= pw.CROSSCHECK_PA * vdd:
+        result["crosscheck"] = sample(name + "-check", tighter)
+    return result
 
 
 def measure_cell(work, cell, ports, process):
@@ -130,9 +156,8 @@ def measure_cell(work, cell, ports, process):
     states, arcs = pw.cases(cell)
     leakage, energies = {}, {}
     for i, start in enumerate(states):
-        m = simulate(work, f"{cell}-{process}-state{i}", deck(cell, ports, process, start))
-        leakage[start.label()] = {"leakage_pw": -vdd * m["idle"] * 1e12,
-                                  "prior_pw": -vdd * m["prior"] * 1e12, "output_v": m["vstart"]}
+        name = f"{cell}-{process}-state{i}"
+        leakage[start.label()] = measure_leakage(work, name, cell, ports, process, start)
     for arc, (start, end) in arcs.items():
         m = simulate(work, f"{cell}-{process}-{arc.replace('/', '-')}",
                      deck(cell, ports, process, start, end, arc))
@@ -177,6 +202,7 @@ def main(cards, work):
             cells[cell] = measure_cell(work, cell, ports[cell], process)
         record = {"process": process, "vdd_v": vdd, "temperature_c": temp,
                   "slew_ps": pw.SLEW_PS, "load_f": mr.LOAD_F,
+                  "switch_abstol_a": pw.SWITCH_ABSTOL_A,
                   "tools": tools, "models": models, "cells": cells,
                   "control": control(work, ports["INVx1"], process, cells["INVx1"])}
         pw.validate(record, process, hashes, pdk)
