@@ -1,9 +1,11 @@
 """Run the local ngspice sweep. See run_power.sh for PDK and OSDI setup."""
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from importlib.metadata import version
 from pathlib import Path
 
@@ -65,23 +67,31 @@ def vectors(start, end, arc):
     return steps, edge
 
 
-def deck(cell, ports, process, start, end=None, arc="", *, fault=False, abstol=None):
+def deck(cell, ports, process, start, end=None, arc="", *, fault=False, leakage=None):
     vdd, temp = pw.PVT[process]
-    if abstol is None:
-        abstol = pw.SWITCH_ABSTOL_A if end else pw.leakage_tolerances(cell, start)[0]
-    # Ties have no input to drive. Start them unpowered to avoid a marginal DC solve.
-    supply = str(vdd) if start.inputs else f"PWL(0 0 {pw.SLEW_PS}p {vdd})"
+    ramp = not end and (not start.inputs or pw.isolated_stack(cell, start))
+    supply = f"PWL(0 0 {pw.SLEW_PS}p {vdd})" if ramp else str(vdd)
+    if end:
+        vss = "0"
+        sources = [f"Vsup vdd 0 {supply}"]
+        options = f"abstol={pw.SWITCH_ABSTOL_A}"
+    else:
+        # At a nonzero rail, rounding across the model's milliohm terminal
+        # resistances can swamp sub-pA leakage. Put the VDD ammeter at 0 V.
+        vss = "vss"
+        leakage = leakage or pw.leakage_settings(cell, start)
+        sources = ["Vsup vdd 0 0", f"Vref 0 vss {supply}"]
+        options = f"abstol={leakage['abstol_a']} gmin={pw.LEAKAGE_GMIN_S}"
     steps, edge = vectors(start, end, arc)
-    stop = edge + (pw.WINDOW_PS if end else 0)
-    nodes = {"VDD": "vdd", "VSS": "0", "vsubs": "0", start.output: "out"}
+    nodes = {"VDD": "vdd", "VSS": vss, "vsubs": vss, start.output: "out"}
     nodes.update({p: f"in_{p}" for p in start.inputs})
     inst = " ".join(nodes[p] for p in ports)
     lines = [
         f"* {cell} {process} {start.label()} {arc}",
         f".lib asap7_bsimcmg.lib {process}", f".include {cell}.osdi.spice",
-        f".temp {temp}", f"Vsup vdd 0 {supply}",
-        f"Xdut {inst} {cell}_A7S_75t_R", f"Cload out 0 {mr.LOAD_F}",
-        f".options method=gear reltol=1e-4 abstol={abstol}",
+        f".temp {temp}", *sources,
+        f"Xdut {inst} {cell}_A7S_75t_R", f"Cload out {vss} {mr.LOAD_F}",
+        f".options method=gear reltol=1e-4 {options}",
         ".control", "pre_osdi ./bsimcmg.osdi", "set measureprec=12", ".endc",
     ]
     for pin in start.inputs:
@@ -93,10 +103,13 @@ def deck(cell, ports, process, start, end=None, arc="", *, fault=False, abstol=N
                 points.append(f"{t}p {prev} {t + pw.SLEW_PS}p {value}")
                 prev = value
         source = f"PWL({' '.join(points)})" if len(points) > 1 else str(prev)
-        lines.append(f"V{pin} {nodes[pin]} 0 {source}")
+        if ramp and prev:  # High inputs track VDD during power-up.
+            source = supply
+        lines.append(f"V{pin} {nodes[pin]} {vss} {source}")
     if fault:
-        lines.append(f"Rfault vdd 0 {pw.SHUNT_OHM}")
+        lines.append(f"Rfault vdd {vss} {pw.SHUNT_OHM}")
     if end:
+        stop = edge + pw.WINDOW_PS
         lines += [f".tran 0.5p {stop}p 0 0.5p",
                   f".meas tran vstart find v(out) at={edge - 10}p",
                   f".meas tran charge integ i(vsup) from={edge}p to={stop}p",
@@ -108,10 +121,11 @@ def deck(cell, ports, process, start, end=None, arc="", *, fault=False, abstol=N
         if start.stored is not None:
             knots = " ".join(f"{t}p 0" for t in range(0, 1001, 5))
             lines.append(f"Vstep guard 0 PWL({knots})")
-        lines += [".tran 0.5p 2u 0 1n",
-                  ".meas tran prior avg i(vsup) from=1u to=1.5u",
-                  ".meas tran idle avg i(vsup) from=1.5u to=2u",
-                  ".meas tran vstart find v(out) at=1999n"]
+        stop = leakage["stop_us"]
+        lines += [f".tran 0.5p {stop}u 0 {leakage['max_step_ns']}n",
+                  f".meas tran prior avg i(vsup) from={stop - 1}u to={stop - 0.5}u",
+                  f".meas tran idle avg i(vsup) from={stop - 0.5}u to={stop}u",
+                  f".meas tran vstart find v(out) at={1000 * stop - 1}n"]
     return "\n".join(lines + [".end", ""])
 
 
@@ -136,49 +150,57 @@ def read_measurements(log, text):
     return {k: float(v) for k, v in values.items()}
 
 
-def measure_leakage(work, name, cell, ports, process, start):
+def leakage_sample(work, name, cell, ports, process, start, *, crosscheck=False, fault=False):
     vdd, _ = pw.PVT[process]
+    settings = pw.leakage_settings(cell, start, crosscheck=crosscheck)
+    m = simulate(work, name, deck(cell, ports, process, start, leakage=settings, fault=fault))
+    # V(out) is relative to VDD. Report the logic level above VSS.
+    return {**settings, "leakage_pw": -vdd * m["idle"] * 1e12,
+            "prior_pw": -vdd * m["prior"] * 1e12, "output_v": m["vstart"] + vdd}
 
-    def sample(run_name, abstol):
-        m = simulate(work, run_name, deck(cell, ports, process, start, abstol=abstol))
-        return {"abstol_a": abstol, "leakage_pw": -vdd * m["idle"] * 1e12,
-                "prior_pw": -vdd * m["prior"] * 1e12, "output_v": m["vstart"]}
 
-    nominal, tighter = pw.leakage_tolerances(cell, start)
-    result = sample(name, nominal)
-    if result["leakage_pw"] <= pw.CROSSCHECK_PA * vdd:
-        result["crosscheck"] = sample(name + "-check", tighter)
+def measure_leakage(work, name, cell, ports, process, start):
+    result = leakage_sample(work, name, cell, ports, process, start)
+    result["crosscheck"] = leakage_sample(work, name + "-check", cell, ports, process, start,
+                                          crosscheck=True)
     return result
 
 
 def measure_cell(work, cell, ports, process):
     vdd, _ = pw.PVT[process]
     states, arcs = pw.cases(cell)
-    leakage, energies = {}, {}
-    for i, start in enumerate(states):
+
+    def measure_state(i):
+        start = states[i]
         name = f"{cell}-{process}-state{i}"
-        leakage[start.label()] = measure_leakage(work, name, cell, ports, process, start)
-    for arc, (start, end) in arcs.items():
+        return start.label(), measure_leakage(work, name, cell, ports, process, start)
+
+    def measure_arc(arc):
+        start, end = arcs[arc]
         m = simulate(work, f"{cell}-{process}-{arc.replace('/', '-')}",
                      deck(cell, ports, process, start, end, arc))
         a, b = start.label(), end.label()
         charge = m["charge"] * 1e15
         energy = pw.energy_fj(vdd, charge, leakage[a]["leakage_pw"], leakage[b]["leakage_pw"])
-        energies[arc] = {"from": a, "to": b, "start_v": m["vstart"], "end_v": m["vend"],
-                         "charge_fc": charge, "energy_fj": energy}
+        return arc, {"from": a, "to": b, "start_v": m["vstart"], "end_v": m["vend"],
+                     "charge_fc": charge, "energy_fj": energy}
+
+    with ThreadPoolExecutor(int(os.environ.get("POWER_JOBS", 1))) as pool:
+        leakage = dict(pool.map(measure_state, range(len(states))))
+        energies = dict(pool.map(measure_arc, arcs))
     return {"netlist_sha256": digest(work / f"{cell}.osdi.spice"),
             "states": leakage, "arcs": energies}
 
 
 def control(work, ports, process, nominal):
     start = pw.cases("INVx1")[0][0]
-    m = simulate(work, f"INVx1-{process}-shunt", deck("INVx1", ports, process, start, fault=True))
-    fault = -pw.PVT[process][0] * m["idle"] * 1e12
+    m = leakage_sample(work, f"INVx1-{process}-shunt", "INVx1", ports, process, start, fault=True)
+    fault = m["leakage_pw"]
     normal = nominal["states"][start.label()]["leakage_pw"]
     return {"cell": "INVx1", "state": start.label(), "shunt_ohm": pw.SHUNT_OHM,
             "limit_pw": pw.LIMIT_PW, "nominal_pw": normal, "fault_pw": fault,
-            "fault_prior_pw": -pw.PVT[process][0] * m["prior"] * 1e12,
-            "fault_output_v": m["vstart"], "flagged": normal <= pw.LIMIT_PW < fault}
+            "fault_prior_pw": m["prior_pw"], "fault_output_v": m["output_v"],
+            "flagged": normal <= pw.LIMIT_PW < fault}
 
 
 def main(cards, work):
@@ -203,6 +225,7 @@ def main(cards, work):
         record = {"process": process, "vdd_v": vdd, "temperature_c": temp,
                   "slew_ps": pw.SLEW_PS, "load_f": mr.LOAD_F,
                   "switch_abstol_a": pw.SWITCH_ABSTOL_A,
+                  "leakage_reference": "VDD", "leakage_gmin_s": pw.LEAKAGE_GMIN_S,
                   "tools": tools, "models": models, "cells": cells,
                   "control": control(work, ports["INVx1"], process, cells["INVx1"])}
         pw.validate(record, process, hashes, pdk)

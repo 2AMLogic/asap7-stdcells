@@ -233,7 +233,7 @@ def write_power(w, records):
                    for row in rows]
         w(f"| {c} | `{rows[0]['netlist_sha256'][:12]}` | " + " | ".join(values) + " |")
     w("")
-    w("**Leakage control.** INVx1 with A=0 must draw at most 10,000 pW. A 1 MΩ VDD-to-ground "
+    w("**Leakage control.** All nominal states must draw at most 10,000 pW. For INVx1 at A=0, a 1 MΩ VDD-to-VSS "
       "shunt must exceed that limit while Y stays high. Both powers use the 1.5–2 µs window.")
     w("")
     w("| Corner | Nominal (pW) | With shunt (pW) | Fault Y (V) | Power fault |")
@@ -245,9 +245,11 @@ def write_power(w, records):
     w("")
     w("<details><summary>Leakage by state (pW)</summary>")
     w("")
-    w("Average −VDD × I(Vsup) from 1.5 to 2 µs. "
-      f"For currents up to {power.CROSSCHECK_PA} pA, a second run with a tighter current tolerance "
-      "must agree within 1%. The `crosscheck` field holds the second reading for those states. "
+    w("Average −VDD × I(Vsup) with the VDD current probe at 0 V. "
+      "Use 5.5–6 µs for an adjacent pair of off devices in the NOR3x1 or NAND3x1 stack, "
+      "and 1.5–2 µs otherwise. "
+      "Every 1 ns maximum-step result must agree within 1% with a second solve at 0.25 ns "
+      "and a tighter current tolerance. Each state stores that reading under `crosscheck`. "
       "The stored bit is the captured data before output inversion. A transparent latch follows D.")
     w("")
     w("| Cell | Stable state | TT (pW) | FF (pW) | SS (pW) |")

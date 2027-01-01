@@ -23,18 +23,34 @@ SLEW_PS = round(mr.SLEW_S * 1e12)
 SHUNT_OHM = 1_000_000
 LIMIT_PW = 10_000
 SWITCH_ABSTOL_A = 5e-13
-CROSSCHECK_PA = 50
+LEAKAGE_GMIN_S = 1e-15
 
 
-def leakage_tolerances(cell, state):
-    """Primary and tighter ngspice current tolerances, in amperes."""
+def isolated_stack(cell, state):
+    """An adjacent off pair in the three-device chain isolates its shared node."""
+    if cell not in ("NOR3x1", "NAND3x1"):
+        return False
+    pins = state.inputs
+    off = 1 if cell == "NOR3x1" else 0
+    return pins["B"] == off and off in (pins["A"], pins["C"])
+
+
+def leakage_settings(cell, state, *, crosscheck=False):
+    """The second solve changes both current tolerance and maximum timestep."""
     if not state.inputs:  # The ties draw as little as half a picoamp.
-        return 1e-14, 1e-15
-    # Three off transistors in series leave two internal nodes weakly driven.
-    if ((cell == "NOR3x1" and all(state.inputs.values()))
-            or (cell == "NAND3x1" and not any(state.inputs.values()))):
-        return 1e-13, 8e-14
-    return 3e-13, 2.5e-13
+        primary, tighter = 1e-14, 1e-15
+    elif ((cell == "NOR3x1" and all(state.inputs.values()))
+          or (cell == "NAND3x1" and not any(state.inputs.values()))):
+        primary, tighter = 1e-13, 8e-14
+    elif ((cell == "NOR3x1" and not any(state.inputs.values()))
+          or (cell == "NAND3x1" and all(state.inputs.values()))):
+        # Three conducting devices. Smaller tolerances stall NOR3x1 at SS.
+        primary, tighter = 1e-12, 8e-13
+    else:
+        primary, tighter = 3e-13, 2.5e-13
+    return {"abstol_a": tighter if crosscheck else primary,
+            "max_step_ns": 0.25 if crosscheck else 1,
+            "stop_us": 6 if isolated_stack(cell, state) else 2}
 
 
 def timing_report(cell):
@@ -142,13 +158,18 @@ def settled(pw, prior):
     return number(pw) > 0 and number(prior) > 0 and math.isclose(pw, prior, rel_tol=0.01)
 
 
-def check_sample(sample, state, vdd, abstol):
+def check_sample(sample, state, vdd, settings):
     check_level(sample["output_v"], state.level, vdd)
     if not settled(sample["leakage_pw"], sample["prior_pw"]):
         raise ValueError(f"unsettled leakage at {state.label()}")
+    # A nonphysical operating point can repeat at both timesteps.
+    if max(sample["leakage_pw"], sample["prior_pw"]) > LIMIT_PW:
+        raise ValueError(f"nominal leakage exceeds power screen at {state.label()}")
     current_a = sample["leakage_pw"] * 1e-12 / vdd
-    if sample["abstol_a"] != abstol or current_a < 10 * abstol:
+    if sample["abstol_a"] != settings["abstol_a"] or current_a < 10 * settings["abstol_a"]:
         raise ValueError(f"invalid current tolerance at {state.label()}")
+    if any(number(sample[k]) != settings[k] for k in ("max_step_ns", "stop_us")):
+        raise ValueError(f"wrong timestep or settling window at {state.label()}")
 
 
 def check_cell(cell, row, vdd):
@@ -158,13 +179,11 @@ def check_cell(cell, row, vdd):
         raise ValueError("wrong state or arc coverage")
     for state in states:
         sample = row["states"][state.label()]
-        nominal, tighter = leakage_tolerances(cell, state)
-        check_sample(sample, state, vdd, nominal)
-        if sample["leakage_pw"] <= CROSSCHECK_PA * vdd or "crosscheck" in sample:
-            other = sample["crosscheck"]
-            check_sample(other, state, vdd, tighter)
-            if not math.isclose(sample["leakage_pw"], other["leakage_pw"], rel_tol=0.01):
-                raise ValueError(f"leakage disagrees across tolerances at {state.label()}")
+        other = sample["crosscheck"]
+        check_sample(sample, state, vdd, leakage_settings(cell, state))
+        check_sample(other, state, vdd, leakage_settings(cell, state, crosscheck=True))
+        if not settled(sample["leakage_pw"], other["leakage_pw"]):
+            raise ValueError(f"leakage disagrees across timesteps at {state.label()}")
     for key, (start, end) in arcs.items():
         arc = row["arcs"][key]
         if (arc["from"], arc["to"]) != (start.label(), end.label()):
@@ -200,6 +219,8 @@ def validate(record, process, hashes, pdk):
         raise ValueError("incorrect power corner, slew or load")
     if record["switch_abstol_a"] != SWITCH_ABSTOL_A:
         raise ValueError("incorrect switching current tolerance")
+    if record["leakage_reference"] != "VDD" or record["leakage_gmin_s"] != LEAKAGE_GMIN_S:
+        raise ValueError("incorrect leakage voltage reference or gmin")
     if any(not isinstance(record["tools"][name], str) or not record["tools"][name]
            for name in ("ngspice", "klayout-tools", "klayout")):
         raise ValueError("missing tool version")
