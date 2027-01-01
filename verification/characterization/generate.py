@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Rebuild the characterization report and its T1 item 8 envelope from committed records.
 
-Reads only committed files: the GDS cell boundaries, the combinational and
-sequential corner summaries (decisions 0011, 0012), the klt pex records and the
-committed counter8 mapping histogram. Runs no simulation. Every input is pinned
+Reads only committed GDS cell boundaries, corner summaries, local power sweeps,
+timing netlist identities, PDK inventory, klt pex records and the counter8
+mapping histogram. Runs no simulation. Every input is pinned
 by sha256 in inputs.json; a missing, edited or failing input makes the envelope
 `status: fail` (the report is still written, with the failure listed first).
 
@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "corners"))
 import gds_bbox  # noqa: E402
+import power  # noqa: E402
 import summarize_seq  # noqa: E402
 
 SITE_M, HEIGHT_M = 54e-9, 270e-9
@@ -30,7 +31,7 @@ SEQ_SUM = "verification/corners/records/seq-2026-11-08/summary.json"
 SCAN_SUM = "verification/corners/records/scan-2026-12-28/summary.json"
 PEX_DIR = "verification/pex/records/2026-12-25"
 DRIVE_PEX_DIR = "verification/pex/records/2026-12-28"
-DRIVE_CELLS = ("INVx2", "INVx4", "BUFx2", "BUFx4", "NAND2x2", "NOR2x2")
+DRIVE_CELLS = power.DRIVES
 HIST = "sim/yosys_map_smoke.txt"
 CORNERS = ["tt/0.700V/25C", "ff/0.770V/0C", "ss/0.630V/100C"]
 PEX_CELLS = ["INVx1", "BUFx1", "NAND2x1", "NAND3x1", "NOR2x1", "NOR3x1", "AND2x1", "OR2x1",
@@ -57,7 +58,9 @@ def pex_report(cell):
 def input_paths(inputs):
     return ([*inputs["corner_record_commits"], HIST]
             + list(AREA_LAYOUTS.values())
-            + [pex_report(c) for c in PEX_CELLS])
+            + [pex_report(c) for c in PEX_CELLS]
+            + ["verification/cells.json", *power.RECORDS.values()]
+            + [power.timing_report(c) for c in CELLS])
 
 
 def pin(root, inputs_path):
@@ -74,8 +77,31 @@ def load(root, rel, problems):
         return None
 
 
+def read_power(root, problems):
+    records = {}
+    path = "verification/cells.json"
+    try:
+        pdk = load(root, path, problems)["pdk"]
+        hashes = {}
+        for cell in CELLS:
+            path = power.timing_report(cell)
+            hashes[cell] = power.timing_hashes(load(root, path, problems)["environment"])
+        for process in ("tt", "ff", "ss"):  # table column order
+            path = power.RECORDS[process]
+            record = load(root, path, problems)
+            power.validate(record, process, hashes, pdk)
+            records[process] = record
+    except (KeyError, TypeError, ValueError, IndexError, OverflowError) as e:
+        problems.append(f"power: invalid evidence in {path} ({e})")
+        return None
+    return records
+
+
 def build(root, inputs):
     problems, pins = [], inputs["pins"]
+    for path in input_paths(inputs):
+        if path not in pins:
+            problems.append(f"{path}: missing hash pin")
     for p, h in pins.items():
         f = root / p
         if not f.is_file():
@@ -148,6 +174,7 @@ def build(root, inputs):
         pex[c] = (rel, d.get("status"), max((abs(x["delta_pct"]) for x in d["delta"]
                                               if x.get("spec_row", "").startswith("tpd_")
                                               and x.get("delta_pct") is not None), default=None))
+    power_records = read_power(root, problems)
     # --- Fmax bound from the committed counter8 mapping histogram
     hist = {}
     try:
@@ -169,11 +196,84 @@ def build(root, inputs):
             except (KeyError, TypeError):
                 problems.append("Fmax bound: missing record at %s" % k)
     return {"problems": problems, "area": area, "rows": rows, "pex": pex, "hist": hist,
+            "power": power_records,
             "fmax": fmax, "corner_record_commits": inputs["corner_record_commits"], "pins": pins}
 
 
 def f1(x):
     return "n/a" if x is None else "%.1f" % x
+
+
+def write_power(w, records):
+    if not records:
+        w("Power evidence failed validation. See failures above.")
+        return
+    w("Local ngspice results from the drawn RVT devices, with the PMOS wells tied to VDD, "
+      "10 ps input ramps and a 1.44 fF output load. The lambdapdk 0.2.17 cards declare version "
+      "107. BSIM-CMG 111.0.0 ignores coremod, capmod and nseg (decision 0002). "
+      "The uncertainty in absolute power is unquantified.")
+    w("")
+    w(f"The {power.RUN} records give each cell's full adapted netlist SHA-256, checked against the "
+      "timing run, and its `states` and `arcs` by the keys below. See [replay and method](README.md).")
+    w("")
+    for p, (v, t) in power.PVT.items():
+        path = power.RECORDS[p].removeprefix("verification/characterization/")
+        w(f"- [{p.upper()} {v:.2f} V / {t} °C]({path})")
+    w("")
+    w("Maximum settled leakage over input states and maximum signed dynamic energy over "
+      "output-changing transitions. TIEHIx1 and TIELOx1 have constant outputs and no input "
+      "transition, so their switching energy is n/a.")
+    w("")
+    w("| Cell | Netlist SHA-256 prefix | TT (pW) | FF (pW) | SS (pW) | TT (fJ) | FF (fJ) | SS (fJ) |")
+    w("|---|---|---|---|---|---|---|---|")
+    for c in CELLS:
+        rows = [r["cells"][c] for r in records.values()]
+        values = [f"{max(s['leakage_pw'] for s in row['states'].values()):.4g}" for row in rows]
+        values += [f"{max(a['energy_fj'] for a in row['arcs'].values()):.5f}" if row["arcs"] else "n/a"
+                   for row in rows]
+        w(f"| {c} | `{rows[0]['netlist_sha256'][:12]}` | " + " | ".join(values) + " |")
+    w("")
+    w("**Leakage control.** INVx1 with A=0 must draw at most 10,000 pW. A 1 MΩ VDD-to-ground "
+      "shunt must exceed that limit while Y stays high. Both powers use the 1.5–2 µs window.")
+    w("")
+    w("| Corner | Nominal (pW) | With shunt (pW) | Fault Y (V) | Power fault |")
+    w("|---|---|---|---|---|")
+    for p, record in records.items():
+        ctl = record["control"]
+        w(f"| {p.upper()} | {ctl['nominal_pw']:.2f} | {ctl['fault_pw']:.2f} | "
+          f"{ctl['fault_output_v']:.5f} | caught |")
+    w("")
+    w("<details><summary>Leakage by state (pW)</summary>")
+    w("")
+    w("Average −VDD × I(Vsup) from 1.5 to 2 µs. The stored bit is the captured data before "
+      "output inversion. A transparent latch follows D.")
+    w("")
+    w("| Cell | Stable state | TT (pW) | FF (pW) | SS (pW) |")
+    w("|---|---|---|---|---|")
+    for c in CELLS:
+        rows = [r["cells"][c]["states"] for r in records.values()]
+        for key in rows[0]:
+            values = " | ".join(f"{row[key]['leakage_pw']:.4g}" for row in rows)
+            w(f"| {c} | `{key}` | {values} |")
+    w("")
+    w("</details>")
+    w("")
+    w("<details><summary>Dynamic energy by transition (fJ)</summary>")
+    w("")
+    w("Signed energy from VDD over 250 ps from ramp start, less state leakage split at the "
+      "ramp midpoint. Includes load charging and excludes input drivers. Negative values mean "
+      "net charge returned to VDD. The scan prefix names the pin used to prepare each capture. "
+      "The clock arc includes only the rising clock and its response.")
+    w("")
+    w("| Cell | Timing arc | From | To | TT (fJ) | FF (fJ) | SS (fJ) |")
+    w("|---|---|---|---|---|---|---|")
+    for c in CELLS:
+        rows = [r["cells"][c]["arcs"] for r in records.values()]
+        for key, arc in rows[0].items():
+            values = " | ".join(f"{row[key]['energy_fj']:.5f}" for row in rows)
+            w(f"| {c} | `{key}` | `{arc['from']}` | `{arc['to']}` | {values} |")
+    w("")
+    w("</details>")
 
 
 def report(r):
@@ -187,12 +287,11 @@ def report(r):
     for source, commit in r["corner_record_commits"].items():
         w(f"- `{source}` at `{commit}`")
     w("")
-    w("**Read this first.** ASAP7 is a predictive 7 nm PDK and this block is layout, DRC, LVS and "
-      "model-based timing only. There is no silicon here, and nothing is a measurement or a manufacturable part. "
-      "Every figure is a ngspice result on BSIM-CMG models adapted to the open flow (the model "
-      "adaptation is a caveat on every number, see decision 0011) of pre-layout or extracted "
-      "netlists of the drawn cells. There is no timing closure claim: no timing Liberty exists for "
-      "this library (spec \"Integration design\"), and the Fmax row is a labelled SPICE-derived bound.")
+    w("**Read this first.** ASAP7 is a predictive 7 nm PDK. There is no silicon here. "
+      "Timing and power are ngspice simulations of the drawn cells, using pre-layout or "
+      "extracted netlists. The BSIM-CMG models were adapted to the open flow, which limits "
+      "the accuracy of every electrical result (decisions 0002 and 0011). There is no timing "
+      "closure claim. The library has no timing Liberty and Fmax is a SPICE-derived bound.")
     w("")
     w("**Status: %s**" % ("PASS" if not r["problems"] else "FAIL"))
     for p in r["problems"]:
@@ -243,12 +342,7 @@ def report(r):
     w("")
     w("## Power")
     w("")
-    w("The pinned records contain no leakage or dynamic-energy measurements.")
-    w("")
-    w("| Quantity | TT | FF | SS | Source |")
-    w("|---|---|---|---|---|")
-    w("| Leakage power, per cell | not measured | not measured | not measured | none |")
-    w("| Dynamic energy per transition, per cell | not measured | not measured | not measured | none |")
+    write_power(w, r["power"])
     w("")
     w("## Fmax bound for `sim/counter8.v`")
     w("")
@@ -284,11 +378,12 @@ def envelope(r, report_text, inputs_hash):
     return {
         "schema_version": 1, "kind": "generic", "status": "pass" if ok else "fail",
         "t1_item": 8,
-        "summary": ("T1 item 8 characterization report: %d cells x %d corners, area, delay/margin, "
-                    "extracted delta for the 24 core and drive cells, power (not measured) and an Fmax bound; %s. Predictive model, "
+        "summary": ("T1 item 8 covers %d cells x %d corners with area, delay/margin, "
+                    "extracted delta for the 24 core and drive cells, settled leakage power, signed switching "
+                    "energy and an Fmax bound. %s. Predictive model, "
                     "no silicon, no timing closure." % (
                         len(CELLS), len(CORNERS),
-                        "all pinned records present, unchanged and passing" if ok
+                        "All pinned records present, unchanged and passing" if ok
                         else "%d problem(s), first: %s" % (len(r["problems"]), r["problems"][0]))),
         "corner_record_commits": r["corner_record_commits"],
         "report": {"path": "verification/characterization/REPORT.md",

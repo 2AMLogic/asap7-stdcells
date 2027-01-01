@@ -3,7 +3,7 @@
  "kind": "generic",
  "status": "pass",
  "t1_item": 8,
- "summary": "T1 item 8 characterization report: 25 cells x 3 corners, area, delay/margin, extracted delta for the 24 core and drive cells, power (not measured) and an Fmax bound; all pinned records present, unchanged and passing. Predictive model, no silicon, no timing closure.",
+ "summary": "T1 item 8 covers 25 cells x 3 corners with area, delay/margin, extracted delta for the 24 core and drive cells, settled leakage power, signed switching energy and an Fmax bound. All pinned records present, unchanged and passing. Predictive model, no silicon, no timing closure.",
  "corner_record_commits": {
   "verification/corners/records/2026-11-07/run/summary.json": "196cf40b",
   "verification/corners/records/drive-2026-12-28/run/summary.json": "c916c3a1",
@@ -12,16 +12,16 @@
  },
  "report": {
   "path": "verification/characterization/REPORT.md",
-  "content_hash": "sha256:abfb095a3a07cd3c54de9d83ffe22b1430399bde26b6a3021f15de85d5168a58"
+  "content_hash": "sha256:73ed97526ecbeeb399e2c8035b7d76982646b5be03a0c0b3b680730d8854092e"
  },
  "inputs": {
   "path": "verification/characterization/inputs.json",
-  "pinned_records": 58
+  "pinned_records": 87
  },
  "provenance": {
   "input": {
    "path": "verification/characterization/inputs.json",
-   "content_hash": "sha256:14c8cf6ddaec074578bc656e2829f0c1d6c1b25a98253c03ecd29f6f77ad253c"
+   "content_hash": "sha256:6a30f5cdd7314ab8f1c8419b32b0c30d06cb178663e15088cab294d9ae182c05"
   }
  },
  "problems": []

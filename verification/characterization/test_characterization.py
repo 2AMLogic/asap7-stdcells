@@ -9,6 +9,7 @@ Covers the envelope pass/fail logic, including the negative controls: a removed
 record, an edited record (hash drift), a record present with failing rows, and a
 disabled pin check, each of which must turn the envelope to `fail`.
 """
+import itertools
 import json
 import shutil
 import sys
@@ -24,6 +25,8 @@ sys.path.insert(0, str(HERE))
 import gds_bbox  # noqa: E402
 import generate as g  # noqa: E402
 import liberty_common as lc  # noqa: E402
+import power  # noqa: E402
+import run_power  # noqa: E402
 
 INPUTS = json.loads((HERE / "inputs.json").read_text())
 
@@ -38,8 +41,8 @@ def scratch(test):
     return d
 
 
-def status(root):
-    r = g.build(root, INPUTS)
+def status(root, inputs=INPUTS):
+    r = g.build(root, inputs)
     return g.envelope(r, g.report(r), g.sha(HERE / 'inputs.json'))["status"], r["problems"]
 
 
@@ -123,11 +126,136 @@ class EnvelopeLogic(unittest.TestCase):
         self.assertEqual(json.dumps(g.envelope(r, text, g.sha(HERE / 'inputs.json')), indent=1) + "\n",
                          (REPO / "manifests/t1-item8.envelope.json").read_text())
 
-    def test_every_unmeasured_quantity_is_labelled(self):
+    def test_report_has_power_results_and_model_caveats(self):
         text = (HERE / "REPORT.md").read_text()
-        self.assertEqual(text.count("| not measured | not measured | not measured |"), 2)
-        for must in ("predictive", "no silicon", "timing closure", "adapted"):
+        self.assertNotIn("not measured", text)
+        for must in ("predictive", "no silicon", "timing closure", "adapted", "BSIM-CMG",
+                     "Leakage by state (pW)", "Dynamic energy by transition (fJ)", "no input transition"):
             self.assertIn(must, text)
+        self.assertEqual(text.count("| caught |"), 3)
+        for c in ("TIEHIx1", "TIELOx1"):
+            self.assertRegex(text, rf"\| {c} \| `[0-9a-f]+` .*\| n/a \| n/a \| n/a \|")
+
+
+class PowerEvidence(unittest.TestCase):
+    def test_states_and_arcs_match_logic_and_nominal_requests(self):
+        self.assertEqual(set(g.CELLS), set(power.CELLS))
+        count = states = arcs = 0
+        for cell in g.CELLS:
+            vectors, transitions = power.cases(cell)
+            if cell in power.mr.CELLS:
+                pins, _, fn = power.mr.CELLS[cell]
+                if not pins:
+                    self.assertEqual((len(vectors), len(transitions)), (1, 0))
+                    continue
+                count += 1
+                states += len(vectors)
+                arcs += len(transitions)
+                inputs = list(itertools.product((0, 1), repeat=len(pins)))
+                truth = {bits: fn(dict(zip(pins, bits))) for bits in inputs}
+                self.assertEqual({tuple(s.inputs.values()): s.level for s in vectors}, truth)
+                edges = {(a, b) for a in inputs for b in inputs
+                         if sum(x != y for x, y in zip(a, b)) == 1 and truth[a] != truth[b]}
+                self.assertEqual({(tuple(a.inputs.values()), tuple(b.inputs.values()))
+                                  for a, b in transitions.values()}, edges)
+            else:
+                self.assertEqual(len(vectors), {"DHLx1": 6, "DFFHQNx1": 8, "SDFHQNx1": 32}[cell])
+                for s in vectors:
+                    self.assertIn("CLK", s.inputs)
+                    self.assertEqual(s.level, s.stored if cell == "DHLx1" else 1 - s.stored)
+            reports = {"": cell} if cell != g.SCAN else {
+                "D/": cell, "SI/": cell + "_si", "SE/": cell + "_se"}
+            expected = {}
+            for prefix, tag in reports.items():
+                path = (REPO / power.timing_report(cell)).with_name(f"{tag}.request.json")
+                for m in json.loads(path.read_text())["measurements"]:
+                    if m["name"].startswith("tpd_"):
+                        expected[prefix + m["name"]] = int("RISE=1" in m["spice"].split("TARG")[1])
+            self.assertEqual({k: b.level for k, (a, b) in transitions.items() if a.level != b.level},
+                             expected, cell)
+        self.assertEqual((count, states, arcs), (20, 108, 132))
+
+    def test_scan_pin_preparation_and_capture_are_separate(self):
+        for arc, (start, end) in power.cases(g.SCAN)[1].items():
+            pin = arc.split("/")[0]
+            steps, edge = run_power.vectors(start, end, arc)
+            initial = steps[0][1]
+            prepared = steps[-2][1]
+            self.assertEqual(steps[-1], (edge, dict(prepared, CLK=1)))
+            self.assertEqual(prepared["CLK"], 0)
+            self.assertNotEqual(initial[pin], prepared[pin])
+            for pins, bit in ((initial, start.stored), (prepared, end.stored)):
+                self.assertEqual(pins["SI"] if pins["SE"] else pins["D"], bit)
+                if pin == "SE":
+                    self.assertEqual((pins["D"], pins["SI"]), (1, 0))
+                else:
+                    self.assertEqual(pins["SE"], int(pin == "SI"))
+                    self.assertNotEqual(pins["D"], pins["SI"])
+
+    def test_signed_supply_charge_and_leakage_subtraction(self):
+        # 1 fC delivered at 0.7 V, less 5 ps at 1 nW and 245 ps at 2 nW.
+        self.assertAlmostEqual(power.energy_fj(0.7, -1, 1000, 2000), 0.699505)
+        self.assertAlmostEqual(power.energy_fj(0.7, 1, 1000, 2000), -0.700495)
+
+    def test_fault_only_adds_the_supply_shunt(self):
+        state = power.cases("INVx1")[0][0]
+        args = ("INVx1", ["A", "VDD", "VSS", "Y", "vsubs"], "tt", state)
+        nominal = run_power.deck(*args)
+        fault = run_power.deck(*args, fault=True)
+        self.assertEqual(fault.replace("Rfault vdd 0 1000000\n", ""), nominal)
+        self.assertNotEqual(fault, nominal)
+
+    def test_missing_drifted_or_unpinned_power_record_fails(self):
+        d = scratch(self)
+        path = power.RECORDS["tt"]
+        inputs = json.loads((HERE / "inputs.json").read_text())
+        del inputs["pins"][path]
+        self.assertEqual(status(d, inputs)[0], "fail")
+        (d / path).write_text((d / path).read_text() + "\n")
+        self.assertEqual(status(d)[0], "fail")
+        (d / path).unlink()
+        self.assertEqual(status(d)[0], "fail")
+
+    def test_repinning_cannot_hide_invalid_power_evidence(self):
+        d = scratch(self)
+        mutations = {
+            "missing cell": lambda r: r["cells"].pop("INVx4"),
+            "tie leakage": lambda r: r["cells"]["TIEHIx1"]["states"].clear(),
+            "missing arc": lambda r: r["cells"]["XOR2x1"]["arcs"].popitem(),
+            "scan direction": lambda r: r["cells"][g.SCAN]["arcs"].pop("SE/tpd_cq_2"),
+            "latch arc": lambda r: r["cells"]["DHLx1"]["arcs"]["tpd_dq_1"].update(to="wrong"),
+            "invalid number": lambda r: r["cells"]["INVx1"]["states"]["A=1 Y=0"].update(leakage_pw=False),
+            "nonfinite leakage": lambda r: r["cells"]["TIELOx1"]["states"]["L=0"].update(leakage_pw=float("nan")),
+            "unsettled": lambda r: r["cells"]["TIELOx1"]["states"]["L=0"].update(prior_pw=400),
+            "nonfinite energy": lambda r: r["cells"]["INVx1"]["arcs"]["tpd_001"].update(energy_fj=float("inf")),
+            "wrong charge": lambda r: r["cells"]["INVx1"]["arcs"]["tpd_002"].update(charge_fc=0),
+            "model": lambda r: r["models"].update(lib_sha256="a" * 64),
+            "netlist": lambda r: r["cells"]["NOR2x2"].update(netlist_sha256="b" * 64),
+            "wrong corner": lambda r: r.update(vdd_v=1.0),
+        }
+        for process, path in power.RECORDS.items():
+            checks = {
+                "not caught": lambda r: r["control"].update(flagged=False),
+                "false flag": lambda r: r["control"].update(fault_pw=1, fault_prior_pw=1),
+                "nominal fails": lambda r: r["control"].update(nominal_pw=1e6),
+                "logic failure": lambda r: r["control"].update(fault_output_v=0),
+                "no control": lambda r: r.pop("control"),
+            }
+            if process == "tt":
+                checks.update(mutations)
+            for name, mutate in checks.items():
+                with self.subTest(process=process, mutation=name):
+                    record = json.loads((REPO / path).read_text())
+                    mutate(record)
+                    (d / path).write_text(json.dumps(record))
+                    pins = d / "inputs.json"
+                    shutil.copy(HERE / "inputs.json", pins)
+                    g.pin(d, pins)
+                    st, errors = status(d, json.loads(pins.read_text()))
+                    self.assertEqual(st, "fail")
+                    self.assertTrue(any(e.startswith("power:") for e in errors), errors)
+                    self.assertFalse(any("hash drift" in e for e in errors))
+            shutil.copy(REPO / path, d / path)
 
 
 def _gds(boundaries):

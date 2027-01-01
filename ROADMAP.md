@@ -71,9 +71,9 @@ the count for the 0.10.0 deck used in item 3. Decisions 0013 to 0016 were added.
   draws, among them every `V0` to `V3` spacing rule; 5 FEOL rules run in
   isolation only (`integration/README.md`, "What the pinned deck does not
   check").
-- Timing figures carry the model-adaptation caveat of decision 0002; leakage
-  and dynamic energy are `not measured`
-  (`verification/characterization/REPORT.md`). No timing Liberty exists.
+- Timing, leakage and dynamic energy carry the model-adaptation caveat of
+  decision 0002. The [characterization report](verification/characterization/REPORT.md)
+  covers the 25 drawn RVT device cells at TT, FF and SS. No timing Liberty exists.
 - Harness workarounds for tool gaps remain in the tree (see Next).
 - `README.md` links the tiers checklist at klayout-tools `v0.9.0` while the pin
   is `0.10.0`.
@@ -141,8 +141,9 @@ DRC/LVS-clean, is met.
   shares code with the deck's gate?
 - **A larger integration design** (the stretch of the spec's "Integration
   design" row).
-- **Leakage and dynamic energy.** First answer: is a reproducible power run
-  possible under the pinned models?
+- **Leakage and dynamic energy.** The [local ngspice sweep](verification/characterization/README.md)
+  (#447) records settled state leakage and signed supply energy per
+  output-changing transition, with a shunt control at every corner.
 
 ## Blocked and waiting
 
