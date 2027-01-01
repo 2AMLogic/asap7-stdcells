@@ -197,6 +197,55 @@ class PowerEvidence(unittest.TestCase):
         self.assertAlmostEqual(power.energy_fj(0.7, -1, 1000, 2000), 0.699505)
         self.assertAlmostEqual(power.energy_fj(0.7, 1, 1000, 2000), -0.700495)
 
+    def test_switching_crosscheck_changes_only_the_maximum_step(self):
+        for cell, key, edge in (("XNOR2x1", "tpd_003", 500), (g.SCAN, "SE/tpd_cq_2", 1250)):
+            with self.subTest(cell=cell):
+                start, end = power.cases(cell)[1][key]
+                ports = [*start.inputs, "VDD", "VSS", start.output, "vsubs"]
+                leakage = {start.label(): {"leakage_pw": 1000}, end.label(): {"leakage_pw": 2000}}
+                readings = [{"vstart": 0.7 * start.level, "vend": 0.7 * end.level, "charge": q}
+                            for q in (1e-15, 1.001e-15)]
+                with unittest.mock.patch.object(run_power, "simulate", side_effect=readings) as sim:
+                    arc = run_power.measure_switching(None, cell, ports, "tt", key, (start, end), leakage)
+                first, second = sim.call_args_list
+                self.assertNotEqual(first.args[1], second.args[1])
+                primary, check = first.args[2], second.args[2]
+                stop = edge + 250
+                self.assertIn(f".tran 0.5p {stop}p 0 0.03125p\n", primary)
+                self.assertIn(f"charge integ i(vsup) from={edge}p to={stop}p", primary)
+                self.assertEqual(check, primary.replace("0.03125p", "0.0625p"))
+                self.assertEqual((arc["max_step_ps"], arc["crosscheck"]["max_step_ps"]), (0.03125, 0.0625))
+                self.assertAlmostEqual(arc["energy_fj"], -0.700495)
+                self.assertAlmostEqual(arc["crosscheck"]["energy_fj"], -0.701195)
+
+    def test_repinning_coarse_xnor_charge_and_matching_energy_fails(self):
+        # A=0, B rising. Drawn and returned charge nearly cancel. Compare
+        # to a third solve at 0.0125 ps, then restore the 0.5 ps charge.
+        d = scratch(self)
+        for process, fine_fj, coarse_fc in (
+            ("tt", -0.016559288377, 0.02692097049717),
+            ("ff", -0.030894923653, 0.03863758770993),
+            ("ss", -0.008435983834, 0.01312364512861),
+        ):
+            with self.subTest(process=process):
+                path = power.RECORDS[process]
+                record = json.loads((REPO / path).read_text())
+                cell = record["cells"]["XNOR2x1"]
+                arc = cell["arcs"]["tpd_003"]
+                self.assertAlmostEqual(arc["energy_fj"], fine_fj, delta=0.01 * abs(fine_fj))
+                before = cell["states"][arc["from"]]["leakage_pw"]
+                after = cell["states"][arc["to"]]["leakage_pw"]
+                arc.update(charge_fc=coarse_fc,
+                           energy_fj=power.energy_fj(record["vdd_v"], coarse_fc, before, after))
+                (d / path).write_text(json.dumps(record))
+                inputs = json.loads((HERE / "inputs.json").read_text())
+                inputs["pins"][path] = g.sha(d / path)
+                st, errors = status(d, inputs)
+                self.assertEqual(st, "fail")
+                self.assertTrue(any("energy disagrees across timesteps for tpd_003" in e
+                                    for e in errors), errors)
+                shutil.copy(REPO / path, d / path)
+
     def test_fault_only_adds_the_supply_shunt(self):
         state = power.cases("INVx1")[0][0]
         args = ("INVx1", ["A", "VDD", "VSS", "Y", "vsubs"], "tt", state)
@@ -335,6 +384,9 @@ class PowerEvidence(unittest.TestCase):
         def tie(r):
             return r["cells"]["TIELOx1"]["states"]["L=0"]
 
+        def arc(r):
+            return r["cells"]["INVx1"]["arcs"]["tpd_001"]
+
         mutations = {
             "missing cell": lambda r: r["cells"].pop("INVx4"),
             "tie leakage": lambda r: r["cells"]["TIEHIx1"]["states"].clear(),
@@ -357,8 +409,14 @@ class PowerEvidence(unittest.TestCase):
             "unsettled crosscheck": lambda r: tie(r)["crosscheck"].update(prior_pw=1e3),
             "wrong crosscheck level": lambda r: tie(r)["crosscheck"].update(output_v=0.7),
             "wrong switching tolerance": lambda r: r.update(switch_abstol_a=1e-12),
-            "nonfinite energy": lambda r: r["cells"]["INVx1"]["arcs"]["tpd_001"].update(energy_fj=float("inf")),
+            "nonfinite energy": lambda r: arc(r).update(energy_fj=float("inf")),
             "wrong charge": lambda r: r["cells"]["INVx1"]["arcs"]["tpd_002"].update(charge_fc=0),
+            "coarse switching step": lambda r: arc(r).update(max_step_ps=0.5),
+            "missing switching check": lambda r: arc(r).pop("crosscheck"),
+            "same switching step": lambda r: arc(r)["crosscheck"].update(max_step_ps=arc(r)["max_step_ps"]),
+            "wrong check charge": lambda r: arc(r)["crosscheck"].update(charge_fc=0),
+            "nonfinite check energy": lambda r: arc(r)["crosscheck"].update(energy_fj=float("nan")),
+            "wrong check output": lambda r: arc(r)["crosscheck"].update(end_v=0.7),
             "model": lambda r: r["models"].update(lib_sha256="a" * 64),
             "netlist": lambda r: r["cells"]["NOR2x2"].update(netlist_sha256="b" * 64),
             "wrong corner": lambda r: r.update(vdd_v=1.0),

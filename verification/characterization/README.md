@@ -28,8 +28,8 @@ SHA-256 of the input list.
 Missing pins, absent or changed records, failed rows and missed controls
 fail the envelope. The power checks also require the exact states and
 directed arcs, finite results, settled current, agreement across timesteps
-for every state, correct output levels and energy consistent with the
-integrated charge. They run even after `generate.py --pin`. Use that
+for every state and transition, correct output levels and energy consistent
+with the integrated charge. They run even after `generate.py --pin`. Use that
 option only after selecting a new dated record. Keep earlier runs
 intact, refresh the item 8 citation and regenerate
 `manifests/asap7-stdcells.signoff.json` with the pinned `klt signoff`.
@@ -74,11 +74,12 @@ transient operating point, even if every measurement is present. Either
 fallback can leave the internal nodes of a transistor stack at the wrong
 voltages while two adjacent current averages agree.
 
-Each corner runs 156 pairs of leakage decks, 144 switching decks and
-one shunt control. All 1,371 decks completed without either fallback.
-All 20 decks with a singular matrix warning converged by dynamic gmin
-stepping. Across the 468 pairs the largest difference between final
-averages was 0.170% (FF NAND3x1, A=1, B=C=0).
+Each corner runs 156 pairs of leakage decks, 144 pairs of switching decks
+and one shunt control. All 1,803 decks completed without either fallback.
+All 28 decks with a singular matrix warning converged by dynamic gmin
+stepping. The largest difference between timesteps was 0.170% for the
+468 leakage states (FF NAND3x1, A=1, B=C=0) and 0.0491% for the 432
+switching events (TT XNOR2x1, `tpd_003`).
 
 ### Devices and coverage
 
@@ -151,7 +152,7 @@ leakage current to be at least ten times its `abstol`.
 | Three devices on in series (NOR3x1 at A=B=C=0 or NAND3x1 at A=B=C=1) | 1e-12 | 8e-13 |
 | Other leakage states | 3e-13 | 2.5e-13 |
 | Shunt control | 3e-13 | n/a |
-| Switching | 5e-13 | n/a |
+| Switching | 5e-13 | 5e-13 |
 
 **Leakage (pW).** Hold each state through 2 µs and compare average
 supply power over 1.5–2 µs with 1–1.5 µs. When two adjacent devices in
@@ -175,9 +176,9 @@ FF NOR3x1 at A=B=C=1 gave 1.9033 and 1.9037 pW.
 **Dynamic energy (fJ).** Start the switching ramp at 500 ps for combinational
 cells and 1250 ps for sequential cells, after 500 ps at the source vector.
 This separates clock capture energy from data preparation and the falling
-clock. Integrate `I(Vsup)` from ramp start through the next 250 ps at
-0.5 ps maximum timestep. Check the output 10 ps before the edge and 240 ps
-after it. All high and low checks use 0.90 and 0.10 of the corner VDD.
+clock. Integrate `I(Vsup)` from ramp start through the next 250 ps.
+Check the output 10 ps before the edge and 240 ps after it. All high
+and low checks use 0.90 and 0.10 of the corner VDD.
 With signed charge in fC and settled power in pW, subtract leakage at
 the source state up to the input midpoint and the destination thereafter.
 
@@ -189,6 +190,26 @@ The result includes energy drawn to charge the load. No load term is
 added or removed. A negative result means net energy returned to the rail
 after leakage subtraction. This supply integral does not estimate heat
 dissipation or provide a Liberty internal-power table.
+
+Report the run with a 0.03125 ps maximum timestep and repeat every
+transition at 0.0625 ps. Only the last argument of `.tran` changes.
+Each arc stores the second solve under `crosscheck`. The generator
+checks the step and both output levels for each solve and recomputes
+each energy from its own charge and the same settled leakage values.
+The signed energies must agree within 1% of the larger magnitude.
+
+For XNOR2x1 `tpd_003` (A=0, B rising, Y falling), the rail supplies and
+recovers nearly equal amounts of charge. A 0.5 ps maximum step skewed
+the small difference at all three corners. To reproduce the comparison,
+change the last argument of `.tran` in a copy of
+`XNOR2x1-<corner>-tpd_003.cir` in the run directory, rerun with
+`ngspice -n -b` and apply the formula above. The table gives signed fJ.
+
+| Corner | 0.5 ps | 0.0625 ps check | 0.03125 ps reported | 0.0125 ps probe |
+|---|---:|---:|---:|---:|
+| TT | −0.018882 | −0.016568 | −0.016559 | −0.016559 |
+| FF | −0.029771 | −0.030895 | −0.030893 | −0.030895 |
+| SS | −0.008926 | −0.008437 | −0.008434 | −0.008436 |
 
 **Power fault.** Apply the 10,000 pW screen to both windows of every
 nominal leakage solve. This also catches nonphysical operating points

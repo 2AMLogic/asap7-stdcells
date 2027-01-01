@@ -67,7 +67,8 @@ def vectors(start, end, arc):
     return steps, edge
 
 
-def deck(cell, ports, process, start, end=None, arc="", *, fault=False, leakage=None):
+def deck(cell, ports, process, start, end=None, arc="", *, fault=False, leakage=None,
+         switch_step_ps=pw.SWITCH_STEP_PS):
     vdd, temp = pw.PVT[process]
     ramp = not end and (not start.inputs or pw.isolated_stack(cell, start))
     supply = f"PWL(0 0 {pw.SLEW_PS}p {vdd})" if ramp else str(vdd)
@@ -110,7 +111,7 @@ def deck(cell, ports, process, start, end=None, arc="", *, fault=False, leakage=
         lines.append(f"Rfault vdd {vss} {pw.SHUNT_OHM}")
     if end:
         stop = edge + pw.WINDOW_PS
-        lines += [f".tran 0.5p {stop}p 0 0.5p",
+        lines += [f".tran 0.5p {stop}p 0 {switch_step_ps}p",
                   f".meas tran vstart find v(out) at={edge - 10}p",
                   f".meas tran charge integ i(vsup) from={edge}p to={stop}p",
                   f".meas tran vend find v(out) at={stop - 10}p"]
@@ -166,8 +167,26 @@ def measure_leakage(work, name, cell, ports, process, start):
     return result
 
 
-def measure_cell(work, cell, ports, process):
+def measure_switching(work, cell, ports, process, arc, transition, leakage):
+    """Use the same leakage baseline for both integrations of a transition."""
     vdd, _ = pw.PVT[process]
+    start, end = transition
+    name = f"{cell}-{process}-{arc.replace('/', '-')}"
+    a, b = start.label(), end.label()
+
+    def sample(step, suffix=""):
+        text = deck(cell, ports, process, start, end, arc, switch_step_ps=step)
+        m = simulate(work, name + suffix, text)
+        charge = m["charge"] * 1e15
+        energy = pw.energy_fj(vdd, charge, leakage[a]["leakage_pw"], leakage[b]["leakage_pw"])
+        return {"max_step_ps": step, "start_v": m["vstart"], "end_v": m["vend"],
+                "charge_fc": charge, "energy_fj": energy}
+
+    return {"from": a, "to": b, **sample(pw.SWITCH_STEP_PS),
+            "crosscheck": sample(pw.SWITCH_CHECK_STEP_PS, "-check")}
+
+
+def measure_cell(work, cell, ports, process):
     states, arcs = pw.cases(cell)
 
     def measure_state(i):
@@ -176,14 +195,7 @@ def measure_cell(work, cell, ports, process):
         return start.label(), measure_leakage(work, name, cell, ports, process, start)
 
     def measure_arc(arc):
-        start, end = arcs[arc]
-        m = simulate(work, f"{cell}-{process}-{arc.replace('/', '-')}",
-                     deck(cell, ports, process, start, end, arc))
-        a, b = start.label(), end.label()
-        charge = m["charge"] * 1e15
-        energy = pw.energy_fj(vdd, charge, leakage[a]["leakage_pw"], leakage[b]["leakage_pw"])
-        return arc, {"from": a, "to": b, "start_v": m["vstart"], "end_v": m["vend"],
-                     "charge_fc": charge, "energy_fj": energy}
+        return arc, measure_switching(work, cell, ports, process, arc, arcs[arc], leakage)
 
     with ThreadPoolExecutor(int(os.environ.get("POWER_JOBS", 1))) as pool:
         leakage = dict(pool.map(measure_state, range(len(states))))

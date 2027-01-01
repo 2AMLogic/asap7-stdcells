@@ -23,6 +23,8 @@ SLEW_PS = round(mr.SLEW_S * 1e12)
 SHUNT_OHM = 1_000_000
 LIMIT_PW = 10_000
 SWITCH_ABSTOL_A = 5e-13
+SWITCH_STEP_PS = 0.03125
+SWITCH_CHECK_STEP_PS = 2 * SWITCH_STEP_PS
 LEAKAGE_GMIN_S = 1e-15
 
 
@@ -188,13 +190,21 @@ def check_cell(cell, row, vdd):
         arc = row["arcs"][key]
         if (arc["from"], arc["to"]) != (start.label(), end.label()):
             raise ValueError(f"wrong states for {key}")
-        check_level(arc["start_v"], start.level, vdd)
-        check_level(arc["end_v"], end.level, vdd)
-        expected = energy_fj(vdd, number(arc["charge_fc"]),
-                             row["states"][start.label()]["leakage_pw"],
-                             row["states"][end.label()]["leakage_pw"])
-        if not math.isclose(number(arc["energy_fj"]), expected, abs_tol=1e-12):
-            raise ValueError(f"inconsistent energy for {key}")
+        other = arc["crosscheck"]
+        before = row["states"][start.label()]["leakage_pw"]
+        after = row["states"][end.label()]["leakage_pw"]
+        for sample, step in ((arc, SWITCH_STEP_PS), (other, SWITCH_CHECK_STEP_PS)):
+            if number(sample["max_step_ps"]) != step:
+                raise ValueError(f"wrong switching timestep for {key}")
+            check_level(sample["start_v"], start.level, vdd)
+            check_level(sample["end_v"], end.level, vdd)
+            expected = energy_fj(vdd, number(sample["charge_fc"]), before, after)
+            if not math.isclose(number(sample["energy_fj"]), expected, abs_tol=1e-12):
+                raise ValueError(f"inconsistent energy for {key}")
+        # Charge drawn and returned can nearly cancel. Compare the signed
+        # net energies after leakage subtraction, with no absolute allowance.
+        if not math.isclose(arc["energy_fj"], other["energy_fj"], rel_tol=0.01):
+            raise ValueError(f"energy disagrees across timesteps for {key}")
 
 
 def check_control(control, nominal, vdd):

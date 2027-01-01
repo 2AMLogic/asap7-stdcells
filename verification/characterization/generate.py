@@ -266,7 +266,10 @@ def write_power(w, records):
     w("")
     w("Signed energy from VDD over 250 ps from ramp start, less state leakage split at the "
       "ramp midpoint. Includes load charging and excludes input drivers. Negative values mean "
-      "net charge returned to VDD. The scan prefix names the pin used to prepare each capture. "
+      "net energy returned to VDD after leakage subtraction. "
+      f"The table uses a {power.SWITCH_STEP_PS} ps maximum timestep. Each signed energy must "
+      f"agree with the {power.SWITCH_CHECK_STEP_PS} ps `crosscheck` within 1% of the larger "
+      "magnitude. The scan prefix names the pin used to prepare each capture. "
       "The clock arc includes only the rising clock and its response.")
     w("")
     w("| Cell | Timing arc | From | To | TT (fJ) | FF (fJ) | SS (fJ) |")
