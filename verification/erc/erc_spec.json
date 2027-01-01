@@ -6,6 +6,7 @@
     "n-well tie: ACTIVE inside WELL (1/0) under NSELECT (12/0) -> tap_requires NSELECT removes every PMOS source/drain.",
     "substrate tie: region = extent minus WELL; ACTIVE under PSELECT (13/0) -> tap_requires PSELECT removes every NMOS source/drain."
   ],
+  "common_native_substrate": true,
   "stackup": [
     {
       "name": "gate",

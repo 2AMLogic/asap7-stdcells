@@ -1,88 +1,108 @@
-#!/usr/bin/env python3
-"""Run the ERC test structure and its negative controls (T1 item 11, ERC half).
-
-usage (from the repository root, `klt` on PATH):
+"""Build and grade the T1 item 11 supply structure and its three controls.
 
     python3 verification/erc/run_erc.py [--check]
 
-Builds `ERC_STRUCTURE.gds` and one broken copy per control with
-`build_erc_structure.py`, runs `klt erc` on each with `erc_spec.json` and writes
-the JSON reports next to them. Exit 0 only if the clean structure reports
-`erc_status: clean` with VDD and VSS each on exactly one island, and every control
-reports the rule it targets. Paths are repo-relative so the reports lint clean.
-`--check` rebuilds nothing: it runs `klt erc --check --rerun` on each committed report.
+With --check, rebuild each GDS in scratch, byte-compare it with the committed
+input and replay its report with klt erc --check --rerun. Both modes enforce
+the same coverage and finding requirements.
 """
 import argparse
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from klt_interp import klt_python
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 REL = HERE.relative_to(ROOT)
 SPEC = REL / "erc_spec.json"
-# variant -> (output stem, rule that must fire)
-CONTROLS = {
+# variant -> (output stem, sole expected finding rule)
+CASES = {
+    "clean": ("erc", None),
     "no-tap": ("control-no-tap", "erc.missing_tie"),
     "rail-short": ("control-rail-short", "erc.supply_short"),
     "vss-cut": ("control-vss-cut", "erc.unconnected_net"),
 }
-SUPPLY_RULES = {"erc.unconnected_net", "erc.supply_short", "erc.missing_tie"}
+SUPPLY_CHECKS = {
+    'erc.net_connectivity:["VDD"]', 'erc.net_connectivity:["VSS"]',
+    'erc.missing_tie:["nwell_tie"]', 'erc.missing_tie:["substrate_tie"]',
+    "erc.supply_short", "erc.supply_short.substrate",
+}
 
 
-def run(args, **kw):
-    return subprocess.run(args, cwd=ROOT, capture_output=True, text=True, **kw)
+def run(args):
+    return subprocess.run(args, cwd=ROOT, capture_output=True, text=True, check=False)
 
 
-sys.path.insert(0, str(HERE.parent))
-from klt_interp import klt_python  # noqa: E402  (shared with design/; -I does not add the script dir)
-
-
-def check_all():
-    bad = 0
-    for stem in ["erc"] + [c[0] for c in CONTROLS.values()]:
-        r = run(["klt", "erc", "--check", str(REL / f"{stem}.json"), "--rerun"])
-        print(f"{stem}: --check --rerun exit {r.returncode}")
-        bad += r.returncode != 0
-    return 1 if bad else 0
-
-
-def erc(variant, stem):
-    gds = REL / f"{stem}.gds"
+def build(variant, dst):
     interp = klt_python()
     if interp is None:
         sys.exit("cannot resolve klt's interpreter (klt on PATH?); install klayout-tools or set KLT_PYTHON")
-    b = run([interp, "-I", str(REL / "build_erc_structure.py"), str(gds), "--variant", variant])
+    b = run([interp, "-I", str(REL / "build_erc_structure.py"), str(dst), "--variant", variant])
     if b.returncode:
         sys.exit(f"build {variant} failed: {b.stderr}")
-    r = run(["klt", "erc", str(gds), str(SPEC), "--top", "ERC_STRUCTURE", "--format", "json"])
-    (ROOT / REL / f"{stem}.json").write_text(r.stdout)
-    return json.loads(r.stdout)
+
+
+def erc(variant, stem, check):
+    gds = REL / f"{stem}.gds"
+    report = REL / f"{stem}.json"
+    if check:
+        with tempfile.TemporaryDirectory() as tmp:
+            fresh = Path(tmp) / gds.name
+            build(variant, fresh)
+            if fresh.read_bytes() != (ROOT / gds).read_bytes():
+                sys.exit(f"{gds} differs from the rebuild using current library cells")
+        data = json.loads((ROOT / report).read_text())
+        # klt replays the paths recorded in the report. Bind it to this case.
+        if data["file"]["path"] != str(gds) or data["spec"] != str(SPEC) or data["top"] != "ERC_STRUCTURE":
+            sys.exit(f"{report}: wrong layout, spec or top")
+        r = run(["klt", "erc", "--check", str(report), "--rerun"])
+        print(f"{stem}: --check --rerun exit {r.returncode}")
+        if r.returncode:
+            sys.exit(r.stdout + r.stderr)
+        return data
+
+    build(variant, gds)
+    r = run(["klt", "erc", str(gds), str(SPEC), "--top", "ERC_STRUCTURE",
+             "--omit-antenna-tables", "--format", "json"])
+    # 4 = antenna not checked (no ASAP7 table), 3 = violations on the controls.
+    if r.returncode not in (3, 4):
+        sys.exit(f"klt erc {variant} exited {r.returncode}: {r.stderr}")
+    data = json.loads(r.stdout)
+    (ROOT / report).write_text(r.stdout)
+    return data
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    if ap.parse_args().check:
-        return check_all()
+    args = ap.parse_args()
     failures = []
-    d = erc("clean", "erc")
-    islands = {n["name"]: n["matched_islands"] for n in d["nets"]}
-    rules = sorted({f["rule"] for f in d["erc_findings"]})
-    print(f"clean: erc_status {d['erc_status']}, islands {islands}, findings {rules}")
-    if d["erc_status"] != "clean" or islands != {"VDD": 1, "VSS": 1} or d["erc_coverage"]["skipped"]:
-        failures.append("clean structure is not clean")
-    for variant, (stem, rule) in CONTROLS.items():
-        d = erc(variant, stem)
-        fired = sorted({f["rule"] for f in d["erc_findings"] if f["rule"] in SUPPLY_RULES})
-        caught = fired == [rule]
-        print(f"control {variant}: expects {rule}, fired {fired} -> {'CAUGHT' if caught else 'MISSED'}")
-        if not caught:
-            failures.append(f"control {variant} did not fire exactly {rule}")
-    for f in failures:
-        print("FAIL:", f)
+    for variant, (stem, rule) in CASES.items():
+        d = erc(variant, stem, args.check)
+        fired = sorted({f["rule"] for f in d["erc_findings"]})
+        if rule:
+            caught = d["erc_status"] == "violations" and fired == [rule]
+            print(f"control {variant}: expects {rule}, fired {fired} -> {'CAUGHT' if caught else 'MISSED'}")
+            if not caught:
+                failures.append(f"control {variant} did not fire exactly {rule}")
+            continue
+        islands = {n["name"]: n["matched_islands"] for n in d["nets"]}
+        coverage = d["erc_coverage"]
+        missing = SUPPLY_CHECKS.difference(coverage["checked"])
+        print(f"clean: erc_status {d['erc_status']}, islands {islands}, findings {fired}")
+        if d["erc_status"] != "clean" or fired or islands != {"VDD": 1, "VSS": 1}:
+            failures.append("clean structure is not clean")
+        if missing or coverage["skipped"]:
+            failures.append(f"incomplete ERC coverage: missing {sorted(missing)}, skipped {coverage['skipped']}")
+    for failure in failures:
+        print("FAIL:", failure)
     return 1 if failures else 0
 
 
-sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())

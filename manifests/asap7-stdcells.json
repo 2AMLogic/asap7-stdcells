@@ -28,7 +28,7 @@
     },
     "9": {
       "file": "manifests/t1-item9.envelope.json",
-      "content_hash": "sha256:1fdc127701cb72cb1a413f631a1c5f204080919de5dace9338e3d0c81a545964"
+      "content_hash": "sha256:777aca0d21280bb2d12e3aa0badc0494ee9e3741b15367aebf442b2139ece6f9"
     },
     "10": {
       "file": "manifests/t1-item10.envelope.json",
@@ -41,7 +41,7 @@
     "11": [
       {
         "file": "verification/erc/erc.json",
-        "content_hash": "sha256:ca68a81ff84fc79469971bf0e0b9a2db715ff63acdaaea8d1eeb41140a8cfc88"
+        "content_hash": "sha256:173d3489234c479e44ebf5c419737789ef86cf72693eca642ea2832d2bd922a0"
       },
       {
         "file": "verification/records/20261228T1915Z-combined-klt0.10.0/library/lvs.json",
