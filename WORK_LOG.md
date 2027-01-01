@@ -7,7 +7,19 @@ triage role. Newest first.
 
 ## Archives
 
+- [2026-11](work_log/WORK_LOG_2026-11.md)
 - [2026-10](work_log/WORK_LOG_2026-10.md)
+
+### 2026-12-31
+
+- **PR #443**: verification: rerun the sequential characterize probe on klt 0.10.15 (#442)
+- **PR #441**: verification: share threshold-control input resolution between run and --verify
+- **PR #439**: verification: share sequential measurement code between scan and ordinary generators
+- **PR #440**: refactor: share Liberty setup and hold maxima across corner budgets
+- **Issue #442** (closed): Re-run the sequential characterize probe on klt 0.10.15 or later now that the setup/hold homotopy fix is released
+- **Issue #438** (closed): Share threshold-control input resolution between regression runs and --verify
+- **Issue #430** (closed): Share sequential sweep measurement code between the scan and ordinary generators
+- **Issue #432** (closed): Share setup and hold maxima extraction across the two Liberty budget scripts
 
 ### 2026-12-30
 
@@ -393,13 +405,4 @@ triage role. Newest first.
 - **Issue #66** (closed): Write the structural Liberty view (pins, functions, areas, no timing) and prove Yosys maps to it
 - **PR #68**: docs: point README status at the signoff record
 - **Issue #67** (closed): README status and maturity position are stale: say all 22 cells are drawn and checked
-
-### 2026-11-01
-
-- **PR #63**: Bump Repo Skills 0.24.7 -> 0.25.1
-
-### 2026-10-29
-
-- **PR #60**: feat(layout): draw FILLER1 without implants and cite the clean DRC envelope
-- **Issue #37** (closed): T1 item 3 (DRC clean): all five DRC acceptance case families per drawn cell, with negative controls and a citable envelope
 
